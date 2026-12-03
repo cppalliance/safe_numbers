@@ -10,9 +10,7 @@
 //   vec sat       simd::vec with saturating lanes (no error branch)
 //   vec ovf       overflowing_* with the masks accumulated and tested once
 // The inputs never overflow, so every throwing loop runs its hot path. Report timings
-// only from native hardware. The 64-bit multiplication form for each target (see
-// default_mul64_form in detail/simd/unsigned_ops.hpp) was chosen from these rows plus
-// large and mixed operands on an i9-11900K.
+// only from native hardware.
 
 // GCC 16's <simd> returns 32-byte vectors from internal helpers when AVX is not enabled,
 // which -Wpsabi reports at the end of the translation unit even for plain std::simd code

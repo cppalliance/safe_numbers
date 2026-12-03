@@ -14,8 +14,7 @@ namespace boost::safe_numbers::detail::simd_impl {
 // Lane kernels
 // ------------------------------
 
-// No kernel is undefined behavior in any lane, and every kernel is branch free except the
-// 64-bit multiplication forms that test whether all operands fit in 32 bits. A kernel returns
+// Every kernel is branch free and never undefined behavior in any lane. It returns
 // the lane results and the mask of lanes where the scalar operation reports an error.
 // The operators, saturating_*, overflowing_*, and checked_* all use the same kernel.
 
@@ -42,138 +41,6 @@ constexpr auto sub_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs)
     return kernel_result{lhs - rhs, rhs > lhs};
 }
 
-// ------------------------------
-// 64-bit multiplication
-// ------------------------------
-
-// No instruction set has a 64 x 64 -> 128-bit vector multiply, so 64-bit lanes use the
-// form that measured fastest for the target and lane count on an i9-11900K (GCC 16.2
-// std::simd, and the fallback with GCC 16 and Clang 23), over small, large, and mixed operands:
-//   split            32-bit halves in vector lanes
-//   scalar           each lane's exact 128-bit product from the scalar multiplier
-//   small_or_<form>  one vector multiply when every operand fits in 32 bits, else <form>
-enum class mul64_form
-{
-    split,
-    small_or_split,
-    small_or_scalar,
-    scalar
-};
-
-template <typename B, int N>
-consteval auto default_mul64_form() noexcept -> mul64_form
-{
-    #if defined(BOOST_SAFE_NUMBERS_HAS_STD_SIMD) && defined(__AVX512DQ__)
-    if (N >= 8)
-    {
-        return mul64_form::split;
-    }
-    #endif
-
-    #if defined(BOOST_SAFE_NUMBERS_HAS_STD_SIMD) && defined(__AVX2__)
-    if (N >= 3)
-    {
-        return std::is_signed_v<B> ? mul64_form::small_or_scalar : mul64_form::small_or_split;
-    }
-    #endif
-
-    #if !defined(BOOST_SAFE_NUMBERS_HAS_STD_SIMD) && defined(__GNUC__) && !defined(__clang__) && defined(__x86_64__)
-    // Without the branch GCC moves the unsigned per-lane products through the stack
-    if (!std::is_signed_v<B>)
-    {
-        return mul64_form::small_or_scalar;
-    }
-    #endif
-
-    return mul64_form::scalar;
-}
-
-// The exact 128-bit product of each pair of 64-bit lanes, as its low and high words
-template <typename B, int N>
-constexpr auto wide_product_words(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
-    -> std::pair<storage_t<B, N>, storage_t<B, N>>
-{
-    #ifdef BOOST_INT128_HAS_INT128
-    using wide_type = std::conditional_t<std::is_signed_v<B>, int128::detail::builtin_i128, int128::detail::builtin_u128>;
-    #else
-    using wide_type = std::conditional_t<std::is_signed_v<B>, int128::int128, int128::uint128>;
-    #endif
-
-    // Each lane's product is computed for both words; the optimizers keep one multiply
-    const storage_t<B, N> low {[&lhs, &rhs](const auto i) { return static_cast<B>(static_cast<wide_type>(lhs[i]) * static_cast<wide_type>(rhs[i])); }};
-    const storage_t<B, N> high {[&lhs, &rhs](const auto i) { return static_cast<B>((static_cast<wide_type>(lhs[i]) * static_cast<wide_type>(rhs[i])) >> 64); }};
-
-    return std::pair<storage_t<B, N>, storage_t<B, N>>{low, high};
-}
-
-// True when every lane of both operands fits in 32 bits (signed or unsigned like B),
-// so that every product is exact in a 64-bit lane
-template <typename B, int N>
-constexpr auto operands_fit_32_bits(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept -> bool
-{
-    using unsigned_basis = std::make_unsigned_t<B>;
-    using unsigned_storage = storage_t<unsigned_basis, N>;
-
-    const unsigned_storage half_width {static_cast<unsigned_basis>(32U)};
-    const unsigned_storage zero {static_cast<unsigned_basis>(0U)};
-    const auto ulhs {static_cast<unsigned_storage>(lhs)};
-    const auto urhs {static_cast<unsigned_storage>(rhs)};
-
-    if constexpr (std::is_signed_v<B>)
-    {
-        // x is in [-2^31, 2^31) exactly when x + 2^31 is in [0, 2^32)
-        const unsigned_storage bias {static_cast<unsigned_basis>(0x80000000U)};
-        return all_of((((ulhs + bias) | (urhs + bias)) >> half_width) == zero);
-    }
-    else
-    {
-        return all_of(((ulhs | urhs) >> half_width) == zero);
-    }
-}
-
-template <mul64_form Form, typename B, int N>
-constexpr auto mul64_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
-    -> kernel_result<storage_t<B, N>, mask_t<B, N>>
-{
-    using storage_type = storage_t<B, N>;
-    using mask_type = mask_t<B, N>;
-
-    const storage_type zero {static_cast<B>(0U)};
-
-    if constexpr (Form == mul64_form::small_or_split || Form == mul64_form::small_or_scalar)
-    {
-        if (operands_fit_32_bits<B, N>(lhs, rhs))
-        {
-            return {lhs * rhs, mask_type{false}};
-        }
-    }
-
-    if constexpr (Form == mul64_form::split || Form == mul64_form::small_or_split)
-    {
-        // a * b = ah * bh * 2^64 + (ah * bl + al * bh) * 2^32 + al * bl. It overflows when
-        // both high halves are set, when the cross term reaches 2^32, or when adding the
-        // shifted cross term to al * bl carries out. The wrapped sum is the wrapped product.
-        const storage_type low_half {static_cast<B>(0xFFFFFFFFU)};
-        const storage_type half_width {static_cast<B>(32U)};
-
-        const auto lhs_lo {lhs & low_half};
-        const auto lhs_hi {lhs >> half_width};
-        const auto rhs_lo {rhs & low_half};
-        const auto rhs_hi {rhs >> half_width};
-
-        const auto low {lhs_lo * rhs_lo};
-        const auto cross {lhs_hi * rhs_lo + lhs_lo * rhs_hi};
-        const auto res {(cross << half_width) + low};
-
-        return {res, ((lhs_hi != zero) && (rhs_hi != zero)) || ((cross >> half_width) != zero) || (res < low)};
-    }
-    else
-    {
-        const auto words {wide_product_words<B, N>(lhs, rhs)};
-        return {words.first, words.second != zero};
-    }
-}
-
 template <typename B, int N>
 constexpr auto mul_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
 {
@@ -194,7 +61,25 @@ constexpr auto mul_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs)
     }
     else
     {
-        return mul64_lanes<default_mul64_form<B, N>(), B, N>(lhs, rhs);
+        // No 128-bit lanes, so split each operand into 32-bit halves held in 64-bit lanes:
+        // a * b = ah * bh * 2^64 + (ah * bl + al * bh) * 2^32 + al * bl. It overflows when
+        // both high halves are set, when the cross term reaches 2^32, or when adding the
+        // shifted cross term to al * bl carries out. The wrapped sum is the wrapped product.
+        const storage_type low_half {static_cast<B>(0xFFFFFFFFU)};
+        const storage_type half_width {static_cast<B>(32U)};
+        const storage_type zero {static_cast<B>(0U)};
+
+        const auto lhs_lo {lhs & low_half};
+        const auto lhs_hi {lhs >> half_width};
+        const auto rhs_lo {rhs & low_half};
+        const auto rhs_hi {rhs >> half_width};
+
+        const auto low {lhs_lo * rhs_lo};
+        const auto cross {lhs_hi * rhs_lo + lhs_lo * rhs_hi};
+        const auto res {(cross << half_width) + low};
+
+        const auto error {((lhs_hi != zero) && (rhs_hi != zero)) || ((cross >> half_width) != zero) || (res < low)};
+        return kernel_result{res, error};
     }
 }
 
@@ -236,9 +121,9 @@ constexpr auto shr_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs)
 // Policy application
 // ------------------------------
 
-// Saturate selects the clamp value in the failing lanes. Every other policy adds a single
-// any_of to the kernel's hot path, and replays the scalar operation lane by lane only
-// when some lane failed.
+// Saturate selects the clamp value in the failing lanes. Every other policy keeps the
+// hot path branch free up to a single any_of, and replays the scalar operation lane
+// by lane only when some lane failed.
 template <auto Policy, typename V, typename Kernel, typename Scalar>
 constexpr auto apply_policy(const V& lhs, const V& rhs, const Kernel& lanes,
                             const typename V::storage_type& saturated, Scalar scalar_op) -> V

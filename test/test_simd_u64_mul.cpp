@@ -2,11 +2,9 @@
 // Distributed under the Boost Software License, Version 1.0.
 // https://www.boost.org/LICENSE_1_0.txt
 
-// The 64-bit lane multiplication has no 128-bit lane to widen into, so each target picks
-// one of several forms: the 32-bit split, per-lane 128-bit products, or a vector multiply
-// when every operand fits in 32 bits. This checks the overflow mask lane by lane against
-// the scalar overflowing_mul on the cases that exercise each form, and runs every form
-// directly, whichever one this target selects.
+// The 64-bit lane multiplication has no 128-bit lane to widen into, so it splits each
+// operand into 32-bit halves. This checks the overflow mask lane by lane against the
+// scalar overflowing_mul on the cases that exercise each term of the split.
 
 // GCC 16's <simd> returns 32-byte vectors from internal helpers when AVX is not enabled,
 // which -Wpsabi reports at the end of the translation unit even for plain std::simd code
@@ -76,51 +74,6 @@ void check_pairs(const std::vector<std::pair<std::uint64_t, std::uint64_t>>& pai
     }
 }
 
-// One multiplication form directly against the scalar overflowing_mul
-template <detail::simd_impl::mul64_form Form, int N>
-void check_form(const std::vector<std::pair<std::uint64_t, std::uint64_t>>& pairs)
-{
-    using V = simd::vec<u64, N>;
-    using access = detail::simd_impl::access;
-
-    for (std::size_t first {}; first < pairs.size(); first += static_cast<std::size_t>(N))
-    {
-        std::array<u64, static_cast<std::size_t>(N)> lhs {};
-        std::array<u64, static_cast<std::size_t>(N)> rhs {};
-
-        for (std::size_t i {}; i < lhs.size(); ++i)
-        {
-            const auto& p {pairs[(first + i) % pairs.size()]};
-            lhs[i] = u64{p.first};
-            rhs[i] = u64{p.second};
-        }
-
-        const auto va {simd::unchecked_load<V>(lhs)};
-        const auto vb {simd::unchecked_load<V>(rhs)};
-        const auto lanes {detail::simd_impl::mul64_lanes<Form, std::uint64_t, N>(access::data(va), access::data(vb))};
-
-        for (std::size_t i {}; i < lhs.size(); ++i)
-        {
-            const auto lane {static_cast<int>(i)};
-            const auto [expected, overflowed] {overflowing_mul(lhs[i], rhs[i])};
-
-            BOOST_TEST_EQ(lanes.error[lane], overflowed);
-            BOOST_TEST_EQ(lanes.value[lane], static_cast<std::uint64_t>(expected));
-        }
-    }
-}
-
-template <int N>
-void check_forms(const std::vector<std::pair<std::uint64_t, std::uint64_t>>& pairs)
-{
-    using detail::simd_impl::mul64_form;
-
-    check_form<mul64_form::split, N>(pairs);
-    check_form<mul64_form::small_or_split, N>(pairs);
-    check_form<mul64_form::small_or_scalar, N>(pairs);
-    check_form<mul64_form::scalar, N>(pairs);
-}
-
 auto make_pairs() -> std::vector<std::pair<std::uint64_t, std::uint64_t>>
 {
     std::vector<std::pair<std::uint64_t, std::uint64_t>> res;
@@ -181,12 +134,6 @@ int main()
     check_pairs<3>(pairs);
     check_pairs<4>(pairs);
     check_pairs<8>(pairs);
-
-    check_forms<1>(pairs);
-    check_forms<2>(pairs);
-    check_forms<3>(pairs);
-    check_forms<4>(pairs);
-    check_forms<8>(pairs);
 
     return boost::report_errors();
 }

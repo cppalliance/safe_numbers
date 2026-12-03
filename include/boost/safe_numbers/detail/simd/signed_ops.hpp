@@ -75,73 +75,17 @@ constexpr auto signed_sub_lanes(const storage_t<B, N>& lhs, const storage_t<B, N
     return signed_kernel_result{static_cast<storage_type>(ures), sign_flip < zero, lhs < zero};
 }
 
-// 64-bit lanes in the form default_mul64_form selects (see unsigned_ops.hpp)
-template <mul64_form Form, typename B, int N>
-constexpr auto signed_mul64_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
-    -> signed_kernel_result<storage_t<B, N>, mask_t<B, N>>
-{
-    using storage_type = storage_t<B, N>;
-    using mask_type = mask_t<B, N>;
-    using unsigned_basis = std::make_unsigned_t<B>;
-    using unsigned_storage = unsigned_lanes_t<B, N>;
-    using unsigned_mask = mask_t<unsigned_basis, N>;
-
-    const storage_type zero {static_cast<B>(0)};
-    const unsigned_storage unsigned_zero {static_cast<unsigned_basis>(0U)};
-    const auto negative {(lhs < zero) != (rhs < zero)};
-    const auto ulhs {static_cast<unsigned_storage>(lhs)};
-    const auto urhs {static_cast<unsigned_storage>(rhs)};
-
-    if constexpr (Form == mul64_form::small_or_split || Form == mul64_form::small_or_scalar)
-    {
-        if (operands_fit_32_bits<B, N>(lhs, rhs))
-        {
-            return {static_cast<storage_type>(ulhs * urhs), mask_type{false}, negative};
-        }
-    }
-
-    if constexpr (Form == mul64_form::split || Form == mul64_form::small_or_split)
-    {
-        // Multiply the magnitudes with the unsigned 32-bit split. |min| = 2^63 is exact in
-        // an unsigned lane. A positive product may reach 2^63 - 1 and a negative one 2^63.
-        const auto lhs_magnitude {select(mask_cast<unsigned_mask>(lhs < zero), unsigned_zero - ulhs, ulhs)};
-        const auto rhs_magnitude {select(mask_cast<unsigned_mask>(rhs < zero), unsigned_zero - urhs, urhs)};
-        const auto magnitude {mul64_lanes<mul64_form::split, unsigned_basis, N>(lhs_magnitude, rhs_magnitude)};
-
-        const auto negative_lanes {mask_cast<unsigned_mask>(negative)};
-        const auto limit {select(negative_lanes,
-                                 unsigned_storage{static_cast<unsigned_basis>(static_cast<unsigned_basis>(std::numeric_limits<B>::max()) + 1U)},
-                                 unsigned_storage{static_cast<unsigned_basis>(std::numeric_limits<B>::max())})};
-
-        // The wrapped product is the magnitude product with the product's sign
-        const auto wrapped {select(negative_lanes, unsigned_zero - magnitude.value, magnitude.value)};
-        const auto error {magnitude.error || (magnitude.value > limit)};
-
-        return {static_cast<storage_type>(wrapped), mask_cast<mask_type>(error), negative};
-    }
-    else
-    {
-        // The product fits when its high word is the sign extension of its low word, that
-        // is when high + (the low word's sign bit) is zero modulo 2^64
-        const auto words {wide_product_words<B, N>(lhs, rhs)};
-        const unsigned_storage sign_shift {static_cast<unsigned_basis>(63U)};
-        const auto sign_check {static_cast<unsigned_storage>(words.second) + (static_cast<unsigned_storage>(words.first) >> sign_shift)};
-
-        return {words.first, mask_cast<mask_type>(sign_check != unsigned_zero), negative};
-    }
-}
-
 template <typename B, int N>
 constexpr auto signed_mul_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
 {
+    using storage_type = storage_t<B, N>;
+    using mask_type = mask_t<B, N>;
+
+    const storage_type zero {static_cast<B>(0)};
+    const auto negative {(lhs < zero) != (rhs < zero)};
+
     if constexpr (sizeof(B) < sizeof(std::int64_t))
     {
-        using storage_type = storage_t<B, N>;
-        using mask_type = mask_t<B, N>;
-
-        const storage_type zero {static_cast<B>(0)};
-        const auto negative {(lhs < zero) != (rhs < zero)};
-
         // The exact product fits the doubled signed lane width, so the wide multiply
         // never overflows
         using wide_basis = signed_promoted_type<B>;
@@ -155,7 +99,30 @@ constexpr auto signed_mul_lanes(const storage_t<B, N>& lhs, const storage_t<B, N
     }
     else
     {
-        return signed_mul64_lanes<default_mul64_form<B, N>(), B, N>(lhs, rhs);
+        // Multiply the magnitudes with the unsigned 32-bit split. |min| = 2^63 is exact in
+        // an unsigned lane. A positive product may reach 2^63 - 1 and a negative one 2^63.
+        using unsigned_basis = std::make_unsigned_t<B>;
+        using unsigned_storage = unsigned_lanes_t<B, N>;
+        using unsigned_mask = mask_t<unsigned_basis, N>;
+
+        const unsigned_storage unsigned_zero {static_cast<unsigned_basis>(0U)};
+        const auto ulhs {static_cast<unsigned_storage>(lhs)};
+        const auto urhs {static_cast<unsigned_storage>(rhs)};
+
+        const auto lhs_magnitude {select(mask_cast<unsigned_mask>(lhs < zero), unsigned_zero - ulhs, ulhs)};
+        const auto rhs_magnitude {select(mask_cast<unsigned_mask>(rhs < zero), unsigned_zero - urhs, urhs)};
+        const auto magnitude {mul_lanes<unsigned_basis, N>(lhs_magnitude, rhs_magnitude)};
+
+        const auto negative_lanes {mask_cast<unsigned_mask>(negative)};
+        const auto limit {select(negative_lanes,
+                                 unsigned_storage{static_cast<unsigned_basis>(static_cast<unsigned_basis>(std::numeric_limits<B>::max()) + 1U)},
+                                 unsigned_storage{static_cast<unsigned_basis>(std::numeric_limits<B>::max())})};
+
+        // The wrapped product is the magnitude product with the product's sign
+        const auto wrapped {select(negative_lanes, unsigned_zero - magnitude.value, magnitude.value)};
+        const auto error {magnitude.error || (magnitude.value > limit)};
+
+        return signed_kernel_result{static_cast<storage_type>(wrapped), mask_cast<mask_type>(error), negative};
     }
 }
 

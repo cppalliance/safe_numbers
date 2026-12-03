@@ -180,12 +180,12 @@ auto edge_values() -> std::vector<B>
 
 // Exhaustive for u8 at one width, the edges crossed with themselves plus seeded random
 // pairs everywhere else
-template <typename B>
-auto make_pairs(const bool exhaustive = false) -> std::vector<std::pair<B, B>>
+template <typename B, bool Exhaustive = false>
+auto make_pairs() -> std::vector<std::pair<B, B>>
 {
     std::vector<std::pair<B, B>> res;
 
-    if (sizeof(B) == 1U && exhaustive)
+    if constexpr (Exhaustive && sizeof(B) == 1U)
     {
         for (unsigned i {}; i < 256U; ++i)
         {
@@ -224,19 +224,23 @@ auto make_pairs(const bool exhaustive = false) -> std::vector<std::pair<B, B>>
 template <typename B, int N, bool Full>
 auto pairs_for_width() -> std::vector<std::pair<B, B>>
 {
-    auto pairs {make_pairs<B>(Full && N == 4)};
-    if (Full && N == 4)
+    constexpr auto full {Full && N == 4};
+    auto pairs {make_pairs<B, full>()};
+
+    if constexpr (full)
     {
         return pairs;
     }
-
-    std::vector<std::pair<B, B>> res;
-    for (std::size_t i {}; i < pairs.size(); i += 7U)
+    else
     {
-        res.push_back(pairs[i]);
-    }
+        std::vector<std::pair<B, B>> res;
+        for (std::size_t i {}; i < pairs.size(); i += 7U)
+        {
+            res.push_back(pairs[i]);
+        }
 
-    return res;
+        return res;
+    }
 }
 
 // Chunks the pairs into vectors of N lanes, wrapping around for the last chunk

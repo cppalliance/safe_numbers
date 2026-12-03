@@ -59,6 +59,8 @@ project : requirements
     <toolset>clang:<cxxflags>-Wassign-enum
 
     <toolset>msvc:<warnings-as-errors>on
+    # The simd differential tests instantiate more sections than a default COFF object holds
+    <toolset>msvc:<cxxflags>/bigobj
     <toolset>clang:<warnings-as-errors>on
     <toolset>gcc:<warnings-as-errors>on
 

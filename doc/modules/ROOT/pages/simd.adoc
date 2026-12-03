@@ -11,8 +11,7 @@ https://www.boost.org/LICENSE_1_0.txt
 == Description
 
 `boost::safe_numbers::simd::vec<T, N>` holds `N` values of a safe type `T` and checks a whole vector at a time.
-Each operation computes every lane, builds a mask of the lanes where the scalar operation would report an error, and tests that mask once.
-(The 64-bit multiplication may also branch once on whether every operand fits in 32 bits, see below.)
+Each operation computes every lane without branching, builds a mask of the lanes where the scalar operation would report an error, and tests that mask once.
 A loop over vectors therefore pays one error branch per vector operation instead of one per element.
 
 C++26 adds `<simd>` (`std::simd::vec`), but only the standard integer, character, and floating-point types are vectorizable, and its lane operations have no overflow detection.
@@ -33,7 +32,7 @@ For every policy, lane `i` of a vector operation equals the scalar operation on 
 When the scalar loop over `i = 0 ... N - 1` would throw or exit, the vector operation throws the same exception type with the same message as the *lowest* failing lane, and produces no result.
 
 * `throw_exception` elements throw exactly what the scalar type throws.
-* `saturate` elements clamp every failing lane, with no error branch. Division and modulo by zero still throw `std::domain_error`, as in the scalar types.
+* `saturate` elements clamp every failing lane, branch free. Division and modulo by zero still throw `std::domain_error`, as in the scalar types.
 * `strict` elements call `std::exit(EXIT_FAILURE)`.
 * User defined handlers are called once for every failing lane, in lane order, with exactly the arguments the scalar type passes, and their return values become those lanes.
 
@@ -66,8 +65,7 @@ Use an explicit `N` whenever the layout matters, for example in a data structure
 
 The fallback is a correctness first implementation.
 With GCC and Clang at `-O2` on x86-64 and ARM64, its addition and saturating addition vectorize with a single error branch (none for saturation), while multiplication and 64-bit lanes are partly or entirely scalar, and GCC may call the multiplication kernel out of line.
-The throwing 64-bit multiplication is the weakest case on GCC: about 2.3 ns per element on the i9-11900K for `i64`, and for `u64` operands that do not fit in 32 bits, against 0.4 to 0.8 ns for the saturating and overflowing forms, because GCC moves the per-lane products through the stack.
-On the `std::simd` backend (GCC 16, x86-64, `-O2`), checked addition, subtraction, and multiplication compile to vector lane operations, one mask extraction, and one branch, with no calls on the path that does not fail; the 64-bit multiplication uses the per-target forms described under Unsigned Operations.
+On the `std::simd` backend (GCC 16, x86-64, `-O2`), checked addition, subtraction, and multiplication compile to vector lane operations, one mask extraction, and one branch, with no calls on the path that does not fail.
 
 With AVX-512, GCC 16's `<simd>` pads a vector whose lane count is not a power of two with zero lanes, and its `/` and `%` may divide those lanes too, which raises `SIGFPE`.
 `simd::vec` divides lane by lane in exactly that configuration, and uses the vector division everywhere else.
@@ -246,36 +244,9 @@ Every lane computation is free of undefined behavior.
 Lanes narrower than `int` multiply in lanes of twice their width, because `u16 * u16` promotes to a signed `int` in which `65535 * 65535` overflows.
 Shift counts are sanitized before shifting, and a zero divisor lane takes the error path before any lane is divided.
 
-The 64-bit multiplication has no 128-bit lane to widen into and no instruction set has a 64 x 64 -> 128-bit vector multiply, so it uses one of three forms:
-
-* Per-lane: each lane's exact 128-bit product comes from the scalar multiplier, and the high word decides overflow.
-* Split: each operand is split into 32-bit halves held in 64-bit lanes, and the product overflows exactly when both high halves are nonzero, when the cross term `ah * bl + al * bh` reaches 2^32, or when adding the shifted cross term to `al * bl` carries out.
-* Small operands first: when every operand of the vector fits in 32 bits, one vector multiply is exact, and otherwise the lanes take the split (`u64`) or the per-lane form (`i64`).
-
-The form is the one that measured fastest for the target and lane count on an i9-11900K, over small, large, and mixed operands:
-
-[cols="2,1,1", options="header"]
-|===
-| Configuration | `u64` | `i64`
-
-| `std::simd` with AVX-512DQ, `N >= 8`
-| Split
-| Split
-
-| `std::simd` with AVX2, `N >= 3` (and with AVX-512 below 8 lanes)
-| Small, else split
-| Small, else per-lane
-
-| Fallback built by GCC for x86-64
-| Small, else per-lane
-| Per-lane
-
-| Everything else (including `std::simd` without AVX2, and `N <= 2`)
-| Per-lane
-| Per-lane
-|===
-
-The forms produce identical results, and the tests run all of them on every target.
+The 64-bit multiplication has no 128-bit lane to widen into, so it splits each operand into 32-bit halves held in 64-bit lanes.
+The product overflows exactly when both high halves are nonzero, when the cross term `ah * bl + al * bh` reaches 2^32, or when adding the shifted cross term to `al * bl` carries out.
+Every operation stays in vector lanes on every target, so the speed of each one follows the vector instructions of the target and the standard library.
 
 The `overflowing_*` functions return the wrapped lanes and the error mask, and `checked_*` return `std::nullopt` when any lane fails.
 Division and modulo still throw `std::domain_error` on a zero divisor in the `saturating_*` and `overflowing_*` families, exactly as the scalar functions do.
@@ -310,7 +281,7 @@ Signed lane arithmetic would be undefined behavior on overflow, so every lane co
 
 * Addition, subtraction, negation, `++`, and `--` run in the unsigned lanes of the same width, where they wrap, and convert back. The overflow test is the sign test of the scalar types: an addition overflows when the operands share a sign that the result does not.
 * Lanes of 8, 16, and 32 bits multiply exactly in signed lanes of twice their width and compare the product with the limits.
-* 64-bit lanes use the forms of the unsigned 64-bit multiplication. The per-lane form checks that the high word of the 128-bit product is the sign extension of the low word. The split form multiplies the magnitudes, where the magnitude of a positive product may reach `2^63 - 1` and that of a negative product `2^63`, so `min * 1` fits and `min * -1` does not.
+* 64-bit lanes multiply the magnitudes with the unsigned 32-bit split. The magnitude of a positive product may reach `2^63 - 1` and that of a negative product `2^63`, so `min * 1` fits and `min * -1` does not.
 * Before any lane is divided, a zero divisor takes the error path, and the `min / -1` lanes divide by 1 instead (`min / 1` is `min` and `min % 1` is 0, which are the wrapped values `overflowing_div` and `overflowing_mod` return).
 
 The `saturating_*`, `overflowing_*`, `checked_*`, and `strict_*` families cover `add`, `sub`, `mul`, `div`, and `mod`, as for the scalar signed types; there are no shift functions.
