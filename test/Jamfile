@@ -299,6 +299,27 @@ run test_bounded_float_limits.cpp ;
 run test_bounded_limits.cpp ;
 compile-fail compile_fail_bounded_float_mixed_ops.cpp ;
 
+# simd::vec, from the opt-in header boost/safe_numbers/simd.hpp. Each run test also
+# builds through a *_array wrapper that forces the portable std::array backend, so the
+# gcc-16 C++26 job covers both the std::simd backend and the fallback.
+run test_simd_unsigned.cpp ;
+run test_simd_unsigned_array.cpp ;
+run test_simd_u64_mul.cpp ;
+run test_simd_u64_mul_array.cpp ;
+run test_simd_load_store.cpp ;
+run test_simd_load_store_array.cpp ;
+run test_simd_unsigned_constexpr.cpp ;
+run test_simd_unsigned_constexpr_array.cpp ;
+run test_simd_backend_selected.cpp ;
+run-fail test_simd_strict.cpp ;
+compile-fail compile_fail_simd_mixed_width.cpp ;
+compile-fail compile_fail_simd_mixed_size.cpp ;
+compile-fail compile_fail_simd_mixed_policy.cpp ;
+compile-fail compile_fail_simd_builtin.cpp ;
+compile-fail compile_fail_simd_u128.cpp ;
+compile-fail compile_fail_simd_bounded.cpp ;
+compile-fail compile_fail_simd_unary_minus.cpp ;
+
 # Signed free function tests
 run test_signed_charconv.cpp ;
 run test_signed_fmt_format.cpp ;
@@ -367,6 +388,8 @@ compile compile_tests/compile_test_signed_integers.cpp
   : <pch>off ;
 compile compile_tests/compile_test_floats.cpp
   : <pch>off ;
+compile compile_tests/compile_test_simd.cpp
+  : <pch>off ;
 
 # Run the examples
 run ../examples/basic_usage.cpp ;
@@ -394,6 +417,7 @@ run ../examples/integer_utilities.cpp ;
 run ../examples/numeric.cpp ;
 run ../examples/std_numeric_usage.cpp ;
 run ../examples/floats.cpp ;
+run ../examples/simd_unsigned.cpp ;
 run ../examples/cmath.cpp ;
 run ../examples/functional.cpp ;
 run ../examples/random.cpp ;

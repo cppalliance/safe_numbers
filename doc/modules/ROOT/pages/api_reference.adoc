@@ -16,6 +16,7 @@ https://www.boost.org/LICENSE_1_0.txt
 | Name | Description
 | `boost::charconv` | `to_chars` and `from_chars` overloads
 | `boost::safe_numbers` | All other parts of the library
+| `boost::safe_numbers::simd` | `vec` and its free functions, from `<boost/safe_numbers/simd.hpp>`
 |===
 
 [#api_types]
@@ -116,6 +117,16 @@ https://www.boost.org/LICENSE_1_0.txt
 
 | xref:bounded_float.adoc[`bounded_float<Min, Max>`]
 | Safe floating-point value constrained to a compile-time range `[Min, Max]`
+|===
+
+=== SIMD Vectors
+
+[cols="1,2", options="header"]
+|===
+| Type | Description
+
+| xref:simd.adoc[`simd::vec<T, N>`]
+| `N` safe values of type `T` checked a whole vector at a time, on `std::simd` when available and a portable backend otherwise
 |===
 
 === Enumerations
@@ -438,6 +449,34 @@ These wrap the standard `<cmath>` functions for the floating-point types `f32` a
 | Generic policy-parameterized arithmetic (takes `overflow_policy` as template parameter)
 |===
 
+=== SIMD Vectors
+
+[cols="1,2", options="header"]
+|===
+| Function | Description
+
+| xref:simd.adoc[`saturating_*`, `overflowing_*`, `checked_*`, `strict_*`]
+| The scalar free function families (`add`, `sub`, `mul`, `div`, `mod`, `shl`, `shr`) applied lane by lane
+
+| xref:simd.adoc[`widening_add`, `widening_mul`]
+| Exact results in lanes twice as wide
+
+| xref:simd.adoc[`add<Policy>`, `sub<Policy>`, `mul<Policy>`, `div<Policy>`, `mod<Policy>`, `shl<Policy>`, `shr<Policy>`]
+| Vector operations with the policy chosen at the call site
+
+| xref:simd.adoc[`select`, `min`, `max`, `clamp`]
+| Lane by lane selection and ordering
+
+| xref:simd.adoc[`reduce`, `reduce_min`, `reduce_max`]
+| Reductions; `reduce` folds left in lane order with the element's operation
+
+| xref:simd.adoc[`all_of`, `any_of`, `none_of`, `reduce_count`, `reduce_min_index`, `reduce_max_index`]
+| Mask reductions
+
+| xref:simd.adoc[`unchecked_load`, `partial_load`, `unchecked_store`, `partial_store`]
+| Loads and stores of contiguous ranges of the element type
+|===
+
 == `<numeric>`
 
 === `gcd`
@@ -511,6 +550,10 @@ This header is not included in the convenience header since it requires external
 
 | `<boost/safe_numbers/floats.hpp>`
 | All safe floating-point types (`f32`, `f64`)
+
+| `<boost/safe_numbers/simd.hpp>`
+| `simd::vec<T, N>` and its free functions.
+This header is not included in the convenience header
 
 | `<boost/safe_numbers/bounded_integers.hpp>`
 | Bounded unsigned and signed integer types (`bounded_uint<Min, Max>`, `bounded_int<Min, Max>`)

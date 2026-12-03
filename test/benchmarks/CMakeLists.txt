@@ -76,6 +76,7 @@ set(BOOST_SAFE_NUMBERS_BENCHMARK_TARGETS
     benchmark_signed_operations
     benchmark_float_operations
     benchmark_policy_operations
+    benchmark_simd_operations
 )
 
 foreach(bench ${BOOST_SAFE_NUMBERS_BENCHMARK_TARGETS})
