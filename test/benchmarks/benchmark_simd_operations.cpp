@@ -2,7 +2,7 @@
 // Distributed under the Boost Software License, Version 1.0.
 // https://www.boost.org/LICENSE_1_0.txt
 
-// Streaming out[i] = a[i] op b[i] over arrays of each unsigned width, comparing:
+// Streaming out[i] = a[i] op b[i] over arrays of each unsigned and signed width, comparing:
 //   builtin       the raw scalar loop on the basis type (no checks)
 //   std::simd     the raw C++26 vector loop (no checks; std::simd backend only)
 //   scalar safe   the scalar safe type loop (one error branch per element)
@@ -10,8 +10,9 @@
 //   vec sat       simd::vec with saturating lanes (no error branch)
 //   vec ovf       overflowing_* with the masks accumulated and tested once
 // The inputs never overflow, so every throwing loop runs its hot path. Report timings
-// only from native hardware: the u64 multiplication rows decide whether the 32-bit
-// split check beats scalar replay on x86-64.
+// only from native hardware. The 64-bit multiplication form for each target (see
+// default_mul64_form in detail/simd/unsigned_ops.hpp) was chosen from these rows plus
+// large and mixed operands on an i9-11900K.
 
 // GCC 16's <simd> returns 32-byte vectors from internal helpers when AVX is not enabled,
 // which -Wpsabi reports at the end of the translation unit even for plain std::simd code
@@ -80,8 +81,9 @@ constexpr auto raw_apply(const B lhs, const B rhs) -> B
     return static_cast<B>(Op::apply(static_cast<wide>(lhs), static_cast<wide>(rhs)));
 }
 
-// Operands that never overflow: lhs >= rhs for subtraction, both below sqrt(max) for
-// multiplication and below max / 2 for addition
+// Operands that never overflow, for unsigned and signed basis types alike: positive,
+// lhs >= rhs for subtraction, both below sqrt(max) for multiplication and below max / 2
+// for addition
 template <typename B>
 struct inputs
 {
@@ -279,5 +281,17 @@ BOOST_SAFE_NUMBERS_SIMD_BENCH(u32, std::uint32_t, mul_op)
 BOOST_SAFE_NUMBERS_SIMD_BENCH(u64, std::uint64_t, add_op)
 BOOST_SAFE_NUMBERS_SIMD_BENCH(u64, std::uint64_t, sub_op)
 BOOST_SAFE_NUMBERS_SIMD_BENCH(u64, std::uint64_t, mul_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH(i8, std::int8_t, add_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH(i8, std::int8_t, sub_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH(i8, std::int8_t, mul_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH(i16, std::int16_t, add_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH(i16, std::int16_t, sub_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH(i16, std::int16_t, mul_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH(i32, std::int32_t, add_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH(i32, std::int32_t, sub_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH(i32, std::int32_t, mul_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH(i64, std::int64_t, add_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH(i64, std::int64_t, sub_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH(i64, std::int64_t, mul_op)
 
 BENCHMARK_MAIN();

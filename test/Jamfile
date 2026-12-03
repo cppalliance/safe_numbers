@@ -319,6 +319,18 @@ compile-fail compile_fail_simd_builtin.cpp ;
 compile-fail compile_fail_simd_u128.cpp ;
 compile-fail compile_fail_simd_bounded.cpp ;
 compile-fail compile_fail_simd_unary_minus.cpp ;
+run test_simd_signed.cpp ;
+run test_simd_signed_array.cpp ;
+run test_simd_i64_mul.cpp ;
+run test_simd_i64_mul_array.cpp ;
+run test_simd_signed_constexpr.cpp ;
+run test_simd_signed_constexpr_array.cpp ;
+run-fail test_simd_signed_strict.cpp ;
+compile-fail compile_fail_simd_signed_bitwise.cpp ;
+compile-fail compile_fail_simd_signed_shift.cpp ;
+compile-fail compile_fail_simd_mixed_sign.cpp ;
+compile-fail compile_fail_simd_sign_conversion.cpp ;
+compile-fail compile_fail_simd_i128.cpp ;
 
 # Signed free function tests
 run test_signed_charconv.cpp ;
@@ -418,6 +430,7 @@ run ../examples/numeric.cpp ;
 run ../examples/std_numeric_usage.cpp ;
 run ../examples/floats.cpp ;
 run ../examples/simd_unsigned.cpp ;
+run ../examples/simd_signed.cpp ;
 run ../examples/cmath.cpp ;
 run ../examples/functional.cpp ;
 run ../examples/random.cpp ;

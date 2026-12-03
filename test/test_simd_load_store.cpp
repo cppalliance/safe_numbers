@@ -199,8 +199,12 @@ void test_lane_algorithms()
         BOOST_TEST(clamped[i] == T{static_cast<basis_type>(i + 1 < 2 ? 2 : (i + 1 > 3 ? 3 : i + 1))});
     }
 
-    // Reductions fold left in lane order with the element's operation
-    BOOST_TEST(simd::reduce(ascending) == T{static_cast<basis_type>(N * (N + 1) / 2)});
+    // Reductions fold left in lane order with the element's operation. The sum of 1 ... N
+    // fits u8 up to 16 lanes, and wider native vectors (AVX2, AVX-512) have more.
+    if constexpr (N <= 16)
+    {
+        BOOST_TEST(simd::reduce(ascending) == T{static_cast<basis_type>(N * (N + 1) / 2)});
+    }
     if constexpr (N <= 5)
     {
         // N! fits every lane type

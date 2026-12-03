@@ -443,6 +443,19 @@ template <typename B, int N>
     return res;
 }
 
+// Precondition: no zero lane in b, and no lane dividing min by -1
+template <typename B, int N>
+constexpr auto divide_lanes(const array_vec<B, N>& a, const array_vec<B, N>& b) noexcept -> array_vec<B, N>
+{
+    return a / b;
+}
+
+template <typename B, int N>
+constexpr auto modulo_lanes(const array_vec<B, N>& a, const array_vec<B, N>& b) noexcept -> array_vec<B, N>
+{
+    return a % b;
+}
+
 template <typename B, int N>
 [[nodiscard]] constexpr auto to_array(const array_vec<B, N>& v) noexcept -> std::array<B, static_cast<std::size_t>(N)>
 {

@@ -35,6 +35,46 @@ using std::simd::max;
 using std::simd::reduce_min;
 using std::simd::reduce_max;
 
+// libstdc++ 16 with AVX-512 pads a vector whose lane count is not a power of two with zero
+// lanes, and / and % may divide those too: a SIGFPE at run time, and not a constant
+// expression. Only that configuration divides lane by lane, because elsewhere GCC divides
+// some lane types much faster through floating point.
+template <int N>
+inline constexpr bool divide_by_lane {
+#ifdef __AVX512F__
+    (N & (N - 1)) != 0
+#else
+    false
+#endif
+};
+
+// Precondition: no zero lane in b, and no lane dividing min by -1
+template <typename B, int N>
+constexpr auto divide_lanes(const storage_t<B, N>& a, const storage_t<B, N>& b) noexcept -> storage_t<B, N>
+{
+    if constexpr (divide_by_lane<N>)
+    {
+        return storage_t<B, N>{[&a, &b](const auto i) { return static_cast<B>(a[i] / b[i]); }};
+    }
+    else
+    {
+        return a / b;
+    }
+}
+
+template <typename B, int N>
+constexpr auto modulo_lanes(const storage_t<B, N>& a, const storage_t<B, N>& b) noexcept -> storage_t<B, N>
+{
+    if constexpr (divide_by_lane<N>)
+    {
+        return storage_t<B, N>{[&a, &b](const auto i) { return static_cast<B>(a[i] % b[i]); }};
+    }
+    else
+    {
+        return a % b;
+    }
+}
+
 template <typename B, int N>
 constexpr auto to_array(const storage_t<B, N>& v) noexcept -> std::array<B, static_cast<std::size_t>(N)>
 {

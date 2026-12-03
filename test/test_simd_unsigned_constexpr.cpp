@@ -22,7 +22,8 @@ template <typename T, int N>
 constexpr auto ramp() -> simd::vec<T, N>
 {
     using basis_type = typename T::basis_type;
-    return simd::vec<T, N>{[](const auto i) { return T{static_cast<basis_type>(static_cast<int>(i) + 1)}; }};
+    // 1, 2, ..., 16, then repeating, so every lane fits u8 at the native AVX-512 width
+    return simd::vec<T, N>{[](const auto i) { return T{static_cast<basis_type>(static_cast<int>(i) % 16 + 1)}; }};
 }
 
 template <typename T, int N>
@@ -61,9 +62,9 @@ constexpr auto check() -> bool
            !simd::checked_mul(V{T{max}}, two).has_value() &&
            all_of(incremented == a + T{static_cast<basis_type>(1U)}) &&
            none_of(a > a) &&
-           reduce_count(a == T{static_cast<basis_type>(1U)}) == 1 &&
-           simd::reduce(a) == T{static_cast<basis_type>(N * (N + 1) / 2)} &&
-           simd::reduce_max(a) == T{static_cast<basis_type>(N)} &&
+           reduce_count(a == T{static_cast<basis_type>(1U)}) == (N + 15) / 16 &&
+           (N > 16 || simd::reduce(a) == T{static_cast<basis_type>(N * (N + 1) / 2)}) &&
+           simd::reduce_max(a) == T{static_cast<basis_type>(N < 16 ? N : 16)} &&
            static_cast<std::array<basis_type, static_cast<std::size_t>(N)>>(a)[0] == 1U;
 }
 

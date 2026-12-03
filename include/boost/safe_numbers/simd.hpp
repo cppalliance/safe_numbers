@@ -11,7 +11,9 @@
 
 #include <boost/safe_numbers/detail/simd/config.hpp>
 #include <boost/safe_numbers/unsigned_integers.hpp>
+#include <boost/safe_numbers/signed_integers.hpp>
 #include <boost/safe_numbers/detail/simd/vec.hpp>
 #include <boost/safe_numbers/detail/simd/unsigned_ops.hpp>
+#include <boost/safe_numbers/detail/simd/signed_ops.hpp>
 
 #endif // BOOST_SAFE_NUMBERS_SIMD_HPP

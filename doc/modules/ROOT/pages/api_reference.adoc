@@ -456,13 +456,13 @@ These wrap the standard `<cmath>` functions for the floating-point types `f32` a
 | Function | Description
 
 | xref:simd.adoc[`saturating_*`, `overflowing_*`, `checked_*`, `strict_*`]
-| The scalar free function families (`add`, `sub`, `mul`, `div`, `mod`, `shl`, `shr`) applied lane by lane
+| The scalar free function families (`add`, `sub`, `mul`, `div`, `mod`, and for unsigned elements `shl`, `shr`) applied lane by lane
 
 | xref:simd.adoc[`widening_add`, `widening_mul`]
 | Exact results in lanes twice as wide
 
 | xref:simd.adoc[`add<Policy>`, `sub<Policy>`, `mul<Policy>`, `div<Policy>`, `mod<Policy>`, `shl<Policy>`, `shr<Policy>`]
-| Vector operations with the policy chosen at the call site
+| Vector operations with the policy chosen at the call site (`shl` and `shr` for unsigned elements only)
 
 | xref:simd.adoc[`select`, `min`, `max`, `clamp`]
 | Lane by lane selection and ordering

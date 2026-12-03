@@ -26,14 +26,18 @@ class vec;
 
 namespace boost::safe_numbers::detail::simd_impl {
 
-// u8, u16, u32, u64 in any policy form. Signed and floating point elements are
-// rejected until their lane operations exist.
+// u8, u16, u32, u64 and i8, i16, i32, i64 in any policy form. Floating point
+// elements are rejected until their lane operations exist.
 template <typename T>
 inline constexpr bool is_unsigned_element_v {is_unsigned_library_type_v<T> && !is_bounded_type_v<T> &&
                                              !std::is_same_v<underlying_type_t<T>, int128::uint128>};
 
 template <typename T>
-inline constexpr bool is_supported_element_v {is_unsigned_element_v<T>};
+inline constexpr bool is_signed_element_v {is_signed_library_type_v<T> && !is_bounded_type_v<T> &&
+                                           !std::is_same_v<underlying_type_t<T>, int128::int128>};
+
+template <typename T>
+inline constexpr bool is_supported_element_v {is_unsigned_element_v<T> || is_signed_element_v<T>};
 
 template <typename T>
 inline constexpr bool is_128_bit_element_v {std::is_same_v<underlying_type_t<T>, int128::uint128> ||
@@ -194,7 +198,8 @@ class vec
                   "simd::vec does not support 128-bit elements (u128, i128): std::simd has no 128-bit lanes");
 
     static_assert(detail::simd_impl::is_supported_element_v<T>,
-                  "simd::vec supports the unsigned types u8, u16, u32, and u64 in any policy form");
+                  "simd::vec supports the unsigned types u8, u16, u32, and u64 and the signed types "
+                  "i8, i16, i32, and i64 in any policy form");
 
     static_assert(N >= 1, "simd::vec requires at least one lane");
 
@@ -453,7 +458,8 @@ constexpr auto OP_SYMBOL(const vec<LHS, LN>&, const vec<RHS, RN>&)              
     {                                                                                                                \
         static_assert(detail::dependent_false<LHS, RHS>,                                                             \
                       "Can not perform " OP_NAME " between simd::vec objects with different element types "          \
-                      "(width, signedness, or overflow policy): convert explicitly first");                          \
+                      "(width, signedness, or overflow policy): convert explicitly first, which is only "            \
+                      "possible between elements of the same signedness");                                           \
     }                                                                                                                \
                                                                                                                      \
     return vec<LHS, LN>{};                                                                                           \
