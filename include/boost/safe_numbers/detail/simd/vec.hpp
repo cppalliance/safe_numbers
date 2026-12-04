@@ -26,8 +26,7 @@ class vec;
 
 namespace boost::safe_numbers::detail::simd_impl {
 
-// u8, u16, u32, u64 and i8, i16, i32, i64 in any policy form. Floating point
-// elements are rejected until their lane operations exist.
+// u8, u16, u32, u64, i8, i16, i32, i64, f32, and f64 in any policy form
 template <typename T>
 inline constexpr bool is_unsigned_element_v {is_unsigned_library_type_v<T> && !is_bounded_type_v<T> &&
                                              !std::is_same_v<underlying_type_t<T>, int128::uint128>};
@@ -37,7 +36,10 @@ inline constexpr bool is_signed_element_v {is_signed_library_type_v<T> && !is_bo
                                            !std::is_same_v<underlying_type_t<T>, int128::int128>};
 
 template <typename T>
-inline constexpr bool is_supported_element_v {is_unsigned_element_v<T> || is_signed_element_v<T>};
+inline constexpr bool is_float_element_v {is_float_library_type_v<T> && !is_bounded_type_v<T>};
+
+template <typename T>
+inline constexpr bool is_supported_element_v {is_unsigned_element_v<T> || is_signed_element_v<T> || is_float_element_v<T>};
 
 template <typename T>
 inline constexpr bool is_128_bit_element_v {std::is_same_v<underlying_type_t<T>, int128::uint128> ||
@@ -198,8 +200,8 @@ class vec
                   "simd::vec does not support 128-bit elements (u128, i128): std::simd has no 128-bit lanes");
 
     static_assert(detail::simd_impl::is_supported_element_v<T>,
-                  "simd::vec supports the unsigned types u8, u16, u32, and u64 and the signed types "
-                  "i8, i16, i32, and i64 in any policy form");
+                  "simd::vec supports the unsigned types u8, u16, u32, and u64, the signed types "
+                  "i8, i16, i32, and i64, and the floating point types f32 and f64 in any policy form");
 
     static_assert(N >= 1, "simd::vec requires at least one lane");
 
@@ -278,10 +280,13 @@ public:
         return T{static_cast<basis_type>(data_[i])};
     }
 
-    // Compound assignment computes the result first, so the operand is unchanged on error
+    // Compound assignment computes the result first, so the operand is unchanged on error.
+    // The scalar f32 and f64 deliberately have no compound assignment or unary plus, so
+    // neither do vectors of them.
     template <typename U>
     constexpr auto operator+=(const U& rhs) noexcept(noexcept(std::declval<const vec&>() + rhs)) -> vec&
     {
+        static_assert(!detail::simd_impl::is_float_element_v<T>, "Compound assignment is deliberately not provided for floating point safe types");
         *this = *this + rhs;
         return *this;
     }
@@ -289,6 +294,7 @@ public:
     template <typename U>
     constexpr auto operator-=(const U& rhs) noexcept(noexcept(std::declval<const vec&>() - rhs)) -> vec&
     {
+        static_assert(!detail::simd_impl::is_float_element_v<T>, "Compound assignment is deliberately not provided for floating point safe types");
         *this = *this - rhs;
         return *this;
     }
@@ -296,6 +302,7 @@ public:
     template <typename U>
     constexpr auto operator*=(const U& rhs) noexcept(noexcept(std::declval<const vec&>() * rhs)) -> vec&
     {
+        static_assert(!detail::simd_impl::is_float_element_v<T>, "Compound assignment is deliberately not provided for floating point safe types");
         *this = *this * rhs;
         return *this;
     }
@@ -303,6 +310,7 @@ public:
     template <typename U>
     constexpr auto operator/=(const U& rhs) noexcept(noexcept(std::declval<const vec&>() / rhs)) -> vec&
     {
+        static_assert(!detail::simd_impl::is_float_element_v<T>, "Compound assignment is deliberately not provided for floating point safe types");
         *this = *this / rhs;
         return *this;
     }
@@ -310,6 +318,7 @@ public:
     template <typename U>
     constexpr auto operator%=(const U& rhs) noexcept(noexcept(std::declval<const vec&>() % rhs)) -> vec&
     {
+        static_assert(!detail::simd_impl::is_float_element_v<T>, "Compound assignment is deliberately not provided for floating point safe types");
         *this = *this % rhs;
         return *this;
     }
@@ -317,6 +326,7 @@ public:
     template <typename U>
     constexpr auto operator&=(const U& rhs) noexcept(noexcept(std::declval<const vec&>() & rhs)) -> vec&
     {
+        static_assert(!detail::simd_impl::is_float_element_v<T>, "Compound assignment is deliberately not provided for floating point safe types");
         *this = *this & rhs;
         return *this;
     }
@@ -324,6 +334,7 @@ public:
     template <typename U>
     constexpr auto operator|=(const U& rhs) noexcept(noexcept(std::declval<const vec&>() | rhs)) -> vec&
     {
+        static_assert(!detail::simd_impl::is_float_element_v<T>, "Compound assignment is deliberately not provided for floating point safe types");
         *this = *this | rhs;
         return *this;
     }
@@ -331,6 +342,7 @@ public:
     template <typename U>
     constexpr auto operator^=(const U& rhs) noexcept(noexcept(std::declval<const vec&>() ^ rhs)) -> vec&
     {
+        static_assert(!detail::simd_impl::is_float_element_v<T>, "Compound assignment is deliberately not provided for floating point safe types");
         *this = *this ^ rhs;
         return *this;
     }
@@ -338,6 +350,7 @@ public:
     template <typename U>
     constexpr auto operator<<=(const U& rhs) noexcept(noexcept(std::declval<const vec&>() << rhs)) -> vec&
     {
+        static_assert(!detail::simd_impl::is_float_element_v<T>, "Compound assignment is deliberately not provided for floating point safe types");
         *this = *this << rhs;
         return *this;
     }
@@ -345,11 +358,13 @@ public:
     template <typename U>
     constexpr auto operator>>=(const U& rhs) noexcept(noexcept(std::declval<const vec&>() >> rhs)) -> vec&
     {
+        static_assert(!detail::simd_impl::is_float_element_v<T>, "Compound assignment is deliberately not provided for floating point safe types");
         *this = *this >> rhs;
         return *this;
     }
 
-    // Each element kind's header provides increment and decrement
+    // Each element kind's header provides increment and decrement (for floating point
+    // elements, the static_assert that rejects them)
     constexpr auto operator++() noexcept(detail::policy_is_nothrow_arith<error_policy, basis_type>()) -> vec&
     {
         *this = increment(detail::simd_impl::adl_tag {}, *this);
@@ -376,7 +391,11 @@ public:
         return old;
     }
 
-    constexpr auto operator+() const noexcept -> vec { return *this; }
+    constexpr auto operator+() const noexcept -> vec
+    {
+        static_assert(!detail::simd_impl::is_float_element_v<T>, "Unary plus is deliberately not provided for floating point safe types");
+        return *this;
+    }
 };
 
 // ------------------------------
@@ -459,7 +478,7 @@ constexpr auto OP_SYMBOL(const vec<LHS, LN>&, const vec<RHS, RN>&)              
         static_assert(detail::dependent_false<LHS, RHS>,                                                             \
                       "Can not perform " OP_NAME " between simd::vec objects with different element types "          \
                       "(width, signedness, or overflow policy): convert explicitly first, which is only "            \
-                      "possible between elements of the same signedness");                                           \
+                      "possible where the scalar types convert");                                                    \
     }                                                                                                                \
                                                                                                                      \
     return vec<LHS, LN>{};                                                                                           \
@@ -561,28 +580,64 @@ template <typename T, int N>
 [[nodiscard]] constexpr auto select(const typename vec<T, N>::mask_type& m, const vec<T, N>& lhs, const vec<T, N>& rhs) noexcept -> vec<T, N>
 {
     using access = detail::simd_impl::access;
-    return access::make<vec<T, N>>(detail::simd_impl::select(m, access::data(lhs), access::data(rhs)));
+    return access::make<vec<T, N>>(detail::simd_impl::select_lanes(m, access::data(lhs), access::data(rhs)));
 }
 
+// Lane i is std::min(lhs[i], rhs[i]). For floating point lanes that returns lhs when
+// the lanes are unordered (NaN) or equal (-0.0 and +0.0), which std::simd::min does not.
 template <typename T, int N>
 [[nodiscard]] constexpr auto min(const vec<T, N>& lhs, const vec<T, N>& rhs) noexcept -> vec<T, N>
 {
     using access = detail::simd_impl::access;
-    return access::make<vec<T, N>>(detail::simd_impl::min(access::data(lhs), access::data(rhs)));
+
+    if constexpr (detail::simd_impl::is_float_element_v<T>)
+    {
+        const auto& a {access::data(lhs)};
+        const auto& b {access::data(rhs)};
+        return access::make<vec<T, N>>(detail::simd_impl::select_lanes(b < a, b, a));
+    }
+    else
+    {
+        return access::make<vec<T, N>>(detail::simd_impl::min(access::data(lhs), access::data(rhs)));
+    }
 }
 
+// Lane i is std::max(lhs[i], rhs[i])
 template <typename T, int N>
 [[nodiscard]] constexpr auto max(const vec<T, N>& lhs, const vec<T, N>& rhs) noexcept -> vec<T, N>
 {
     using access = detail::simd_impl::access;
-    return access::make<vec<T, N>>(detail::simd_impl::max(access::data(lhs), access::data(rhs)));
+
+    if constexpr (detail::simd_impl::is_float_element_v<T>)
+    {
+        const auto& a {access::data(lhs)};
+        const auto& b {access::data(rhs)};
+        return access::make<vec<T, N>>(detail::simd_impl::select_lanes(a < b, b, a));
+    }
+    else
+    {
+        return access::make<vec<T, N>>(detail::simd_impl::max(access::data(lhs), access::data(rhs)));
+    }
 }
 
-// Precondition: no lane of lo is greater than the same lane of hi
+// Lane i is std::clamp(v[i], lo[i], hi[i]), so a NaN lane of v stays NaN.
+// Precondition: no lane of lo is greater than the same lane of hi.
 template <typename T, int N>
 [[nodiscard]] constexpr auto clamp(const vec<T, N>& v, const vec<T, N>& lo, const vec<T, N>& hi) noexcept -> vec<T, N>
 {
-    return max(lo, min(hi, v));
+    if constexpr (detail::simd_impl::is_float_element_v<T>)
+    {
+        using access = detail::simd_impl::access;
+
+        const auto& x {access::data(v)};
+        const auto& a {access::data(lo)};
+        const auto& b {access::data(hi)};
+        return access::make<vec<T, N>>(detail::simd_impl::select_lanes(x < a, a, detail::simd_impl::select_lanes(b < x, b, x)));
+    }
+    else
+    {
+        return max(lo, min(hi, v));
+    }
 }
 
 // ------------------------------
@@ -604,16 +659,18 @@ template <typename T, int N, typename BinaryOperation = std::plus<>>
     return res;
 }
 
+// Precondition for floating point lanes: no lane is NaN. When -0.0 and +0.0 are both
+// the extreme value, which of them is returned is unspecified.
 template <typename T, int N>
 [[nodiscard]] constexpr auto reduce_min(const vec<T, N>& v) noexcept -> T
 {
-    return T{static_cast<typename vec<T, N>::basis_type>(detail::simd_impl::reduce_min(detail::simd_impl::access::data(v)))};
+    return T{static_cast<typename vec<T, N>::basis_type>(detail::simd_impl::reduce_min_lanes(detail::simd_impl::access::data(v)))};
 }
 
 template <typename T, int N>
 [[nodiscard]] constexpr auto reduce_max(const vec<T, N>& v) noexcept -> T
 {
-    return T{static_cast<typename vec<T, N>::basis_type>(detail::simd_impl::reduce_max(detail::simd_impl::access::data(v)))};
+    return T{static_cast<typename vec<T, N>::basis_type>(detail::simd_impl::reduce_max_lanes(detail::simd_impl::access::data(v)))};
 }
 
 // ------------------------------

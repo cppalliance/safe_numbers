@@ -2,12 +2,13 @@
 // Distributed under the Boost Software License, Version 1.0.
 // https://www.boost.org/LICENSE_1_0.txt
 
-// Streaming out[i] = a[i] op b[i] over arrays of each unsigned and signed width, comparing:
+// Streaming out[i] = a[i] op b[i] over arrays of each unsigned, signed, and floating point
+// width, comparing:
 //   builtin       the raw scalar loop on the basis type (no checks)
 //   std::simd     the raw C++26 vector loop (no checks; std::simd backend only)
 //   scalar safe   the scalar safe type loop (one error branch per element)
 //   vec           simd::vec with the throwing policy (one error branch per vector)
-//   vec sat       simd::vec with saturating lanes (no error branch)
+//   vec sat       simd::vec with saturating lanes (no error branch; raw IEEE 754 for floats)
 //   vec ovf       overflowing_* with the masks accumulated and tested once
 // The inputs never overflow, so every throwing loop runs its hot path. Report timings
 // only from native hardware.
@@ -71,6 +72,16 @@ struct mul_op
     static constexpr auto saturating(const T& lhs, const T& rhs) { return simd::saturating_mul(lhs, rhs); }
 };
 
+// Floating point only: the integer vectors have no division row
+struct div_op
+{
+    template <typename T>
+    static constexpr auto apply(const T& lhs, const T& rhs) { return lhs / rhs; }
+
+    template <typename T>
+    static constexpr auto overflowing(const T& lhs, const T& rhs) { return simd::overflowing_div(lhs, rhs); }
+};
+
 // Builtin wrapping arithmetic with promotion handled, for the unchecked baselines
 template <typename Op, typename B>
 constexpr auto raw_apply(const B lhs, const B rhs) -> B
@@ -79,9 +90,9 @@ constexpr auto raw_apply(const B lhs, const B rhs) -> B
     return static_cast<B>(Op::apply(static_cast<wide>(lhs), static_cast<wide>(rhs)));
 }
 
-// Operands that never overflow, for unsigned and signed basis types alike: positive,
-// lhs >= rhs for subtraction, both below sqrt(max) for multiplication and below max / 2
-// for addition
+// Operands that never overflow, for unsigned, signed, and floating point basis types alike:
+// positive, lhs >= rhs for subtraction, both below sqrt(max) for multiplication and below
+// max / 2 for addition, and never zero for division
 template <typename B>
 struct inputs
 {
@@ -291,5 +302,26 @@ BOOST_SAFE_NUMBERS_SIMD_BENCH(i32, std::int32_t, mul_op)
 BOOST_SAFE_NUMBERS_SIMD_BENCH(i64, std::int64_t, add_op)
 BOOST_SAFE_NUMBERS_SIMD_BENCH(i64, std::int64_t, sub_op)
 BOOST_SAFE_NUMBERS_SIMD_BENCH(i64, std::int64_t, mul_op)
+
+// Floating point elements have no saturating_* functions: their saturating row is the
+// sat_f32 or sat_f64 element type, whose lanes are raw IEEE 754 arithmetic
+#define BOOST_SAFE_NUMBERS_SIMD_BENCH_FLOAT(T, S, B, OP)                                                  \
+BENCHMARK(builtin_loop<B, OP>)->Name(#T " " #OP " builtin");                                              \
+BOOST_SAFE_NUMBERS_SIMD_BENCH_STD(B, OP)                                                                  \
+BENCHMARK(scalar_safe_loop<T, OP>)->Name(#T " " #OP " scalar safe");                                      \
+BENCHMARK(vec_loop<T, OP, form::throwing>)->Name(#T " " #OP " vec");                                      \
+BENCHMARK(vec_loop<S, OP, form::throwing>)->Name(#T " " #OP " vec sat");                                  \
+BENCHMARK(vec_loop<T, OP, form::overflowing>)->Name(#T " " #OP " vec ovf");
+
+BOOST_SAFE_NUMBERS_SIMD_BENCH_FLOAT(f32, sat_f32, float, add_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH_FLOAT(f32, sat_f32, float, sub_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH_FLOAT(f32, sat_f32, float, mul_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH_FLOAT(f32, sat_f32, float, div_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH_FLOAT(f64, sat_f64, double, add_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH_FLOAT(f64, sat_f64, double, sub_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH_FLOAT(f64, sat_f64, double, mul_op)
+BOOST_SAFE_NUMBERS_SIMD_BENCH_FLOAT(f64, sat_f64, double, div_op)
+
+#undef BOOST_SAFE_NUMBERS_SIMD_BENCH_FLOAT
 
 BENCHMARK_MAIN();

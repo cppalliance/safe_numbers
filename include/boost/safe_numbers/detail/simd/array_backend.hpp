@@ -35,6 +35,10 @@ struct mask_lane<8U> { using type = std::uint64_t; };
 template <typename B>
 using wrap_type_t = std::conditional_t<(sizeof(B) <= sizeof(unsigned)), unsigned, std::uint64_t>;
 
+// Floating point lanes compute in their own type, where every operation is defined
+template <typename B>
+using lane_arith_t = std::conditional_t<std::is_floating_point_v<B>, B, wrap_type_t<B>>;
+
 // MSVC for ARM64 at /O2 crashes (C1001) on some expanded lane forms and miscompiles
 // others (seen on 19.51 and 19.52), so the affected operations use a form it gets right
 #if defined(_MSC_VER) && !defined(__clang__) && defined(_M_ARM64)
@@ -267,9 +271,9 @@ public:
 
 private:
 
-    // + - * << ~ & | ^ wrap through this unsigned type and convert back, which is
-    // modular (C++20), so narrow lanes never overflow a promoted int
-    using wrap_type = wrap_type_t<B>;
+    // Integer + - * << ~ & | ^ wrap through this unsigned type and convert back, which
+    // is modular (C++20), so narrow lanes never overflow a promoted int
+    using wrap_type = lane_arith_t<B>;
     using mask_lane_type = typename mask_type::lane_type;
 
     static constexpr auto lanes {static_cast<std::size_t>(N)};
@@ -410,6 +414,15 @@ public:
         return array_vec{make_lanes<B, lanes>([&v](const std::size_t i) { return ~static_cast<wrap_type>(v.lanes_[i]); })};
     }
 
+    // Exact comparison is the intent for floating point lanes too, as in std::simd
+    #ifdef __clang__
+    #  pragma clang diagnostic push
+    #  pragma clang diagnostic ignored "-Wfloat-equal"
+    #elif defined(__GNUC__)
+    #  pragma GCC diagnostic push
+    #  pragma GCC diagnostic ignored "-Wfloat-equal"
+    #endif
+
     friend constexpr auto operator==(const array_vec& lhs, const array_vec& rhs) noexcept -> mask_type
     {
         return compare(lhs, rhs, [](const B x, const B y) { return x == y; });
@@ -419,6 +432,12 @@ public:
     {
         return compare(lhs, rhs, [](const B x, const B y) { return x != y; });
     }
+
+    #ifdef __clang__
+    #  pragma clang diagnostic pop
+    #elif defined(__GNUC__)
+    #  pragma GCC diagnostic pop
+    #endif
 
     friend constexpr auto operator<(const array_vec& lhs, const array_vec& rhs) noexcept -> mask_type
     {
@@ -451,17 +470,40 @@ using mask_t = array_mask<sizeof(B), N>;
 template <typename B>
 inline constexpr int native_lanes {static_cast<int>(16U / sizeof(B))};
 
-// Bitwise blend of each lane, which the optimizers turn into a vector blend
+// Bitwise blend of each lane, which the optimizers turn into a vector blend. Floating
+// point lanes blend their bit patterns rather than converting their values.
 template <typename B, int N>
 [[nodiscard]] constexpr auto select(const array_mask<sizeof(B), N>& m, const array_vec<B, N>& lhs, const array_vec<B, N>& rhs) noexcept -> array_vec<B, N>
 {
-    using wrap_type = wrap_type_t<B>;
-
-    return array_vec<B, N>{make_lanes<B, static_cast<std::size_t>(N)>([&](const std::size_t i)
+    if constexpr (std::is_floating_point_v<B>)
     {
-        const auto bits {static_cast<wrap_type>(m.raw()[i])};
-        return (static_cast<wrap_type>(lhs.raw()[i]) & bits) | (static_cast<wrap_type>(rhs.raw()[i]) & static_cast<wrap_type>(~bits));
-    })};
+        using bits_type = typename array_mask<sizeof(B), N>::lane_type;
+
+        return array_vec<B, N>{make_lanes<B, static_cast<std::size_t>(N)>([&](const std::size_t i)
+        {
+            const auto bits {m.raw()[i]};
+            const auto x {std::bit_cast<bits_type>(lhs.raw()[i])};
+            const auto y {std::bit_cast<bits_type>(rhs.raw()[i])};
+            return std::bit_cast<B>(static_cast<bits_type>((x & bits) | (y & static_cast<bits_type>(~bits))));
+        })};
+    }
+    else
+    {
+        using wrap_type = wrap_type_t<B>;
+
+        return array_vec<B, N>{make_lanes<B, static_cast<std::size_t>(N)>([&](const std::size_t i)
+        {
+            const auto bits {static_cast<wrap_type>(m.raw()[i])};
+            return (static_cast<wrap_type>(lhs.raw()[i]) & bits) | (static_cast<wrap_type>(rhs.raw()[i]) & static_cast<wrap_type>(~bits));
+        })};
+    }
+}
+
+// The std backend needs these for a libstdc++ defect; here they are the plain operations
+template <typename V>
+[[nodiscard]] constexpr auto select_lanes(const typename V::mask_type& m, const V& lhs, const V& rhs) noexcept -> V
+{
+    return select(m, lhs, rhs);
 }
 
 template <typename B, int N>
@@ -498,6 +540,18 @@ template <typename B, int N>
     }
 
     return res;
+}
+
+template <typename V>
+[[nodiscard]] constexpr auto reduce_min_lanes(const V& v) noexcept -> typename V::value_type
+{
+    return reduce_min(v);
+}
+
+template <typename V>
+[[nodiscard]] constexpr auto reduce_max_lanes(const V& v) noexcept -> typename V::value_type
+{
+    return reduce_max(v);
 }
 
 // Precondition: no zero lane in b, and no lane dividing min by -1

@@ -456,16 +456,16 @@ These wrap the standard `<cmath>` functions for the floating-point types `f32` a
 | Function | Description
 
 | xref:simd.adoc[`saturating_*`, `overflowing_*`, `checked_*`, `strict_*`]
-| The scalar free function families (`add`, `sub`, `mul`, `div`, `mod`, and for unsigned elements `shl`, `shr`) applied lane by lane
+| The scalar free function families (`add`, `sub`, `mul`, `div`, `mod`, and for unsigned elements `shl`, `shr`) applied lane by lane; floating point elements have only `overflowing_add`, `overflowing_sub`, `overflowing_mul`, and `overflowing_div`, as for the scalar types
 
 | xref:simd.adoc[`widening_add`, `widening_mul`]
-| Exact results in lanes twice as wide
+| Exact results in lanes twice as wide (integer elements)
 
 | xref:simd.adoc[`add<Policy>`, `sub<Policy>`, `mul<Policy>`, `div<Policy>`, `mod<Policy>`, `shl<Policy>`, `shr<Policy>`]
-| Vector operations with the policy chosen at the call site (`shl` and `shr` for unsigned elements only)
+| Vector operations with the policy chosen at the call site (integer elements; `shl` and `shr` for unsigned elements only)
 
 | xref:simd.adoc[`select`, `min`, `max`, `clamp`]
-| Lane by lane selection and ordering
+| Lane by lane selection and ordering, following `std::min`, `std::max`, and `std::clamp` for every lane
 
 | xref:simd.adoc[`reduce`, `reduce_min`, `reduce_max`]
 | Reductions; `reduce` folds left in lane order with the element's operation
