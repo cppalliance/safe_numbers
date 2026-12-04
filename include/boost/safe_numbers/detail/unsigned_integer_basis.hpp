@@ -2176,7 +2176,11 @@ struct shl_helper
         const auto raw_lhs {static_cast<BasisType>(lhs)};
         const auto raw_rhs {static_cast<BasisType>(rhs)};
         const auto lhs_width {static_cast<BasisType>(bit_width(raw_lhs))};
-        const auto overflowed {lhs_width + raw_rhs >= static_cast<BasisType>(std::numeric_limits<BasisType>::digits)};
+        constexpr auto digits {static_cast<BasisType>(std::numeric_limits<BasisType>::digits)};
+
+        // Test the count on its own first: lhs_width + raw_rhs wraps for counts near the
+        // maximum of u32, u64, and u128, which would let an out of range shift through
+        const auto overflowed {raw_rhs >= digits || lhs_width + raw_rhs >= digits};
 
         // Left shift past the type width is an error under throw_exception and strict;
         // saturate/checked/overflow_tuple return a defined value, so they are excluded.
@@ -2232,10 +2236,14 @@ struct shl_helper<overflow_policy::overflow_tuple, BasisType>
         const auto raw_lhs {static_cast<BasisType>(lhs)};
         const auto raw_rhs {static_cast<BasisType>(rhs)};
         const auto lhs_width {static_cast<BasisType>(bit_width(raw_lhs))};
-        const auto overflowed {lhs_width + raw_rhs >= static_cast<BasisType>(std::numeric_limits<BasisType>::digits)};
+        constexpr auto digits {static_cast<BasisType>(std::numeric_limits<BasisType>::digits)};
+
+        // Test the count on its own first: lhs_width + raw_rhs wraps for counts near the
+        // maximum of u32, u64, and u128, which would let an out of range shift through
+        const auto overflowed {raw_rhs >= digits || lhs_width + raw_rhs >= digits};
 
         // Guard against UB: shifting by >= digits is undefined behavior
-        if (raw_rhs >= static_cast<BasisType>(std::numeric_limits<BasisType>::digits))
+        if (raw_rhs >= digits)
         {
             return std::make_pair(result_type{0U}, true);
         }
@@ -2260,7 +2268,11 @@ struct shl_helper<overflow_policy::checked, BasisType>
         const auto raw_lhs {static_cast<BasisType>(lhs)};
         const auto raw_rhs {static_cast<BasisType>(rhs)};
         const auto lhs_width {static_cast<BasisType>(bit_width(raw_lhs))};
-        const auto overflowed {lhs_width + raw_rhs >= static_cast<BasisType>(std::numeric_limits<BasisType>::digits)};
+        constexpr auto digits {static_cast<BasisType>(std::numeric_limits<BasisType>::digits)};
+
+        // Test the count on its own first: lhs_width + raw_rhs wraps for counts near the
+        // maximum of u32, u64, and u128, which would let an out of range shift through
+        const auto overflowed {raw_rhs >= digits || lhs_width + raw_rhs >= digits};
 
         return overflowed ? std::nullopt : std::make_optional(result_type{static_cast<BasisType>(raw_lhs << raw_rhs)});
     }

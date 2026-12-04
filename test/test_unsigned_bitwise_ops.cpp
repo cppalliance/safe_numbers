@@ -244,6 +244,37 @@ void test_left_shift_failure()
 }
 
 // =============================================
+// Left Shift (<<) - Counts near the maximum
+// =============================================
+
+// bit_width(lhs) + rhs used to wrap for counts within digits of the maximum, which let
+// an out of range (undefined) shift through without an error. Every one is an error.
+template <typename T>
+void test_left_shift_huge_count()
+{
+    using basis_type = detail::underlying_type_t<T>;
+    constexpr auto max {std::numeric_limits<basis_type>::max()};
+    constexpr auto digits {static_cast<basis_type>(std::numeric_limits<basis_type>::digits)};
+
+    const basis_type lhs_values[] {static_cast<basis_type>(1U), static_cast<basis_type>(max / 2U), max};
+    const basis_type rhs_values[] {max, static_cast<basis_type>(max - 1U), static_cast<basis_type>(max - digits + 1U)};
+
+    for (const auto lhs : lhs_values)
+    {
+        for (const auto rhs : rhs_values)
+        {
+            BOOST_TEST_THROWS(T{lhs} << T{rhs}, std::overflow_error);
+            BOOST_TEST(T{max} == saturating_shl(T{lhs}, T{rhs}));
+            BOOST_TEST(!checked_shl(T{lhs}, T{rhs}).has_value());
+
+            const auto res {overflowing_shl(T{lhs}, T{rhs})};
+            BOOST_TEST(res.second);
+            BOOST_TEST(T{static_cast<basis_type>(0U)} == res.first);
+        }
+    }
+}
+
+// =============================================
 // Right Shift (>>) - Success
 // =============================================
 
@@ -988,6 +1019,12 @@ int main()
     test_left_shift_failure<u32>();
     test_left_shift_failure<u64>();
     test_left_shift_failure_u128();
+
+    test_left_shift_huge_count<u8>();
+    test_left_shift_huge_count<u16>();
+    test_left_shift_huge_count<u32>();
+    test_left_shift_huge_count<u64>();
+    test_left_shift_huge_count<u128>();
 
     // Right shift - success
     test_right_shift_success<u8>();

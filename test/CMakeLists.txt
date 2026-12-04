@@ -43,10 +43,16 @@ if(HAVE_BOOST_TEST)
 
     else()
 
+        # The simd differential tests instantiate more sections than a default COFF object
+        # holds. GNU as needs -mbig-obj for that; LLVM switches to big objects on its own.
+        set(BOOST_SAFE_NUMBERS_TEST_BIGOBJ
+            $<$<CXX_COMPILER_ID:MSVC>:/bigobj>
+            $<$<AND:$<CXX_COMPILER_ID:GNU>,$<OR:$<PLATFORM_ID:Windows>,$<PLATFORM_ID:CYGWIN>>>:-Wa,-mbig-obj>)
+
         if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64|i386|i686|x86" AND NOT MINGW)
-            boost_test_jamfile(FILE Jamfile LINK_LIBRARIES Boost::safe_numbers Boost::config Boost::multiprecision Boost::safe_numerics Boost::throw_exception Boost::exception Boost::stacktrace_from_exception)
+            boost_test_jamfile(FILE Jamfile LINK_LIBRARIES Boost::safe_numbers Boost::config Boost::multiprecision Boost::safe_numerics Boost::throw_exception Boost::exception Boost::stacktrace_from_exception COMPILE_OPTIONS ${BOOST_SAFE_NUMBERS_TEST_BIGOBJ})
         else()
-            boost_test_jamfile(FILE Jamfile LINK_LIBRARIES Boost::safe_numbers Boost::config Boost::multiprecision Boost::safe_numerics Boost::throw_exception Boost::exception)
+            boost_test_jamfile(FILE Jamfile LINK_LIBRARIES Boost::safe_numbers Boost::config Boost::multiprecision Boost::safe_numerics Boost::throw_exception Boost::exception COMPILE_OPTIONS ${BOOST_SAFE_NUMBERS_TEST_BIGOBJ})
         endif()
 
     endif()

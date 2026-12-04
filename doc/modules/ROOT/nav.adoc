@@ -42,6 +42,7 @@
 * xref:unsigned_integers.adoc[]
 * xref:signed_integers.adoc[]
 * xref:floats.adoc[]
+* xref:simd.adoc[]
 * xref:bounded_uint.adoc[]
 * xref:bounded_int.adoc[]
 * xref:bounded_float.adoc[]
