@@ -35,6 +35,14 @@ struct mask_lane<8U> { using type = std::uint64_t; };
 template <typename B>
 using wrap_type_t = std::conditional_t<(sizeof(B) <= sizeof(unsigned)), unsigned, std::uint64_t>;
 
+// MSVC for ARM64 at /O2 crashes (C1001) on some expanded lane forms and miscompiles
+// others (seen on 19.51 and 19.52), so the affected operations use a form it gets right
+#if defined(_MSC_VER) && !defined(__clang__) && defined(_M_ARM64)
+inline constexpr bool msvc_arm64_workarounds {true};
+#else
+inline constexpr bool msvc_arm64_workarounds {false};
+#endif
+
 // Builds the array {f(0), f(1), ..., f(N - 1)}
 template <typename R, std::size_t N, typename F>
 constexpr auto make_lanes(F f) -> std::array<R, N>
@@ -165,15 +173,43 @@ constexpr auto count_lanes(const Lanes& lanes, std::index_sequence<I...>) noexce
 template <std::size_t Bytes, int N>
 [[nodiscard]] constexpr auto any_of(const array_mask<Bytes, N>& m) noexcept -> bool
 {
-    using acc_type = wrap_type_t<typename array_mask<Bytes, N>::lane_type>;
-    return impl::or_lanes<acc_type>(m.raw(), std::make_index_sequence<static_cast<std::size_t>(N)>{}) != 0U;
+    // MSVC ARM64 fuses the fold with the compare that built m and reloads 16-bit lanes as 32 bits
+    if constexpr (msvc_arm64_workarounds)
+    {
+        auto res {false};
+        for (int i {}; i < N; ++i)
+        {
+            res = res || m[i];
+        }
+
+        return res;
+    }
+    else
+    {
+        using acc_type = wrap_type_t<typename array_mask<Bytes, N>::lane_type>;
+        return impl::or_lanes<acc_type>(m.raw(), std::make_index_sequence<static_cast<std::size_t>(N)>{}) != 0U;
+    }
 }
 
 template <std::size_t Bytes, int N>
 [[nodiscard]] constexpr auto all_of(const array_mask<Bytes, N>& m) noexcept -> bool
 {
-    using acc_type = wrap_type_t<typename array_mask<Bytes, N>::lane_type>;
-    return impl::and_lanes<acc_type>(m.raw(), std::make_index_sequence<static_cast<std::size_t>(N)>{}) != 0U;
+    // See any_of
+    if constexpr (msvc_arm64_workarounds)
+    {
+        auto res {true};
+        for (int i {}; i < N; ++i)
+        {
+            res = res && m[i];
+        }
+
+        return res;
+    }
+    else
+    {
+        using acc_type = wrap_type_t<typename array_mask<Bytes, N>::lane_type>;
+        return impl::and_lanes<acc_type>(m.raw(), std::make_index_sequence<static_cast<std::size_t>(N)>{}) != 0U;
+    }
 }
 
 template <std::size_t Bytes, int N>
@@ -264,6 +300,27 @@ private:
         })};
     }
 
+    // MSVC ARM64 crashes (C1001) on the expanded form of a narrowing to half width into
+    // 16 bytes (u32 x 8 to u16), and miscompiles the loop form of a widening
+    template <typename U>
+    static constexpr auto convert_lanes(const std::array<U, lanes>& from) noexcept -> lanes_type
+    {
+        if constexpr (msvc_arm64_workarounds && sizeof(B) < sizeof(U))
+        {
+            lanes_type res {};
+            for (std::size_t i {}; i < lanes; ++i)
+            {
+                res[i] = static_cast<B>(from[i]);
+            }
+
+            return res;
+        }
+        else
+        {
+            return make_lanes<B, lanes>([&from](const std::size_t i) { return from[i]; });
+        }
+    }
+
 public:
 
     constexpr array_vec() noexcept = default;
@@ -285,7 +342,7 @@ public:
     template <typename U>
         requires (!std::is_same_v<U, B>)
     explicit constexpr array_vec(const array_vec<U, N>& other) noexcept
-        : lanes_ {make_lanes<B, lanes>([&other](const std::size_t i) { return other.raw()[i]; })} {}
+        : lanes_ {convert_lanes(other.raw())} {}
 
     [[nodiscard]] constexpr auto raw() const noexcept -> const lanes_type& { return lanes_; }
 
