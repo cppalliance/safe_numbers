@@ -33,8 +33,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # Boost.Int128 is inlined into the single header since no Boost release before 1.93 ships it.
+      # Its develop branch is used because that is what safe_numbers develop is tested against.
+      # It is cloned outside deps/ so the smoke test proves the header does not need it on the include path.
+      - name: Fetch Boost.Int128
+        run: git clone --depth 1 --branch develop --quiet https://github.com/boostorg/int128.git "${RUNNER_TEMP}/int128"
+
       - name: Regenerate the single header
-        run: python3 extra/amalgamate.py
+        run: python3 extra/amalgamate.py --int128-include "${RUNNER_TEMP}/int128/include"
 
       # The single header still needs these Boost libraries, as on Compiler Explorer.
       # Released (master) versions are used so the smoke test matches what users get.

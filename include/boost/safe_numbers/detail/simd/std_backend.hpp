@@ -35,6 +35,79 @@ using std::simd::max;
 using std::simd::reduce_min;
 using std::simd::reduce_max;
 
+// The unsigned lanes of the same size as the floating point lanes of V, when both vectors
+// have the same layout. With AVX but not AVX2, some lane counts store them differently.
+template <typename V>
+struct bits_vec
+{
+    using type = void;
+};
+
+template <typename V>
+    requires std::is_floating_point_v<typename V::value_type>
+struct bits_vec<V>
+{
+    using bits_type = std::conditional_t<sizeof(typename V::value_type) == sizeof(std::uint32_t), std::uint32_t, std::uint64_t>;
+    using candidate = std::simd::rebind_t<bits_type, V>;
+    using type = std::conditional_t<sizeof(candidate) == sizeof(V), candidate, void>;
+};
+
+// libstdc++ 16's select skips the blend when an arm is a compile time constant equal to
+// zero, but tests that with ==, so an arm of -0.0 lanes comes back as +0.0. Floating point
+// lanes therefore select their bit patterns in unsigned lanes of the same size, which is
+// the same blend instruction count. Where the layouts differ (AVX without AVX2), and in
+// constant evaluation, which rejects reading the padding lanes, they select lane by lane.
+// min, max, clamp, and the min and max reductions all select, so they use this too.
+template <typename V>
+constexpr auto select_lanes(const typename V::mask_type& m, const V& a, const V& b) noexcept -> V
+{
+    using value_type = typename V::value_type;
+    using bits_type = typename bits_vec<V>::type;
+
+    if constexpr (std::is_floating_point_v<value_type>)
+    {
+        if constexpr (!std::is_void_v<bits_type>)
+        {
+            if (!std::is_constant_evaluated())
+            {
+                return std::bit_cast<V>(std::simd::select(static_cast<typename bits_type::mask_type>(m), std::bit_cast<bits_type>(a), std::bit_cast<bits_type>(b)));
+            }
+        }
+
+        return V{[&m, &a, &b](const auto i) { return m[i] ? static_cast<value_type>(a[i]) : static_cast<value_type>(b[i]); }};
+    }
+    else
+    {
+        return std::simd::select(m, a, b);
+    }
+}
+
+template <typename V>
+constexpr auto reduce_min_lanes(const V& v) noexcept -> typename V::value_type
+{
+    if constexpr (std::is_floating_point_v<typename V::value_type>)
+    {
+        return std::simd::reduce(v, [](const auto& a, const auto& b) { return select_lanes(a < b, a, b); });
+    }
+    else
+    {
+        return std::simd::reduce_min(v);
+    }
+}
+
+template <typename V>
+constexpr auto reduce_max_lanes(const V& v) noexcept -> typename V::value_type
+{
+    if constexpr (std::is_floating_point_v<typename V::value_type>)
+    {
+        return std::simd::reduce(v, [](const auto& a, const auto& b) { return select_lanes(a < b, b, a); });
+    }
+    else
+    {
+        return std::simd::reduce_max(v);
+    }
+}
+
 // libstdc++ 16 with AVX-512 pads a vector whose lane count is not a power of two with zero
 // lanes, and / and % may divide those too: a SIGFPE at run time, and not a constant
 // expression. Only that configuration divides lane by lane, because elsewhere GCC divides

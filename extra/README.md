@@ -1,13 +1,15 @@
 # Single header amalgamation
 
-`extra/amalgamate.py` combines every Boost.SafeNumbers header (including the vendored copy of Boost.Int128)
+`extra/amalgamate.py` combines every Boost.SafeNumbers header, plus the Boost.Int128 headers it uses,
 into one file, `extra/single_include/boost/safe_numbers.hpp`.
+Boost.Int128 is inlined because no Boost release before 1.93.0 ships it,
+so the single header keeps working with the older Boost versions available on Compiler Explorer.
 The single header behaves exactly like `#include <boost/safe_numbers.hpp>`,
 which makes the library easy to try out on [Compiler Explorer](https://godbolt.org) and in other single-file environments.
 This follows the model of the Boost.Int128 [single header](https://github.com/cppalliance/int128/blob/develop/extra/single_include/boost/int128.hpp),
 which is what its [Compiler Explorer example](https://godbolt.org/z/3q4zce41d) includes.
 
-Unlike Boost.Int128, Boost.SafeNumbers has external dependencies, so the single header is not fully standalone.
+Unlike Boost.Int128, Boost.SafeNumbers has other external dependencies, so the single header is not fully standalone.
 These includes are left in place and must be found on the include path:
 
 * `<boost/throw_exception.hpp>` (Boost.ThrowException)
@@ -16,24 +18,34 @@ These includes are left in place and must be found on the include path:
 
 ## Generating the single header
 
-The script needs only Python 3 and its standard library. Run it from anywhere:
+The script needs Python 3 and its standard library, plus a checkout of [Boost.Int128](https://github.com/boostorg/int128).
+In the Boost superproject layout (`libs/safe_numbers` next to `libs/int128`) it finds Boost.Int128 on its own,
+so it runs from anywhere:
 
 ```sh
 python3 extra/amalgamate.py
 ```
 
+Otherwise, point it at the Boost.Int128 include directory:
+
+```sh
+python3 extra/amalgamate.py --int128-include path/to/int128/include
+```
+
 This writes `extra/single_include/boost/safe_numbers.hpp`.
 The optional positional arguments `include_root top out` select a different include directory,
 starting header, or output file (see `python3 extra/amalgamate.py --help`).
-The script exits with an error if any internal include survives in the output.
+The script exits with an error if any Boost.SafeNumbers or Boost.Int128 include survives in the output.
 
-Regenerate the header whenever anything under `include/` changes.
+The `amalgamate` workflow regenerates the header with Boost.Int128 `develop` and commits it
+whenever anything under `include/` changes on `develop`.
+A change to Boost.Int128 alone does not trigger it; run the workflow manually to pick one up.
 
 ## Using it on Compiler Explorer
 
 1. Choose a C++ compiler such as x86-64 GCC or x86-64 Clang, and pass `-std=c++20` or later.
 2. Open **Libraries** and add **Boost** version **1.89.0 or later**. Older Boost releases fail to compile the single header
-   because the vendored Boost.Int128 calls a Boost.Charconv internal (`detail::to_chars_128integer_impl`) whose signature changed in 1.89.0.
+   because the inlined Boost.Int128 calls a Boost.Charconv internal (`detail::to_chars_128integer_impl`) whose signature changed in 1.89.0.
 3. Include the single header by URL:
 
 ```cpp

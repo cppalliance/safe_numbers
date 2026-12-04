@@ -5,10 +5,12 @@
 """Amalgamate boost.safe_numbers into a single header.
 
 Starts from the umbrella header and recursively inlines every internal
-<boost/safe_numbers/...> include, plus quoted includes relative to the
-including file (e.g. "detail/int128/int128.hpp"), in DFS pre-order so
-declarations precede use. System includes and the external Boost
-dependencies (<boost/throw_exception.hpp>, <boost/core/...>,
+<boost/safe_numbers/...> include, every Boost.Int128 <boost/int128/...>
+include, and any quoted include relative to the including file, in DFS
+pre-order so declarations precede use. Boost.Int128 is inlined because no
+Boost release before 1.93 ships it, so the header keeps working with older
+Boost installs (e.g. on Compiler Explorer). System includes and the other
+external Boost dependencies (<boost/throw_exception.hpp>, <boost/core/...>,
 <boost/charconv.hpp>, ...) are left untouched, so the result still needs
 Boost on the include path. See extra/README.md for Compiler Explorer use.
 
@@ -18,7 +20,9 @@ again so its contents are never trapped behind an unrelated condition;
 include guards make the repeat harmless.
 
 Run with no arguments to regenerate
-extra/single_include/boost/safe_numbers.hpp from include/boost/safe_numbers.hpp.
+extra/single_include/boost/safe_numbers.hpp from include/boost/safe_numbers.hpp,
+taking Boost.Int128 from ../int128/include (the Boost superproject layout).
+Pass --int128-include to use a different Boost.Int128 checkout.
 """
 
 import argparse
@@ -26,7 +30,7 @@ import re
 import sys
 from pathlib import Path
 
-ANGLE_RE = re.compile(r'^\s*#\s*include\s*<(boost/safe_numbers(?:/[^>]+)?\.hpp)>\s*(?://.*)?$')
+ANGLE_RE = re.compile(r'^\s*#\s*include\s*<(boost/(?:safe_numbers|int128)(?:/[^>]+)?\.hpp)>\s*(?://.*)?$')
 QUOTED_RE = re.compile(r'^\s*#\s*include\s*"([^"]+)"\s*(?://.*)?$')
 IF_RE = re.compile(r'^\s*#\s*(?:if|ifdef|ifndef)\b')
 ENDIF_RE = re.compile(r'^\s*#\s*endif\b')
@@ -34,12 +38,12 @@ IFNDEF_RE = re.compile(r'^\s*#\s*ifndef\s+(\w+)\s*$')
 DEFINE_RE = re.compile(r'^\s*#\s*define\s+(\w+)\s*$')
 
 # Any surviving include of these forms means the output is not self-contained
-LEFTOVER_RE = re.compile(r'^\s*#\s*include\s*(?:"|<boost/safe_numbers[/.>])')
+LEFTOVER_RE = re.compile(r'^\s*#\s*include\s*(?:"|<boost/(?:safe_numbers|int128)[/.>])')
 
 PREAMBLE = [
     '// boost.safe_numbers: amalgamated single header build.',
-    '// Auto-generated: all internal boost/safe_numbers headers inlined into one file',
-    '// for use in Compiler Explorer and other single-file environments.',
+    '// Auto-generated: all boost/safe_numbers headers and the Boost.Int128 headers they',
+    '// use are inlined into one file for Compiler Explorer and other single-file environments.',
     '// External Boost dependencies (Config, Core, ThrowException, Charconv) are still',
     '// required on the include path.',
     '// Do not edit by hand; regenerate with extra/amalgamate.py.',
@@ -62,10 +66,19 @@ def has_include_guard(lines):
 
 
 class Amalgamator:
-    def __init__(self, include_root):
-        self.include_root = include_root.resolve()
+    def __init__(self, include_roots):
+        self.include_roots = [root.resolve() for root in include_roots]
         self.visited = {}  # rel path -> 'unconditional' or 'conditional'
         self.out_lines = []
+
+    # Find the file for an include-root-relative header in the first root that has it
+    def locate(self, rel_path):
+        for root in self.include_roots:
+            full = root / rel_path
+            if full.is_file():
+                return full
+        roots = ', '.join(str(root) for root in self.include_roots)
+        sys.exit(f'amalgamate: internal header {rel_path} not found under {roots}')
 
     # Map an include directive in rel_path to an include-root-relative header, or None if external
     def resolve(self, line, rel_path):
@@ -77,20 +90,20 @@ class Amalgamator:
         if not match:
             return None
 
-        target = ((self.include_root / rel_path).parent / match.group(1)).resolve()
+        target = (self.locate(rel_path).parent / match.group(1)).resolve()
         if not target.is_file():
             sys.exit(f'amalgamate: quoted include "{match.group(1)}" in {rel_path} not found')
-        try:
-            return target.relative_to(self.include_root).as_posix()
-        except ValueError:
-            sys.exit(f'amalgamate: quoted include "{match.group(1)}" in {rel_path} is outside {self.include_root}')
+        for root in self.include_roots:
+            try:
+                return target.relative_to(root).as_posix()
+            except ValueError:
+                pass
+        sys.exit(f'amalgamate: quoted include "{match.group(1)}" in {rel_path} is outside the include roots')
 
     # Inline one header: emit its lines, recursing into internal includes.
     # stack holds the headers being expanded; conditional is True inside an #if block.
     def inline(self, rel_path, stack, conditional):
-        full = self.include_root / rel_path
-        if not full.is_file():
-            sys.exit(f'amalgamate: internal header {rel_path} not found under {self.include_root}')
+        full = self.locate(rel_path)
 
         if not conditional:
             self.visited[rel_path] = 'unconditional'
@@ -129,9 +142,15 @@ def main():
     parser.add_argument('out', nargs='?', type=Path,
                         default=repo_root / 'extra' / 'single_include' / 'boost' / 'safe_numbers.hpp',
                         help='output file (default: <repo>/extra/single_include/boost/safe_numbers.hpp)')
+    parser.add_argument('--int128-include', type=Path, default=repo_root.parent / 'int128' / 'include',
+                        help='Boost.Int128 include directory (default: <repo>/../int128/include)')
     args = parser.parse_args()
 
-    amalgamator = Amalgamator(args.include_root)
+    if not (args.int128_include / 'boost' / 'int128.hpp').is_file():
+        sys.exit(f'amalgamate: Boost.Int128 headers not found in {args.int128_include}; '
+                 'pass --int128-include path/to/int128/include')
+
+    amalgamator = Amalgamator([args.include_root, args.int128_include])
     amalgamator.out_lines.extend(PREAMBLE)
     amalgamator.inline(args.top, [], False)
 
