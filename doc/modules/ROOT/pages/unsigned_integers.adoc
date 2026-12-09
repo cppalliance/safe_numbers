@@ -524,7 +524,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto operator<<=(unsigned_integer_basis
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto operator>>=(unsigned_integer_basis rhs) -> unsigned_integer_basis&;
 ----
 
-Compound bitwise assignment operators delegate to the corresponding free-function bitwise operators and follow the same exception behavior.
+Compound bitwise assignment operators delegate to the corresponding bitwise operators and follow the same exception behavior.
 `&=`, `|=`, and `^=` are `noexcept`.
 `<<=` and `>>=` throw `std::overflow_error` under the same conditions as `<<` and `>>`.
 

@@ -280,6 +280,38 @@ public:
         return T{static_cast<basis_type>(data_[i])};
     }
 
+    // Same-type comparisons are hidden friends so that implicit conversions
+    // (e.g. from std::reference_wrapper) work. Each returns a per lane mask.
+    [[nodiscard]] friend constexpr auto operator==(const vec& lhs, const vec& rhs) noexcept -> mask_type
+    {
+        return lhs.data_ == rhs.data_;
+    }
+
+    [[nodiscard]] friend constexpr auto operator!=(const vec& lhs, const vec& rhs) noexcept -> mask_type
+    {
+        return lhs.data_ != rhs.data_;
+    }
+
+    [[nodiscard]] friend constexpr auto operator<(const vec& lhs, const vec& rhs) noexcept -> mask_type
+    {
+        return lhs.data_ < rhs.data_;
+    }
+
+    [[nodiscard]] friend constexpr auto operator<=(const vec& lhs, const vec& rhs) noexcept -> mask_type
+    {
+        return lhs.data_ <= rhs.data_;
+    }
+
+    [[nodiscard]] friend constexpr auto operator>(const vec& lhs, const vec& rhs) noexcept -> mask_type
+    {
+        return lhs.data_ > rhs.data_;
+    }
+
+    [[nodiscard]] friend constexpr auto operator>=(const vec& lhs, const vec& rhs) noexcept -> mask_type
+    {
+        return lhs.data_ >= rhs.data_;
+    }
+
     // Compound assignment computes the result first, so the operand is unchanged on error.
     // The scalar f32 and f64 deliberately have no compound assignment or unary plus, so
     // neither do vectors of them.
@@ -409,52 +441,6 @@ using detail::simd_impl::none_of;
 using detail::simd_impl::reduce_count;
 using detail::simd_impl::reduce_min_index;
 using detail::simd_impl::reduce_max_index;
-
-// ------------------------------
-// Comparisons
-// ------------------------------
-
-template <typename T, int N>
-[[nodiscard]] constexpr auto operator==(const vec<T, N>& lhs, const vec<T, N>& rhs) noexcept -> typename vec<T, N>::mask_type
-{
-    using access = detail::simd_impl::access;
-    return access::data(lhs) == access::data(rhs);
-}
-
-template <typename T, int N>
-[[nodiscard]] constexpr auto operator!=(const vec<T, N>& lhs, const vec<T, N>& rhs) noexcept -> typename vec<T, N>::mask_type
-{
-    using access = detail::simd_impl::access;
-    return access::data(lhs) != access::data(rhs);
-}
-
-template <typename T, int N>
-[[nodiscard]] constexpr auto operator<(const vec<T, N>& lhs, const vec<T, N>& rhs) noexcept -> typename vec<T, N>::mask_type
-{
-    using access = detail::simd_impl::access;
-    return access::data(lhs) < access::data(rhs);
-}
-
-template <typename T, int N>
-[[nodiscard]] constexpr auto operator<=(const vec<T, N>& lhs, const vec<T, N>& rhs) noexcept -> typename vec<T, N>::mask_type
-{
-    using access = detail::simd_impl::access;
-    return access::data(lhs) <= access::data(rhs);
-}
-
-template <typename T, int N>
-[[nodiscard]] constexpr auto operator>(const vec<T, N>& lhs, const vec<T, N>& rhs) noexcept -> typename vec<T, N>::mask_type
-{
-    using access = detail::simd_impl::access;
-    return access::data(lhs) > access::data(rhs);
-}
-
-template <typename T, int N>
-[[nodiscard]] constexpr auto operator>=(const vec<T, N>& lhs, const vec<T, N>& rhs) noexcept -> typename vec<T, N>::mask_type
-{
-    using access = detail::simd_impl::access;
-    return access::data(lhs) >= access::data(rhs);
-}
 
 // ------------------------------
 // Broadcasting and rejected mixing

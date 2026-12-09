@@ -153,6 +153,29 @@ public:
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator<=>(bounded_float lhs, bounded_float rhs) noexcept
         -> std::partial_ordering = default;
 
+    // Same-type arithmetic is a hidden friend so that implicit conversions
+    // (e.g. from std::reference_wrapper) work. Each operator delegates to the
+    // float_basis arithmetic, then the constructor re-validates against [Min, Max].
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(bounded_float lhs, bounded_float rhs) -> bounded_float
+    {
+        return bounded_float{lhs.basis_ + rhs.basis_};
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator-(bounded_float lhs, bounded_float rhs) -> bounded_float
+    {
+        return bounded_float{lhs.basis_ - rhs.basis_};
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator*(bounded_float lhs, bounded_float rhs) -> bounded_float
+    {
+        return bounded_float{lhs.basis_ * rhs.basis_};
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator/(bounded_float lhs, bounded_float rhs) -> bounded_float
+    {
+        return bounded_float{lhs.basis_ / rhs.basis_};
+    }
+
     BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto operator+=(bounded_float<Min, Max> rhs) -> bounded_float&;
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto operator-=(bounded_float<Min, Max> rhs) -> bounded_float&;
@@ -161,58 +184,6 @@ public:
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto operator/=(bounded_float<Min, Max> rhs) -> bounded_float&;
 };
-
-// ------------------------------
-// Free-function arithmetic
-// ------------------------------
-//
-// Each operator delegates to the underlying float_basis arithmetic, which already
-// throws on IEEE 754 issues (overflow, underflow, NaN, invalid_op, divide_by_zero).
-// The bounded_float constructor then re-validates the result against [Min, Max].
-
-template <auto Min, auto Max>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator+(const bounded_float<Min, Max> lhs,
-                                       const bounded_float<Min, Max> rhs) -> bounded_float<Min, Max>
-{
-    using basis = typename bounded_float<Min, Max>::basis_type;
-    using underlying = detail::underlying_type_t<basis>;
-    const basis lhs_b {static_cast<underlying>(lhs)};
-    const basis rhs_b {static_cast<underlying>(rhs)};
-    return bounded_float<Min, Max>{lhs_b + rhs_b};
-}
-
-template <auto Min, auto Max>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator-(const bounded_float<Min, Max> lhs,
-                                       const bounded_float<Min, Max> rhs) -> bounded_float<Min, Max>
-{
-    using basis = typename bounded_float<Min, Max>::basis_type;
-    using underlying = detail::underlying_type_t<basis>;
-    const basis lhs_b {static_cast<underlying>(lhs)};
-    const basis rhs_b {static_cast<underlying>(rhs)};
-    return bounded_float<Min, Max>{lhs_b - rhs_b};
-}
-
-template <auto Min, auto Max>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator*(const bounded_float<Min, Max> lhs,
-                                       const bounded_float<Min, Max> rhs) -> bounded_float<Min, Max>
-{
-    using basis = typename bounded_float<Min, Max>::basis_type;
-    using underlying = detail::underlying_type_t<basis>;
-    const basis lhs_b {static_cast<underlying>(lhs)};
-    const basis rhs_b {static_cast<underlying>(rhs)};
-    return bounded_float<Min, Max>{lhs_b * rhs_b};
-}
-
-template <auto Min, auto Max>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator/(const bounded_float<Min, Max> lhs,
-                                       const bounded_float<Min, Max> rhs) -> bounded_float<Min, Max>
-{
-    using basis = typename bounded_float<Min, Max>::basis_type;
-    using underlying = detail::underlying_type_t<basis>;
-    const basis lhs_b {static_cast<underlying>(lhs)};
-    const basis rhs_b {static_cast<underlying>(rhs)};
-    return bounded_float<Min, Max>{lhs_b / rhs_b};
-}
 
 // ------------------------------
 // Compound assignment
