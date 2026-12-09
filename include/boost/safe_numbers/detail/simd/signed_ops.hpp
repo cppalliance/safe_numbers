@@ -42,7 +42,16 @@ constexpr auto mask_cast(const M& m) noexcept -> To
     return static_cast<To>(m);
 }
 
+// MSVC 14.5 for Win32 at /O2 miscompiles the bitwise sign-bit form of these kernels
+// (ACCESS_VIOLATION in the signed differential tests). Compare the signed lanes instead.
+#if defined(_MSC_VER) && !defined(__clang__) && defined(_M_IX86)
+#  define BOOST_SAFE_NUMBERS_SIMD_SIGNED_NOINLINE __declspec(noinline)
+#else
+#  define BOOST_SAFE_NUMBERS_SIMD_SIGNED_NOINLINE
+#endif
+
 template <typename B, int N>
+BOOST_SAFE_NUMBERS_SIMD_SIGNED_NOINLINE
 constexpr auto signed_add_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
 {
     using storage_type = storage_t<B, N>;
@@ -51,15 +60,16 @@ constexpr auto signed_add_lanes(const storage_t<B, N>& lhs, const storage_t<B, N
     const storage_type zero {static_cast<B>(0)};
     const auto ulhs {static_cast<unsigned_storage>(lhs)};
     const auto urhs {static_cast<unsigned_storage>(rhs)};
-    const auto ures {ulhs + urhs};
+    const auto res {static_cast<storage_type>(ulhs + urhs)};
+    const auto toward_min {lhs < zero};
+    // Overflow when the operands share a sign and the result's sign differs
+    const auto error {(lhs < zero) == (rhs < zero) && toward_min != (res < zero)};
 
-    // Overflow when the operands share a sign and the result's sign differs. The sign
-    // bit is tested by converting back to signed lanes. Its direction is lhs's sign.
-    const auto sign_flip {static_cast<storage_type>(~(ulhs ^ urhs) & (ulhs ^ ures))};
-    return signed_kernel_result{static_cast<storage_type>(ures), sign_flip < zero, lhs < zero};
+    return signed_kernel_result{res, error, toward_min};
 }
 
 template <typename B, int N>
+BOOST_SAFE_NUMBERS_SIMD_SIGNED_NOINLINE
 constexpr auto signed_sub_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
 {
     using storage_type = storage_t<B, N>;
@@ -68,14 +78,16 @@ constexpr auto signed_sub_lanes(const storage_t<B, N>& lhs, const storage_t<B, N
     const storage_type zero {static_cast<B>(0)};
     const auto ulhs {static_cast<unsigned_storage>(lhs)};
     const auto urhs {static_cast<unsigned_storage>(rhs)};
-    const auto ures {ulhs - urhs};
-
+    const auto res {static_cast<storage_type>(ulhs - urhs)};
+    const auto toward_min {lhs < zero};
     // Overflow when the operands' signs differ and the result's sign differs from lhs's
-    const auto sign_flip {static_cast<storage_type>((ulhs ^ urhs) & (ulhs ^ ures))};
-    return signed_kernel_result{static_cast<storage_type>(ures), sign_flip < zero, lhs < zero};
+    const auto error {(lhs < zero) != (rhs < zero) && toward_min != (res < zero)};
+
+    return signed_kernel_result{res, error, toward_min};
 }
 
 template <typename B, int N>
+BOOST_SAFE_NUMBERS_SIMD_SIGNED_NOINLINE
 constexpr auto signed_mul_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
 {
     using storage_type = storage_t<B, N>;
