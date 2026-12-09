@@ -14,7 +14,9 @@ import boost.safe_numbers;
 
 #endif
 
+#include <array>
 #include <bit>
+#include <cstddef>
 #include <cmath>
 #include <cstdint>
 #include <limits>
@@ -137,6 +139,37 @@ void test_comparisons()
     BOOST_TEST(!isunordered(one, two));
 }
 
+// The relational operators match the built-in ones on every pair, so they are false
+// whenever an operand is NaN. The inputs are run time values: rewritten from <=>, the
+// operators returned true for a NaN operand on GCC 14 -O3 once inlined.
+template <typename T>
+void test_relational_operators()
+{
+    using basis_type = typename T::basis_type;
+
+    const volatile basis_type nan_value {std::numeric_limits<basis_type>::quiet_NaN()};
+    const volatile basis_type one_value {static_cast<basis_type>(1.0)};
+    const auto nan {static_cast<basis_type>(nan_value)};
+    const auto one {static_cast<basis_type>(one_value)};
+    const auto two {one + one};
+    const auto inf {std::numeric_limits<basis_type>::infinity()};
+    const auto zero {one - one};
+
+    const std::array<basis_type, 9> lhs {one, nan, nan, one, two, one, -zero, -inf, inf};
+    const std::array<basis_type, 9> rhs {nan, one, nan, two, one, one, zero, nan, -inf};
+
+    for (std::size_t i {}; i < lhs.size(); ++i)
+    {
+        const T x {lhs[i]};
+        const T y {rhs[i]};
+
+        BOOST_TEST_EQ(x < y, lhs[i] < rhs[i]);
+        BOOST_TEST_EQ(x <= y, lhs[i] <= rhs[i]);
+        BOOST_TEST_EQ(x > y, lhs[i] > rhs[i]);
+        BOOST_TEST_EQ(x >= y, lhs[i] >= rhs[i]);
+    }
+}
+
 int main()
 {
     test_predicates<f32>();
@@ -147,6 +180,9 @@ int main()
 
     test_comparisons<f32>();
     test_comparisons<f64>();
+
+    test_relational_operators<f32>();
+    test_relational_operators<f64>();
 
     return boost::report_errors();
 }

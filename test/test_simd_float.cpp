@@ -51,6 +51,14 @@ constexpr bool excess_precision {true};
 constexpr bool excess_precision {false};
 #endif
 
+// The 32-bit x86 calling conventions return floating point values in x87 registers,
+// so a signaling NaN returned by a call that is not inlined comes back quiet
+#if defined(_M_IX86) || defined(__i386__)
+constexpr bool x87_return {true};
+#else
+constexpr bool x87_return {false};
+#endif
+
 // ------------------------------
 // Bit patterns
 // ------------------------------
@@ -584,9 +592,9 @@ void test_construction()
     }
 
     // select copies the lane bits unchanged, including a signaling NaN (which x87 quiets
-    // whenever it copies a value through its registers). The NaN is a run time value, since
-    // GCC may quiet a constant one while folding.
-    if constexpr (std::numeric_limits<basis_type>::has_signaling_NaN && !excess_precision)
+    // whenever it copies a value through its registers, as 32-bit x86 does to return one).
+    // The NaN is a run time value, since GCC may quiet a constant one while folding.
+    if constexpr (std::numeric_limits<basis_type>::has_signaling_NaN && !excess_precision && !x87_return)
     {
         const volatile auto snan_bits {std::bit_cast<bits_t<basis_type>>(signaling_nan<basis_type>())};
         const auto expected {static_cast<bits_t<basis_type>>(snan_bits)};
