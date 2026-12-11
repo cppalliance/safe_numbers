@@ -42,42 +42,204 @@ constexpr auto mask_cast(const M& m) noexcept -> To
     return static_cast<To>(m);
 }
 
+// MSVC 14.5 Win32 /O2 access-violates when these kernels are vectorized, including
+// the lane-compare form. On that target they run one lane at a time, out of line.
+#if !defined(BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR)
+#  if defined(_MSC_VER) && !defined(__clang__) && defined(_M_IX86)
+#    define BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR 1
+#  else
+#    define BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR 0
+#  endif
+#endif
+
+#if defined(_MSC_VER) && !defined(__clang__) && defined(_M_IX86)
+#  define BOOST_SAFE_NUMBERS_SIMD_SIGNED_NOINLINE __declspec(noinline)
+#else
+#  define BOOST_SAFE_NUMBERS_SIMD_SIGNED_NOINLINE
+#endif
+
+// Packs scalar lane flags into the all-zeros / all-ones mask lanes the vector form uses.
 template <typename B, int N>
+constexpr auto scalar_signed_result(const storage_t<B, N>& value, const std::array<bool, static_cast<std::size_t>(N)>& error,
+                                    const std::array<bool, static_cast<std::size_t>(N)>& toward_min) noexcept
+{
+    using mask_type = mask_t<B, N>;
+
+    typename mask_type::lanes_type error_lanes {};
+    typename mask_type::lanes_type toward_min_lanes {};
+
+    for (int i {0}; i < N; ++i)
+    {
+        const auto idx {static_cast<std::size_t>(i)};
+        error_lanes[idx] = mask_type::lane_of(error[idx]);
+        toward_min_lanes[idx] = mask_type::lane_of(toward_min[idx]);
+    }
+
+    return signed_kernel_result{value, mask_type{raw_lanes, error_lanes}, mask_type{raw_lanes, toward_min_lanes}};
+}
+
+template <typename B, int N>
+BOOST_SAFE_NUMBERS_SIMD_SIGNED_NOINLINE
 constexpr auto signed_add_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
 {
+#if BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
+
+    using storage_type = storage_t<B, N>;
+    using unsigned_basis = std::make_unsigned_t<B>;
+
+    alignas(16) typename storage_type::lanes_type res {};
+    std::array<bool, static_cast<std::size_t>(N)> error {};
+    std::array<bool, static_cast<std::size_t>(N)> toward_min {};
+
+    // Keep the loop scalar. The vectorizer is what faults on this target.
+    #pragma loop(no_vector)
+    for (int i {0}; i < N; ++i)
+    {
+        const B left {lhs[i]};
+        const B right {rhs[i]};
+        const B sum {static_cast<B>(static_cast<unsigned_basis>(left) + static_cast<unsigned_basis>(right))};
+        const bool left_neg {left < static_cast<B>(0)};
+        const bool sum_neg {sum < static_cast<B>(0)};
+
+        res[static_cast<std::size_t>(i)] = sum;
+        toward_min[static_cast<std::size_t>(i)] = left_neg;
+        // Overflow when the operands share a sign and the result's sign differs
+        error[static_cast<std::size_t>(i)] = (left_neg == (right < static_cast<B>(0))) && (left_neg != sum_neg);
+    }
+
+    return scalar_signed_result<B, N>(storage_type{res}, error, toward_min);
+
+#else
     using storage_type = storage_t<B, N>;
     using unsigned_storage = unsigned_lanes_t<B, N>;
 
     const storage_type zero {static_cast<B>(0)};
     const auto ulhs {static_cast<unsigned_storage>(lhs)};
     const auto urhs {static_cast<unsigned_storage>(rhs)};
-    const auto ures {ulhs + urhs};
+    const auto res {static_cast<storage_type>(ulhs + urhs)};
+    const auto toward_min {lhs < zero};
+    // Overflow when the operands share a sign and the result's sign differs
+    const auto error {(lhs < zero) == (rhs < zero) && toward_min != (res < zero)};
 
-    // Overflow when the operands share a sign and the result's sign differs. The sign
-    // bit is tested by converting back to signed lanes. Its direction is lhs's sign.
-    const auto sign_flip {static_cast<storage_type>(~(ulhs ^ urhs) & (ulhs ^ ures))};
-    return signed_kernel_result{static_cast<storage_type>(ures), sign_flip < zero, lhs < zero};
+    return signed_kernel_result{res, error, toward_min};
+
+#endif
 }
 
 template <typename B, int N>
+BOOST_SAFE_NUMBERS_SIMD_SIGNED_NOINLINE
 constexpr auto signed_sub_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
 {
+#if BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
+
+    using storage_type = storage_t<B, N>;
+    using unsigned_basis = std::make_unsigned_t<B>;
+
+    alignas(16) typename storage_type::lanes_type res {};
+    std::array<bool, static_cast<std::size_t>(N)> error {};
+    std::array<bool, static_cast<std::size_t>(N)> toward_min {};
+
+    #pragma loop(no_vector)
+    for (int i {0}; i < N; ++i)
+    {
+        const B left {lhs[i]};
+        const B right {rhs[i]};
+        const B diff {static_cast<B>(static_cast<unsigned_basis>(left) - static_cast<unsigned_basis>(right))};
+        const bool left_neg {left < static_cast<B>(0)};
+        const bool diff_neg {diff < static_cast<B>(0)};
+
+        res[static_cast<std::size_t>(i)] = diff;
+        toward_min[static_cast<std::size_t>(i)] = left_neg;
+        // Overflow when the operands' signs differ and the result's sign differs from lhs's
+        error[static_cast<std::size_t>(i)] = (left_neg != (right < static_cast<B>(0))) && (left_neg != diff_neg);
+    }
+
+    return scalar_signed_result<B, N>(storage_type{res}, error, toward_min);
+
+#else
     using storage_type = storage_t<B, N>;
     using unsigned_storage = unsigned_lanes_t<B, N>;
 
     const storage_type zero {static_cast<B>(0)};
     const auto ulhs {static_cast<unsigned_storage>(lhs)};
     const auto urhs {static_cast<unsigned_storage>(rhs)};
-    const auto ures {ulhs - urhs};
-
+    const auto res {static_cast<storage_type>(ulhs - urhs)};
+    const auto toward_min {lhs < zero};
     // Overflow when the operands' signs differ and the result's sign differs from lhs's
-    const auto sign_flip {static_cast<storage_type>((ulhs ^ urhs) & (ulhs ^ ures))};
-    return signed_kernel_result{static_cast<storage_type>(ures), sign_flip < zero, lhs < zero};
+    const auto error {(lhs < zero) != (rhs < zero) && toward_min != (res < zero)};
+
+    return signed_kernel_result{res, error, toward_min};
+
+#endif
 }
 
 template <typename B, int N>
+BOOST_SAFE_NUMBERS_SIMD_SIGNED_NOINLINE
 constexpr auto signed_mul_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
 {
+#if BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
+
+    using storage_type = storage_t<B, N>;
+
+    alignas(16) typename storage_type::lanes_type res {};
+    std::array<bool, static_cast<std::size_t>(N)> error {};
+    std::array<bool, static_cast<std::size_t>(N)> toward_min {};
+
+    #pragma loop(no_vector)
+    for (int i {0}; i < N; ++i)
+    {
+        const auto idx {static_cast<std::size_t>(i)};
+        const B left {lhs[i]};
+        const B right {rhs[i]};
+        const bool negative {(left < static_cast<B>(0)) != (right < static_cast<B>(0))};
+
+        if constexpr (sizeof(B) < sizeof(std::int64_t))
+        {
+            using wide_basis = signed_promoted_type<B>;
+            const wide_basis wide {static_cast<wide_basis>(static_cast<wide_basis>(left) * static_cast<wide_basis>(right))};
+            const bool out_of_range {wide > static_cast<wide_basis>(std::numeric_limits<B>::max()) ||
+                                     wide < static_cast<wide_basis>(std::numeric_limits<B>::min())};
+
+            res[idx] = static_cast<B>(wide);
+            error[idx] = out_of_range;
+        }
+        else
+        {
+            // Same 32-bit split as the vector kernel. |min| = 2^63 is exact in an unsigned lane.
+            using unsigned_basis = std::make_unsigned_t<B>;
+            constexpr auto low_mask {static_cast<unsigned_basis>(0xFFFFFFFFU)};
+
+            const auto magnitude_of {[](const B lane) -> unsigned_basis
+            {
+                const auto bits {static_cast<unsigned_basis>(lane)};
+                return lane < static_cast<B>(0) ? static_cast<unsigned_basis>(0U) - bits : bits;
+            }};
+
+            const unsigned_basis left_mag {magnitude_of(left)};
+            const unsigned_basis right_mag {magnitude_of(right)};
+            const unsigned_basis left_lo {static_cast<unsigned_basis>(left_mag & low_mask)};
+            const unsigned_basis left_hi {static_cast<unsigned_basis>(left_mag >> 32)};
+            const unsigned_basis right_lo {static_cast<unsigned_basis>(right_mag & low_mask)};
+            const unsigned_basis right_hi {static_cast<unsigned_basis>(right_mag >> 32)};
+            const unsigned_basis low {static_cast<unsigned_basis>(left_lo * right_lo)};
+            const unsigned_basis cross {static_cast<unsigned_basis>(left_hi * right_lo + left_lo * right_hi)};
+            const unsigned_basis magnitude {static_cast<unsigned_basis>((cross << 32) + low)};
+            const bool split_overflow {(left_hi != 0U && right_hi != 0U) || (cross >> 32) != 0U || magnitude < low};
+            const unsigned_basis limit {negative
+                ? static_cast<unsigned_basis>(static_cast<unsigned_basis>(std::numeric_limits<B>::max()) + 1U)
+                : static_cast<unsigned_basis>(std::numeric_limits<B>::max())};
+            const unsigned_basis wrapped {negative ? static_cast<unsigned_basis>(0U) - magnitude : magnitude};
+
+            res[idx] = static_cast<B>(wrapped);
+            error[idx] = split_overflow || magnitude > limit;
+        }
+
+        toward_min[idx] = negative;
+    }
+
+    return scalar_signed_result<B, N>(storage_type{res}, error, toward_min);
+
+#else
     using storage_type = storage_t<B, N>;
     using mask_type = mask_t<B, N>;
 
@@ -124,6 +286,8 @@ constexpr auto signed_mul_lanes(const storage_t<B, N>& lhs, const storage_t<B, N
 
         return signed_kernel_result{static_cast<storage_type>(wrapped), mask_cast<mask_type>(error), negative};
     }
+
+#endif
 }
 
 // ------------------------------

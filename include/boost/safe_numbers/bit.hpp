@@ -58,23 +58,31 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_ceil(const Unsig
 {
     using underlying_type = detail::underlying_type_t<UnsignedInt>;
 
-    #if !(defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__))
-
-    using boost::core::bit_ceil;
-    return UnsignedInt{bit_ceil(static_cast<underlying_type>(x))};
-
-    #else
-
-    if constexpr (std::is_same_v<detail::underlying_type_t<UnsignedInt>, int128::uint128>)
+    // u128 must not go through boost::core::bit_ceil: that path materializes
+    // __uint128_t, which SYCL's spir64 device target rejects
+    if constexpr (std::is_same_v<underlying_type, int128::uint128>)
     {
         return UnsignedInt{boost::int128::bit_ceil(static_cast<underlying_type>(x))};
     }
     else
     {
-        return UnsignedInt{cuda::std::bit_ceil(static_cast<underlying_type>(x))};
-    }
+        #if defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__)
 
-    #endif
+        return UnsignedInt{cuda::std::bit_ceil(static_cast<underlying_type>(x))};
+
+        // icpx keeps __SIZEOF_INT128__ set on the spir64 device pass, and
+        // boost::core::bit_ceil's discarded 128-bit arm is still compiled there.
+        #elif defined(BOOST_SAFE_NUMBERS_ENABLE_SYCL)
+
+        return UnsignedInt{std::bit_ceil(static_cast<underlying_type>(x))};
+
+        #else
+
+        using boost::core::bit_ceil;
+        return UnsignedInt{bit_ceil(static_cast<underlying_type>(x))};
+
+        #endif
+    }
 }
 
 BOOST_SAFE_NUMBERS_EXPORT template <detail::unsigned_library_type UnsignedInt>
@@ -330,7 +338,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto byteswap(const Int x
 {
     using underlying_type = detail::underlying_type_t<Int>;
 
-    #if !(defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__))
+    #if !(defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__)) && !defined(BOOST_SAFE_NUMBERS_ENABLE_SYCL)
 
     using boost::core::byteswap;
     return Int{byteswap(static_cast<underlying_type>(x))};

@@ -94,6 +94,28 @@ public:
     #endif
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator<=>(float_basis lhs, float_basis rhs) noexcept -> std::partial_ordering = default;
+
+    // The relational operators compare the basis directly instead of being rewritten from <=>:
+    // GCC 14 at -O2 miscompiles the inlined (lhs <=> rhs) <= 0 and >= 0 to true for a NaN operand
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator<(float_basis lhs, float_basis rhs) noexcept -> bool
+    {
+        return lhs.basis_ < rhs.basis_;
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator<=(float_basis lhs, float_basis rhs) noexcept -> bool
+    {
+        return lhs.basis_ <= rhs.basis_;
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator>(float_basis lhs, float_basis rhs) noexcept -> bool
+    {
+        return lhs.basis_ > rhs.basis_;
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator>=(float_basis lhs, float_basis rhs) noexcept -> bool
+    {
+        return lhs.basis_ >= rhs.basis_;
+    }
 };
 
 // Helper to map BasisType to a short name for diagnostic messages.
