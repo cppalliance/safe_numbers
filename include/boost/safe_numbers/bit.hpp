@@ -338,7 +338,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto byteswap(const Int x
 {
     using underlying_type = detail::underlying_type_t<Int>;
 
-    #if !(defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__))
+    #if !(defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__)) && !defined(BOOST_SAFE_NUMBERS_ENABLE_SYCL)
 
     using boost::core::byteswap;
     return Int{byteswap(static_cast<underlying_type>(x))};
