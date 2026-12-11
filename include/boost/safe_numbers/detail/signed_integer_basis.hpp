@@ -77,6 +77,74 @@ public:
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator<=>(signed_integer_basis lhs, signed_integer_basis rhs) noexcept
         -> std::strong_ordering = default;
 
+    // Same-type operators are hidden friends so that implicit conversions
+    // (e.g. from std::reference_wrapper) work. Long bodies live in binary_*.
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(signed_integer_basis lhs, signed_integer_basis rhs)
+        noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis
+    {
+        return binary_add(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator-(signed_integer_basis lhs, signed_integer_basis rhs)
+        noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis
+    {
+        return binary_sub(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator*(signed_integer_basis lhs, signed_integer_basis rhs)
+        noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis
+    {
+        return binary_mul(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator/(signed_integer_basis lhs, signed_integer_basis rhs)
+        noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis
+    {
+        return binary_div(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator%(signed_integer_basis lhs, signed_integer_basis rhs)
+        noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis
+    {
+        return binary_mod(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE friend constexpr auto operator~(signed_integer_basis lhs) noexcept -> signed_integer_basis
+    {
+        static_assert(dependent_false<BasisType>, "Bitwise NOT is deliberately disabled for signed safe integers (see Ada)");
+        return lhs; // LCOV_EXCL_LINE : deliberately unreachable
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE friend constexpr auto operator&(signed_integer_basis lhs, signed_integer_basis) noexcept -> signed_integer_basis
+    {
+        static_assert(dependent_false<BasisType>, "Bitwise AND is deliberately disabled for signed safe integers (see Ada)");
+        return lhs; // LCOV_EXCL_LINE : deliberately unreachable
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE friend constexpr auto operator|(signed_integer_basis lhs, signed_integer_basis) noexcept -> signed_integer_basis
+    {
+        static_assert(dependent_false<BasisType>, "Bitwise OR is deliberately disabled for signed safe integers (see Ada)");
+        return lhs; // LCOV_EXCL_LINE : deliberately unreachable
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE friend constexpr auto operator^(signed_integer_basis lhs, signed_integer_basis) noexcept -> signed_integer_basis
+    {
+        static_assert(dependent_false<BasisType>, "Bitwise XOR is deliberately disabled for signed safe integers (see Ada)");
+        return lhs; // LCOV_EXCL_LINE : deliberately unreachable
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE friend constexpr auto operator<<(signed_integer_basis lhs, signed_integer_basis) noexcept -> signed_integer_basis
+    {
+        static_assert(dependent_false<BasisType>, "Left shift is deliberately disabled for signed safe integers (see Ada)");
+        return lhs; // LCOV_EXCL_LINE : deliberately unreachable
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE friend constexpr auto operator>>(signed_integer_basis lhs, signed_integer_basis) noexcept -> signed_integer_basis
+    {
+        static_assert(dependent_false<BasisType>, "Right shift is deliberately disabled for signed safe integers (see Ada)");
+        return lhs; // LCOV_EXCL_LINE : deliberately unreachable
+    }
+
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator+() const noexcept -> signed_integer_basis;
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator-() const
@@ -782,8 +850,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto operator+(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
-                                       const signed_integer_basis<BasisType, ErrorPolicy> rhs)
+[[nodiscard]] constexpr auto binary_add(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
+                                        const signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis<BasisType, ErrorPolicy>
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
@@ -1394,8 +1462,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto operator-(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
-                                       const signed_integer_basis<BasisType, ErrorPolicy> rhs)
+[[nodiscard]] constexpr auto binary_sub(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
+                                        const signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis<BasisType, ErrorPolicy>
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
@@ -2004,8 +2072,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto operator*(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
-                                       const signed_integer_basis<BasisType, ErrorPolicy> rhs)
+[[nodiscard]] constexpr auto binary_mul(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
+                                        const signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis<BasisType, ErrorPolicy>
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
@@ -2360,8 +2428,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto operator/(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
-                                       const signed_integer_basis<BasisType, ErrorPolicy> rhs)
+[[nodiscard]] constexpr auto binary_div(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
+                                        const signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis<BasisType, ErrorPolicy>
 {
     return impl::signed_div_helper<ErrorPolicy, BasisType>::apply(lhs, rhs);
@@ -2659,8 +2727,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto operator%(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
-                                       const signed_integer_basis<BasisType, ErrorPolicy> rhs)
+[[nodiscard]] constexpr auto binary_mod(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
+                                        const signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis<BasisType, ErrorPolicy>
 {
     return impl::signed_mod_helper<ErrorPolicy, BasisType>::apply(lhs, rhs);
@@ -3321,53 +3389,6 @@ template <overflow_policy Policy, detail::fundamental_signed_integral BasisType,
     {
         static_assert(detail::dependent_false<BasisType>, "Policy is not supported for modulo");
     }
-}
-
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-constexpr auto operator~(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs) noexcept
-{
-    static_assert(detail::dependent_false<BasisType>, "Bitwise NOT is deliberately disabled for signed safe integers (see Ada)");
-    return lhs; // LCOV_EXCL_LINE : deliberately unreachable
-}
-
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-constexpr auto operator&(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
-                         const detail::signed_integer_basis<BasisType, ErrorPolicy>) noexcept
-{
-    static_assert(detail::dependent_false<BasisType>, "Bitwise AND is deliberately disabled for signed safe integers (see Ada)");
-    return lhs; // LCOV_EXCL_LINE : deliberately unreachable
-}
-
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-constexpr auto operator|(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
-                         const detail::signed_integer_basis<BasisType, ErrorPolicy>) noexcept
-{
-    static_assert(detail::dependent_false<BasisType>, "Bitwise OR is deliberately disabled for signed safe integers (see Ada)");
-    return lhs; // LCOV_EXCL_LINE : deliberately unreachable
-}
-
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-constexpr auto operator^(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
-                         const detail::signed_integer_basis<BasisType, ErrorPolicy>) noexcept
-{
-    static_assert(detail::dependent_false<BasisType>, "Bitwise XOR is deliberately disabled for signed safe integers (see Ada)");
-    return lhs; // LCOV_EXCL_LINE : deliberately unreachable
-}
-
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-constexpr auto operator<<(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
-                          const detail::signed_integer_basis<BasisType, ErrorPolicy>) noexcept
-{
-    static_assert(detail::dependent_false<BasisType>, "Left shift is deliberately disabled for signed safe integers (see Ada)");
-    return lhs; // LCOV_EXCL_LINE : deliberately unreachable
-}
-
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-constexpr auto operator>>(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
-                          const detail::signed_integer_basis<BasisType, ErrorPolicy>) noexcept
-{
-    static_assert(detail::dependent_false<BasisType>, "Right shift is deliberately disabled for signed safe integers (see Ada)");
-    return lhs; // LCOV_EXCL_LINE : deliberately unreachable
 }
 
 } // namespace boost::safe_numbers

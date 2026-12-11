@@ -116,6 +116,32 @@ public:
     {
         return lhs.basis_ >= rhs.basis_;
     }
+
+    // Same-type arithmetic is a hidden friend so that implicit conversions
+    // (e.g. from std::reference_wrapper) work. The bodies live in binary_* below.
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(float_basis lhs, float_basis rhs)
+        noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis
+    {
+        return binary_add(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator-(float_basis lhs, float_basis rhs)
+        noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis
+    {
+        return binary_sub(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator*(float_basis lhs, float_basis rhs)
+        noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis
+    {
+        return binary_mul(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator/(float_basis lhs, float_basis rhs)
+        noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis
+    {
+        return binary_div(lhs, rhs);
+    }
 };
 
 // Helper to map BasisType to a short name for diagnostic messages.
@@ -810,8 +836,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_invalid_add() -> void
 
 template <compatible_float_type BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto operator+(const float_basis<BasisType, ErrorPolicy> lhs,
-                                       const float_basis<BasisType, ErrorPolicy> rhs)
+[[nodiscard]] constexpr auto binary_add(const float_basis<BasisType, ErrorPolicy> lhs,
+                                        const float_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis<BasisType, ErrorPolicy>
 {
     const auto lhs_basis {static_cast<BasisType>(lhs)};
@@ -852,7 +878,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
         [[maybe_unused]] BasisType res {};
 
         // The throw branches are inlined here (rather than calling impl::throw_*_add)
-        // so BOOST_THROW_EXCEPTION captures operator+ as the source location of the throw.
+        // so BOOST_THROW_EXCEPTION captures binary_add as the source location of the throw.
         switch (impl::checked_float_addition(lhs_basis, rhs_basis, res))
         {
             case impl::error_category::no_error:
@@ -1103,8 +1129,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_invalid_sub() -> void
 
 template <compatible_float_type BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto operator-(const float_basis<BasisType, ErrorPolicy> lhs,
-                                       const float_basis<BasisType, ErrorPolicy> rhs)
+[[nodiscard]] constexpr auto binary_sub(const float_basis<BasisType, ErrorPolicy> lhs,
+                                        const float_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis<BasisType, ErrorPolicy>
 {
     const auto lhs_basis {static_cast<BasisType>(lhs)};
@@ -1145,7 +1171,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
         [[maybe_unused]] BasisType res {};
 
         // The throw branches are inlined here (rather than calling impl::throw_*_sub)
-        // so BOOST_THROW_EXCEPTION captures operator- as the source location of the throw.
+        // so BOOST_THROW_EXCEPTION captures binary_sub as the source location of the throw.
         switch (impl::checked_float_subtraction(lhs_basis, rhs_basis, res))
         {
             case impl::error_category::no_error:
@@ -1406,8 +1432,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_invalid_mul() -> void
 
 template <compatible_float_type BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto operator*(const float_basis<BasisType, ErrorPolicy> lhs,
-                                       const float_basis<BasisType, ErrorPolicy> rhs)
+[[nodiscard]] constexpr auto binary_mul(const float_basis<BasisType, ErrorPolicy> lhs,
+                                        const float_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis<BasisType, ErrorPolicy>
 {
     const auto lhs_basis {static_cast<BasisType>(lhs)};
@@ -1448,7 +1474,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
         [[maybe_unused]] BasisType res {};
 
         // The throw branches are inlined here (rather than calling impl::throw_*_mul)
-        // so BOOST_THROW_EXCEPTION captures operator* as the source location of the throw.
+        // so BOOST_THROW_EXCEPTION captures binary_mul as the source location of the throw.
         switch (impl::checked_float_multiplication(lhs_basis, rhs_basis, res))
         {
             case impl::error_category::no_error:
@@ -1747,8 +1773,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_divbyzero_div() -> void
 
 template <compatible_float_type BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto operator/(const float_basis<BasisType, ErrorPolicy> lhs,
-                                       const float_basis<BasisType, ErrorPolicy> rhs)
+[[nodiscard]] constexpr auto binary_div(const float_basis<BasisType, ErrorPolicy> lhs,
+                                        const float_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis<BasisType, ErrorPolicy>
 {
     const auto lhs_basis {static_cast<BasisType>(lhs)};
@@ -1792,7 +1818,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
         [[maybe_unused]] BasisType res {};
 
         // The throw branches are inlined here (rather than calling impl::throw_*_div)
-        // so BOOST_THROW_EXCEPTION captures operator/ as the source location of the throw.
+        // so BOOST_THROW_EXCEPTION captures binary_div as the source location of the throw.
         switch (impl::checked_float_division(lhs_basis, rhs_basis, res))
         {
             case impl::error_category::no_error:

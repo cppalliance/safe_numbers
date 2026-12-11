@@ -298,6 +298,7 @@ run test_bounded_float_division.cpp ;
 run test_bounded_float_conversions.cpp ;
 run test_bounded_float_streaming.cpp ;
 run test_bounded_float_std_format.cpp ;
+run test_reference_wrapper_operators.cpp ;
 run test_bounded_float_fmt_format.cpp ;
 run test_bounded_float_limits.cpp ;
 run test_bounded_limits.cpp ;

@@ -118,6 +118,16 @@ private:
         }
     }
 
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] static constexpr auto add_op(bounded_uint lhs, bounded_uint rhs) -> bounded_uint;
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] static constexpr auto sub_op(bounded_uint lhs, bounded_uint rhs) -> bounded_uint;
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] static constexpr auto mul_op(bounded_uint lhs, bounded_uint rhs) -> bounded_uint;
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] static constexpr auto div_op(bounded_uint lhs, bounded_uint rhs) -> bounded_uint;
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] static constexpr auto mod_op(bounded_uint lhs, bounded_uint rhs) -> bounded_uint;
+
 public:
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const basis_type val)
@@ -194,6 +204,33 @@ public:
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator<=>(bounded_uint lhs, bounded_uint rhs) noexcept
         -> std::strong_ordering = default;
 
+    // Same-type arithmetic is a hidden friend so that implicit conversions
+    // (e.g. from std::reference_wrapper) work. Bodies are defined out of class.
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(bounded_uint lhs, bounded_uint rhs) -> bounded_uint
+    {
+        return add_op(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator-(bounded_uint lhs, bounded_uint rhs) -> bounded_uint
+    {
+        return sub_op(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator*(bounded_uint lhs, bounded_uint rhs) -> bounded_uint
+    {
+        return mul_op(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator/(bounded_uint lhs, bounded_uint rhs) -> bounded_uint
+    {
+        return div_op(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator%(bounded_uint lhs, bounded_uint rhs) -> bounded_uint
+    {
+        return mod_op(lhs, rhs);
+    }
+
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto operator+=(bounded_uint<Min, Max> rhs) -> bounded_uint&;
 
@@ -213,8 +250,10 @@ public:
 };
 
 template <auto Min, auto Max>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator+(const bounded_uint<Min, Max> lhs,
-                                       const bounded_uint<Min, Max> rhs) -> bounded_uint<Min, Max>
+    requires (detail::valid_bound<decltype(Min)> &&
+              detail::valid_bound<decltype(Max)> &&
+              detail::raw_value(Max) > detail::raw_value(Min))
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::add_op(const bounded_uint lhs, const bounded_uint rhs) -> bounded_uint
 {
     using basis = typename bounded_uint<Min, Max>::basis_type;
     using underlying = detail::underlying_type_t<basis>;
@@ -256,8 +295,10 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator+(const boun
 }
 
 template <auto Min, auto Max>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator-(const bounded_uint<Min, Max> lhs,
-                                       const bounded_uint<Min, Max> rhs) -> bounded_uint<Min, Max>
+    requires (detail::valid_bound<decltype(Min)> &&
+              detail::valid_bound<decltype(Max)> &&
+              detail::raw_value(Max) > detail::raw_value(Min))
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::sub_op(const bounded_uint lhs, const bounded_uint rhs) -> bounded_uint
 {
     using basis = typename bounded_uint<Min, Max>::basis_type;
     using underlying = detail::underlying_type_t<basis>;
@@ -299,8 +340,10 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator-(const boun
 }
 
 template <auto Min, auto Max>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator*(const bounded_uint<Min, Max> lhs,
-                                       const bounded_uint<Min, Max> rhs) -> bounded_uint<Min, Max>
+    requires (detail::valid_bound<decltype(Min)> &&
+              detail::valid_bound<decltype(Max)> &&
+              detail::raw_value(Max) > detail::raw_value(Min))
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::mul_op(const bounded_uint lhs, const bounded_uint rhs) -> bounded_uint
 {
     using basis = typename bounded_uint<Min, Max>::basis_type;
     using underlying = detail::underlying_type_t<basis>;
@@ -342,8 +385,10 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator*(const boun
 }
 
 template <auto Min, auto Max>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator/(const bounded_uint<Min, Max> lhs,
-                                       const bounded_uint<Min, Max> rhs) -> bounded_uint<Min, Max>
+    requires (detail::valid_bound<decltype(Min)> &&
+              detail::valid_bound<decltype(Max)> &&
+              detail::raw_value(Max) > detail::raw_value(Min))
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::div_op(const bounded_uint lhs, const bounded_uint rhs) -> bounded_uint
 {
     using basis = typename bounded_uint<Min, Max>::basis_type;
     using underlying = detail::underlying_type_t<basis>;
@@ -394,8 +439,10 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator/(const boun
 }
 
 template <auto Min, auto Max>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator%(const bounded_uint<Min, Max> lhs,
-                                       const bounded_uint<Min, Max> rhs) -> bounded_uint<Min, Max>
+    requires (detail::valid_bound<decltype(Min)> &&
+              detail::valid_bound<decltype(Max)> &&
+              detail::raw_value(Max) > detail::raw_value(Min))
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::mod_op(const bounded_uint lhs, const bounded_uint rhs) -> bounded_uint
 {
     using basis = typename bounded_uint<Min, Max>::basis_type;
     using underlying = detail::underlying_type_t<basis>;
@@ -661,6 +708,16 @@ private:
         }
     }
 
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] static constexpr auto add_op(bounded_int lhs, bounded_int rhs) -> bounded_int;
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] static constexpr auto sub_op(bounded_int lhs, bounded_int rhs) -> bounded_int;
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] static constexpr auto mul_op(bounded_int lhs, bounded_int rhs) -> bounded_int;
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] static constexpr auto div_op(bounded_int lhs, bounded_int rhs) -> bounded_int;
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] static constexpr auto mod_op(bounded_int lhs, bounded_int rhs) -> bounded_int;
+
 public:
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(const basis_type val)
@@ -739,6 +796,33 @@ public:
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator<=>(bounded_int lhs, bounded_int rhs) noexcept
         -> std::strong_ordering = default;
 
+    // Same-type arithmetic is a hidden friend so that implicit conversions
+    // (e.g. from std::reference_wrapper) work. Bodies are defined out of class.
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(bounded_int lhs, bounded_int rhs) -> bounded_int
+    {
+        return add_op(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator-(bounded_int lhs, bounded_int rhs) -> bounded_int
+    {
+        return sub_op(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator*(bounded_int lhs, bounded_int rhs) -> bounded_int
+    {
+        return mul_op(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator/(bounded_int lhs, bounded_int rhs) -> bounded_int
+    {
+        return div_op(lhs, rhs);
+    }
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator%(bounded_int lhs, bounded_int rhs) -> bounded_int
+    {
+        return mod_op(lhs, rhs);
+    }
+
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator+() const noexcept -> bounded_int { return *this; }
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator-() const -> bounded_int;
@@ -796,8 +880,10 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::operator-()
 // ------------------------------
 
 template <auto Min, auto Max>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator+(const bounded_int<Min, Max> lhs,
-                                       const bounded_int<Min, Max> rhs) -> bounded_int<Min, Max>
+    requires (detail::valid_signed_bound<decltype(Min)> &&
+              detail::valid_signed_bound<decltype(Max)> &&
+              detail::signed_raw_value(Max) > detail::signed_raw_value(Min))
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::add_op(const bounded_int lhs, const bounded_int rhs) -> bounded_int
 {
     using basis = typename bounded_int<Min, Max>::basis_type;
     using underlying = detail::underlying_type_t<basis>;
@@ -857,8 +943,10 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator+(const boun
 // ------------------------------
 
 template <auto Min, auto Max>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator-(const bounded_int<Min, Max> lhs,
-                                       const bounded_int<Min, Max> rhs) -> bounded_int<Min, Max>
+    requires (detail::valid_signed_bound<decltype(Min)> &&
+              detail::valid_signed_bound<decltype(Max)> &&
+              detail::signed_raw_value(Max) > detail::signed_raw_value(Min))
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::sub_op(const bounded_int lhs, const bounded_int rhs) -> bounded_int
 {
     using basis = typename bounded_int<Min, Max>::basis_type;
     using underlying = detail::underlying_type_t<basis>;
@@ -918,8 +1006,10 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator-(const boun
 // ------------------------------
 
 template <auto Min, auto Max>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator*(const bounded_int<Min, Max> lhs,
-                                       const bounded_int<Min, Max> rhs) -> bounded_int<Min, Max>
+    requires (detail::valid_signed_bound<decltype(Min)> &&
+              detail::valid_signed_bound<decltype(Max)> &&
+              detail::signed_raw_value(Max) > detail::signed_raw_value(Min))
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::mul_op(const bounded_int lhs, const bounded_int rhs) -> bounded_int
 {
     using basis = typename bounded_int<Min, Max>::basis_type;
     using underlying = detail::underlying_type_t<basis>;
@@ -979,8 +1069,10 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator*(const boun
 // ------------------------------
 
 template <auto Min, auto Max>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator/(const bounded_int<Min, Max> lhs,
-                                       const bounded_int<Min, Max> rhs) -> bounded_int<Min, Max>
+    requires (detail::valid_signed_bound<decltype(Min)> &&
+              detail::valid_signed_bound<decltype(Max)> &&
+              detail::signed_raw_value(Max) > detail::signed_raw_value(Min))
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::div_op(const bounded_int lhs, const bounded_int rhs) -> bounded_int
 {
     using basis = typename bounded_int<Min, Max>::basis_type;
     using underlying = detail::underlying_type_t<basis>;
@@ -1056,8 +1148,10 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator/(const boun
 // ------------------------------
 
 template <auto Min, auto Max>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto operator%(const bounded_int<Min, Max> lhs,
-                                       const bounded_int<Min, Max> rhs) -> bounded_int<Min, Max>
+    requires (detail::valid_signed_bound<decltype(Min)> &&
+              detail::valid_signed_bound<decltype(Max)> &&
+              detail::signed_raw_value(Max) > detail::signed_raw_value(Min))
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::mod_op(const bounded_int lhs, const bounded_int rhs) -> bounded_int
 {
     using basis = typename bounded_int<Min, Max>::basis_type;
     using underlying = detail::underlying_type_t<basis>;
