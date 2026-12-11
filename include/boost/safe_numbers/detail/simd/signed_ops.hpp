@@ -63,7 +63,6 @@ template <typename B, int N>
 constexpr auto scalar_signed_result(const storage_t<B, N>& value, const std::array<bool, static_cast<std::size_t>(N)>& error,
                                     const std::array<bool, static_cast<std::size_t>(N)>& toward_min) noexcept
 {
-    using storage_type = storage_t<B, N>;
     using mask_type = mask_t<B, N>;
 
     typename mask_type::lanes_type error_lanes {};
