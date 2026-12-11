@@ -70,6 +70,12 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_ceil(const Unsig
 
         return UnsignedInt{cuda::std::bit_ceil(static_cast<underlying_type>(x))};
 
+        // icpx keeps __SIZEOF_INT128__ set on the spir64 device pass, and
+        // boost::core::bit_ceil's discarded 128-bit arm is still compiled there.
+        #elif defined(BOOST_SAFE_NUMBERS_ENABLE_SYCL)
+
+        return UnsignedInt{std::bit_ceil(static_cast<underlying_type>(x))};
+
         #else
 
         using boost::core::bit_ceil;

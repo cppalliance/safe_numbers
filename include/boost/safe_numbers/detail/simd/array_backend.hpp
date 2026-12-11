@@ -83,7 +83,13 @@ private:
 
     static constexpr auto lanes {static_cast<std::size_t>(N)};
 
+    // Win32 stack slots are 4-byte aligned. /O2 emits aligned SSE moves for these
+    // arrays, which fault unless the object itself requires 16-byte alignment.
+#if defined(_MSC_VER) && !defined(__clang__) && defined(_M_IX86)
+    alignas(16) lanes_type lanes_ {};
+#else
     lanes_type lanes_ {};
+#endif
 
 public:
 
@@ -278,7 +284,12 @@ private:
 
     static constexpr auto lanes {static_cast<std::size_t>(N)};
 
+    // See array_mask: Win32 /O2 uses aligned SSE moves on these lanes.
+#if defined(_MSC_VER) && !defined(__clang__) && defined(_M_IX86)
+    alignas(16) lanes_type lanes_ {};
+#else
     lanes_type lanes_ {};
+#endif
 
     template <typename F>
     static constexpr auto wrap_op(const array_vec& lhs, const array_vec& rhs, F f) noexcept -> array_vec

@@ -192,17 +192,20 @@ local windows_pipeline(name, image, environment, arch = "amd64") =
         "g++-14-multilib",
     ),
 
+    // ASAN runs C++20 and C++23 only, same as the Clang ASAN job. The other GCC 14
+    // jobs still cover the older standards. The full matrix no longer finishes
+    // inside the 3 hour runner limit once the SIMD tests are included.
     linux_pipeline(
         "Linux 24.04 GCC 14 32 ASAN",
         "cppalliance/droneubuntu2404:1",
-        { TOOLSET: 'gcc', COMPILER: 'g++-14', CXXSTD: '03,11,14,17,20,23', ADDRMD: '32', CXXFLAGS: "-fexcess-precision=fast" } + asan,
+        { TOOLSET: 'gcc', COMPILER: 'g++-14', CXXSTD: '20,23', ADDRMD: '32', CXXFLAGS: "-fexcess-precision=fast" } + asan,
         "g++-14-multilib",
     ),
 
     linux_pipeline(
         "Linux 24.04 GCC 14 64 ASAN",
         "cppalliance/droneubuntu2404:1",
-        { TOOLSET: 'gcc', COMPILER: 'g++-14', CXXSTD: '03,11,14,17,20,23', ADDRMD: '64', CXXFLAGS: "-fexcess-precision=fast" } + asan,
+        { TOOLSET: 'gcc', COMPILER: 'g++-14', CXXSTD: '20,23', ADDRMD: '64', CXXFLAGS: "-fexcess-precision=fast" } + asan,
         "g++-14-multilib",
     ),
 
