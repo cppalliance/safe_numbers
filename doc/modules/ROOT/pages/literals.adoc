@@ -129,7 +129,7 @@ When used in a `constexpr` context, an out-of-range value produces a compile err
 
 == Negative Signed Literals
 
-C++ user-defined literal operators never see a leading minus sign as part of their input.
+pass:[C++] user-defined literal operators never see a leading minus sign as part of their input.
 The expression `-42_i32` is parsed as `-(42_i32)`: the literal returns a positive `i32` and unary `operator-` on the wrapper produces the negative result.
 Because the literal's range check is against the positive maximum (`INT_MAX`), the asymmetric `INT_MIN` value is not directly expressible through the literal: writing `-128_i8` parses as `-(128_i8)`, and the inner literal throws because `128 > INT8_MAX`.
 Use direct construction for that one value:

@@ -72,7 +72,7 @@ The integer-returning functions throw `std::domain_error` when the input is not 
 
 The value functions and the classification and comparison predicates are `constexpr`.
 An exceptional result encountered during constant evaluation reaches the throwing branch and is reported as a compile-time error, exactly as for the arithmetic operators.
-The integer-returning functions are *not* `constexpr`, because the underlying standard functions they delegate to are not `constexpr` in C++20 or C++23.
+The integer-returning functions are *not* `constexpr`, because the underlying standard functions they delegate to are not `constexpr` in pass:[C++]20 or pass:[C++]23.
 
 == Common Signatures
 
@@ -313,7 +313,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto isunordered(const T 
 
 These return a safe integer type whose width matches the corresponding standard return type.
 A non-finite input has an unspecified standard result and raises `FE_INVALID`, so it is reported as a `std::domain_error` instead.
-They are *not* `constexpr`, because the underlying standard functions are not `constexpr` in C++20 or C++23.
+They are *not* `constexpr`, because the underlying standard functions are not `constexpr` in pass:[C++]20 or pass:[C++]23.
 
 [source,c++]
 ----

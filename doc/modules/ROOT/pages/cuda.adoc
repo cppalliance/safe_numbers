@@ -100,7 +100,7 @@ This works when compiling with verbose mode `-V`.
 
 The safe floating-point types `f32` and `f64` compile with NVCC and execute inside device kernels alongside the integer types.
 Their four checked operators (`pass:[+]`, `-`, `pass:[*]`, and `/`) run on the device and classify the result according to IEEE 754 exactly as they do on the host.
-As on the host there is no `operator%`, because C++ defines no floating-point remainder operator; see xref:floats.adoc[].
+As on the host there is no `operator%`, because pass:[C++] defines no floating-point remainder operator; see xref:floats.adoc[].
 
 A device kernel uses them the same way it uses the integer types:
 

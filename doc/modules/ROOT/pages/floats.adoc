@@ -190,7 +190,7 @@ Each arithmetic operator computes the result, classifies it according to IEEE 75
 
 In every operation, an operand that is a quiet or signaling NaN causes the operation to throw `std::domain_error`.
 
-NOTE: There is no `operator%` for `f32`/`f64`. C++ has no built-in floating-point remainder operator; use the `xref:cmath.adoc[fmod]` function instead.
+NOTE: There is no `operator%` for `f32`/`f64`. pass:[C++] has no built-in floating-point remainder operator; use the `xref:cmath.adoc[fmod]` function instead.
 
 [#floats_overflowing_arithmetic]
 === Overflowing Arithmetic

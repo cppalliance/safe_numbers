@@ -44,7 +44,7 @@ On success, LLDB will print confirmation messages for each registered type.
 
 === Visual Studio (MSVC)
 
-For the Microsoft Visual C++ debugger the library ships a NATVIS visualizer, `extra/safe_numbers.natvis`.
+For the Microsoft Visual pass:[C++] debugger the library ships a NATVIS visualizer, `extra/safe_numbers.natvis`.
 NATVIS files are XML and require no compilation; the debugger reads them when a debugging session starts.
 There are several ways to register it.
 
@@ -75,7 +75,7 @@ target_sources(my_target PRIVATE /path/to/boost/libs/safe_numbers/extra/safe_num
 
 ==== Visual Studio Code
 
-When debugging with the C/C++ extension's `cppvsdbg` engine on Windows, point your `launch.json` configuration at the file:
+When debugging with the C/pass:[C++] extension's `cppvsdbg` engine on Windows, point your `launch.json` configuration at the file:
 
 [source,json]
 ----
