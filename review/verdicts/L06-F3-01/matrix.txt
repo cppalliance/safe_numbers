@@ -1,0 +1,13 @@
+config        result
+gcc-O0        VIOLATION  u32 >> "", target starts as 7:  [1s]
+gcc-O2        VIOLATION  u32 >> "", target starts as 7:  [1s]
+gcc-ubsan     VIOLATION  u32 >> "", target starts as 7:  [2s]
+clang-O0      VIOLATION  u32 >> "", target starts as 7:  [1s]
+clang-O2      VIOLATION  u32 >> "", target starts as 7:  [2s]
+clang-ubsan   VIOLATION  u32 >> "", target starts as 7:  [1s]
+clang-asan    VIOLATION  u32 >> "", target starts as 7:  [2s]
+gcc-ca        VIOLATION  u32 >> "", target starts as 7:  [1s]
+simd-array    VIOLATION  u32 >> "", target starts as 7:  [1s]
+clang-fuzz    VIOLATION  u32 >> "", target starts as 7:  [1s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.7S3yki

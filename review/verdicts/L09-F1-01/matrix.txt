@@ -1,0 +1,13 @@
+config        result
+gcc-O0        VIOLATION  div_ceil and next_multiple_of do not compile for i8: static assertion 'Bitwise XOR is deliberately d  [6s]
+gcc-O2        VIOLATION  div_ceil and next_multiple_of do not compile for i8: static assertion 'Bitwise XOR is deliberately d  [6s]
+gcc-ubsan     VIOLATION  div_ceil and next_multiple_of do not compile for i8: static assertion 'Bitwise XOR is deliberately d  [7s]
+clang-O0      VIOLATION  div_ceil and next_multiple_of do not compile for i8: static assertion 'Bitwise XOR is deliberately d  [13s]
+clang-O2      VIOLATION  div_ceil and next_multiple_of do not compile for i8: static assertion 'Bitwise XOR is deliberately d  [12s]
+clang-ubsan   VIOLATION  div_ceil and next_multiple_of do not compile for i8: static assertion 'Bitwise XOR is deliberately d  [12s]
+clang-asan    VIOLATION  div_ceil and next_multiple_of do not compile for i8: static assertion 'Bitwise XOR is deliberately d  [12s]
+gcc-ca        VIOLATION  div_ceil and next_multiple_of do not compile for i8: static assertion 'Bitwise XOR is deliberately d  [6s]
+simd-array    VIOLATION  div_ceil and next_multiple_of do not compile for i8: static assertion 'Bitwise XOR is deliberately d  [6s]
+clang-fuzz    VIOLATION  div_ceil and next_multiple_of do not compile for i8: static assertion 'Bitwise XOR is deliberately d  [9s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.qVXFiW

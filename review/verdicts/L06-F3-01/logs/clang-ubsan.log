@@ -1,0 +1,21 @@
+ok: u32 >> "41", target starts as 7:
+    run 1 (dead stack bytes 0x11): threw=0 fail=0 target=41 (0x29)
+    run 2 (dead stack bytes 0x22): threw=0 fail=0 target=41 (0x29)
+VIOLATION: u32 >> "", target starts as 7:
+    run 1 (dead stack bytes 0x11): threw=0 fail=1 target=286331153 (0x11111111)
+    run 2 (dead stack bytes 0x22): threw=0 fail=1 target=572662306 (0x22222222)
+VIOLATION: u8 >> "", target starts as 7:
+    run 1 (dead stack bytes 0x11): threw=0 fail=1 target=17 (0x11)
+    run 2 (dead stack bytes 0x22): threw=0 fail=1 target=34 (0x22)
+VIOLATION: bounded_uint<10, 20> >> "", target starts as 12:
+    run 1 (dead stack bytes 0x11): threw=0 fail=1 target=17 (0x11)
+    run 2 (dead stack bytes 0x00): threw=1 fail=1 target=12 (0xC)
+VIOLATION: bounded_uint<1000, 5000> >> "", target starts as 1500:
+    run 1 (dead stack bytes 0x11): threw=0 fail=1 target=4369 (0x1111)
+    run 2 (dead stack bytes 0x00): threw=1 fail=1 target=1500 (0x5DC)
+VIOLATION: f64 >> "", target starts as 0.500000:
+    run 1 (dead stack bytes 0x11): threw=0 fail=1 target=1229782938247303441 (0x1111111111111111)
+    run 2 (dead stack bytes 0xFF): threw=0 fail=1 target=18446744073709551615 (0xFFFFFFFFFFFFFFFF)
+ok: bounded_float<0.0, 1.0> >> "", target starts as 0.500000:
+    run 1 (dead stack bytes 0x11): threw=1 fail=1 target=4602678819172646912 (0x3FE0000000000000)
+    run 2 (dead stack bytes 0xFF): threw=1 fail=1 target=4602678819172646912 (0x3FE0000000000000)

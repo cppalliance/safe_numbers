@@ -1,0 +1,51 @@
+== g++ -O0 -msse2 -mfpmath=sse: conversion operators (demangled) ==
+00000000 <boost::safe_numbers::detail::float_basis<float, (boost::safe_numbers::overflow_policy)0>::operator float() const>:
+   0:	push   %ebp
+   1:	mov    %esp,%ebp
+   3:	sub    $0x4,%esp
+   6:	call   7 <boost::safe_numbers::detail::float_basis<float, (boost::safe_numbers::overflow_policy)0>::operator float() const+0x7>
+   b:	add    $0x1,%eax
+  10:	mov    0x8(%ebp),%eax
+  13:	movss  (%eax),%xmm0
+  17:	movss  %xmm0,-0x4(%ebp)
+  1c:	flds   -0x4(%ebp)
+  1f:	leave
+  20:	ret
+00000000 <boost::safe_numbers::detail::float_basis<double, (anonymous namespace)::record{}>::operator double() const>:
+   0:	push   %ebp
+   1:	mov    %esp,%ebp
+   3:	sub    $0x8,%esp
+   6:	call   7 <boost::safe_numbers::detail::float_basis<double, (anonymous namespace)::record{}>::operator double() const+0x7>
+   b:	add    $0x1,%eax
+  10:	mov    0x8(%ebp),%eax
+  13:	movsd  (%eax),%xmm0
+  17:	movsd  %xmm0,-0x8(%ebp)
+  1c:	fldl   -0x8(%ebp)
+  1f:	leave
+  20:	ret
+== clang++ -O0 -msse2 -mfpmath=sse: conversion operators (demangled) ==
+00000a20 <boost::safe_numbers::detail::float_basis<double, (anonymous namespace)::record{}>::operator double() const>:
+ a20:	push   %ebp
+ a21:	mov    %esp,%ebp
+ a23:	sub    $0x8,%esp
+ a26:	mov    0x8(%ebp),%eax
+ a29:	mov    0x8(%ebp),%eax
+ a2c:	movsd  (%eax),%xmm0
+ a30:	movsd  %xmm0,-0x8(%ebp)
+ a35:	fldl   -0x8(%ebp)
+ a38:	add    $0x8,%esp
+ a3b:	pop    %ebp
+ a3c:	ret
+ a3d:	nopl   (%eax)
+00000000 <boost::safe_numbers::detail::float_basis<float, (boost::safe_numbers::overflow_policy)0>::operator float() const>:
+   0:	push   %ebp
+   1:	mov    %esp,%ebp
+   3:	push   %eax
+   4:	mov    0x8(%ebp),%eax
+   7:	mov    0x8(%ebp),%eax
+   a:	movss  (%eax),%xmm0
+   e:	movss  %xmm0,-0x4(%ebp)
+  13:	flds   -0x4(%ebp)
+  16:	add    $0x4,%esp
+  19:	pop    %ebp
+  1a:	ret

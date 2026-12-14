@@ -1,0 +1,13 @@
+config        result
+gcc-O0        VIOLATION  basic_i64<wrapping_handler> {9223372036854775807} * {2} returns 0 at runtime; wrap(R) is -2 (0xfffff  [1s]
+gcc-O2        VIOLATION  basic_i64<wrapping_handler> {9223372036854775807} * {2} returns 0 at runtime; wrap(R) is -2 (0xfffff  [0s]
+gcc-ubsan     VIOLATION  basic_i64<wrapping_handler> {9223372036854775807} * {2} returns 0 at runtime; wrap(R) is -2 (0xfffff  [1s]
+clang-O0      VIOLATION  basic_i64<wrapping_handler> {9223372036854775807} * {2} returns 0 at runtime; wrap(R) is -2 (0xfffff  [1s]
+clang-O2      VIOLATION  basic_i64<wrapping_handler> {9223372036854775807} * {2} returns 0 at runtime; wrap(R) is -2 (0xfffff  [1s]
+clang-ubsan   VIOLATION  basic_i64<wrapping_handler> {9223372036854775807} * {2} returns 0 at runtime; wrap(R) is -2 (0xfffff  [1s]
+clang-asan    VIOLATION  basic_i64<wrapping_handler> {9223372036854775807} * {2} returns 0 at runtime; wrap(R) is -2 (0xfffff  [1s]
+gcc-ca        VIOLATION  basic_i64<wrapping_handler> {9223372036854775807} * {2} returns 0 at runtime; wrap(R) is -2 (0xfffff  [1s]
+simd-array    VIOLATION  basic_i64<wrapping_handler> {9223372036854775807} * {2} returns 0 at runtime; wrap(R) is -2 (0xfffff  [0s]
+clang-fuzz    VIOLATION  basic_i64<wrapping_handler> {9223372036854775807} * {2} returns 0 at runtime; wrap(R) is -2 (0xfffff  [1s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.dOubLP

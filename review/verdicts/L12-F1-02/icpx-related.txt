@@ -1,0 +1,29 @@
+model name	: VirtualApple @ 2.50GHz
+7.0.14-linuxkit
+=== icpx -O0 -g -ffp-model=precise -fsanitize=undefined -fno-sanitize-recover=all probe_related.cpp (DAZ set by the program)
+include/boost/safe_numbers/detail/float_basis.hpp:1326:5: runtime error: execution reached an unreachable program point
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior include/boost/safe_numbers/detail/float_basis.hpp:1326:5 
+  denorm_min * inf: child exit 1
+  1.0 / denorm_min: threw: Overflow detected in f64 division
+exit=0
+=== icpx -O0 -ffp-model=precise probe_related.cpp (DAZ set by the program)
+  denorm_min * inf: killed by signal 11
+  1.0 / denorm_min: threw: Overflow detected in f64 division
+exit=0
+=== icpx -O2 -ffp-model=precise probe_related.cpp (DAZ set by the program)
+  denorm_min * inf: threw: Invalid operation (IEEE 754-2008 section 7.2) detected in f64 multiplication
+  1.0 / denorm_min: threw: Division by zero detected in f64 division
+exit=0
+=== icpx -O2 -ffp-model=strict probe_related.cpp (DAZ set by the program)
+  denorm_min * inf: threw: Underflow detected in f64 multiplication
+  1.0 / denorm_min: threw: Overflow detected in f64 division
+exit=0
+=== icpx -O2 -g (default fp model) ubsan, probe_default.cpp (program never writes MXCSR)
+MXCSR at start 0x9fc0: DAZ on, FTZ on
+include/boost/safe_numbers/detail/float_basis.hpp:1645:5: runtime error: execution reached an unreachable program point
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior include/boost/safe_numbers/detail/float_basis.hpp:1645:5 
+  0 / denorm_min: child exit 1
+include/boost/safe_numbers/detail/float_basis.hpp:1645:5: runtime error: execution reached an unreachable program point
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior include/boost/safe_numbers/detail/float_basis.hpp:1645:5 
+  denorm_min / denorm_min: child exit 1
+exit=0

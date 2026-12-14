@@ -1,0 +1,85 @@
+== gcc-O0
+VIOLATION: wrapping handler: basic_f64<H>{max} + basic_f64<H>{max}
+VIOLATION: overflowing_add(f64{max}, f64{max})
+VIOLATION: sat_f64{max} + sat_f64{max}
+VIOLATION: sat_f32{max} * sat_f32{2}
+VIOLATION: wrapping handler: basic_f64<H>{1} / basic_f64<H>{0}
+VIOLATION: overflowing_div(f64{1}, f64{0})
+VIOLATION: sat_f64{1} / sat_f64{0}
+VIOLATION: overflowing_sub(f64{inf}, f64{inf})
+== gcc-O2
+VIOLATION: wrapping handler: basic_f64<H>{max} + basic_f64<H>{max}
+VIOLATION: overflowing_add(f64{max}, f64{max})
+VIOLATION: sat_f64{max} + sat_f64{max}
+VIOLATION: sat_f32{max} * sat_f32{2}
+VIOLATION: wrapping handler: basic_f64<H>{1} / basic_f64<H>{0}
+VIOLATION: overflowing_div(f64{1}, f64{0})
+VIOLATION: sat_f64{1} / sat_f64{0}
+VIOLATION: overflowing_sub(f64{inf}, f64{inf})
+== gcc-ubsan
+VIOLATION: wrapping handler: basic_f64<H>{max} + basic_f64<H>{max}
+VIOLATION: overflowing_add(f64{max}, f64{max})
+VIOLATION: sat_f64{max} + sat_f64{max}
+VIOLATION: sat_f32{max} * sat_f32{2}
+VIOLATION: wrapping handler: basic_f64<H>{1} / basic_f64<H>{0}
+VIOLATION: overflowing_div(f64{1}, f64{0})
+VIOLATION: sat_f64{1} / sat_f64{0}
+VIOLATION: overflowing_sub(f64{inf}, f64{inf})
+== gcc-ca
+VIOLATION: wrapping handler: basic_f64<H>{max} + basic_f64<H>{max}
+VIOLATION: overflowing_add(f64{max}, f64{max})
+VIOLATION: sat_f64{max} + sat_f64{max}
+VIOLATION: sat_f32{max} * sat_f32{2}
+VIOLATION: wrapping handler: basic_f64<H>{1} / basic_f64<H>{0}
+VIOLATION: overflowing_div(f64{1}, f64{0})
+VIOLATION: sat_f64{1} / sat_f64{0}
+VIOLATION: overflowing_sub(f64{inf}, f64{inf})
+== simd-array
+VIOLATION: wrapping handler: basic_f64<H>{max} + basic_f64<H>{max}
+VIOLATION: overflowing_add(f64{max}, f64{max})
+VIOLATION: sat_f64{max} + sat_f64{max}
+VIOLATION: sat_f32{max} * sat_f32{2}
+VIOLATION: wrapping handler: basic_f64<H>{1} / basic_f64<H>{0}
+VIOLATION: overflowing_div(f64{1}, f64{0})
+VIOLATION: sat_f64{1} / sat_f64{0}
+VIOLATION: overflowing_sub(f64{inf}, f64{inf})
+== clang-O0
+VIOLATION: wrapping handler: basic_f64<H>{1} / basic_f64<H>{0}
+VIOLATION: overflowing_div(f64{1}, f64{0})
+VIOLATION: sat_f64{1} / sat_f64{0}
+VIOLATION: wrapping handler: basic_f64<H>{NaN} + basic_f64<H>{1}
+VIOLATION: overflowing_add(f64{NaN}, f64{1})
+VIOLATION: sat_f64{NaN} + sat_f64{1}
+VIOLATION: overflowing_sub(f64{inf}, f64{inf})
+== clang-O2
+VIOLATION: wrapping handler: basic_f64<H>{1} / basic_f64<H>{0}
+VIOLATION: overflowing_div(f64{1}, f64{0})
+VIOLATION: sat_f64{1} / sat_f64{0}
+VIOLATION: wrapping handler: basic_f64<H>{NaN} + basic_f64<H>{1}
+VIOLATION: overflowing_add(f64{NaN}, f64{1})
+VIOLATION: sat_f64{NaN} + sat_f64{1}
+VIOLATION: overflowing_sub(f64{inf}, f64{inf})
+== clang-ubsan
+VIOLATION: wrapping handler: basic_f64<H>{1} / basic_f64<H>{0}
+VIOLATION: overflowing_div(f64{1}, f64{0})
+VIOLATION: sat_f64{1} / sat_f64{0}
+VIOLATION: wrapping handler: basic_f64<H>{NaN} + basic_f64<H>{1}
+VIOLATION: overflowing_add(f64{NaN}, f64{1})
+VIOLATION: sat_f64{NaN} + sat_f64{1}
+VIOLATION: overflowing_sub(f64{inf}, f64{inf})
+== clang-asan
+VIOLATION: wrapping handler: basic_f64<H>{1} / basic_f64<H>{0}
+VIOLATION: overflowing_div(f64{1}, f64{0})
+VIOLATION: sat_f64{1} / sat_f64{0}
+VIOLATION: wrapping handler: basic_f64<H>{NaN} + basic_f64<H>{1}
+VIOLATION: overflowing_add(f64{NaN}, f64{1})
+VIOLATION: sat_f64{NaN} + sat_f64{1}
+VIOLATION: overflowing_sub(f64{inf}, f64{inf})
+== clang-fuzz
+VIOLATION: wrapping handler: basic_f64<H>{1} / basic_f64<H>{0}
+VIOLATION: overflowing_div(f64{1}, f64{0})
+VIOLATION: sat_f64{1} / sat_f64{0}
+VIOLATION: wrapping handler: basic_f64<H>{NaN} + basic_f64<H>{1}
+VIOLATION: overflowing_add(f64{NaN}, f64{1})
+VIOLATION: sat_f64{NaN} + sat_f64{1}
+VIOLATION: overflowing_sub(f64{inf}, f64{inf})

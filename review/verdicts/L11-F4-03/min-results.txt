@@ -1,0 +1,419 @@
+# min.cpp results. 'BUILT' with the macro on at -O1 or higher is the violation (C.CA.DIAG.1).
+# Cases: 0 u8 add (docs example), 1 i32 mul, 2 i32 add, 3 i32 sub, 4 u32 sub, 5 u32 mul,
+#        6 i32 % 0, 7 i32 / 0, 8 strict_i32 add.
+
+## Host darwin-arm64 through sn-cxx (GCC 16.2, Apple Clang 21): review/verdicts/L11-F4-03/run-min.sh <config>
+gcc-O2 macro=on case 0: rejected, compile error (unsigned addition overflow)
+gcc-O2 macro=on case 1: rejected, compile error (signed multiplication overflow)
+gcc-O2 macro=on case 2: rejected, compile error (signed addition overflow)
+gcc-O2 macro=on case 3: rejected, compile error (signed subtraction overflow)
+gcc-O2 macro=on case 4: rejected, compile error (unsigned subtraction underflow)
+gcc-O2 macro=on case 5: rejected, compile error (unsigned multiplication overflow)
+gcc-O2 macro=on case 6: rejected, compile error (signed modulo by zero)
+gcc-O2 macro=on case 7: rejected, compile error (signed division by zero)
+gcc-O2 macro=on case 8: rejected, compile error (signed addition overflow)
+clang-O2 macro=on case 0: rejected, compile error (unsigned addition overflow)
+clang-O2 macro=on case 1: rejected, compile error (signed multiplication overflow)
+clang-O2 macro=on case 2: rejected, compile error (signed addition overflow)
+clang-O2 macro=on case 3: rejected, compile error (signed subtraction overflow)
+clang-O2 macro=on case 4: rejected, compile error (unsigned subtraction underflow)
+clang-O2 macro=on case 5: rejected, compile error (unsigned multiplication overflow)
+clang-O2 macro=on case 6: rejected, compile error (signed modulo by zero)
+clang-O2 macro=on case 7: rejected, compile error (signed division by zero)
+clang-O2 macro=on case 8: rejected, link error ()
+gcc-ca macro=on case 0: rejected, compile error (unsigned addition overflow)
+gcc-ca macro=on case 1: rejected, compile error (signed multiplication overflow)
+gcc-ca macro=on case 2: rejected, compile error (signed addition overflow)
+gcc-ca macro=on case 3: rejected, compile error (signed subtraction overflow)
+gcc-ca macro=on case 4: rejected, compile error (unsigned subtraction underflow)
+gcc-ca macro=on case 5: rejected, compile error (unsigned multiplication overflow)
+gcc-ca macro=on case 6: rejected, compile error (signed modulo by zero)
+gcc-ca macro=on case 7: rejected, compile error (signed division by zero)
+gcc-ca macro=on case 8: rejected, compile error (signed addition overflow)
+gcc-O0 macro=on case 0: built as expected (checks inert); at runtime it throws "Overflow detected in u8 addition"
+gcc-O0 macro=on case 1: built as expected (checks inert); at runtime it throws "Overflow detected in i32 multiplication"
+gcc-O0 macro=on case 2: built as expected (checks inert); at runtime it throws "Overflow detected in i32 addition"
+gcc-O0 macro=on case 3: built as expected (checks inert); at runtime it throws "Underflow detected in i32 subtraction"
+gcc-O0 macro=on case 4: built as expected (checks inert); at runtime it throws "Underflow detected in u32 subtraction"
+gcc-O0 macro=on case 5: built as expected (checks inert); at runtime it throws "Overflow detected in u32 multiplication"
+gcc-O0 macro=on case 6: built as expected (checks inert); at runtime it throws "Division by zero in i32 modulo"
+gcc-O0 macro=on case 7: built as expected (checks inert); at runtime it throws "Division by zero in i32 division"
+gcc-O0 macro=on case 8: built as expected (checks inert); at runtime it calls std::exit
+gcc-O2 macro=off case 0: built as expected (checks inert); at runtime it throws "Overflow detected in u8 addition"
+gcc-O2 macro=off case 1: built as expected (checks inert); at runtime it throws "Overflow detected in i32 multiplication"
+gcc-O2 macro=off case 2: built as expected (checks inert); at runtime it throws "Overflow detected in i32 addition"
+gcc-O2 macro=off case 3: built as expected (checks inert); at runtime it throws "Underflow detected in i32 subtraction"
+gcc-O2 macro=off case 4: built as expected (checks inert); at runtime it throws "Underflow detected in u32 subtraction"
+gcc-O2 macro=off case 5: built as expected (checks inert); at runtime it throws "Overflow detected in u32 multiplication"
+gcc-O2 macro=off case 6: built as expected (checks inert); at runtime it throws "Division by zero in i32 modulo"
+gcc-O2 macro=off case 7: built as expected (checks inert); at runtime it throws "Division by zero in i32 division"
+gcc-O2 macro=off case 8: built as expected (checks inert); at runtime it calls std::exit
+
+## Linux aarch64 through sn-cxx: sh review/verdicts/L11-F4-03/container.sh clion/ubuntu-arm64/cpp-env:1.0
+image: clion/ubuntu-arm64/cpp-env:1.0  arch: aarch64
+gcc: g++-13 (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+clang: Ubuntu clang version 18.1.3 (1ubuntu1)
+--- sn-matrix on the finding run.sh
+config        result
+gcc-O0        pass  [0s]
+gcc-O2        VIOLATION  i32{INT32_MAX} + i32{1} built with the compile-time checks on; at runtime it throws "Overflow detect  [6s]
+gcc-ca        VIOLATION  i32{INT32_MAX} + i32{1} built with the compile-time checks on; at runtime it throws "Overflow detect  [7s]
+clang-O2      pass  [35s]
+logs: /tmp/sn-matrix.etKI8K
+--- gcc-O0 log
+control (constant signed multiplication overflow) is not diagnosed in gcc-O0: the checks are not active here, nothing to compare
+--- gcc-O2 log
+control: i32{INT32_MAX} * i32{2} is rejected in gcc-O2 (signed multiplication overflow)
+VIOLATION: i32{INT32_MAX} + i32{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i32 addition"
+VIOLATION: i32{INT32_MIN} + i32{-1} built with the compile-time checks on; at runtime it throws "Underflow detected in i32 addition"
+VIOLATION: i32{INT32_MIN} - i32{1} built with the compile-time checks on; at runtime it throws "Underflow detected in i32 subtraction"
+VIOLATION: i32{INT32_MAX} - i32{-1} built with the compile-time checks on; at runtime it throws "Overflow detected in i32 subtraction"
+VIOLATION: i8{INT8_MAX} + i8{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i8 addition"
+VIOLATION: i16{INT16_MIN} - i16{1} built with the compile-time checks on; at runtime it throws "Underflow detected in i16 subtraction"
+VIOLATION: i64{INT64_MAX} + i64{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i64 addition"
+VIOLATION: i32 v{INT32_MAX}; v += i32{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i32 addition"
+VIOLATION: add<overflow_policy::throw_exception>(i32{INT32_MAX}, i32{1}) built with the compile-time checks on; at runtime it throws "Overflow detected in i32 addition"
+--- gcc-ca log
+control: i32{INT32_MAX} * i32{2} is rejected in gcc-ca (signed multiplication overflow)
+VIOLATION: i32{INT32_MAX} + i32{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i32 addition"
+VIOLATION: i32{INT32_MIN} + i32{-1} built with the compile-time checks on; at runtime it throws "Underflow detected in i32 addition"
+VIOLATION: i32{INT32_MIN} - i32{1} built with the compile-time checks on; at runtime it throws "Underflow detected in i32 subtraction"
+VIOLATION: i32{INT32_MAX} - i32{-1} built with the compile-time checks on; at runtime it throws "Overflow detected in i32 subtraction"
+VIOLATION: i8{INT8_MAX} + i8{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i8 addition"
+VIOLATION: i16{INT16_MIN} - i16{1} built with the compile-time checks on; at runtime it throws "Underflow detected in i16 subtraction"
+VIOLATION: i64{INT64_MAX} + i64{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i64 addition"
+VIOLATION: i32 v{INT32_MAX}; v += i32{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i32 addition"
+VIOLATION: add<overflow_policy::throw_exception>(i32{INT32_MAX}, i32{1}) built with the compile-time checks on; at runtime it throws "Overflow detected in i32 addition"
+--- clang-O2 log
+control: i32{INT32_MAX} * i32{2} is rejected in clang-O2 (signed multiplication overflow)
+form 1: rejected (signed addition overflow)
+form 2: rejected (signed addition overflow)
+form 3: rejected (signed subtraction overflow)
+form 4: rejected (signed subtraction overflow)
+form 5: rejected (signed addition overflow)
+form 6: rejected (signed subtraction overflow)
+form 7: rejected (signed addition overflow)
+form 8: rejected (signed addition overflow)
+form 9: rejected (signed addition overflow)
+--- min.cpp, macro on
+gcc-O0 macro=on case 0: built as expected (checks inert); at runtime it throws "Overflow detected in u8 addition"
+gcc-O0 macro=on case 1: built as expected (checks inert); at runtime it throws "Overflow detected in i32 multiplication"
+gcc-O0 macro=on case 2: built as expected (checks inert); at runtime it throws "Overflow detected in i32 addition"
+gcc-O0 macro=on case 3: built as expected (checks inert); at runtime it throws "Underflow detected in i32 subtraction"
+gcc-O0 macro=on case 4: built as expected (checks inert); at runtime it throws "Underflow detected in u32 subtraction"
+gcc-O0 macro=on case 5: built as expected (checks inert); at runtime it throws "Overflow detected in u32 multiplication"
+gcc-O0 macro=on case 6: built as expected (checks inert); at runtime it throws "Division by zero in i32 modulo"
+gcc-O0 macro=on case 7: built as expected (checks inert); at runtime it throws "Division by zero in i32 division"
+gcc-O0 macro=on case 8: built as expected (checks inert); at runtime it calls std::exit
+gcc-O2 macro=on case 0: rejected, compile error (unsigned addition overflow)
+gcc-O2 macro=on case 1: rejected, compile error (signed multiplication overflow)
+gcc-O2 macro=on case 2: BUILT; VIOLATION: i32{2147483647} + i32{1} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 addition"
+gcc-O2 macro=on case 3: BUILT; VIOLATION: i32{-2147483647 - 1} - i32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in i32 subtraction"
+gcc-O2 macro=on case 4: rejected, compile error (unsigned subtraction underflow)
+gcc-O2 macro=on case 5: rejected, compile error (unsigned multiplication overflow)
+gcc-O2 macro=on case 6: rejected, compile error (signed modulo by zero)
+gcc-O2 macro=on case 7: rejected, compile error (signed division by zero)
+gcc-O2 macro=on case 8: BUILT; VIOLATION: strict_i32{2147483647} + strict_i32{1} was not diagnosed at build time; at runtime it calls std::exit
+gcc-ca macro=on case 0: rejected, compile error (unsigned addition overflow)
+gcc-ca macro=on case 1: rejected, compile error (signed multiplication overflow)
+gcc-ca macro=on case 2: BUILT; VIOLATION: i32{2147483647} + i32{1} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 addition"
+gcc-ca macro=on case 3: BUILT; VIOLATION: i32{-2147483647 - 1} - i32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in i32 subtraction"
+gcc-ca macro=on case 4: rejected, compile error (unsigned subtraction underflow)
+gcc-ca macro=on case 5: rejected, compile error (unsigned multiplication overflow)
+gcc-ca macro=on case 6: rejected, compile error (signed modulo by zero)
+gcc-ca macro=on case 7: rejected, compile error (signed division by zero)
+gcc-ca macro=on case 8: BUILT; VIOLATION: strict_i32{2147483647} + strict_i32{1} was not diagnosed at build time; at runtime it calls std::exit
+clang-O2 macro=on case 0: rejected, compile error (unsigned addition overflow)
+clang-O2 macro=on case 1: rejected, compile error (signed multiplication overflow)
+clang-O2 macro=on case 2: rejected, compile error (signed addition overflow)
+clang-O2 macro=on case 3: rejected, compile error (signed subtraction overflow)
+clang-O2 macro=on case 4: rejected, compile error (unsigned subtraction underflow)
+clang-O2 macro=on case 5: rejected, compile error (unsigned multiplication overflow)
+clang-O2 macro=on case 6: rejected, compile error (signed modulo by zero)
+clang-O2 macro=on case 7: rejected, compile error (signed division by zero)
+clang-O2 macro=on case 8: rejected, link error ()
+--- min.cpp, macro off (gcc-O2)
+gcc-O2 macro=off case 0: built as expected (checks inert); at runtime it throws "Overflow detected in u8 addition"
+gcc-O2 macro=off case 1: built as expected (checks inert); at runtime it throws "Overflow detected in i32 multiplication"
+gcc-O2 macro=off case 2: built as expected (checks inert); at runtime it throws "Overflow detected in i32 addition"
+gcc-O2 macro=off case 3: built as expected (checks inert); at runtime it throws "Underflow detected in i32 subtraction"
+gcc-O2 macro=off case 4: built as expected (checks inert); at runtime it throws "Underflow detected in u32 subtraction"
+gcc-O2 macro=off case 5: built as expected (checks inert); at runtime it throws "Overflow detected in u32 multiplication"
+gcc-O2 macro=off case 6: built as expected (checks inert); at runtime it throws "Division by zero in i32 modulo"
+gcc-O2 macro=off case 7: built as expected (checks inert); at runtime it throws "Division by zero in i32 division"
+gcc-O2 macro=off case 8: built as expected (checks inert); at runtime it calls std::exit
+--- min.cpp, gcc at -O1, -O3, -Os (flags appended to gcc-O2)
+flags: -O1
+gcc-O2 macro=on case 0: rejected, compile error (unsigned addition overflow)
+gcc-O2 macro=on case 1: rejected, compile error (signed multiplication overflow)
+gcc-O2 macro=on case 2: rejected, compile error (signed addition overflow)
+gcc-O2 macro=on case 3: rejected, compile error (signed subtraction overflow)
+gcc-O2 macro=on case 4: rejected, compile error (unsigned subtraction underflow)
+gcc-O2 macro=on case 5: rejected, compile error (unsigned multiplication overflow)
+gcc-O2 macro=on case 6: rejected, compile error (signed modulo by zero)
+gcc-O2 macro=on case 7: rejected, compile error (signed division by zero)
+gcc-O2 macro=on case 8: rejected, compile error (signed addition overflow)
+flags: -O3
+gcc-O2 macro=on case 0: rejected, compile error (unsigned addition overflow)
+gcc-O2 macro=on case 1: rejected, compile error (signed multiplication overflow)
+gcc-O2 macro=on case 2: BUILT; VIOLATION: i32{2147483647} + i32{1} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 addition"
+gcc-O2 macro=on case 3: BUILT; VIOLATION: i32{-2147483647 - 1} - i32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in i32 subtraction"
+gcc-O2 macro=on case 4: rejected, compile error (unsigned subtraction underflow)
+gcc-O2 macro=on case 5: rejected, compile error (unsigned multiplication overflow)
+gcc-O2 macro=on case 6: rejected, compile error (signed modulo by zero)
+gcc-O2 macro=on case 7: rejected, compile error (signed division by zero)
+gcc-O2 macro=on case 8: BUILT; VIOLATION: strict_i32{2147483647} + strict_i32{1} was not diagnosed at build time; at runtime it calls std::exit
+flags: -Os
+gcc-O2 macro=on case 0: rejected, compile error (unsigned addition overflow)
+gcc-O2 macro=on case 1: rejected, compile error (signed multiplication overflow)
+gcc-O2 macro=on case 2: BUILT; VIOLATION: i32{2147483647} + i32{1} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 addition"
+gcc-O2 macro=on case 3: BUILT; VIOLATION: i32{-2147483647 - 1} - i32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in i32 subtraction"
+gcc-O2 macro=on case 4: rejected, compile error (unsigned subtraction underflow)
+gcc-O2 macro=on case 5: rejected, compile error (unsigned multiplication overflow)
+gcc-O2 macro=on case 6: rejected, compile error (signed modulo by zero)
+gcc-O2 macro=on case 7: rejected, compile error (signed division by zero)
+gcc-O2 macro=on case 8: BUILT; VIOLATION: strict_i32{2147483647} + strict_i32{1} was not diagnosed at build time; at runtime it calls std::exit
+--- code generated for bad() in case 2 (gcc-O2, macro on)
+_Z3badv:
+.LFB3314:
+	sub	sp, sp, #48
+	adrp	x1, .LANCHOR1
+	add	x2, x1, :lo12:.LANCHOR1
+	adrp	x0, :got:__stack_chk_guard
+	ldr	x0, [x0, :got_lo12:__stack_chk_guard]
+	stp	x29, x30, [sp, 32]
+	add	x29, sp, 32
+	ldr	q1, [x1, #:lo12:.LANCHOR1]
+	ldr	x1, [x0]
+	str	x1, [sp, 24]
+	mov	x1, 0
+	ldr	d0, [x2, 16]
+	adrp	x0, :got:__stack_chk_guard
+	ldr	x0, [x0, :got_lo12:__stack_chk_guard]
+	str	q1, [sp]
+	str	d0, [sp, 16]
+	ldr	x2, [sp, 24]
+	ldr	x1, [x0]
+	subs	x2, x2, x1
+	mov	x1, 0
+	bne	.L109
+	adrp	x0, .LC1
+	mov	x1, sp
+	add	x0, x0, :lo12:.LC1
+	bl	_ZN5boost12safe_numbers6detail24throw_exception_outlinedISt14overflow_errorEEvPKcRKNS_15source_locationE
+.L109:
+	bl	__stack_chk_fail
+.LFE3314:
+
+## Linux x86_64 through sn-cxx: sh review/verdicts/L11-F4-03/container.sh clion/ubuntu-x64/cpp-env:1.0 gcc-O0 gcc-O2 clang-O2
+## (run with the first six cases, before cases 6 to 8 and the 'checks inert' label were added:
+##  the gcc-O0 and macro=off lines of this block say 'BUILT; VIOLATION' where a build is expected)
+image: clion/ubuntu-x64/cpp-env:1.0  arch: x86_64
+gcc: g++-13 (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+clang: Ubuntu clang version 18.1.3 (1ubuntu1)
+--- sn-matrix on the finding run.sh
+config        result
+gcc-O0        pass  [4s]
+gcc-O2        VIOLATION  i32{INT32_MAX} + i32{1} built with the compile-time checks on; at runtime it throws "Overflow detect  [42s]
+clang-O2      pass  [78s]
+logs: /tmp/sn-matrix.goaHIE
+--- gcc-O0 log
+control (constant signed multiplication overflow) is not diagnosed in gcc-O0: the checks are not active here, nothing to compare
+--- gcc-O2 log
+control: i32{INT32_MAX} * i32{2} is rejected in gcc-O2 (signed multiplication overflow)
+VIOLATION: i32{INT32_MAX} + i32{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i32 addition"
+VIOLATION: i32{INT32_MIN} + i32{-1} built with the compile-time checks on; at runtime it throws "Underflow detected in i32 addition"
+VIOLATION: i32{INT32_MIN} - i32{1} built with the compile-time checks on; at runtime it throws "Underflow detected in i32 subtraction"
+VIOLATION: i32{INT32_MAX} - i32{-1} built with the compile-time checks on; at runtime it throws "Overflow detected in i32 subtraction"
+VIOLATION: i8{INT8_MAX} + i8{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i8 addition"
+VIOLATION: i16{INT16_MIN} - i16{1} built with the compile-time checks on; at runtime it throws "Underflow detected in i16 subtraction"
+VIOLATION: i64{INT64_MAX} + i64{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i64 addition"
+VIOLATION: i32 v{INT32_MAX}; v += i32{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i32 addition"
+VIOLATION: add<overflow_policy::throw_exception>(i32{INT32_MAX}, i32{1}) built with the compile-time checks on; at runtime it throws "Overflow detected in i32 addition"
+--- clang-O2 log
+control: i32{INT32_MAX} * i32{2} is rejected in clang-O2 (signed multiplication overflow)
+form 1: rejected (signed addition overflow)
+form 2: rejected (signed addition overflow)
+form 3: rejected (signed subtraction overflow)
+form 4: rejected (signed subtraction overflow)
+form 5: rejected (signed addition overflow)
+form 6: rejected (signed subtraction overflow)
+form 7: rejected (signed addition overflow)
+form 8: rejected (signed addition overflow)
+form 9: rejected (signed addition overflow)
+--- min.cpp, macro on
+gcc-O0 macro=on case 0: BUILT; VIOLATION: u8{200} + u8{100} was not diagnosed at build time; at runtime it throws "Overflow detected in u8 addition"
+gcc-O0 macro=on case 1: BUILT; VIOLATION: i32{2147483647} * i32{2} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 multiplication"
+gcc-O0 macro=on case 2: BUILT; VIOLATION: i32{2147483647} + i32{1} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 addition"
+gcc-O0 macro=on case 3: BUILT; VIOLATION: i32{-2147483647 - 1} - i32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in i32 subtraction"
+gcc-O0 macro=on case 4: BUILT; VIOLATION: u32{0} - u32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in u32 subtraction"
+gcc-O0 macro=on case 5: BUILT; VIOLATION: u32{4294967295} * u32{2} was not diagnosed at build time; at runtime it throws "Overflow detected in u32 multiplication"
+gcc-O2 macro=on case 0: rejected, compile error (unsigned addition overflow)
+gcc-O2 macro=on case 1: rejected, compile error (signed multiplication overflow)
+gcc-O2 macro=on case 2: BUILT; VIOLATION: i32{2147483647} + i32{1} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 addition"
+gcc-O2 macro=on case 3: BUILT; VIOLATION: i32{-2147483647 - 1} - i32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in i32 subtraction"
+gcc-O2 macro=on case 4: rejected, compile error (unsigned subtraction underflow)
+gcc-O2 macro=on case 5: rejected, compile error (unsigned multiplication overflow)
+clang-O2 macro=on case 0: rejected, compile error (unsigned addition overflow)
+clang-O2 macro=on case 1: rejected, compile error (signed multiplication overflow)
+clang-O2 macro=on case 2: rejected, compile error (signed addition overflow)
+clang-O2 macro=on case 3: rejected, compile error (signed subtraction overflow)
+clang-O2 macro=on case 4: rejected, compile error (unsigned subtraction underflow)
+clang-O2 macro=on case 5: rejected, compile error (unsigned multiplication overflow)
+--- min.cpp, macro off (gcc-O2)
+gcc-O2 macro=off case 0: BUILT; VIOLATION: u8{200} + u8{100} was not diagnosed at build time; at runtime it throws "Overflow detected in u8 addition"
+gcc-O2 macro=off case 1: BUILT; VIOLATION: i32{2147483647} * i32{2} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 multiplication"
+gcc-O2 macro=off case 2: BUILT; VIOLATION: i32{2147483647} + i32{1} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 addition"
+gcc-O2 macro=off case 3: BUILT; VIOLATION: i32{-2147483647 - 1} - i32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in i32 subtraction"
+gcc-O2 macro=off case 4: BUILT; VIOLATION: u32{0} - u32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in u32 subtraction"
+gcc-O2 macro=off case 5: BUILT; VIOLATION: u32{4294967295} * u32{2} was not diagnosed at build time; at runtime it throws "Overflow detected in u32 multiplication"
+--- min.cpp, gcc at -O1, -O3, -Os (flags appended to gcc-O2)
+flags: -O1
+gcc-O2 macro=on case 0: rejected, compile error (unsigned addition overflow)
+gcc-O2 macro=on case 1: rejected, compile error (signed multiplication overflow)
+gcc-O2 macro=on case 2: rejected, compile error (signed addition overflow)
+gcc-O2 macro=on case 3: rejected, compile error (signed subtraction overflow)
+gcc-O2 macro=on case 4: rejected, compile error (unsigned subtraction underflow)
+gcc-O2 macro=on case 5: rejected, compile error (unsigned multiplication overflow)
+flags: -O3
+gcc-O2 macro=on case 0: rejected, compile error (unsigned addition overflow)
+gcc-O2 macro=on case 1: rejected, compile error (signed multiplication overflow)
+gcc-O2 macro=on case 2: BUILT; VIOLATION: i32{2147483647} + i32{1} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 addition"
+gcc-O2 macro=on case 3: BUILT; VIOLATION: i32{-2147483647 - 1} - i32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in i32 subtraction"
+gcc-O2 macro=on case 4: rejected, compile error (unsigned subtraction underflow)
+gcc-O2 macro=on case 5: rejected, compile error (unsigned multiplication overflow)
+flags: -Os
+gcc-O2 macro=on case 0: rejected, compile error (unsigned addition overflow)
+gcc-O2 macro=on case 1: rejected, compile error (signed multiplication overflow)
+gcc-O2 macro=on case 2: BUILT; VIOLATION: i32{2147483647} + i32{1} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 addition"
+gcc-O2 macro=on case 3: BUILT; VIOLATION: i32{-2147483647 - 1} - i32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in i32 subtraction"
+gcc-O2 macro=on case 4: rejected, compile error (unsigned subtraction underflow)
+gcc-O2 macro=on case 5: rejected, compile error (unsigned multiplication overflow)
+--- code generated for bad() in case 2 (gcc-O2, macro on)
+_Z3badv:
+.LFB9919:
+	endbr64
+	pushq	%rax
+	popq	%rax
+	subq	$40, %rsp
+	movdqa	.Lsrc_loc40(%rip), %xmm0
+	movq	%fs:40, %rax
+	movq	%rax, 24(%rsp)
+	xorl	%eax, %eax
+	movq	16+.Lsrc_loc40(%rip), %rax
+	movaps	%xmm0, (%rsp)
+	movq	%rax, 16(%rsp)
+	movq	24(%rsp), %rax
+	subq	%fs:40, %rax
+	jne	.L106
+	movq	%rsp, %rsi
+	leaq	.LC0(%rip), %rdi
+	call	_ZN5boost12safe_numbers6detail24throw_exception_outlinedISt14overflow_errorEEvPKcRKNS_15source_locationE
+.L106:
+	call	__stack_chk_fail@PLT
+.LFE9919:
+	.size	_Z3badv, .-_Z3badv
+
+## Plain g++, no harness: sh review/verdicts/L11-F4-03/direct.sh <image> [flags]
+## command: g++ -std=c++20 -O2 -w [flags] -I include -I $BOOST_ROOT -DBOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT -DMIN_CASE=n min.cpp
+image: gcc:11  arch: x86_64  g++ (GCC) 11.5.0  flags: -O2 
+case 0: rejected (unsigned addition overflow)
+case 1: BUILT; VIOLATION: i32{2147483647} * i32{2} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 multiplication"
+case 2: BUILT; VIOLATION: i32{2147483647} + i32{1} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 addition"
+case 3: BUILT; VIOLATION: i32{-2147483647 - 1} - i32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in i32 subtraction"
+case 4: BUILT; VIOLATION: u32{0} - u32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in u32 subtraction"
+case 5: BUILT; VIOLATION: u32{4294967295} * u32{2} was not diagnosed at build time; at runtime it throws "Overflow detected in u32 multiplication"
+case 6: BUILT; VIOLATION: i32{10} % i32{0} was not diagnosed at build time; at runtime it throws "Division by zero in i32 modulo"
+case 7: rejected (signed division by zero)
+case 8: BUILT; VIOLATION: strict_i32{2147483647} + strict_i32{1} was not diagnosed at build time; at runtime it calls std::exit
+image: gcc:12  arch: x86_64  g++ (GCC) 12.5.0  flags: -O2 
+case 0: rejected (unsigned addition overflow)
+case 1: BUILT; VIOLATION: i32{2147483647} * i32{2} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 multiplication"
+case 2: BUILT; VIOLATION: i32{2147483647} + i32{1} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 addition"
+case 3: BUILT; VIOLATION: i32{-2147483647 - 1} - i32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in i32 subtraction"
+case 4: BUILT; VIOLATION: u32{0} - u32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in u32 subtraction"
+case 5: BUILT; VIOLATION: u32{4294967295} * u32{2} was not diagnosed at build time; at runtime it throws "Overflow detected in u32 multiplication"
+case 6: rejected (signed modulo by zero)
+case 7: rejected (signed division by zero)
+case 8: BUILT; VIOLATION: strict_i32{2147483647} + strict_i32{1} was not diagnosed at build time; at runtime it calls std::exit
+image: gcc:14  arch: x86_64  g++ (GCC) 14.4.0  flags: -O2 
+case 0: rejected (unsigned addition overflow)
+case 1: rejected (signed multiplication overflow)
+case 2: rejected (signed addition overflow)
+case 3: rejected (signed subtraction overflow)
+case 4: rejected (unsigned subtraction underflow)
+case 5: rejected (unsigned multiplication overflow)
+case 6: rejected (signed modulo by zero)
+case 7: rejected (signed division by zero)
+case 8: rejected (signed addition overflow)
+image: clion/ubuntu-x64/cpp-env:1.0  arch: x86_64  g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0  flags: -O2 
+case 0: rejected (unsigned addition overflow)
+case 1: rejected (signed multiplication overflow)
+case 2: BUILT; VIOLATION: i32{2147483647} + i32{1} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 addition"
+case 3: BUILT; VIOLATION: i32{-2147483647 - 1} - i32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in i32 subtraction"
+case 4: rejected (unsigned subtraction underflow)
+case 5: rejected (unsigned multiplication overflow)
+case 6: rejected (signed modulo by zero)
+case 7: rejected (signed division by zero)
+case 8: BUILT; VIOLATION: strict_i32{2147483647} + strict_i32{1} was not diagnosed at build time; at runtime it calls std::exit
+image: clion/ubuntu-arm64/cpp-env:1.0  arch: aarch64  g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0  flags: -O2 
+case 0: rejected (unsigned addition overflow)
+case 1: rejected (signed multiplication overflow)
+case 2: BUILT; VIOLATION: i32{2147483647} + i32{1} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 addition"
+case 3: BUILT; VIOLATION: i32{-2147483647 - 1} - i32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in i32 subtraction"
+case 4: rejected (unsigned subtraction underflow)
+case 5: rejected (unsigned multiplication overflow)
+case 6: rejected (signed modulo by zero)
+case 7: rejected (signed division by zero)
+case 8: BUILT; VIOLATION: strict_i32{2147483647} + strict_i32{1} was not diagnosed at build time; at runtime it calls std::exit
+image: clion/ubuntu-arm64/cpp-env:1.0  arch: aarch64  g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0  flags: -O2 -O3 -finline-functions
+case 0: rejected (unsigned addition overflow)
+case 1: rejected (signed multiplication overflow)
+case 2: BUILT; VIOLATION: i32{2147483647} + i32{1} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 addition"
+case 3: BUILT; VIOLATION: i32{-2147483647 - 1} - i32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in i32 subtraction"
+case 4: rejected (unsigned subtraction underflow)
+case 5: rejected (unsigned multiplication overflow)
+case 6: rejected (signed modulo by zero)
+case 7: rejected (signed division by zero)
+case 8: BUILT; VIOLATION: strict_i32{2147483647} + strict_i32{1} was not diagnosed at build time; at runtime it calls std::exit
+image: clion/ubuntu-arm64/cpp-env:1.0  arch: aarch64  g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0  flags: -O2 -fno-stack-protector -fno-stack-clash-protection -ftrivial-auto-var-init=uninitialized -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-pie -no-pie
+case 0: rejected (unsigned addition overflow)
+case 1: rejected (signed multiplication overflow)
+case 2: BUILT; VIOLATION: i32{2147483647} + i32{1} was not diagnosed at build time; at runtime it throws "Overflow detected in i32 addition"
+case 3: BUILT; VIOLATION: i32{-2147483647 - 1} - i32{1} was not diagnosed at build time; at runtime it throws "Underflow detected in i32 subtraction"
+case 4: rejected (unsigned subtraction underflow)
+case 5: rejected (unsigned multiplication overflow)
+case 6: rejected (signed modulo by zero)
+case 7: rejected (signed division by zero)
+case 8: BUILT; VIOLATION: strict_i32{2147483647} + strict_i32{1} was not diagnosed at build time; at runtime it calls std::exit
+
+## GCC 13.3 aarch64, case 2, -O2 plus one pass switch (compile only)
+-O2 : BUILT
+-O2 -fno-thread-jumps: BUILT
+-O2 -fno-tree-vrp: rejected
+-O2 -fno-tree-pre: BUILT
+-O2 -fno-code-hoisting: BUILT
+-O2 -fno-partial-inlining: BUILT
+-O2 -fno-inline-small-functions: BUILT
+-O2 -fno-inline-functions: BUILT
+-O2 -fno-ipa-cp: BUILT
+-O2 -fno-ipa-sra: BUILT
+-O2 -fno-tree-fre: BUILT
+-O2 -fno-tree-dominator-opts: BUILT
+-O2 -fno-ipa-icf: BUILT
+-O2 -fno-tree-tail-merge: BUILT
+-O2 -fno-tree-switch-conversion: BUILT
+-O2 -fno-isolate-erroneous-paths-dereference: BUILT
+-O2 -fno-optimize-sibling-calls: BUILT
+-O2 -fno-ipa-vrp: BUILT
+-O2 -fno-ipa-ra: BUILT
+-O2 -fno-tree-sra: BUILT
+-O2 -fno-ssa-phiopt: BUILT
+-O2 -fno-tree-sink: BUILT
+-O2 -fno-tree-dce: BUILT
+-O2 -fno-ipa-pure-const: BUILT
+-O2 -fno-early-inlining: BUILT
+-O2 -fno-ipa-bit-cp: BUILT
+-O2 -fno-store-merging: BUILT
+-O2 -fno-tree-slp-vectorize: BUILT
+-O2 -fno-tree-loop-vectorize: BUILT

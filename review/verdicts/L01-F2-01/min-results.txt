@@ -1,0 +1,40 @@
+min.cpp, built with review/harness/bin/sn-cxx <config>, exit code 1 in every config below
+configs: gcc-O0 gcc-O2 gcc-ubsan clang-O0 clang-O2 clang-ubsan clang-asan clang-fuzz (output identical in all eight)
+
+std::from_chars(unsigned char): "25" ec=ok v=25; "abc" ec=invalid_argument v=12; "300" ec=result_out_of_range v=12
+ok:        bounded_uint<0U,20U> <- "20": ec=ok, no exception
+VIOLATION: bounded_uint<0U,20U> <- "25": threw std::domain_error, expected ec=result_out_of_range and no exception
+VIOLATION: bounded_int<-5,5> <- "6": threw std::domain_error, expected ec=result_out_of_range and no exception
+VIOLATION: bounded_float<1.0,2.0> <- "2.5": threw std::domain_error, expected ec=result_out_of_range and no exception
+VIOLATION: bounded_uint<10U,20U> <- "300": threw std::domain_error, expected ec=result_out_of_range and no exception
+VIOLATION: bounded_uint<10U,20U> <- "abc": threw std::domain_error, expected ec=invalid_argument and no exception
+VIOLATION: bounded_float<1.0,2.0> <- "abc": threw std::domain_error, expected ec=invalid_argument and no exception
+ok:        bounded_uint<0U,20U> <- "abc": ec=invalid_argument, no exception
+VIOLATION: bounded_float<-1.0,2.0> <- "nan": threw std::domain_error, expected ec=(any) and no exception
+7 violation(s)
+
+cx.cpp (constant evaluation), gcc-O2 and clang-O2:
+  no -DBAD: builds
+  -DBAD=1 ("25" into bounded_uint<0U,20U>): compile error, throw at bounded_integers.hpp:145
+  -DBAD=2 ("abc" into bounded_uint<10U,20U>): compile error, throw at bounded_integers.hpp:145
+
+after_probe.cpp, gcc-ubsan and clang-O2 (exit 0: every target keeps its prior value):
+bounded_uint<0U,20U> <- "25": threw=1 prior=12 after=12
+bounded_uint<10U,20U> <- "abc": threw=1 prior=12 after=12
+bounded_uint<10U,20U> <- "300": threw=1 prior=12 after=12
+bounded_int<-5,5> <- "-6": threw=1 prior=3 after=3
+bounded_float<1.0,2.0> <- "2.5": threw=1 prior=1.25 after=1.25
+bounded_float<1.0,2.0> <- "abc": threw=1 prior=1.25 after=1.25
+bounded_float<-1.0,2.0> <- "nan": threw=1 prior=1.25 after=1.25
+bounded_float<1.0,2.0> <- "1e400": threw=1 prior=1.25 after=1.25
+
+reach.cpp, gcc-O2 and clang-O2 (same output), port = bounded_uint<1u, 65535u> from examples/charconv.cpp:79, prior value 8080:
+port <- "443": returned ec=0 value=443
+port <- "abc": threw std::domain_error("bounded_uint value out of range") value=8080
+port <- "": threw std::domain_error("bounded_uint value out of range") value=8080
+port <- "0": threw std::domain_error("bounded_uint value out of range") value=8080
+port <- "65536": threw std::domain_error("bounded_uint value out of range") value=8080
+port <- "70000": threw std::domain_error("bounded_uint value out of range") value=8080
+port <- " 80": threw std::domain_error("bounded_uint value out of range") value=8080
+port <- "+80": threw std::domain_error("bounded_uint value out of range") value=8080
+port <- "-1": threw std::domain_error("bounded_uint value out of range") value=8080

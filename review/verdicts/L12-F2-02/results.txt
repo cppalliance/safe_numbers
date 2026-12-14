@@ -1,0 +1,189 @@
+# L12-F2-02 validator runs (ARMv7 builds run in clion/alpine-arm32/cpp-env:1.0 under emulation)
+
+## sn-matrix review/findings/L12-F2-02/run.sh
+config        result
+gcc-O0        pass  [9s]
+gcc-O2        pass  [12s]
+gcc-ubsan     pass  [2s]
+clang-O0      pass  [20s]
+clang-O2      VIOLATION  simd::vec<f32, 8> lane 1: 0x807fffff (-0x1.fffffcp-127) + 0x00000001 (0x1p-149): the vector lane is   [21s]
+clang-ubsan   pass  [2s]
+clang-asan    pass  [1s]
+gcc-ca        pass  [1s]
+simd-array    pass  [1s]
+clang-fuzz    pass  [1s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+
+## min.cpp, host gcc-O2
+A: scalar f32 0x00000001 + 0x00000003 = 0x00000004 (IEEE 754: 0x00000004)
+B: scalar f32 0x807fffff == 0x007fffff is false (IEEE 754: false)
+INFO C: plain struct of four float, 0x00000001 + 0x00000003 per member = 0x00000004 0x00000004 0x00000004 0x00000004
+INFO D: std::array<sat_f32, 4> scalar operator+ per element = 0x00000004 0x00000004 0x00000004 0x00000004
+ok
+exit=0
+
+## min.cpp, host clang-O2
+A: scalar f32 0x00000001 + 0x00000003 = 0x00000004 (IEEE 754: 0x00000004)
+B: scalar f32 0x807fffff == 0x007fffff is false (IEEE 754: false)
+INFO C: plain struct of four float, 0x00000001 + 0x00000003 per member = 0x00000004 0x00000004 0x00000004 0x00000004
+INFO D: std::array<sat_f32, 4> scalar operator+ per element = 0x00000004 0x00000004 0x00000004 0x00000004
+ok
+exit=0
+
+## min.cpp, ARMv7 clang++ -O2
+[armv7l, Alpine clang version 19.1.4, -O2]
+A: scalar f32 0x00000001 + 0x00000003 = 0x00000004 (IEEE 754: 0x00000004)
+VIOLATION: simd::vec<f32, 8> lane 0 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+VIOLATION: simd::vec<f32, 8> lane 1 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+VIOLATION: simd::vec<f32, 8> lane 2 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+VIOLATION: simd::vec<f32, 8> lane 3 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+VIOLATION: simd::vec<f32, 8> lane 4 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+VIOLATION: simd::vec<f32, 8> lane 5 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+VIOLATION: simd::vec<f32, 8> lane 6 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+VIOLATION: simd::vec<f32, 8> lane 7 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+B: scalar f32 0x807fffff == 0x007fffff is false (IEEE 754: false)
+VIOLATION: simd::vec<f32, 16> lane 0 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 1 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 2 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 3 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 4 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 5 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 6 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 7 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 8 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 9 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 10 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 11 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 12 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 13 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 14 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 15 of 0x807fffff == 0x007fffff is true, expected false
+INFO C: plain struct of four float, 0x00000001 + 0x00000003 per member = 0x00000000 0x00000000 0x00000000 0x00000000
+INFO D: std::array<sat_f32, 4> scalar operator+ per element = 0x00000000 0x00000000 0x00000000 0x00000000
+VIOLATION: 24 lane(s) differ from the literal IEEE 754 result
+exit=1
+
+## min.cpp, ARMv7 g++ -O2
+[armv7l, g++ (Alpine 14.2.0) 14.2.0, -O2]
+A: scalar f32 0x00000001 + 0x00000003 = 0x00000004 (IEEE 754: 0x00000004)
+B: scalar f32 0x807fffff == 0x007fffff is false (IEEE 754: false)
+INFO C: plain struct of four float, 0x00000001 + 0x00000003 per member = 0x00000004 0x00000004 0x00000004 0x00000004
+INFO D: std::array<sat_f32, 4> scalar operator+ per element = 0x00000004 0x00000004 0x00000004 0x00000004
+ok
+exit=0
+
+## min.cpp, ARMv7 clang++ -O0
+[armv7l, Alpine clang version 19.1.4, -O0]
+A: scalar f32 0x00000001 + 0x00000003 = 0x00000004 (IEEE 754: 0x00000004)
+B: scalar f32 0x807fffff == 0x007fffff is false (IEEE 754: false)
+INFO C: plain struct of four float, 0x00000001 + 0x00000003 per member = 0x00000004 0x00000004 0x00000004 0x00000004
+INFO D: std::array<sat_f32, 4> scalar operator+ per element = 0x00000004 0x00000004 0x00000004 0x00000004
+ok
+exit=0
+
+## min.cpp, ARMv7 clang++ -O2 -fno-slp-vectorize
+[armv7l, Alpine clang version 19.1.4, -O2 -fno-slp-vectorize]
+A: scalar f32 0x00000001 + 0x00000003 = 0x00000004 (IEEE 754: 0x00000004)
+B: scalar f32 0x807fffff == 0x007fffff is false (IEEE 754: false)
+INFO C: plain struct of four float, 0x00000001 + 0x00000003 per member = 0x00000004 0x00000004 0x00000004 0x00000004
+INFO D: std::array<sat_f32, 4> scalar operator+ per element = 0x00000004 0x00000004 0x00000004 0x00000004
+ok
+exit=0
+
+## min.cpp, ARMv7 clang++ -O2 -mfpu=vfpv3-d16
+[armv7l, Alpine clang version 19.1.4, -O2 -mfpu=vfpv3-d16]
+A: scalar f32 0x00000001 + 0x00000003 = 0x00000004 (IEEE 754: 0x00000004)
+B: scalar f32 0x807fffff == 0x007fffff is false (IEEE 754: false)
+INFO C: plain struct of four float, 0x00000001 + 0x00000003 per member = 0x00000004 0x00000004 0x00000004 0x00000004
+INFO D: std::array<sat_f32, 4> scalar operator+ per element = 0x00000004 0x00000004 0x00000004 0x00000004
+ok
+exit=0
+
+## min.cpp, ARMv7 g++ -O3 -mfpu=neon
+[armv7l, g++ (Alpine 14.2.0) 14.2.0, -O3 -mfpu=neon]
+A: scalar f32 0x00000001 + 0x00000003 = 0x00000004 (IEEE 754: 0x00000004)
+B: scalar f32 0x807fffff == 0x007fffff is false (IEEE 754: false)
+INFO C: plain struct of four float, 0x00000001 + 0x00000003 per member = 0x00000004 0x00000004 0x00000004 0x00000004
+INFO D: std::array<sat_f32, 4> scalar operator+ per element = 0x00000004 0x00000004 0x00000004 0x00000004
+ok
+exit=0
+
+## probe.cpp, ARMv7 clang++ -O2
+[armv7l, Alpine clang version 19.1.4, -O2]
+P1 FPSCR = 0x00000000, FZ (bit 24) = 0, DN (bit 25) = 0, RMode (bits 23:22) = 0
+P2 std::array<f32, 4> scalar operator+ written out four times: 0x00000004 0x00000004 0x00000004 0x00000004 (IEEE: 0x00000004)
+P2 loop of 16 scalar f32 additions: first 0x00000004, last 0x00000004 (IEEE: 0x00000004)
+P2 loop of 16 scalar sat_f32 additions (runtime count): first 0x00000004, last 0x00000004 (IEEE: 0x00000004)
+P2 loop of 16 scalar sat_f32 multiplications (fixed count) 0x007fffff * 0x7f7fffff: first 0x407ffffd (0x1.fffffap+1), last 0x407ffffd
+P3 plain struct of four float, 0x807fffff == 0x007fffff per member: ffffffff ffffffff ffffffff ffffffff (IEEE: all 00000000)
+P4 0x007fffff * 0x7f7fffff: simd::vec<f32, 8> lane 0 = 0x00000000 (0x0p+0), scalar f32 = 0x407ffffd (0x1.fffffap+1)
+P5 inf * subnormal              vector: overflow_error: Overflow detected in f32 multiplication        scalar loop: overflow_error: Overflow detected in f32 multiplication        same
+P5 -inf * subnormal             vector: underflow_error: Underflow detected in f32 multiplication      scalar loop: underflow_error: Underflow detected in f32 multiplication      same
+P5 subnormal * inf              vector: overflow_error: Overflow detected in f32 multiplication        scalar loop: overflow_error: Overflow detected in f32 multiplication        same
+P5 inf * zero                   vector: domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication scalar loop: domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication same
+P5 inf + subnormal              vector: overflow_error: Overflow detected in f32 addition              scalar loop: overflow_error: Overflow detected in f32 addition              same
+P5 subnormal - inf              vector: underflow_error: Underflow detected in f32 subtraction         scalar loop: underflow_error: Underflow detected in f32 subtraction         same
+P5 qnan + subnormal             vector: domain_error: Operation with NAN detected in f32 addition      scalar loop: domain_error: Operation with NAN detected in f32 addition      same
+P5 snan + subnormal             vector: domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f32 addition scalar loop: domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f32 addition same
+P5 max * max                    vector: overflow_error: Overflow detected in f32 multiplication        scalar loop: overflow_error: Overflow detected in f32 multiplication        same
+P5 subnormal * max              vector: no error                                                       scalar loop: no error                                                       same
+P5 subnormal + subnormal        vector: no error                                                       scalar loop: no error                                                       same
+P5 1 / subnormal                vector: overflow_error: Overflow detected in f32 division              scalar loop: overflow_error: Overflow detected in f32 division              same
+P5 subnormal / subnormal        vector: no error                                                       scalar loop: no error                                                       same
+P5 zero / subnormal             vector: no error                                                       scalar loop: no error                                                       same
+P5 subnormal / zero             vector: domain_error: Division by zero detected in f32 division        scalar loop: domain_error: Division by zero detected in f32 division        same
+P5 1 / zero                     vector: domain_error: Division by zero detected in f32 division        scalar loop: domain_error: Division by zero detected in f32 division        same
+P5 zero / zero                  vector: domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f32 division scalar loop: domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f32 division same
+P5 classification differences between the vector and the scalar loop: 0
+exit=0
+
+## min.cpp, ARMv7 clang++ -O1
+[armv7l, Alpine clang version 19.1.4, -O1]
+A: scalar f32 0x00000001 + 0x00000003 = 0x00000004 (IEEE 754: 0x00000004)
+B: scalar f32 0x807fffff == 0x007fffff is false (IEEE 754: false)
+INFO C: plain struct of four float, 0x00000001 + 0x00000003 per member = 0x00000004 0x00000004 0x00000004 0x00000004
+INFO D: std::array<sat_f32, 4> scalar operator+ per element = 0x00000004 0x00000004 0x00000004 0x00000004
+ok
+exit=0
+
+## min.cpp, ARMv7 clang++ -O3
+[armv7l, Alpine clang version 19.1.4, -O3]
+A: scalar f32 0x00000001 + 0x00000003 = 0x00000004 (IEEE 754: 0x00000004)
+VIOLATION: simd::vec<f32, 8> lane 0 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+VIOLATION: simd::vec<f32, 8> lane 1 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+VIOLATION: simd::vec<f32, 8> lane 2 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+VIOLATION: simd::vec<f32, 8> lane 3 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+VIOLATION: simd::vec<f32, 8> lane 4 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+VIOLATION: simd::vec<f32, 8> lane 5 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+VIOLATION: simd::vec<f32, 8> lane 6 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+VIOLATION: simd::vec<f32, 8> lane 7 of 0x00000001 + 0x00000003 is 0x00000000, expected 0x00000004
+B: scalar f32 0x807fffff == 0x007fffff is false (IEEE 754: false)
+VIOLATION: simd::vec<f32, 16> lane 0 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 1 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 2 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 3 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 4 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 5 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 6 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 7 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 8 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 9 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 10 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 11 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 12 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 13 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 14 of 0x807fffff == 0x007fffff is true, expected false
+VIOLATION: simd::vec<f32, 16> lane 15 of 0x807fffff == 0x007fffff is true, expected false
+INFO C: plain struct of four float, 0x00000001 + 0x00000003 per member = 0x00000000 0x00000000 0x00000000 0x00000000
+INFO D: std::array<sat_f32, 4> scalar operator+ per element = 0x00000000 0x00000000 0x00000000 0x00000000
+VIOLATION: 24 lane(s) differ from the literal IEEE 754 result
+exit=1
+
+## min.cpp, ARMv7 assembly (-S): NEON float instructions on q registers
+clang++ -O2: vadd/vsub/vmul.f32 on q: 4, vceq/vcgt/vcge.f32 on q: 6
+clang++ -O2 -fno-slp-vectorize: vadd/vsub/vmul.f32 on q: 0, vceq/vcgt/vcge.f32 on q: 0
+clang++ -O2 -mfpu=vfpv3-d16: vadd/vsub/vmul.f32 on q: 0, vceq/vcgt/vcge.f32 on q: 0
+g++ -O2: vadd/vsub/vmul.f32 on q: 0, vceq/vcgt/vcge.f32 on q: 0
+g++ -O3 -mfpu=neon: vadd/vsub/vmul.f32 on q: 0, vceq/vcgt/vcge.f32 on q: 0
+default FPU macros, clang++: 1 (count of __ARM_NEON)
+default FPU macros, g++: 0 (count of __ARM_NEON)

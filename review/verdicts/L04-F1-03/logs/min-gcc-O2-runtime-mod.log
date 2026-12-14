@@ -1,0 +1,17 @@
+In file included from include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:12,
+                 from include/boost/safe_numbers/unsigned_integers.hpp:9,
+                 from include/boost/safe_numbers.hpp:9,
+                 from review/verdicts/L04-F1-03/min.cpp:8:
+In static member function 'static constexpr boost::safe_numbers::detail::signed_integer_basis<BasisType, TypePolicy> boost::safe_numbers::detail::impl::signed_mod_helper<Policy, BasisType>::apply(boost::safe_numbers::detail::signed_integer_basis<BasisType, TypePolicy>, boost::safe_numbers::detail::signed_integer_basis<BasisType, TypePolicy>) [with auto TypePolicy = wrapping_handler(); auto Policy = wrapping_handler(); BasisType = int]',
+    inlined from 'constexpr boost::safe_numbers::detail::signed_integer_basis<T, ErrorPolicy> boost::safe_numbers::detail::binary_mod(signed_integer_basis<T, ErrorPolicy>, signed_integer_basis<T, ErrorPolicy>) [with BasisType = int; auto ErrorPolicy = wrapping_handler()]' at include/boost/safe_numbers/detail/signed_integer_basis.hpp:2734:66,
+    inlined from 'constexpr boost::safe_numbers::detail::signed_integer_basis<int, wrapping_handler()> boost::safe_numbers::detail::operator%(signed_integer_basis<int, wrapping_handler()>, signed_integer_basis<int, wrapping_handler()>)' at include/boost/safe_numbers/detail/signed_integer_basis.hpp:109:26,
+    inlined from 'int main()' at review/verdicts/L04-F1-03/min.cpp:75:23:
+include/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to 'boost::safe_numbers::detail::impl::_compile_assert_fail_21' declared with attribute error: signed modulo by zero
+  133 |                 fn(); \
+      |                   ^
+include/boost/safe_numbers/detail/compile_assert.hpp:138:5: note: in expansion of macro 'BOOST_SAFE_NUMBERS_CA_CONST_P_IMPL'
+  138 |     BOOST_SAFE_NUMBERS_CA_CONST_P_IMPL( \
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/detail/signed_integer_basis.hpp:2524:9: note: in expansion of macro 'BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P'
+ 2524 |         BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed modulo by zero");
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

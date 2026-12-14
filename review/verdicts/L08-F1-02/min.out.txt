@@ -1,0 +1,53 @@
+== gcc-O0
+simd::min(vec{+0.0}, vec{-0.0})[0]      bits 00000000 (documented 00000000)
+simd::min(runtime +0.0, runtime -0.0)[0] bits 00000000 (documented 00000000)
+std::min(f32{+0.0}, f32{-0.0})           bits 00000000 (IEEE 00000000)
+float: -0.0F < 0.0F ? -0.0F : 0.0F       bits 00000000 (IEEE 00000000)
+rc=0
+== gcc-O2
+simd::min(vec{+0.0}, vec{-0.0})[0]      bits 00000000 (documented 00000000)
+simd::min(runtime +0.0, runtime -0.0)[0] bits 00000000 (documented 00000000)
+std::min(f32{+0.0}, f32{-0.0})           bits 00000000 (IEEE 00000000)
+float: -0.0F < 0.0F ? -0.0F : 0.0F       bits 00000000 (IEEE 00000000)
+rc=0
+== simd-array
+simd::min(vec{+0.0}, vec{-0.0})[0]      bits 00000000 (documented 00000000)
+simd::min(runtime +0.0, runtime -0.0)[0] bits 00000000 (documented 00000000)
+std::min(f32{+0.0}, f32{-0.0})           bits 00000000 (IEEE 00000000)
+float: -0.0F < 0.0F ? -0.0F : 0.0F       bits 00000000 (IEEE 00000000)
+rc=0
+== clang-O0
+simd::min(vec{+0.0}, vec{-0.0})[0]      bits 00000000 (documented 00000000)
+simd::min(runtime +0.0, runtime -0.0)[0] bits 00000000 (documented 00000000)
+std::min(f32{+0.0}, f32{-0.0})           bits 00000000 (IEEE 00000000)
+float: -0.0F < 0.0F ? -0.0F : 0.0F       bits 00000000 (IEEE 00000000)
+rc=0
+== clang-O2
+simd::min(vec{+0.0}, vec{-0.0})[0]      bits 80000000 (documented 00000000)
+simd::min(runtime +0.0, runtime -0.0)[0] bits 00000000 (documented 00000000)
+std::min(f32{+0.0}, f32{-0.0})           bits 80000000 (IEEE 00000000)
+float: -0.0F < 0.0F ? -0.0F : 0.0F       bits 80000000 (IEEE 00000000)
+CONTROL: plain float code with no library returns the wrong zero in this build
+VIOLATION: min(vec{+0.0}, v) lane 0 is bits 80000000, documented 00000000
+rc=1
+== clang-asan
+simd::min(vec{+0.0}, vec{-0.0})[0]      bits 80000000 (documented 00000000)
+simd::min(runtime +0.0, runtime -0.0)[0] bits 00000000 (documented 00000000)
+std::min(f32{+0.0}, f32{-0.0})           bits 80000000 (IEEE 00000000)
+float: -0.0F < 0.0F ? -0.0F : 0.0F       bits 80000000 (IEEE 00000000)
+CONTROL: plain float code with no library returns the wrong zero in this build
+VIOLATION: min(vec{+0.0}, v) lane 0 is bits 80000000, documented 00000000
+rc=1
+== clang-ubsan
+simd::min(vec{+0.0}, vec{-0.0})[0]      bits 00000000 (documented 00000000)
+simd::min(runtime +0.0, runtime -0.0)[0] bits 00000000 (documented 00000000)
+std::min(f32{+0.0}, f32{-0.0})           bits 80000000 (IEEE 00000000)
+float: -0.0F < 0.0F ? -0.0F : 0.0F       bits 80000000 (IEEE 00000000)
+CONTROL: plain float code with no library returns the wrong zero in this build
+rc=0
+== clang-fuzz
+simd::min(vec{+0.0}, vec{-0.0})[0]      bits 00000000 (documented 00000000)
+simd::min(runtime +0.0, runtime -0.0)[0] bits 00000000 (documented 00000000)
+std::min(f32{+0.0}, f32{-0.0})           bits 00000000 (IEEE 00000000)
+float: -0.0F < 0.0F ? -0.0F : 0.0F       bits 00000000 (IEEE 00000000)
+rc=0

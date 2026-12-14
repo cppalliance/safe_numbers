@@ -1,0 +1,18 @@
+gcc-O2 control: builds, exit 0
+gcc-O2 bitswap(i8): DOES NOT COMPILE (1 error line(s)): no matching function for call to 'bitswap_impl(signed char)'
+gcc-O2 bitswap(i16): DOES NOT COMPILE (1 error line(s)): no matching function for call to 'bitswap_impl(short int)'
+gcc-O2 bitswap(i32): DOES NOT COMPILE (1 error line(s)): no matching function for call to 'bitswap_impl(int)'
+gcc-O2 bitswap(i64): DOES NOT COMPILE (1 error line(s)): no matching function for call to 'bitswap_impl(long long int)'
+gcc-O2 bitswap(i128): DOES NOT COMPILE (1 error line(s)): no matching function for call to 'bitswap_impl(boost::int128::int128)'
+clang-O2 control: builds, exit 0
+clang-O2 bitswap(i8): DOES NOT COMPILE (2 error line(s)): no matching function for call to 'bitswap_impl'
+clang-O2 bitswap(i16): DOES NOT COMPILE (2 error line(s)): no matching function for call to 'bitswap_impl'
+clang-O2 bitswap(i32): DOES NOT COMPILE (2 error line(s)): no matching function for call to 'bitswap_impl'
+clang-O2 bitswap(i64): DOES NOT COMPILE (2 error line(s)): no matching function for call to 'bitswap_impl'
+clang-O2 bitswap(i128): DOES NOT COMPILE (2 error line(s)): no matching function for call to 'bitswap_impl'
+gcc-O0 control: builds, exit 0
+gcc-O0 bitswap(i8): DOES NOT COMPILE (1 error line(s)): no matching function for call to 'bitswap_impl(signed char)'
+gcc-O0 bitswap(i16): DOES NOT COMPILE (1 error line(s)): no matching function for call to 'bitswap_impl(short int)'
+gcc-O0 bitswap(i32): DOES NOT COMPILE (1 error line(s)): no matching function for call to 'bitswap_impl(int)'
+gcc-O0 bitswap(i64): DOES NOT COMPILE (1 error line(s)): no matching function for call to 'bitswap_impl(long long int)'
+gcc-O0 bitswap(i128): DOES NOT COMPILE (1 error line(s)): no matching function for call to 'bitswap_impl(boost::int128::int128)'

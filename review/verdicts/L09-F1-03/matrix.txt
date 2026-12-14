@@ -1,0 +1,13 @@
+config        result
+gcc-O0        pass  [6s]
+gcc-O2        VIOLATION  with the macro, div_ceil(10, 0) on a user handler type does not build: _compile_assert_fail_24  [5s]
+gcc-ubsan     VIOLATION  with the macro, constexpr div_ceil(10, 0) on a user handler type does not build: _compile_assert_fai  [6s]
+clang-O0      pass  [11s]
+clang-O2      VIOLATION  with the macro, div_ceil(10, 0) on a user handler type does not build: _compile_assert_fail_24  [10s]
+clang-ubsan   VIOLATION  with the macro, div_ceil(10, 0) on a user handler type does not build: _compile_assert_fail_24  [10s]
+clang-asan    VIOLATION  with the macro, div_ceil(10, 0) on a user handler type does not build: _compile_assert_fail_24  [10s]
+gcc-ca        VIOLATION  with the macro, div_ceil(10, 0) on a user handler type does not build: _compile_assert_fail_24  [5s]
+simd-array    VIOLATION  with the macro, div_ceil(10, 0) on a user handler type does not build: _compile_assert_fail_24  [4s]
+clang-fuzz    VIOLATION  with the macro, div_ceil(10, 0) on a user handler type does not build: _compile_assert_fail_24  [8s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.hOCPA7

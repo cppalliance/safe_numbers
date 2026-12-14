@@ -1,0 +1,22 @@
+== -O2 -DSMALL: weak functions with simd::vec in the signature, defined in both objects: 0
+   [control: both baseline] rc=0: ok|
+   [mix: baseline, avx2] rc=0: ok|
+   [mix: avx2, baseline] rc=0: ok|
+== -O3 -DSMALL: weak functions with simd::vec in the signature, defined in both objects: 0
+   [control: both baseline] rc=0: ok|
+   [mix: baseline, avx2] rc=0: ok|
+   [mix: avx2, baseline] rc=0: ok|
+== -O2 -DBIG: weak functions with simd::vec in the signature, defined in both objects: 3
+simd::vec<unsigned_integer_basis<unsigned int, (overflow_policy)0>, 8> simd_impl::add_op<(overflow_policy)0, unsigned_integer_basis<unsigned int, (ove
+simd::vec<unsigned_integer_basis<unsigned int, (overflow_policy)0>, 8> simd_impl::mul_op<(overflow_policy)0, unsigned_integer_basis<unsigned int, (ove
+simd::vec<unsigned_integer_basis<unsigned int, (overflow_policy)0>, 8> simd_impl::sub_op<(overflow_policy)0, unsigned_integer_basis<unsigned int, (ove
+   [control: both baseline] rc=0: ok|
+   [mix: baseline, avx2] rc=1: VIOLATION: part 2 kernel: status 2, lane 0 is 0 (expected 3)|
+   [mix: avx2, baseline] rc=1: VIOLATION: part 1 kernel: status 1, lane 0 is 0 (expected 3)|
+== -O3 -DBIG: weak functions with simd::vec in the signature, defined in both objects: 3
+simd::vec<unsigned_integer_basis<unsigned int, (overflow_policy)0>, 8> simd_impl::add_op<(overflow_policy)0, unsigned_integer_basis<unsigned int, (ove
+simd::vec<unsigned_integer_basis<unsigned int, (overflow_policy)0>, 8> simd_impl::mul_op<(overflow_policy)0, unsigned_integer_basis<unsigned int, (ove
+simd::vec<unsigned_integer_basis<unsigned int, (overflow_policy)0>, 8> simd_impl::sub_op<(overflow_policy)0, unsigned_integer_basis<unsigned int, (ove
+   [control: both baseline] rc=0: ok|
+   [mix: baseline, avx2] rc=1: VIOLATION: part 2 kernel: status 2, lane 0 is 0 (expected 3)|
+   [mix: avx2, baseline] rc=1: VIOLATION: part 1 kernel: status 1, lane 0 is 0 (expected 3)|

@@ -1,0 +1,32 @@
+== gcc-O2
+VIOLATION: case 1: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: unsigned left shift past type width
+VIOLATION: case 2: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: unsigned right shift past type width
+VIOLATION: case 3: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: unsigned left shift past type width
+VIOLATION: case 9: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: unsigned left shift past type width
+rc=1
+== clang-O2
+VIOLATION: case 1: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: unsigned left shift past type width
+VIOLATION: case 2: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: unsigned right shift past type width
+VIOLATION: case 3: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: unsigned left shift past type width
+VIOLATION: case 5: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: _compile_assert_fail_2
+VIOLATION: case 6: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: _compile_assert_fail_4
+VIOLATION: case 7: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: _compile_assert_fail_12
+VIOLATION: case 8: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: _compile_assert_fail_14
+VIOLATION: case 9: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: unsigned left shift past type width
+rc=1
+== clang-ubsan
+VIOLATION: case 1: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: _compile_assert_fail_10
+VIOLATION: case 2: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: _compile_assert_fail_11
+VIOLATION: case 5: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: _compile_assert_fail_2
+VIOLATION: case 6: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: _compile_assert_fail_4
+VIOLATION: case 9: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: unsigned left shift past type width
+rc=1
+== clang-asan
+VIOLATION: case 1: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: unsigned left shift past type width
+VIOLATION: case 2: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: unsigned right shift past type width
+VIOLATION: case 3: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: unsigned left shift past type width
+VIOLATION: case 6: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: _compile_assert_fail_4
+VIOLATION: case 7: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: _compile_assert_fail_12
+VIOLATION: case 8: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: _compile_assert_fail_14
+VIOLATION: case 9: runtime operands, but the build fails with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT: unsigned left shift past type width
+rc=1

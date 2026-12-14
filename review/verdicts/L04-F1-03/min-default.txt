@@ -1,0 +1,14 @@
+## Default build of min.cpp (no switches), the three commands from its header
+$ sn-cxx gcc-ca min.cpp
+rc=1 error: call to 'boost::safe_numbers::detail::impl::_compile_assert_fail_18' declared with attribute error: signed division by zero
+signed_integer_basis.hpp:2229:9: note: in expansion of macro 'BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P'
+$ sn-cxx clang-O2 min.cpp -DBOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
+rc=1 Undefined symbols for architecture arm64:   "boost::safe_numbers::detail::impl::_compile_assert_fail_18()", referenced from: 
+$ sn-cxx gcc-O2 min.cpp && ./min
+build rc=0
+ok
+run rc=0
+$ sn-cxx clang-O2 min.cpp && ./min
+build rc=0
+ok
+run rc=0

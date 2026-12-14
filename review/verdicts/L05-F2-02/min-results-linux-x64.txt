@@ -1,0 +1,16 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+g++ (Ubuntu 14.2.0-19ubuntu2) 14.2.0
+x86_64
+CASE 0 build error: declared with attribute error: unsigned division by zero
+CASE 10 build error: declared with attribute error: signed division overflow (min / -1)
+CASE 11 build error: declared with attribute error: unsigned addition overflow
+CASE 1 compiles
+CASE 2 compiles
+CASE 3 compiles
+CASE 4 compiles
+CASE 5 compiles
+CASE 6 compiles
+CASE 7 compiles
+CASE 8 compiles
+CASE 20 build error: declared with attribute error: unsigned subtraction underflow
+CASE 21 build error: declared with attribute error: signed addition overflow

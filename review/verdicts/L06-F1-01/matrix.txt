@@ -1,0 +1,13 @@
+config        result
+gcc-O0        VIOLATION  bounded_uint<u8{0}, u8{100}> and bounded_int<i8{-40}, i8{85}> are rejected: 'boost::safe_numbers::de  [1s]
+gcc-O2        VIOLATION  bounded_uint<u8{0}, u8{100}> and bounded_int<i8{-40}, i8{85}> are rejected: 'boost::safe_numbers::de  [1s]
+gcc-ubsan     VIOLATION  bounded_uint<u8{0}, u8{100}> and bounded_int<i8{-40}, i8{85}> are rejected: 'boost::safe_numbers::de  [1s]
+clang-O0      VIOLATION  bounded_uint<u8{0}, u8{100}> and bounded_int<i8{-40}, i8{85}> are rejected: type 'u8' (aka 'unsigned  [1s]
+clang-O2      VIOLATION  bounded_uint<u8{0}, u8{100}> and bounded_int<i8{-40}, i8{85}> are rejected: type 'u8' (aka 'unsigned  [1s]
+clang-ubsan   VIOLATION  bounded_uint<u8{0}, u8{100}> and bounded_int<i8{-40}, i8{85}> are rejected: type 'u8' (aka 'unsigned  [2s]
+clang-asan    VIOLATION  bounded_uint<u8{0}, u8{100}> and bounded_int<i8{-40}, i8{85}> are rejected: type 'u8' (aka 'unsigned  [1s]
+gcc-ca        VIOLATION  bounded_uint<u8{0}, u8{100}> and bounded_int<i8{-40}, i8{85}> are rejected: 'boost::safe_numbers::de  [1s]
+simd-array    VIOLATION  bounded_uint<u8{0}, u8{100}> and bounded_int<i8{-40}, i8{85}> are rejected: 'boost::safe_numbers::de  [1s]
+clang-fuzz    VIOLATION  bounded_uint<u8{0}, u8{100}> and bounded_int<i8{-40}, i8{85}> are rejected: type 'u8' (aka 'detail::  [1s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.uO0xL2

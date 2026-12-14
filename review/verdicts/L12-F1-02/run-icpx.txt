@@ -1,0 +1,18 @@
+=== run-icpx.sh -O0 -ffp-model=precise
+DAZ on: denorm_min*2 = 0x0000000000000000, min*0.5 = 0x0008000000000000, 0/denorm_min = 0xfff8000000000000, denorm_min/denorm_min = 0xfff8000000000000
+VIOLATION: f64 0 / denorm_min with DAZ: process killed by signal 11
+VIOLATION: f64 denorm_min / denorm_min with DAZ: process killed by signal 11
+exit=1
+=== run-icpx.sh -O2 -ffp-model=strict
+DAZ on: denorm_min*2 = 0x0000000000000000, min*0.5 = 0x0008000000000000, 0/denorm_min = 0xfff8000000000000, denorm_min/denorm_min = 0xfff8000000000000
+  f64 0 / denorm_min: std::underflow_error: Underflow detected in f64 division
+VIOLATION: f64 0 / denorm_min with DAZ: NaN result reported as overflow or underflow
+  f64 denorm_min / denorm_min: std::underflow_error: Underflow detected in f64 division
+VIOLATION: f64 denorm_min / denorm_min with DAZ: NaN result reported as overflow or underflow
+exit=1
+=== run-icpx.sh -O2 -ffp-model=precise
+DAZ on: denorm_min*2 = 0x0000000000000000, min*0.5 = 0x0008000000000000, 0/denorm_min = 0xfff8000000000000, denorm_min/denorm_min = 0xfff8000000000000
+  f64 0 / denorm_min: std::domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division
+  f64 denorm_min / denorm_min: std::domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division
+ok: both NaN quotients are reported as std::domain_error
+exit=0

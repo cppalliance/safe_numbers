@@ -1,0 +1,77 @@
+uname -m: i686
+g++ (Alpine 14.2.0) 14.2.0
+Alpine clang version 19.1.4
+gcc configure: --with-arch=pentium-m --with-fpmath=sse --with-tune=generic 
+gcc default fpmath:  -mfpmath= 		sse
+ Valid arguments to -mfpmath=:
+[g++ bare -O0 sse] rc=0
+    pointer bits 32, FLT_EVAL_METHOD 0, __SSE2_MATH__, __i386__
+    float  0x7f800001 returned by value: 0x7fc00001
+    double 0x7ff0000000000001 returned by value: 0x7ff8000000000001
+    float  0x7f800001 passed by value:   0x7f800001
+[g++ bare -O2 sse] rc=0
+    pointer bits 32, FLT_EVAL_METHOD 0, __SSE2_MATH__, __i386__
+    float  0x7f800001 returned by value: 0x7f800001
+    double 0x7ff0000000000001 returned by value: 0x7ff8000000000001
+    float  0x7f800001 passed by value:   0x7f800001
+[g++ min -O0 sse] rc=1
+    pointer bits 32, FLT_EVAL_METHOD 0
+    VIOLATION: f32{sNaN 0x7f800001} + f32{1.0f}: what() = "Operation with NAN detected in f32 addition"
+    VIOLATION: basic_f64<H>{1.0} * basic_f64<H>{sNaN 0x7ff0000000000001}: on_error calls 1, kind is nan_operation
+[g++ min -O1 sse] rc=0
+    pointer bits 32, FLT_EVAL_METHOD 0
+    ok: signaling operands reported as invalid operation
+[g++ min -O2 sse] rc=0
+    pointer bits 32, FLT_EVAL_METHOD 0
+    ok: signaling operands reported as invalid operation
+[g++ min -O2 -fno-inline sse] rc=1
+    pointer bits 32, FLT_EVAL_METHOD 0
+    VIOLATION: basic_f64<H>{1.0} * basic_f64<H>{sNaN 0x7ff0000000000001}: on_error calls 1, kind is nan_operation
+[g++ min -O0 (image default flags)] rc=1
+    pointer bits 32, FLT_EVAL_METHOD 0
+    VIOLATION: f32{sNaN 0x7f800001} + f32{1.0f}: what() = "Operation with NAN detected in f32 addition"
+    VIOLATION: basic_f64<H>{1.0} * basic_f64<H>{sNaN 0x7ff0000000000001}: on_error calls 1, kind is nan_operation
+[g++ min -O2 (image default flags)] rc=0
+    pointer bits 32, FLT_EVAL_METHOD 0
+    ok: signaling operands reported as invalid operation
+[clang++ bare -O0 sse] rc=0
+    pointer bits 32, FLT_EVAL_METHOD 0, __SSE2_MATH__, __i386__
+    float  0x7f800001 returned by value: 0x7fc00001
+    double 0x7ff0000000000001 returned by value: 0x7ff8000000000001
+    float  0x7f800001 passed by value:   0x7f800001
+[clang++ bare -O2 sse] rc=0
+    pointer bits 32, FLT_EVAL_METHOD 0, __SSE2_MATH__, __i386__
+    float  0x7f800001 returned by value: 0x7fc00001
+    double 0x7ff0000000000001 returned by value: 0x7ff8000000000001
+    float  0x7f800001 passed by value:   0x7f800001
+[clang++ min -O0 sse] rc=1
+    pointer bits 32, FLT_EVAL_METHOD 0
+    VIOLATION: f32{sNaN 0x7f800001} + f32{1.0f}: what() = "Operation with NAN detected in f32 addition"
+    VIOLATION: basic_f64<H>{1.0} * basic_f64<H>{sNaN 0x7ff0000000000001}: on_error calls 1, kind is nan_operation
+[clang++ min -O1 sse] rc=0
+    pointer bits 32, FLT_EVAL_METHOD 0
+    ok: signaling operands reported as invalid operation
+[clang++ min -O2 sse] rc=0
+    pointer bits 32, FLT_EVAL_METHOD 0
+    ok: signaling operands reported as invalid operation
+[clang++ min -O2 -fno-inline sse] rc=1
+    pointer bits 32, FLT_EVAL_METHOD 0
+    VIOLATION: f32{sNaN 0x7f800001} + f32{1.0f}: what() = "Operation with NAN detected in f32 addition"
+[clang++ min -O0 (image default flags)] rc=1
+    pointer bits 32, FLT_EVAL_METHOD 0
+    VIOLATION: f32{sNaN 0x7f800001} + f32{1.0f}: what() = "Operation with NAN detected in f32 addition"
+    VIOLATION: basic_f64<H>{1.0} * basic_f64<H>{sNaN 0x7ff0000000000001}: on_error calls 1, kind is nan_operation
+[clang++ min -O2 (image default flags)] rc=0
+    pointer bits 32, FLT_EVAL_METHOD 0
+    ok: signaling operands reported as invalid operation
+[g++ min -O0 x87 math] rc=2
+    pointer bits 32, FLT_EVAL_METHOD 2
+    SETUP: the safe objects do not hold the signaling patterns
+[g++ min -O2 x87 math] rc=0
+    pointer bits 32, FLT_EVAL_METHOD 2
+    ok: signaling operands reported as invalid operation
+[g++ bare -O2 x87 math] rc=0
+    pointer bits 32, FLT_EVAL_METHOD 2, __i386__
+    float  0x7f800001 returned by value: 0x7fc00001
+    double 0x7ff0000000000001 returned by value: 0x7ff8000000000001
+    float  0x7f800001 passed by value:   0x7f800001

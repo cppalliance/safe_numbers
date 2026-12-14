@@ -1,0 +1,27 @@
+TIMING strict u16: 2.9 s (fork per error input, single thread)
+u16 strict_err add                    301 cases          0 mismatches
+u16 strict_err dec                      6 cases          0 mismatches
+u16 strict_err div                     12 cases          0 mismatches
+u16 strict_err inc                      4 cases          0 mismatches
+u16 strict_err mod                      7 cases          0 mismatches
+u16 strict_err mul                    301 cases          0 mismatches
+u16 strict_err shl                    301 cases          0 mismatches
+u16 strict_err shr                    301 cases          0 mismatches
+u16 strict_err sub                    301 cases          0 mismatches
+u16 strict_fn_err add                 301 cases          0 mismatches
+u16 strict_fn_err div                  12 cases          0 mismatches
+u16 strict_fn_err mod                   7 cases          0 mismatches
+u16 strict_fn_err mul                 301 cases          0 mismatches
+u16 strict_fn_err shl                 301 cases          0 mismatches
+u16 strict_fn_err shr                 301 cases          0 mismatches
+u16 strict_fn_err sub                 301 cases          0 mismatches
+u16 strict_ok add                  101767 cases          0 mismatches
+u16 strict_ok dec                  200000 cases          0 mismatches
+u16 strict_ok div                  201530 cases          0 mismatches
+u16 strict_ok inc                  200002 cases          0 mismatches
+u16 strict_ok mod                  201535 cases          0 mismatches
+u16 strict_ok mul                    2116 cases          0 mismatches
+u16 strict_ok shl                      64 cases          0 mismatches
+u16 strict_ok shr                     151 cases          0 mismatches
+u16 strict_ok sub                  101295 cases          0 mismatches
+SWEEP strict: 1011518 cases, 0 mismatches, 2.9 s

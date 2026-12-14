@@ -1,0 +1,14 @@
+gcc-O0 ok
+gcc-O2 ok
+gcc-ubsan ok
+clang-O0 ok
+clang-O2 ok
+clang-ubsan ok
+clang-asan ok
+gcc-ca ok
+gcc-noexcept limited library operators do not compile with -fno-exceptions (raw throw in constant-evaluated branches, review/findings/HX-03); conversions, comparisons and checked_* do
+simd-array ok
+gcc-m32 n/a no working '/opt/homebrew/bin/g++-16 -m32' (no 32-bit multilib on darwin-arm64)
+gcc-x87 n/a no working '/opt/homebrew/bin/g++-16 -m32' (no 32-bit multilib on darwin-arm64)
+gcc16-cxx26 n/a std::simd backend inactive: libstdc++ <simd> needs __SSE2__ (x86); host is darwin-arm64
+clang-fuzz ok

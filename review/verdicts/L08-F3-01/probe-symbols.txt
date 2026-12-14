@@ -1,0 +1,32 @@
+== -O0 s26_1 + avx_2: weak symbols defined in both objects: 147
+   of which mention safe_numbers: 53
+simd::vec<u32, 8> simd::operator+<u32, 8>(simd::vec<u32, 8> const&, simd::vec<u32, 8> const&)
+simd::vec<u32, 8> simd_impl::access::make<simd::vec<u32, 8> >(simd::vec<u32, 8>::storage_type const&)
+simd::vec<u32, 8> simd_impl::add_op<(overflow_policy)0, u32, 8>(simd::vec<u32, 8> const&, simd::vec<u32, 8> const&)
+simd::vec<u32, 8>& simd::vec<u32, 8>::operator+=<simd::vec<u32, 8> >(simd::vec<u32, 8> const&)
+simd::vec<u32, 8>::operator[](int) const
+simd::vec<u32, 8>::storage_type const& simd_impl::access::data<simd::vec<u32, 8> >(simd::vec<u32, 8> const&)
+simd::vec<u32, 8>::vec(std::array<unsigned int, 8ul> const&)
+simd::vec<u32, 8>::vec<u32 >(u32)
+== -O0 a23_1 + s26_2: weak symbols defined in both objects: 124
+   of which mention safe_numbers: 34
+simd::vec<u32, 8> simd::operator+<u32, 8>(simd::vec<u32, 8> const&, simd::vec<u32, 8> const&)
+simd::vec<u32, 8> simd_impl::access::make<simd::vec<u32, 8> >(simd::vec<u32, 8>::storage_type const&)
+simd::vec<u32, 8> simd_impl::add_op<(overflow_policy)0, u32, 8>(simd::vec<u32, 8> const&, simd::vec<u32, 8> const&)
+simd::vec<u32, 8>& simd::vec<u32, 8>::operator+=<simd::vec<u32, 8> >(simd::vec<u32, 8> const&)
+simd::vec<u32, 8>::operator[](int) const
+simd::vec<u32, 8>::storage_type const& simd_impl::access::data<simd::vec<u32, 8> >(simd::vec<u32, 8> const&)
+simd::vec<u32, 8>::vec(std::array<unsigned int, 8ul> const&)
+simd::vec<u32, 8>::vec<u32 >(u32)
+== -O1 s26_1 + avx_2: weak symbols defined in both objects: 23
+   of which mention safe_numbers: 4
+simd::vec<u32, 4> simd_impl::replay_binary<simd::vec<u32, 4>, simd_impl::add_op<(overflow_policy)0, u32, 4>(simd::vec<u32, 4> const&, simd::
+simd::vec<u32, 8> simd_impl::replay_binary<simd::vec<u32, 8>, simd_impl::add_op<(overflow_policy)0, u32, 8>(simd::vec<u32, 8> const&, simd::
+== -O1 a23_1 + s26_2: weak symbols defined in both objects: 23
+   of which mention safe_numbers: 4
+simd::vec<u32, 4> simd_impl::replay_binary<simd::vec<u32, 4>, simd_impl::add_op<(overflow_policy)0, u32, 4>(simd::vec<u32, 4> const&, simd::
+simd::vec<u32, 8> simd_impl::replay_binary<simd::vec<u32, 8>, simd_impl::add_op<(overflow_policy)0, u32, 8>(simd::vec<u32, 8> const&, simd::
+== -O2 s26_1 + avx_2: weak symbols defined in both objects: 20
+   of which mention safe_numbers: 1
+== -O2 a23_1 + s26_2: weak symbols defined in both objects: 20
+   of which mention safe_numbers: 1
