@@ -14,8 +14,8 @@ https://www.boost.org/LICENSE_1_0.txt
 Each operation computes every lane without branching, builds a mask of the lanes where the scalar operation would report an error, and tests that mask once.
 A loop over vectors therefore pays one error branch per vector operation instead of one per element.
 
-C++26 adds `<simd>` (`std::simd::vec`), but only the standard integer, character, and floating-point types are vectorizable, and its lane operations have no overflow detection.
-`simd::vec` wraps a vector of the basis type and adds the checks, so it follows the C++26 interface closely while keeping every rule of the scalar safe types.
+pass:[C++]26 adds `<simd>` (`std::simd::vec`), but only the standard integer, character, and floating-point types are vectorizable, and its lane operations have no overflow detection.
+`simd::vec` wraps a vector of the basis type and adds the checks, so it follows the pass:[C++]26 interface closely while keeping every rule of the scalar safe types.
 
 The header is opt-in and is not part of the convenience header `<boost/safe_numbers.hpp>`:
 
@@ -39,7 +39,7 @@ When the scalar loop over `i = 0 ... N - 1` would throw or exit, the vector oper
 When the error mask has any lane set, the vector replays the scalar operation lane by lane on a cold, out of line path.
 The exception classification, the messages, and the handler arguments therefore come from the scalar types themselves.
 
-Compound assignment and `++`/`--` compute the result before storing it, so a vector that throws is left unchanged.
+Compound assignment and `pass:[++]`/`--` compute the result before storing it, so a vector that throws is left unchanged.
 Neither exists for floating point elements, because the scalar `f32` and `f64` deliberately provide neither.
 
 == Backends
@@ -49,16 +49,16 @@ Neither exists for floating point elements, because the scalar `f32` and `f64` d
 | Backend | Selected when | Lane storage
 
 | `std::simd`
-| The standard library provides `<simd>`: today GCC 16 libstdc++ with `-std=c++26` on x86 (SSE2 or later)
+| The standard library provides `<simd>`: today GCC 16 pass:[libstdc++] with `-std=pass:[c++]26` on x86 (SSE2 or later)
 | `std::simd::vec<basis_type, N>`
 
 | Portable fallback
-| Every other C++20 configuration, or whenever `BOOST_SAFE_NUMBERS_SIMD_FORCE_ARRAY_BACKEND` is defined
+| Every other pass:[C++]20 configuration, or whenever `BOOST_SAFE_NUMBERS_SIMD_FORCE_ARRAY_BACKEND` is defined
 | `std::array<basis_type, N>` with lane loops written for auto vectorization
 |===
 
 `BOOST_SAFE_NUMBERS_HAS_STD_SIMD` is defined when the `std::simd` backend is in use.
-Detection uses `__cpp_lib_simd` or libstdc++'s `__glibcxx_simd`, because libstdc++ 16 does not define `__cpp_lib_simd`.
+Detection uses `pass:[__cpp_lib_simd]` or pass:[libstdc++]'s `pass:[__glibcxx_simd]`, because pass:[libstdc++] 16 does not define `pass:[__cpp_lib_simd]`.
 Both backends run the same safe number logic, and the interface is identical except for the `std::simd::vec` conversions listed below.
 
 The default lane count `N` is implementation defined: one native register on the `std::simd` backend and 16 bytes worth of lanes on the fallback.
@@ -220,7 +220,7 @@ Built-in data moves through the raw lane conversions, `vec(const std::array<basi
 |===
 | Operation | Error lanes | Error under `throw_exception`
 
-| `+`, `++`
+| `+`, `pass:[++]`
 | The sum wraps
 | `std::overflow_error`
 
@@ -266,7 +266,7 @@ Division and modulo still throw `std::domain_error` on a zero divisor in the `sa
 |===
 | Operation | Error lanes | Error under `throw_exception`
 
-| `+`, `-`, `*`, `++`, `--`
+| `+`, `-`, `*`, `pass:[++]`, `--`
 | The exact result is above the maximum, or below the minimum
 | `std::overflow_error` or `std::underflow_error` respectively
 
@@ -288,7 +288,7 @@ A user defined handler receives exactly the scalar arguments, including `error_k
 
 Signed lane arithmetic would be undefined behavior on overflow, so every lane computation avoids it:
 
-* Addition, subtraction, negation, `++`, and `--` run in the unsigned lanes of the same width, where they wrap, and convert back. The overflow test is the sign test of the scalar types: an addition overflows when the operands share a sign that the result does not.
+* Addition, subtraction, negation, `pass:[++]`, and `--` run in the unsigned lanes of the same width, where they wrap, and convert back. The overflow test is the sign test of the scalar types: an addition overflows when the operands share a sign that the result does not.
 * Lanes of 8, 16, and 32 bits multiply exactly in signed lanes of twice their width and compare the product with the limits.
 * 64-bit lanes multiply the magnitudes with the unsigned 32-bit split. The magnitude of a positive product may reach `2^63 - 1` and that of a negative product `2^63`, so `min * 1` fits and `min * -1` does not.
 * Before any lane is divided, a zero divisor takes the error path, and the `min / -1` lanes divide by 1 instead (`min / 1` is `min` and `min % 1` is 0, which are the wrapped values `overflowing_div` and `overflowing_mod` return).
@@ -327,7 +327,7 @@ When any lane is set, the scalar operator replays the lanes in order, so the low
 `overflowing_add`, `overflowing_sub`, `overflowing_mul`, and `overflowing_div` return the raw lanes and the mask of the lanes the operator would have reported, for every policy, and are the only free function family, as for the scalar types.
 
 The surface mirrors the scalar types exactly.
-There is no `%`, compound assignment, `++`, `--`, unary `+` or `-`, bitwise or shift operator, and no `saturating_*`, `checked_*`, `strict_*`, `widening_*`, or generic `add<Policy>` family, and each of the operators is a `static_assert` with a message.
+There is no `%`, compound assignment, `pass:[++]`, `--`, unary `+` or `-`, bitwise or shift operator, and no `saturating_*`, `checked_*`, `strict_*`, `widening_*`, or generic `add<Policy>` family, and each of the operators is a `static_assert` with a message.
 There is also no `strict_f32`, because `strict` is an integer policy.
 
 Comparisons are IEEE 754 comparisons: a NaN lane compares unequal to everything, and `-0.0` equals `+0.0`.
@@ -431,7 +431,7 @@ These are not supported yet:
 * `u128` and `i128` elements, since `std::simd` has no 128-bit lanes.
 * Bounded element types.
 * CUDA and SYCL device code, which have no `<simd>`.
-* The C++20 module.
+* The pass:[C++]20 module.
 * `<cmath>` and `<bit>` style functions for vectors (GCC 16 implements neither [simd.math] nor [simd.bit]).
 * Formatting and stream I/O for vectors, and debugger pretty printers.
 * Masked loads, stores, and reductions.

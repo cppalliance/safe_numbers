@@ -10,12 +10,12 @@ https://www.boost.org/LICENSE_1_0.txt
 
 == Description
 
-Boost.SafeNumbers supports formatting with both `<format>` (C++20 and later) and `<fmt/format.h>` (all language standards).
+Boost.SafeNumbers supports formatting with both `<format>` (pass:[C++]20 and later) and `<fmt/format.h>` (all language standards).
 The formatters delegate to the underlying type's formatter, so all standard format specifiers for that type are supported.
 Formatting is available for every safe number type: the safe integers (`u8`, `u16`, `u32`, `u64`, `u128`, `i8`, `i16`, `i32`, `i64`, `i128`), the safe floating-point types (`f32`, `f64`), and the bounded types (`bounded_uint<Min, Max>`, `bounded_int<Min, Max>`, `bounded_float<Min, Max>`).
 The integer format specifiers documented below apply to the integer types; for `f32` and `f64` the standard floating-point specifiers are forwarded to the underlying `float` or `double` formatter, as described in xref:#format_floating_point[Floating-Point Format Specifiers].
 
-`std::format` is supported when using C++20 or later with a compiler that has appropriate support: GCC >= 13, Clang >= 18, MSVC >= 19.40.
+`std::format` is supported when using pass:[C++]20 or later with a compiler that has appropriate support: GCC >= 13, Clang >= 18, MSVC >= 19.40.
 
 [source,c++]
 ----

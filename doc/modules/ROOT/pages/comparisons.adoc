@@ -8,11 +8,11 @@ https://www.boost.org/LICENSE_1_0.txt
 = Comparisons to Other Libraries and Languages
 
 Boost.SafeNumbers is one of several efforts to make numeric code safer.
-This page first situates the library among the existing C++ safe-integer libraries and the strong-typing facilities of other languages, then compares Boost.SafeNumbers and Boost.SafeNumerics in detail.
+This page first situates the library among the existing pass:[C++] safe-integer libraries and the strong-typing facilities of other languages, then compares Boost.SafeNumbers and Boost.SafeNumerics in detail.
 
 == Feature Matrix
 
-The matrix below compares Boost.SafeNumbers against the closest C++ libraries (Boost.SafeNumerics, `bounded::integer`, and `type_safe`) and against the strong integer typing found in Ada/SPARK and Rust.
+The matrix below compares Boost.SafeNumbers against the closest pass:[C++] libraries (Boost.SafeNumerics, `bounded::integer`, and `type_safe`) and against the strong integer typing found in Ada/SPARK and Rust.
 "Yes" and "No" describe the default, out-of-the-box behavior; cells note important qualifications inline.
 
 [cols="2,3,3,2,2,2,2", options="header"]
@@ -26,10 +26,10 @@ The matrix below compares Boost.SafeNumbers against the closest C++ libraries (B
 | Rust
 
 | *Language / minimum standard*
-| C++20
-| C++14
-| Modern C++
-| C++11
+| pass:[C++]20
+| pass:[C++]14
+| Modern pass:[C++]
+| pass:[C++]11
 | Ada (SPARK subset)
 | Rust
 
@@ -59,7 +59,7 @@ The matrix below compares Boost.SafeNumbers against the closest C++ libraries (B
 
 | *Implicit widening / mixed-width arithmetic*
 | Compile-time error; both operands must be the same type.
-| Allowed; operands are promoted following C++ rules.
+| Allowed; operands are promoted following pass:[C++] rules.
 | Allowed; result bounds are computed from the operand bounds.
 | Lossy and mixed-signedness operations are rejected.
 | Cross-subtype operations require an explicit conversion.
@@ -82,7 +82,7 @@ The matrix below compares Boost.SafeNumbers against the closest C++ libraries (B
 | `const fn` and const generics where values are `const`.
 
 | *Formal verification of the arithmetic*
-| Yes (model level): the fundamental operations (add, sub, mul, div, mod for signed and unsigned) were re-implemented in the https://why3.org[Why3] platform and proven correct, and the C++ is a faithful transcription of the verified algorithms. The shipped C++ source is not itself mechanically verified.
+| Yes (model level): the fundamental operations (add, sub, mul, div, mod for signed and unsigned) were re-implemented in the https://why3.org[Why3] platform and proven correct, and the pass:[C++] is a faithful transcription of the verified algorithms. The shipped pass:[C++] source is not itself mechanically verified.
 | No formal-verification toolchain.
 | No.
 | No.
@@ -109,7 +109,7 @@ The matrix below compares Boost.SafeNumbers against the closest C++ libraries (B
 [NOTE]
 ====
 Compile-time integer range and overflow safety is well-established prior art: Boost.SafeNumerics, `bounded::integer`, and `type_safe` all track bounds or reject unsafe conversions, and Ada/SPARK and Rust provide strong integer typing at the language level.
-What distinguishes Boost.SafeNumbers in the table above is the combination of `consteval`-enforced types, fundamental operations whose algorithms are proven correct in Why3, and usability from CUDA device code in a single header-only C++20 library.
+What distinguishes Boost.SafeNumbers in the table above is the combination of `consteval`-enforced types, fundamental operations whose algorithms are proven correct in Why3, and usability from CUDA device code in a single header-only pass:[C++]20 library.
 ====
 
 Sources for the compared projects:
@@ -155,7 +155,7 @@ The remainder of this page compares Boost.SafeNumbers and Boost.SafeNumerics in 
 
 | *Default overflow behavior*
 | Throws `std::overflow_error` / `std::underflow_error` immediately at the declared width.
-| With the default `native` promotion policy, operands are promoted following C++ integer promotion rules. For small types like `uint8_t`, this means overflow is absorbed silently (e.g. `safe<uint8_t>(255) + safe<uint8_t>(1)` produces 256 as an `int`).
+| With the default `native` promotion policy, operands are promoted following pass:[C++] integer promotion rules. For small types like `uint8_t`, this means overflow is absorbed silently (e.g. `safe<uint8_t>(255) + safe<uint8_t>(1)` produces 256 as an `int`).
 
 | *Construction*
 | Explicit only. Construction from `bool` is a compile-time error.
@@ -167,7 +167,7 @@ The remainder of this page compares Boost.SafeNumbers and Boost.SafeNumerics in 
 
 | *Mixed-width arithmetic*
 | Compile-time error. Both operands must be the same type.
-| Allowed. Operands are promoted following C++ rules.
+| Allowed. Operands are promoted following pass:[C++] rules.
 
 | *Mixed safe/built-in arithmetic*
 | Compile-time error. Built-in types cannot be used as operands with safe types.
@@ -189,9 +189,9 @@ The remainder of this page compares Boost.SafeNumbers and Boost.SafeNumerics in 
 | Yes: `u128` and `i128` wrap `boost::int128::uint128` and `int128` with the full safe API.
 | No: `safe<T>` requires a built-in arithmetic base type (it relies on `static_assert(std::is_arithmetic<T>())`), so the 128-bit class types fail to compile.
 
-| *C++ standard required*
-| C++20
-| C++14
+| *pass:[C++] standard required*
+| pass:[C++]20
+| pass:[C++]14
 |===
 
 == Type Deduction Readability

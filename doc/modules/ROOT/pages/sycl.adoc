@@ -10,7 +10,7 @@ https://www.boost.org/LICENSE_1_0.txt
 
 == Description
 
-All integer types of this library (unsigned `u8`-`u128`, signed `i8`-`i128`, and bounded types) and the safe floating-point types `f32` and `f64` support compilation with the Intel oneAPI DPC++ compiler (`icpx`) and use inside SYCL device kernels.
+All integer types of this library (unsigned `u8`-`u128`, signed `i8`-`i128`, and bounded types) and the safe floating-point types `f32` and `f64` support compilation with the Intel oneAPI pass:[DPC++] compiler (`icpx`) and use inside SYCL device kernels.
 
 SYCL support is *opt-in*. Define `BOOST_SAFE_NUMBERS_ENABLE_SYCL` and include `<sycl/sycl.hpp>` *before* any Boost.safe_numbers header, so that the `SYCL_EXTERNAL` keyword is available:
 
@@ -25,7 +25,7 @@ Build with `icpx -fsycl -DBOOST_SAFE_NUMBERS_ENABLE_SYCL=1`.
 
 [NOTE]
 ====
-Unsigned multiplication of the small integer types (`u8`, `u16`, `u32`) lowers to the `llvm.umul.with.overflow` intrinsic. The Intel oneAPI DPC++ range-rounding wrapper that a plain `parallel_for` over a non-round global range generates cannot materialize that intrinsic and aborts the kernel at JIT time. If you multiply small unsigned safe types inside such a kernel, either launch over an `nd_range` (which does not use the wrapper) or compile with `-D__SYCL_DISABLE_PARALLEL_FOR_RANGE_ROUNDING__=1`. The library's own SYCL tests use the latter.
+Unsigned multiplication of the small integer types (`u8`, `u16`, `u32`) lowers to the `llvm.umul.with.overflow` intrinsic. The Intel oneAPI pass:[DPC++] range-rounding wrapper that a plain `parallel_for` over a non-round global range generates cannot materialize that intrinsic and aborts the kernel at JIT time. If you multiply small unsigned safe types inside such a kernel, either launch over an `nd_range` (which does not use the wrapper) or compile with `-D__SYCL_DISABLE_PARALLEL_FOR_RANGE_ROUNDING__=1`. The library's own SYCL tests use the latter.
 Very large kernels can still hit the same JIT failure with range rounding disabled: on icpx 2026.0.0 and 2026.1.0 it is kernel-size dependent, which is why the library's `ipow` SYCL test (every width from `u8` to `u128` in one translation unit) is disabled while the plain multiplication tests pass.
 ====
 
@@ -70,12 +70,12 @@ Device error on thread 1234 at /path/to/boost/safe_numbers/include/boost/safe_nu
 ----
 
 The reported thread id is the failing work-item's dimension-0 global linear id (the analog of the CUDA backend's `blockIdx.x * blockDim.x + threadIdx.x`), so a single bad input element can be narrowed down exactly as on CUDA.
-It is populated by default whenever the implementation provides the free-function queries extension (feature-test macro `SYCL_EXT_ONEAPI_FREE_FUNCTION_QUERIES`, present in DPC++), for plain `range` kernels, `nd_range` kernels, and `single_task` (which reports `0`) alike; kernels launched over more than one dimension report only dimension 0.
+It is populated by default whenever the implementation provides the free-function queries extension (feature-test macro `SYCL_EXT_ONEAPI_FREE_FUNCTION_QUERIES`, present in pass:[DPC++]), for plain `range` kernels, `nd_range` kernels, and `single_task` (which reports `0`) alike; kernels launched over more than one dimension report only dimension 0.
 Without the extension, or with `BOOST_SAFE_NUMBERS_SYCL_DISABLE_WORKITEM_ID` defined, the id is `-1` ("unknown").
 
 [NOTE]
 ====
-The device-side error buffer is a `device_global`, provided by the `sycl_ext_oneapi_device_global` extension (feature-test macro `SYCL_EXT_ONEAPI_DEVICE_GLOBAL`). Core SYCL 2020 forbids mutable program-scope variables in device code, so an extension is the only way a deeply nested operation can reach the shared error record implicitly, i.e. without changing how you write arithmetic in kernels. The extension is available in DPC++ (`icpx`) across its device backends; on an implementation that does not advertise it, including `<boost/safe_numbers/device_error_reporting.hpp>` under `BOOST_SAFE_NUMBERS_ENABLE_SYCL` produces a clear compile-time error. The work-item id in the error record similarly comes from the `sycl_ext_oneapi_free_function_queries` extension, which is optional: without it the id degrades to `-1` instead of failing the build. The safe types themselves (and the value-based `checked_*`/`overflowing_*`/`saturating_*` functions, which report errors through their return values instead) remain usable on any conforming SYCL 2020 implementation.
+The device-side error buffer is a `device_global`, provided by the `sycl_ext_oneapi_device_global` extension (feature-test macro `SYCL_EXT_ONEAPI_DEVICE_GLOBAL`). Core SYCL 2020 forbids mutable program-scope variables in device code, so an extension is the only way a deeply nested operation can reach the shared error record implicitly, i.e. without changing how you write arithmetic in kernels. The extension is available in pass:[DPC++] (`icpx`) across its device backends; on an implementation that does not advertise it, including `<boost/safe_numbers/device_error_reporting.hpp>` under `BOOST_SAFE_NUMBERS_ENABLE_SYCL` produces a clear compile-time error. The work-item id in the error record similarly comes from the `sycl_ext_oneapi_free_function_queries` extension, which is optional: without it the id degrades to `-1` instead of failing the build. The safe types themselves (and the value-based `checked_*`/`overflowing_*`/`saturating_*` functions, which report errors through their return values instead) remain usable on any conforming SYCL 2020 implementation.
 ====
 
 [#sycl_floats]

@@ -6,7 +6,7 @@ https://www.boost.org/LICENSE_1_0.txt
 
 [#overview]
 
-= SafeNumbers: Safer fundamental numeric types in C++20
+= SafeNumbers: Safer fundamental numeric types in pass:[C++]20
 
 Matt Borland
 
@@ -16,7 +16,7 @@ SafeNumbers strives to enhance the type safety of fundamental numeric types, wit
 
 It provides safe unsigned and signed integer types (`u8` through `u128` and `i8` through `i128`), safe floating-point types (`f32` and `f64`), and compile-time range-checked bounded variants (`bounded_uint`, `bounded_int`, and `bounded_float`).
 
-The library is header-only with minimal dependencies (Boost.Assert, Charconv, Config, Core, Int128, and Throw_Exception), and requires only C++20.
+The library is header-only with minimal dependencies (Boost.Assert, Charconv, Config, Core, Int128, and Throw_Exception), and requires only pass:[C++]20.
 
 == Motivation
 
@@ -41,7 +41,7 @@ as well as emulated PPC64LE using QEMU with the following compilers:
 * GCC 11 and later
 * Clang 13 and later
 * Visual Studio 2022 (14.3) and later
-* Intel OneAPI DPC++ 2024.2 and later
+* Intel OneAPI pass:[DPC++] 2024.2 and later
 
 Tested on https://github.com/cppalliance/safe_numbers/actions[Github Actions] and https://drone.cpp.al/cppalliance/safe_numbers[Drone].
 Coverage can be found on https://app.codecov.io/gh/cppalliance/safe_numbers[Codecov].

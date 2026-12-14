@@ -12,7 +12,7 @@ This section reports the runtime overhead of the Boost.SafeNumbers types relativ
 
 Each table compares three contenders at a fixed width:
 
-- the built-in C++ type, which is the baseline (`std::uint32_t`, `int128`, `double`, and so on),
+- the built-in pass:[C++] type, which is the baseline (`std::uint32_t`, `int128`, `double`, and so on),
 - Boost.SafeNumbers (`boost::sn::u32`, `boost::sn::i128`, `boost::sn::f64`, and so on), and
 - Boost.SafeNumerics (`safe<uint32_t>` and similar) for the integer benchmarks.
 
@@ -265,7 +265,7 @@ NOTE: The device numbers come from one machine and a single run each, so treat s
 == Response Policies and Other Libraries
 
 The grid above measures the default throwing types against the built-in types across platforms.
-Two further benchmarks, run on one machine, answer two narrower questions: how much of the cost depends on the *response* to a fault rather than on the detection, and how the library compares with the other checked-integer libraries for C++ when all of them run the same loop.
+Two further benchmarks, run on one machine, answer two narrower questions: how much of the cost depends on the *response* to a fault rather than on the detection, and how the library compares with the other checked-integer libraries for pass:[C++] when all of them run the same loop.
 
 Both were run on an Apple M4 Max (macOS 26.6) with Apple Clang 21 at `-O2`, five repetitions of at least 0.1 s each, median reported, on one million operands per array.
 Operands are drawn from `[1, bits - 1]` with `a[i] >= b[i]`, exactly as in the grid, so every contender stays on the non-violating path.

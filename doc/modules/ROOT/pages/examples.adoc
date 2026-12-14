@@ -298,11 +298,11 @@ ieee_f32{FLT_MAX} + ieee_f32{FLT_MAX} = inf
 [#examples_safety_profile]
 == Integer Safety Profile
 
-This example demonstrates how Boost.SafeNumbers can emulate an integer safety profile, analogous to the memory safety profiles being proposed for C++.
+This example demonstrates how Boost.SafeNumbers can emulate an integer safety profile, analogous to the memory safety profiles being proposed for pass:[C++].
 Under such a profile, a conforming implementation could transparently replace the fundamental integer types with checked equivalents, so that overflow and underflow become diagnosable errors instead of silent wrap-around (for unsigned types) or undefined behavior (for signed types).
 
 The canonical substitution would look like `#define std::uint32_t boost::safe_numbers::u32`.
-This is not legal C++ -- macro names cannot be qualified identifiers -- but it illustrates what a compiler driving the profile could do automatically when `BOOST_SAFE_NUMBERS_INTEGER_SAFETY_PROFILE` is set.
+This is not legal pass:[C++] -- macro names cannot be qualified identifiers -- but it illustrates what a compiler driving the profile could do automatically when `BOOST_SAFE_NUMBERS_INTEGER_SAFETY_PROFILE` is set.
 The example approximates the same effect with a type alias so it compiles either way.
 
 .This https://github.com/boostorg/safe_numbers/blob/develop/examples/safety_profile.cpp[example] demonstrates emulating an integer safety profile to turn a silent unsigned-overflow allocation bug into a diagnosable error.
@@ -379,7 +379,7 @@ from_chars (base 2):  26
 [#examples_fmt_format]
 == Formatting with pass:[{fmt}]
 
-The library supports formatting with both `<format>` (C++20) and `<fmt/format.h>`.
+The library supports formatting with both `<format>` (pass:[C++]20) and `<fmt/format.h>`.
 All standard integer format specifiers are supported.
 
 IMPORTANT: The header `<boost/safe_numbers/fmt_format.hpp>` is *NOT* part of the convenience header, because it is an optional dependency.
@@ -453,7 +453,7 @@ Roundtrip: 18446744073709551615 -> "18446744073709551615" -> 1844674407370955161
 [#examples_bit]
 == Bit Manipulation
 
-The library provides thin wrappers around all C++20 `<bit>` functions for safe integer types.
+The library provides thin wrappers around all pass:[C++]20 `<bit>` functions for safe integer types.
 Each function extracts the underlying value, delegates to the standard library, and wraps the result back.
 
 .This https://github.com/boostorg/safe_numbers/blob/develop/examples/bit.cpp[example] demonstrates the bit manipulation functions.
