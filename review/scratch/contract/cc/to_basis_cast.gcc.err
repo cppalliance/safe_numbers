@@ -1,0 +1,12 @@
+to_basis_cast.cpp:8:68: error: use of deleted function 'constexpr boost::safe_numbers::detail::float_basis<BasisType, ErrorPolicy>::float_basis(T) [with T = boost::safe_numbers::bounded_float<-1.0e+0f, 1.0e+0f>; BasisType = float; auto ErrorPolicy = boost::safe_numbers::overflow_policy::throw_exception]'
+    8 | bounded_float<-1.0f,1.0f> b{f32{0.5f}}; auto r = static_cast<f32>(b);
+      |                                                                    ^
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/floats.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:12,
+                 from to_basis_cast.cpp:1:
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/float_basis.hpp:69:55: note: declared here
+   69 |     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr float_basis(T) noexcept = delete;
+      |                                                       ^~~~~~~~~~~
+to_basis_cast.cpp:8:68: note: use '-fdiagnostics-all-candidates' to display considered candidates
+    8 | bounded_float<-1.0f,1.0f> b{f32{0.5f}}; auto r = static_cast<f32>(b);
+      |                                                                    ^

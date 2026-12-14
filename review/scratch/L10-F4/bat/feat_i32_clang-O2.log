@@ -1,0 +1,30 @@
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L10-F4/bat/feat_i32.cpp:2:
+In file included from include/boost/safe_numbers.hpp:10:
+In file included from include/boost/safe_numbers/signed_integers.hpp:9:
+include/boost/safe_numbers/detail/signed_integer_basis.hpp:132:23: error: static assertion failed due to requirement 'dependent_false<int>': Bitwise XOR is deliberately disabled for signed safe integers (see Ada)
+  132 |         static_assert(dependent_false<BasisType>, "Bitwise XOR is deliberately disabled for signed safe integers (see Ada)");
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/integer_utilities.hpp:189:80: note: in instantiation of member function 'boost::safe_numbers::detail::operator^' requested here
+  189 |         return d + T{static_cast<underlying_type>(r != static_cast<T>(0) && (r ^ b) > static_cast<T>(0) ? 1 : 0)};
+      |                                                                                ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L10-F4/bat/feat_i32.cpp:138:11: note: in instantiation of function template specialization 'boost::safe_numbers::div_ceil<boost::safe_numbers::detail::signed_integer_basis<int>>' requested here
+  138 |     (void)div_ceil(v, v);
+      |           ^
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L10-F4/bat/feat_i32.cpp:2:
+In file included from include/boost/safe_numbers.hpp:18:
+include/boost/safe_numbers/bit.hpp:424:29: error: no matching function for call to 'bitswap_impl'
+  424 |     return static_cast<Int>(detail::bitswap_impl(static_cast<underlying_type>(x)));
+      |                             ^~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L10-F4/bat/feat_i32.cpp:234:11: note: in instantiation of function template specialization 'boost::safe_numbers::bitswap<boost::safe_numbers::detail::signed_integer_basis<int>>' requested here
+  234 |     (void)bitswap(v);
+      |           ^
+include/boost/safe_numbers/bit.hpp:390:61: note: candidate template ignored: constraints not satisfied [with UnsignedInt = underlying_type]
+  390 | BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bitswap_impl(UnsignedInt x) noexcept -> UnsignedInt
+      |                                                             ^
+include/boost/safe_numbers/bit.hpp:389:11: note: because 'int' does not satisfy 'fundamental_unsigned_integral'
+  389 | template <fundamental_unsigned_integral UnsignedInt>
+      |           ^
+include/boost/safe_numbers/detail/type_traits.hpp:40:41: note: because 'is_fundamental_unsigned_integral_v<int>' evaluated to false
+   40 | concept fundamental_unsigned_integral = is_fundamental_unsigned_integral_v<T>;
+      |                                         ^
+2 errors generated.

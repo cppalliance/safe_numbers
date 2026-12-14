@@ -1,0 +1,28 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+== g++ (GCC) 12.5.0 x86_64-linux-gnu
+valid_rt -O2: builds; ok
+valid_rt -O1: builds; ok
+valid_rt -O3: builds; ok
+valid_rt -Os: builds; ok
+path 1 builds
+path 2 builds
+path 6 builds
+path 5 builds
+path 4 builds
+path 3 builds
+path 10 builds
+path 8 builds
+path 11 builds
+path 9 builds
+path 7 builds
+path 12 builds
+path 15 builds
+path 18 builds
+path 13 builds
+path 14 builds
+path 16 builds
+path 17 builds
+path 19 builds
+path 21 builds
+path 22 builds
+path 20 builds

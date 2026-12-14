@@ -1,0 +1,31 @@
+In file included from include/boost/safe_numbers/simd.hpp:16,
+                 from review/scratch/L08-F3/refwrap.cpp:1:
+include/boost/safe_numbers/detail/simd/vec.hpp: In instantiation of 'constexpr auto boost::safe_numbers::simd::operator==(const vec<T, N>&, const U&) [with T = boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>; int N = 4; U = std::reference_wrapper<vec<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, 4> >]':
+review/scratch/L08-F3/refwrap.cpp:9:34:   required from here
+    9 |     const auto m {a == std::ref(b)};          // comparison through the hidden friend
+      |                                  ^
+include/boost/safe_numbers/detail/simd/vec.hpp:494:27: error: static assertion failed: Can not perform equality between a simd::vec and a type other than its element type
+  494 |     static_assert(detail::dependent_false<T, U>,                                                                     \
+      |                   ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/detail/simd/vec.hpp:508:1: note: in expansion of macro 'BOOST_SAFE_NUMBERS_SIMD_DEFINE_BROADCAST_OP'
+  508 | BOOST_SAFE_NUMBERS_SIMD_DEFINE_BROADCAST_OP("equality", operator==)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  • 'boost::safe_numbers::detail::dependent_false<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int, boost::safe_numbers::overflow_policy::throw_exception>, std::reference_wrapper<boost::safe_numbers::simd::vec<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int, boost::safe_numbers::overflow_policy::throw_exception>, 4> > >' evaluates to false
+  • in expansion of macro 'BOOST_SAFE_NUMBERS_SIMD_DEFINE_BROADCAST_OP'
+      508 | BOOST_SAFE_NUMBERS_SIMD_DEFINE_BROADCAST_OP("equality", operator==)
+          | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+review/scratch/L08-F3/refwrap.cpp: In function 'int main()':
+review/scratch/L08-F3/refwrap.cpp:10:18: error: no matching function for call to 'any_of(const boost::safe_numbers::simd::vec<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, 4>&)'
+   10 |     return any_of(m) ? 1 : 0;
+      |            ~~~~~~^~~
+  • there is 1 candidate
+In file included from include/boost/safe_numbers/detail/simd/vec.hpp:10:
+    • candidate 1: 'template<long unsigned int Bytes, int N> constexpr bool boost::safe_numbers::detail::simd_impl::any_of(const array_mask<Bytes, N>&)'
+      include/boost/safe_numbers/detail/simd/array_backend.hpp:184:30:
+        184 | [[nodiscard]] constexpr auto any_of(const array_mask<Bytes, N>& m) noexcept -> bool
+            |                              ^~~~~~
+      • template argument deduction/substitution failed:
+        •   'const boost::safe_numbers::simd::vec<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, 4>' is not derived from 'const boost::safe_numbers::detail::simd_impl::array_mask<Bytes, N>'
+          review/scratch/L08-F3/refwrap.cpp:10:18:
+             10 |     return any_of(m) ? 1 : 0;
+                |            ~~~~~~^~~

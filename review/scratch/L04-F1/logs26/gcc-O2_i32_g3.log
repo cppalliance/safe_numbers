@@ -1,0 +1,6 @@
+sat_add                      cases=18364 ct_skipped=0 mismatches=0
+sat_sub                      cases=18364 ct_skipped=0 mismatches=0
+sat_mul                      cases=18364 ct_skipped=0 mismatches=0
+sat_div                      cases=18364 ct_skipped=0 mismatches=0
+sat_mod                      cases=18364 ct_skipped=0 mismatches=0
+TOTAL cases=91820 mismatches=0

@@ -1,0 +1,13 @@
+=== repro.cpp full output, gcc-O2 ===
+VIOLATION: 18446744073709551871_u8 returns 255 with no exception; the token's value is 18446744073709551871; the literal is also accepted as a constant expression
+VIOLATION: 18446744073709551616_u8 returns 0 with no exception; the token's value is 18446744073709551616; the literal is also accepted as a constant expression
+VIOLATION: 18446744073709551616_u16 returns 0 with no exception; the token's value is 18446744073709551616; the literal is also accepted as a constant expression
+VIOLATION: 18446744073709551616_u32 returns 0 with no exception; the token's value is 18446744073709551616; the literal is also accepted as a constant expression
+VIOLATION: 18446744073709551616_u64 returns 0 with no exception; the token's value is 18446744073709551616; the literal is also accepted as a constant expression
+VIOLATION: 18446744073709551617_i8 returns 1 with no exception; the token's value is 18446744073709551617; the literal is also accepted as a constant expression
+VIOLATION: 18446744073709551617_i16 returns 1 with no exception; the token's value is 18446744073709551617; the literal is also accepted as a constant expression
+VIOLATION: 18446744073709551617_i32 returns 1 with no exception; the token's value is 18446744073709551617; the literal is also accepted as a constant expression
+VIOLATION: 18446744073709551617_i64 returns 1 with no exception; the token's value is 18446744073709551617; the literal is also accepted as a constant expression
+VIOLATION: 340282366920938463463374607431768211463_u8 returns 7 with no exception; the token's value is 340282366920938463463374607431768211463; the literal is also accepted as a constant expression
+10 violations
+rc=1

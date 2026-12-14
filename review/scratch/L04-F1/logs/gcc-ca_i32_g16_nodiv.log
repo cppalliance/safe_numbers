@@ -1,0 +1,14 @@
+cthr_add                     cases=18364 ct_skipped=2049 mismatches=0
+cthr_sub                     cases=18364 ct_skipped=1891 mismatches=0
+cthr_mul                     cases=18364 ct_skipped=12398 mismatches=0
+cthr_div                     cases=18364 ct_skipped=107 mismatches=0
+cthr_mod                     cases=18364 ct_skipped=107 mismatches=0
+csat_add                     cases=18364 ct_skipped=0 mismatches=0
+csat_sub                     cases=18364 ct_skipped=0 mismatches=0
+csat_mul                     cases=18364 ct_skipped=0 mismatches=0
+csat_div                     cases=18364 ct_skipped=106 mismatches=0
+csat_mod                     cases=18364 ct_skipped=106 mismatches=0
+cfb_add                      cases=18364 ct_skipped=0 mismatches=0
+cfb_sub                      cases=18364 ct_skipped=0 mismatches=0
+cfb_mul                      cases=18364 ct_skipped=0 mismatches=0
+TOTAL cases=238732 mismatches=0

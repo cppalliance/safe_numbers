@@ -1,0 +1,56 @@
+#### 1. layout per build
+== -std=c++23
+  mangled vec<u32, 8>: N5boost12safe_numbers4simd3vecINS0_6detail22unsigned_integer_basisIjLNS0_15overflow_policyE0EEELi8EEE
+  storage_type: boost::safe_numbers::detail::simd_impl::array_vec<unsigned int, 8>
+  vec<u32, 8>  sizeof 32 alignof  4
+  vec<u32, 4>  sizeof 16 alignof  4
+  vec<u32, 3>  sizeof 12 alignof  4
+  vec<u8, 5>   sizeof  5 alignof  1
+  vec<f64, 3>  sizeof 24 alignof  8
+== -std=c++26 -Wno-template-body
+  mangled vec<u32, 8>: N5boost12safe_numbers4simd3vecINS0_6detail22unsigned_integer_basisIjLNS0_15overflow_policyE0EEELi8EEE
+  storage_type: std::simd::basic_vec<unsigned int, std::simd::_Abi<8, 2, 0ull> >
+  vec<u32, 8>  sizeof 32 alignof 16
+  vec<u32, 4>  sizeof 16 alignof 16
+  vec<u32, 3>  sizeof 16 alignof 16
+  vec<u8, 5>   sizeof  8 alignof  8
+  vec<f64, 3>  sizeof 32 alignof 16
+== -std=c++26 -Wno-template-body -mavx2
+  mangled vec<u32, 8>: N5boost12safe_numbers4simd3vecINS0_6detail22unsigned_integer_basisIjLNS0_15overflow_policyE0EEELi8EEE
+  storage_type: std::simd::basic_vec<unsigned int, std::simd::_Abi<8, 1, 0ull> >
+  vec<u32, 8>  sizeof 32 alignof 32
+  vec<u32, 4>  sizeof 16 alignof 16
+  vec<u32, 3>  sizeof 16 alignof 16
+  vec<u8, 5>   sizeof  8 alignof  8
+  vec<f64, 3>  sizeof 32 alignof 32
+== -std=c++26 -Wno-template-body -DBOOST_SAFE_NUMBERS_SIMD_FORCE_ARRAY_BACKEND
+  mangled vec<u32, 8>: N5boost12safe_numbers4simd3vecINS0_6detail22unsigned_integer_basisIjLNS0_15overflow_policyE0EEELi8EEE
+  storage_type: boost::safe_numbers::detail::simd_impl::array_vec<unsigned int, 8>
+  vec<u32, 8>  sizeof 32 alignof  4
+  vec<u32, 4>  sizeof 16 alignof  4
+  vec<u32, 3>  sizeof 12 alignof  4
+  vec<u8, 5>   sizeof  5 alignof  1
+  vec<f64, 3>  sizeof 24 alignof  8
+#### 2. raw std::simd::vec<unsigned, 8> across a baseline unit and an -mavx2 unit
+raw.cpp:(.text.startup+0x2d): undefined reference to `sum_lanes_p1(std::simd::basic_vec<unsigned int, std::simd::_Abi<8, 1, 0ull> >)'
+link status of the raw program: 0  (binary exists: no)
+control, both units baseline:
+108
+#### 3. diagnostics of the wrapper mix with warnings on (-Wall -Wextra, no -w), -O1
+part 1 c++26:        rc=0 lines=0
+part 2 c++26 -mavx2: rc=0 lines=0
+part 1 c++23:        rc=0 lines=0
+part 2 c++26:        rc=0 lines=0
+link mix 1: rc=0 lines=0
+part 1 vec<u32, 8>: sizeof 32 alignof 16; part 2: sizeof 32 alignof 32 (-1 overflow_error, -2 other exception, -3 no exception)
+VIOLATION: throws8: expected -1, part 1 gave -1, part 2 gave -3
+VIOLATION: pass8: expected 108, part 1 gave 124, part 2 gave 4286290653
+run mix 1: rc=1
+link mix 2: rc=0 lines=0
+part 1 vec<u32, 8>: sizeof 32 alignof 4; part 2: sizeof 32 alignof 16 (-1 overflow_error, -2 other exception, -3 no exception)
+VIOLATION: pass4: expected 46, part 1 gave 46, part 2 gave 10
+run mix 2: rc=1
+#### 4. -flto (GCC reports ODR type mismatches at link time under LTO): does it catch the mix?
+compile of the c++26 unit with -flto: rc=1
+review/verdicts/L08-F3-01/min.cpp:103:1: internal compiler error: tree code 'decltype_type' is not supported in LTO streams
+compile of the c++23 unit with -flto: rc=0

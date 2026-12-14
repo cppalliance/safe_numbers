@@ -1,0 +1,11 @@
+ok: div_ceil(bounded_uint<0, 100>{7}, {2}) returned 4
+ok: next_multiple_of(bounded_uint<0, 100>{55}, {10}) returned 60
+ok: abs_diff(bounded_uint<10, 100>{80}, {20}) returned 60
+VIOLATION: div_ceil(bounded_uint<10, 100>{100}, {10}): the exact result 10 is inside the domain and must be returned; observed: signal 6 [libc++abi: terminating due to uncaught exception of type boost::wrapexcept<std::domain_error>: bounded_uint modulo result out of range]
+VIOLATION: div_ceil(bounded_uint<10, 100>{95}, {10}): the exact result 10 is inside the domain and must be returned; observed: signal 6 [libc++abi: terminating due to uncaught exception of type boost::wrapexcept<std::domain_error>: bounded_uint division result out of range]
+VIOLATION: next_multiple_of(bounded_uint<10, 100>{50}, {10}): the exact result 50 is inside the domain and must be returned; observed: signal 6 [libc++abi: terminating due to uncaught exception of type boost::wrapexcept<std::domain_error>: bounded_uint division result out of range]
+VIOLATION: next_multiple_of(bounded_uint<10, 100>{55}, {10}): the exact result 60 is inside the domain and must be returned; observed: signal 6 [libc++abi: terminating due to uncaught exception of type boost::wrapexcept<std::domain_error>: bounded_uint division result out of range]
+VIOLATION: div_ceil(bounded_uint<0, 100>{7}, {0}): the divisor is 0, so an error must reach the caller; observed: signal 6 [libc++abi: terminating due to uncaught exception of type boost::wrapexcept<std::domain_error>: bounded_uint division by zero]
+VIOLATION: next_multiple_of(bounded_uint<0, 100>{95}, {30}): the exact result 120 is above Max, so an error must reach the caller; observed: signal 6 [libc++abi: terminating due to uncaught exception of type boost::wrapexcept<std::domain_error>: bounded_uint multiplication result out of range]
+VIOLATION: abs_diff(bounded_uint<10, 100>{50}, {45}): the exact result 5 is below Min, so an error must reach the caller; observed: signal 6 [libc++abi: terminating due to uncaught exception of type boost::wrapexcept<std::domain_error>: bounded_uint subtraction result out of range]
+rc=1

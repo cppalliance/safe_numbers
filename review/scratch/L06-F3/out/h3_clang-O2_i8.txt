@@ -1,0 +1,7 @@
+bounded_int<-128, 127>                           values=256 mismatches=0
+bounded_int<-127, 127>                           values=255 mismatches=0
+bounded_int<-100, 100>                           values=201 mismatches=0
+bounded_int<-128, 0>                             values=129 mismatches=0
+bounded_int<0, 127>                              values=128 mismatches=0
+bounded_int<-5, -1>                              values=5 mismatches=0
+cases=1022982 bad=0

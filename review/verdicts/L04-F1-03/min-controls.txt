@@ -1,0 +1,66 @@
+# Controls for min.cpp. Labels: see min.sh header.
+# gcc-ca defines the macro itself, so its rows read macro=on(config).
+# TYPE_THROWING_I32 is plain i32 (throw_exception). Its rows are expected outcomes, not violations:
+#   macro on:  BUILD-FAIL is the C.CA.DIAG.1 diagnostic (proves the macro is live);
+#   macro off: FORM_CONSTEXPR_DIV is the usual constant-evaluation error, and FORM_RUNTIME_DIV
+#              is TERMINATED by the uncaught std::domain_error the throwing policy promises.
+## unsigned twin, macro on: contract and observed are 'ok'
+gcc-O2 macro=on TYPE_U32 FORM_CONSTEXPR_DIV: ok
+gcc-O2 macro=on TYPE_U32 FORM_CONSTEXPR_MOD: ok
+gcc-O2 macro=on TYPE_U32 FORM_RUNTIME_DIV: ok
+gcc-O2 macro=on TYPE_U32 FORM_RUNTIME_MOD: ok
+gcc-O2 macro=on TYPE_U32 FORM_LITERAL_DIVISOR: ok
+clang-O2 macro=on TYPE_U32 FORM_CONSTEXPR_DIV: ok
+clang-O2 macro=on TYPE_U32 FORM_CONSTEXPR_MOD: ok
+clang-O2 macro=on TYPE_U32 FORM_RUNTIME_DIV: ok
+clang-O2 macro=on TYPE_U32 FORM_RUNTIME_MOD: ok
+clang-O2 macro=on TYPE_U32 FORM_LITERAL_DIVISOR: ok
+## other signed widths, macro on: contract is 'ok'
+gcc-O2 macro=on TYPE_I8 FORM_CONSTEXPR_DIV: BUILD-FAIL(call to non-'constexpr' function 'void boost::safe_numbers::detail::impl::_compile_assert_fail_18;_compile_assert_fail_18;_compile_assert_fail_;)
+gcc-O2 macro=on TYPE_I8 FORM_RUNTIME_DIV: BUILD-FAIL(_compile_assert_fail_18;declared with attribute error: signed division by zero;)
+gcc-O2 macro=on TYPE_I8 FORM_RUNTIME_MOD: BUILD-FAIL(_compile_assert_fail_21;declared with attribute error: signed modulo by zero;)
+gcc-O2 macro=on TYPE_I64 FORM_CONSTEXPR_DIV: BUILD-FAIL(call to non-'constexpr' function 'void boost::safe_numbers::detail::impl::_compile_assert_fail_18;_compile_assert_fail_18;_compile_assert_fail_;)
+gcc-O2 macro=on TYPE_I64 FORM_RUNTIME_DIV: BUILD-FAIL(_compile_assert_fail_18;declared with attribute error: signed division by zero;)
+gcc-O2 macro=on TYPE_I64 FORM_RUNTIME_MOD: BUILD-FAIL(_compile_assert_fail_21;declared with attribute error: signed modulo by zero;)
+gcc-O2 macro=on TYPE_I128 FORM_CONSTEXPR_DIV: BUILD-FAIL(call to non-'constexpr' function 'void boost::safe_numbers::detail::impl::_compile_assert_fail_18;_compile_assert_fail_18;_compile_assert_fail_;)
+gcc-O2 macro=on TYPE_I128 FORM_RUNTIME_DIV: ok
+gcc-O2 macro=on TYPE_I128 FORM_RUNTIME_MOD: ok
+clang-O2 macro=on TYPE_I8 FORM_CONSTEXPR_DIV: BUILD-FAIL(must be initialized by a constant expression;non-constexpr function '_compile_assert_fail_18';_compile_assert_fail_;)
+clang-O2 macro=on TYPE_I8 FORM_RUNTIME_DIV: BUILD-FAIL(Undefined symbols;_compile_assert_fail_18;)
+clang-O2 macro=on TYPE_I8 FORM_RUNTIME_MOD: BUILD-FAIL(Undefined symbols;_compile_assert_fail_21;)
+clang-O2 macro=on TYPE_I64 FORM_CONSTEXPR_DIV: BUILD-FAIL(must be initialized by a constant expression;non-constexpr function '_compile_assert_fail_18';_compile_assert_fail_;)
+clang-O2 macro=on TYPE_I64 FORM_RUNTIME_DIV: BUILD-FAIL(Undefined symbols;_compile_assert_fail_18;)
+clang-O2 macro=on TYPE_I64 FORM_RUNTIME_MOD: BUILD-FAIL(Undefined symbols;_compile_assert_fail_21;)
+clang-O2 macro=on TYPE_I128 FORM_CONSTEXPR_DIV: ok
+clang-O2 macro=on TYPE_I128 FORM_RUNTIME_DIV: ok
+clang-O2 macro=on TYPE_I128 FORM_RUNTIME_MOD: ok
+## liveness control, plain i32
+gcc-O2 macro=on TYPE_THROWING_I32 FORM_CONSTEXPR_DIV: BUILD-FAIL(call to non-'constexpr' function 'void boost::safe_numbers::detail::impl::_compile_assert_fail_18;_compile_assert_fail_18;_compile_assert_fail_;)
+gcc-O2 macro=off TYPE_THROWING_I32 FORM_CONSTEXPR_DIV: BUILD-FAIL(is not a constant expression;)
+gcc-O2 macro=on TYPE_THROWING_I32 FORM_RUNTIME_DIV: BUILD-FAIL(_compile_assert_fail_18;declared with attribute error: signed division by zero;)
+gcc-O2 macro=off TYPE_THROWING_I32 FORM_RUNTIME_DIV: TERMINATED(rc=134: terminate called after throwing an instance of 'boost::wrapexcept<std::domain_error>')
+clang-O2 macro=on TYPE_THROWING_I32 FORM_CONSTEXPR_DIV: BUILD-FAIL(must be initialized by a constant expression;non-constexpr function '_compile_assert_fail_18';_compile_assert_fail_;)
+clang-O2 macro=off TYPE_THROWING_I32 FORM_CONSTEXPR_DIV: BUILD-FAIL(must be initialized by a constant expression;is not a constant expression;)
+clang-O2 macro=on TYPE_THROWING_I32 FORM_RUNTIME_DIV: BUILD-FAIL(_compile_assert_fail_18;declared with 'error' attribute: signed division by zero;_compile_assert_fail_;)
+clang-O2 macro=off TYPE_THROWING_I32 FORM_RUNTIME_DIV: TERMINATED(rc=134: libc++abi: terminating due to uncaught exception of type boost::wrapexcept<std::domain_error>: Division by zero in i32 d)
+## -O0 with the macro on (feature inert by C.CA.SCOPE.1): contract and observed are 'ok'
+gcc-O0 macro=on - FORM_CONSTEXPR_DIV: ok
+gcc-O0 macro=on - FORM_CONSTEXPR_MOD: ok
+gcc-O0 macro=on - FORM_RUNTIME_DIV: ok
+gcc-O0 macro=on - FORM_RUNTIME_MOD: ok
+gcc-O0 macro=on - FORM_LITERAL_DIVISOR: ok
+gcc-O0 macro=on - FORM_RUNTIME_OPERANDS: ok
+gcc-O0 macro=on - FORM_NONZERO: ok
+clang-O0 macro=on - FORM_CONSTEXPR_DIV: ok
+clang-O0 macro=on - FORM_CONSTEXPR_MOD: ok
+clang-O0 macro=on - FORM_RUNTIME_DIV: ok
+clang-O0 macro=on - FORM_RUNTIME_MOD: ok
+clang-O0 macro=on - FORM_LITERAL_DIVISOR: ok
+clang-O0 macro=on - FORM_RUNTIME_OPERANDS: ok
+clang-O0 macro=on - FORM_NONZERO: ok
+## gcc-ca config (macro from the config), signed handler type: contract is 'ok'
+gcc-ca macro=on(config) - FORM_CONSTEXPR_DIV: BUILD-FAIL(call to non-'constexpr' function 'void boost::safe_numbers::detail::impl::_compile_assert_fail_18;_compile_assert_fail_18;_compile_assert_fail_;)
+gcc-ca macro=on(config) - FORM_CONSTEXPR_MOD: BUILD-FAIL(call to non-'constexpr' function 'void boost::safe_numbers::detail::impl::_compile_assert_fail_21;_compile_assert_fail_21;_compile_assert_fail_;)
+gcc-ca macro=on(config) - FORM_RUNTIME_DIV: BUILD-FAIL(_compile_assert_fail_18;declared with attribute error: signed division by zero;)
+gcc-ca macro=on(config) - FORM_RUNTIME_MOD: BUILD-FAIL(_compile_assert_fail_21;declared with attribute error: signed modulo by zero;)
+gcc-ca macro=on(config) - FORM_LITERAL_DIVISOR: BUILD-FAIL(_compile_assert_fail_18;declared with attribute error: signed division by zero;)

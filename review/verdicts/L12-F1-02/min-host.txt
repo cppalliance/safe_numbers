@@ -1,0 +1,94 @@
+=== gcc-O0, no macro (shipped configuration)
+SETUP: the Intel-only bit-level is_true_zero branch is not compiled here
+exit=2
+=== gcc-O0 + -D__INTEL_LLVM_COMPILER=20250000 (branch selection only)
+DAZ on: denorm_min*2 = 0x0000000000000000, min*0.5 = 0x0008000000000000, 0/denorm_min = 0x7ff8000000000000, denorm_min/denorm_min = 0x7ff8000000000000
+  f64 0 / denorm_min: returned 0x7ff8000000000000, no exception
+VIOLATION: f64 0 / denorm_min with DAZ: NaN returned with no error reported
+  f64 denorm_min / denorm_min: returned 0x7ff8000000000000, no exception
+VIOLATION: f64 denorm_min / denorm_min with DAZ: NaN returned with no error reported
+exit=1
+=== gcc-O2, no macro (shipped configuration)
+SETUP: the Intel-only bit-level is_true_zero branch is not compiled here
+exit=2
+=== gcc-O2 + -D__INTEL_LLVM_COMPILER=20250000 (branch selection only)
+DAZ on: denorm_min*2 = 0x0000000000000000, min*0.5 = 0x0008000000000000, 0/denorm_min = 0x7ff8000000000000, denorm_min/denorm_min = 0x7ff8000000000000
+  f64 0 / denorm_min: std::underflow_error: Underflow detected in f64 division
+VIOLATION: f64 0 / denorm_min with DAZ: NaN result reported as overflow or underflow
+  f64 denorm_min / denorm_min: std::underflow_error: Underflow detected in f64 division
+VIOLATION: f64 denorm_min / denorm_min with DAZ: NaN result reported as overflow or underflow
+exit=1
+=== gcc-ubsan, no macro (shipped configuration)
+SETUP: the Intel-only bit-level is_true_zero branch is not compiled here
+exit=2
+=== gcc-ubsan + -D__INTEL_LLVM_COMPILER=20250000 (branch selection only)
+DAZ on: denorm_min*2 = 0x0000000000000000, min*0.5 = 0x0008000000000000, 0/denorm_min = 0x7ff8000000000000, denorm_min/denorm_min = 0x7ff8000000000000
+include/boost/safe_numbers/detail/float_basis.hpp:1645:5: runtime error: execution reached an unreachable program point
+VIOLATION: f64 0 / denorm_min with DAZ: process killed by signal 6
+include/boost/safe_numbers/detail/float_basis.hpp:1645:5: runtime error: execution reached an unreachable program point
+VIOLATION: f64 denorm_min / denorm_min with DAZ: process killed by signal 6
+exit=1
+=== gcc-ca, no macro (shipped configuration)
+SETUP: the Intel-only bit-level is_true_zero branch is not compiled here
+exit=2
+=== gcc-ca + -D__INTEL_LLVM_COMPILER=20250000 (branch selection only)
+DAZ on: denorm_min*2 = 0x0000000000000000, min*0.5 = 0x0008000000000000, 0/denorm_min = 0x7ff8000000000000, denorm_min/denorm_min = 0x7ff8000000000000
+  f64 0 / denorm_min: std::underflow_error: Underflow detected in f64 division
+VIOLATION: f64 0 / denorm_min with DAZ: NaN result reported as overflow or underflow
+  f64 denorm_min / denorm_min: std::underflow_error: Underflow detected in f64 division
+VIOLATION: f64 denorm_min / denorm_min with DAZ: NaN result reported as overflow or underflow
+exit=1
+=== simd-array, no macro (shipped configuration)
+SETUP: the Intel-only bit-level is_true_zero branch is not compiled here
+exit=2
+=== simd-array + -D__INTEL_LLVM_COMPILER=20250000 (branch selection only)
+DAZ on: denorm_min*2 = 0x0000000000000000, min*0.5 = 0x0008000000000000, 0/denorm_min = 0x7ff8000000000000, denorm_min/denorm_min = 0x7ff8000000000000
+  f64 0 / denorm_min: std::underflow_error: Underflow detected in f64 division
+VIOLATION: f64 0 / denorm_min with DAZ: NaN result reported as overflow or underflow
+  f64 denorm_min / denorm_min: std::underflow_error: Underflow detected in f64 division
+VIOLATION: f64 denorm_min / denorm_min with DAZ: NaN result reported as overflow or underflow
+exit=1
+=== clang-O0, no macro (shipped configuration)
+SETUP: the Intel-only bit-level is_true_zero branch is not compiled here
+exit=2
+=== clang-O0 + -D__INTEL_LLVM_COMPILER=20250000 (branch selection only)
+DAZ on: denorm_min*2 = 0x0000000000000000, min*0.5 = 0x0008000000000000, 0/denorm_min = 0x7ff8000000000000, denorm_min/denorm_min = 0x7ff8000000000000
+VIOLATION: f64 0 / denorm_min with DAZ: process killed by signal 5
+VIOLATION: f64 denorm_min / denorm_min with DAZ: process killed by signal 5
+exit=1
+=== clang-O2, no macro (shipped configuration)
+SETUP: the Intel-only bit-level is_true_zero branch is not compiled here
+exit=2
+=== clang-O2 + -D__INTEL_LLVM_COMPILER=20250000 (branch selection only)
+DAZ on: denorm_min*2 = 0x0000000000000000, min*0.5 = 0x0008000000000000, 0/denorm_min = 0x7ff8000000000000, denorm_min/denorm_min = 0x7ff8000000000000
+  f64 0 / denorm_min: std::domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division
+  f64 denorm_min / denorm_min: std::domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division
+ok: both NaN quotients are reported as std::domain_error
+exit=0
+=== clang-ubsan, no macro (shipped configuration)
+SETUP: the Intel-only bit-level is_true_zero branch is not compiled here
+exit=2
+=== clang-ubsan + -D__INTEL_LLVM_COMPILER=20250000 (branch selection only)
+DAZ on: denorm_min*2 = 0x0000000000000000, min*0.5 = 0x0008000000000000, 0/denorm_min = 0x7ff8000000000000, denorm_min/denorm_min = 0x7ff8000000000000
+  f64 0 / denorm_min: std::domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division
+  f64 denorm_min / denorm_min: std::domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division
+ok: both NaN quotients are reported as std::domain_error
+exit=0
+=== clang-asan, no macro (shipped configuration)
+SETUP: the Intel-only bit-level is_true_zero branch is not compiled here
+exit=2
+=== clang-asan + -D__INTEL_LLVM_COMPILER=20250000 (branch selection only)
+DAZ on: denorm_min*2 = 0x0000000000000000, min*0.5 = 0x0008000000000000, 0/denorm_min = 0x7ff8000000000000, denorm_min/denorm_min = 0x7ff8000000000000
+  f64 0 / denorm_min: std::domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division
+  f64 denorm_min / denorm_min: std::domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division
+ok: both NaN quotients are reported as std::domain_error
+exit=0
+=== clang-fuzz, no macro (shipped configuration)
+SETUP: the Intel-only bit-level is_true_zero branch is not compiled here
+exit=2
+=== clang-fuzz + -D__INTEL_LLVM_COMPILER=20250000 (branch selection only)
+DAZ on: denorm_min*2 = 0x0000000000000000, min*0.5 = 0x0008000000000000, 0/denorm_min = 0x7ff8000000000000, denorm_min/denorm_min = 0x7ff8000000000000
+  f64 0 / denorm_min: std::domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division
+  f64 denorm_min / denorm_min: std::domain_error: Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division
+ok: both NaN quotients are reported as std::domain_error
+exit=0

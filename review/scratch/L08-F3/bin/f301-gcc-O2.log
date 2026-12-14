@@ -1,0 +1,46 @@
+== host control (gcc-O2): both parts built with the same flags
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+ok: both parts return the documented results
+x86_64
+g++ (GCC) 16.2.0
+== control A: both parts -std=c++26 -O2 (std::simd backend in both) | objects linked in the order: /tmp/std26_1.o /tmp/std26_2.o
+part 1: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+ok: both parts return the documented results
+== control A: both parts -std=c++26 -O2 (std::simd backend in both) | objects linked in the order: /tmp/std26_2.o /tmp/std26_1.o
+part 1: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+ok: both parts return the documented results
+== control B: part 1 -std=c++23, part 2 -std=c++26, -O2, array backend forced in both | objects linked in the order: /tmp/farr23_1.o /tmp/farr26_2.o
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+ok: both parts return the documented results
+== control B: part 1 -std=c++23, part 2 -std=c++26, -O2, array backend forced in both | objects linked in the order: /tmp/farr26_2.o /tmp/farr23_1.o
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+ok: both parts return the documented results
+== mix 1: part 1 -std=c++26 -O2, part 2 -std=c++26 -O2 -mavx2 (std::simd backend in both) | objects linked in the order: /tmp/std26_1.o /tmp/avx2_2.o
+part 1: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 32
+VIOLATION: sum of the lanes of a vec<u32, 8>{x, ..., x + 7} passed by value to the other part, x = 10: expected 108 from both parts
+    part 1 returned 62
+    part 2 returned 80
+== mix 1: part 1 -std=c++26 -O2, part 2 -std=c++26 -O2 -mavx2 (std::simd backend in both) | objects linked in the order: /tmp/avx2_2.o /tmp/std26_1.o
+part 1: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 32
+VIOLATION: sum of the lanes of a vec<u32, 8>{x, ..., x + 7} passed by value to the other part, x = 10: expected 108 from both parts
+    part 1 returned 62
+    part 2 returned 80
+== mix 2: part 1 -std=c++23 -O2 (array backend), part 2 -std=c++26 -O2 (std::simd backend) | objects linked in the order: /tmp/arr23_1.o /tmp/std26_2.o
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+VIOLATION: sum of the lanes of a vec<u32, 4>{x, x + 1, x + 2, x + 3} passed by value to the other part, x = 10: expected 46 from both parts
+    part 1 returned 8416992
+    part 2 returned 46
+== mix 2: part 1 -std=c++23 -O2 (array backend), part 2 -std=c++26 -O2 (std::simd backend) | objects linked in the order: /tmp/std26_2.o /tmp/arr23_1.o
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+VIOLATION: sum of the lanes of a vec<u32, 4>{x, x + 1, x + 2, x + 3} passed by value to the other part, x = 10: expected 46 from both parts
+    part 1 returned 8416992
+    part 2 returned 46

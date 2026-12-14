@@ -1,0 +1,15 @@
+arm32 step: armv7l, Alpine clang version 19.1.4, flags: -std=c++20 -O2 -ffp-contract=off -w 
+simd::vec<f32, 4>: 0 of 3072 lanes differ from the scalar operation
+simd::vec<f32, 8>: 1704 of 6144 lanes differ from the scalar operation
+simd::vec<f32, 16>: 3408 of 12288 lanes differ from the scalar operation
+simd::vec<f32, 3>: 0 of 2304 lanes differ from the scalar operation
+simd::vec<sat_f32, 4>: 852 of 3072 lanes differ from the scalar operation
+simd::vec<basic_f32<H>, 4>: 0 of 3072 lanes differ from the scalar operation
+overflowing_* on simd::vec<f32, 4>: 852 of 3072 lanes differ from the scalar operation
+VIOLATION: simd::min on simd::vec<f32, 4> lane 1 of 0x00000001 (0x1p-149) and 0x80000001 (-0x1p-149): the vector lane is 0x00000001, std::min of the scalar f32 values is 0x80000001
+VIOLATION: simd::min on simd::vec<f32, 4> lane 1 of 0x00000001 (0x1p-149) and 0x00000000 (0x0p+0): the vector lane is 0x00000001, std::min of the scalar f32 values is 0x00000000
+simd::vec<f32, 4> == and <: 0 of 2048 mask lanes differ from the scalar comparison; min and max: 80 of 2048 lanes differ
+VIOLATION: simd::min on simd::vec<f32, 16> lane 4 of 0x00000003 (0x1.8p-148) and 0x00000000 (0x0p+0): the vector lane is 0x00000003, std::min of the scalar f32 values is 0x00000000
+VIOLATION: simd::min on simd::vec<f32, 16> lane 5 of 0x80000001 (-0x1p-149) and 0x807fffff (-0x1.fffffcp-127): the vector lane is 0x80000001, std::min of the scalar f32 values is 0x807fffff
+simd::vec<f32, 16> == and <: 960 of 8192 mask lanes differ from the scalar comparison; min and max: 640 of 8192 lanes differ
+VIOLATION: 8496 vector or mask lanes differ from the scalar operation on the same operands

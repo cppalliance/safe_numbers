@@ -1,0 +1,16 @@
+i8_min_literal.cpp:8:16: error: constexpr variable 'r' must be initialized by a constant expression
+    8 | constexpr auto r = -128_i8;
+      |                ^   ~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/literals.hpp:90:9: note: non-constexpr function 'throw_exception_outlined<std::overflow_error>' cannot be used in a constant expression
+   90 |         BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::overflow_error, "Overflow detected in literal construction");
+      |         ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/throw_exception.hpp:41:59: note: expanded from macro 'BOOST_SAFE_NUMBERS_THROW_EXCEPTION'
+   41 | #define BOOST_SAFE_NUMBERS_THROW_EXCEPTION(exc_type, msg) boost::safe_numbers::detail::throw_exception_outlined<exc_type>(msg, BOOST_CURRENT_LOCATION)
+      |                                                           ^
+i8_min_literal.cpp:8:21: note: in call to 'operator""_i8(128)'
+    8 | constexpr auto r = -128_i8;
+      |                     ^~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/throw_exception.hpp:34:6: note: declared here
+   34 | void throw_exception_outlined(const char* const msg, const boost::source_location& loc)
+      |      ^
+1 error generated.

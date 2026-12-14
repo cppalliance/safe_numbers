@@ -1,0 +1,11 @@
+clang -O2 bare: q-register vadd/vsub/vmul.f32: 1; q-register vceq/vcgt/vcge.f32: 0; scalar vadd/vsub/vmul.f32 on s registers: 1
+--- bare_add (clang -O2):
+	vld1.32	{d16, d17}, [r1]
+	vld1.32	{d18, d19}, [r0]
+	vadd.f32	q0, q9, q8
+	bx	lr
+clang -O2 -mfpu=vfpv3-d16 bare: q-register vadd/vsub/vmul.f32: 0; q-register vceq/vcgt/vcge.f32: 0; scalar vadd/vsub/vmul.f32 on s registers: 5
+gcc -O3 -mfpu=neon bare: q-register vadd/vsub/vmul.f32: 0; q-register vceq/vcgt/vcge.f32: 0; scalar vadd/vsub/vmul.f32 on s registers: 5
+clang -O2 library: q-register vadd/vsub/vmul.f32: 24; q-register vceq/vcgt/vcge.f32: 34; scalar vadd/vsub/vmul.f32 on s registers: 34
+clang -O2 -fno-slp-vectorize library: q-register vadd/vsub/vmul.f32: 0; q-register vceq/vcgt/vcge.f32: 0; scalar vadd/vsub/vmul.f32 on s registers: 100
+gcc -O3 -mfpu=neon library: q-register vadd/vsub/vmul.f32: 0; q-register vceq/vcgt/vcge.f32: 0; scalar vadd/vsub/vmul.f32 on s registers: 143

@@ -1,0 +1,77 @@
+bounded_uint_plus_int_b.cpp:8:71: error: no match for 'operator+' (operand types are 'boost::safe_numbers::bounded_uint<0, 10>' and 'boost::safe_numbers::bounded_int<0, 10>')
+    8 | bounded_uint<0U,10U> a{u8{1}}; bounded_int<0,10> b{i8{1}}; auto r = a + b;
+      |                                                                     ~ ^ ~
+      |                                                                     |   |
+      |                                                                     |   boost::safe_numbers::bounded_int<0, 10>
+      |                                                                     boost::safe_numbers::bounded_uint<0, 10>
+  • there are 6 candidates
+    bounded_uint_plus_int_b.cpp:8:71:
+        8 | bounded_uint<0U,10U> a{u8{1}}; bounded_int<0,10> b{i8{1}}; auto r = a + b;
+          |                                                                     ~~^~~
+    • candidate 1: 'operator+(int, int)' (built-in)
+      • no known conversion for argument 2 from 'boost::safe_numbers::bounded_int<0, 10>' to 'int'
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:11,
+                 from bounded_uint_plus_int_b.cpp:1:
+    • candidate 2: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_int<Min, Max>, bounded_int<RHSMin, RHSMax>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:1407:60:
+       1407 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("addition", operator+)
+            |                                                            ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP'
+       1390 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
+            |                ^~~~~~~~~
+      • template argument deduction/substitution failed:
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP'
+         1390 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
+              |                ^~~~~~~~~
+        •   'boost::safe_numbers::bounded_uint<0, 10>' is not derived from 'boost::safe_numbers::bounded_int<Min, Max>'
+          bounded_uint_plus_int_b.cpp:8:73:
+              8 | bounded_uint<0U,10U> a{u8{1}}; bounded_int<0,10> b{i8{1}}; auto r = a + b;
+                |                                                                         ^
+    • candidate 3: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_uint<Min, Max>, bounded_uint<RHSMin, RHSMax>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:1463:61:
+       1463 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("addition", operator+)
+            |                                                             ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP'
+       1446 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
+            |                ^~~~~~~~~
+      • template argument deduction/substitution failed:
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP'
+         1446 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
+              |                ^~~~~~~~~
+        •   'boost::safe_numbers::bounded_int<0, 10>' is not derived from 'boost::safe_numbers::bounded_uint<RHSMin, RHSMax>'
+          bounded_uint_plus_int_b.cpp:8:73:
+              8 | bounded_uint<0U,10U> a{u8{1}}; bounded_int<0,10> b{i8{1}}; auto r = a + b;
+                |                                                                         ^
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/limits.hpp:13,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:14:
+    • candidate 4: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_float<Min, Max>, bounded_float<RHSMin, RHSMax>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_floats.hpp:268:62:
+        268 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP("addition", operator+)
+            |                                                              ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP'
+        251 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_float<LHSMin, LHSMax>,                                                       \
+            |                ^~~~~~~~~
+      • template argument deduction/substitution failed:
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP'
+          251 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_float<LHSMin, LHSMax>,                                                       \
+              |                ^~~~~~~~~
+        •   'boost::safe_numbers::bounded_uint<0, 10>' is not derived from 'boost::safe_numbers::bounded_float<Min, Max>'
+          bounded_uint_plus_int_b.cpp:8:73:
+              8 | bounded_uint<0U,10U> a{u8{1}}; bounded_int<0,10> b{i8{1}}; auto r = a + b;
+                |                                                                         ^
+    • candidate 5: 'constexpr boost::safe_numbers::bounded_uint<0, 10> boost::safe_numbers::operator+(bounded_uint<0, 10>, bounded_uint<0, 10>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:209:72:
+        209 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(bounded_uint lhs, bounded_uint rhs) -> bounded_uint
+            |                                                                        ^~~~~~~~
+      • no known conversion for argument 2 from 'boost::safe_numbers::bounded_int<0, 10>' to 'boost::safe_numbers::bounded_uint<0, 10>'
+        /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:209:113:
+          209 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(bounded_uint lhs, bounded_uint rhs) -> bounded_uint
+              |                                                                                                    ~~~~~~~~~~~~~^~~
+    • candidate 6: 'constexpr boost::safe_numbers::bounded_int<0, 10> boost::safe_numbers::operator+(bounded_int<0, 10>, bounded_int<0, 10>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:801:72:
+        801 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(bounded_int lhs, bounded_int rhs) -> bounded_int
+            |                                                                        ^~~~~~~~
+      • no known conversion for argument 1 from 'boost::safe_numbers::bounded_uint<0, 10>' to 'boost::safe_numbers::bounded_int<0, 10>'
+        /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:801:94:
+          801 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(bounded_int lhs, bounded_int rhs) -> bounded_int
+              |                                                                                  ~~~~~~~~~~~~^~~

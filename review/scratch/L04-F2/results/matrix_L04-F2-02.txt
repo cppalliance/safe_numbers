@@ -1,0 +1,14 @@
+config        result
+gcc-O0        VIOLATION  f32 fabs(+inf): what() in constant evaluation is "Overflow detected in f32 <cmath> function", at run  [8s]
+gcc-O2        VIOLATION  f32 fabs(+inf): what() in constant evaluation is "Overflow detected in f32 <cmath> function", at run  [14s]
+gcc-ubsan     VIOLATION  f32 fabs(+inf): what() in constant evaluation is "Overflow detected in f32 <cmath> function", at run  [20s]
+clang-O0      pass  [10s]
+clang-O2      pass  [11s]
+clang-ubsan   pass  [10s]
+clang-asan    pass  [7s]
+gcc-ca        VIOLATION  f32 fabs(+inf): what() in constant evaluation is "Overflow detected in f32 <cmath> function", at run  [7s]
+simd-array    VIOLATION  f32 fabs(+inf): what() in constant evaluation is "Overflow detected in f32 <cmath> function", at run  [8s]
+clang-fuzz    pass  [5s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.h0jHLX
+rc=1

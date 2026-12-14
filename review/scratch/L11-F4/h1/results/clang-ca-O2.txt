@@ -1,0 +1,392 @@
+1 diag 'error' attribute: unsigned division by zero
+2 diag 'error' attribute: unsigned modulo by zero
+3 diag 'error' attribute: unsigned addition overflow
+4 diag 'error' attribute: unsigned subtraction underflow
+5 diag 'error' attribute: unsigned multiplication overflow
+6 diag 'error' attribute: unsigned left shift past type width
+7 diag 'error' attribute: unsigned left shift past type width
+8 diag 'error' attribute: unsigned right shift past type width
+9 linkdiag
+10 BUILDS
+11 diag 'error' attribute: unsigned division by zero
+12 diag 'error' attribute: unsigned modulo by zero
+13 diag 'error' attribute: unsigned left shift past type width
+14 diag 'error' attribute: unsigned right shift past type width
+15 linkdiag
+16 BUILDS
+17 diag 'error' attribute: unsigned addition overflow
+18 diag 'error' attribute: unsigned division by zero
+19 diag 'error' attribute: unsigned left shift past type width
+20 diag 'error' attribute: unsigned division by zero
+21 diag 'error' attribute: unsigned division by zero
+22 diag 'error' attribute: unsigned division by zero
+23 diag 'error' attribute: unsigned division by zero
+24 diag 'error' attribute: unsigned modulo by zero
+25 diag 'error' attribute: unsigned addition overflow
+26 diag 'error' attribute: unsigned subtraction underflow
+27 diag 'error' attribute: unsigned multiplication overflow
+28 diag 'error' attribute: unsigned left shift past type width
+29 diag 'error' attribute: unsigned left shift past type width
+30 diag 'error' attribute: unsigned right shift past type width
+31 linkdiag
+32 BUILDS
+33 diag 'error' attribute: unsigned division by zero
+34 diag 'error' attribute: unsigned modulo by zero
+35 diag 'error' attribute: unsigned left shift past type width
+36 diag 'error' attribute: unsigned right shift past type width
+37 linkdiag
+38 BUILDS
+39 diag 'error' attribute: unsigned addition overflow
+40 diag 'error' attribute: unsigned division by zero
+41 diag 'error' attribute: unsigned left shift past type width
+42 diag 'error' attribute: unsigned division by zero
+43 diag 'error' attribute: unsigned division by zero
+44 diag 'error' attribute: unsigned division by zero
+45 diag 'error' attribute: unsigned division by zero
+46 diag 'error' attribute: unsigned modulo by zero
+47 diag 'error' attribute: unsigned addition overflow
+48 diag 'error' attribute: unsigned subtraction underflow
+49 diag 'error' attribute: unsigned multiplication overflow
+50 diag 'error' attribute: unsigned left shift past type width
+51 diag 'error' attribute: unsigned left shift past type width
+52 diag 'error' attribute: unsigned right shift past type width
+53 linkdiag
+54 BUILDS
+55 diag 'error' attribute: unsigned division by zero
+56 diag 'error' attribute: unsigned modulo by zero
+57 diag 'error' attribute: unsigned left shift past type width
+58 diag 'error' attribute: unsigned right shift past type width
+59 linkdiag
+60 BUILDS
+61 diag 'error' attribute: unsigned addition overflow
+62 diag 'error' attribute: unsigned division by zero
+63 diag 'error' attribute: unsigned left shift past type width
+64 diag 'error' attribute: unsigned division by zero
+65 diag 'error' attribute: unsigned division by zero
+66 diag 'error' attribute: unsigned division by zero
+67 diag 'error' attribute: unsigned division by zero
+68 diag 'error' attribute: unsigned modulo by zero
+69 diag 'error' attribute: unsigned addition overflow
+70 diag 'error' attribute: unsigned subtraction underflow
+71 diag 'error' attribute: unsigned multiplication overflow
+72 diag 'error' attribute: unsigned left shift past type width
+73 diag 'error' attribute: unsigned left shift past type width
+74 diag 'error' attribute: unsigned right shift past type width
+75 linkdiag
+76 BUILDS
+77 diag 'error' attribute: unsigned division by zero
+78 diag 'error' attribute: unsigned modulo by zero
+79 diag 'error' attribute: unsigned left shift past type width
+80 diag 'error' attribute: unsigned right shift past type width
+81 linkdiag
+82 BUILDS
+83 diag 'error' attribute: unsigned addition overflow
+84 diag 'error' attribute: unsigned division by zero
+85 diag 'error' attribute: unsigned left shift past type width
+86 diag 'error' attribute: unsigned division by zero
+87 diag 'error' attribute: unsigned division by zero
+88 diag 'error' attribute: unsigned division by zero
+89 diag 'error' attribute: signed division by zero
+90 diag 'error' attribute: signed modulo by zero
+91 BUILDS
+92 BUILDS
+93 diag 'error' attribute: signed addition overflow
+94 diag 'error' attribute: signed addition overflow
+95 diag 'error' attribute: signed subtraction overflow
+96 diag 'error' attribute: signed subtraction overflow
+97 diag 'error' attribute: signed multiplication overflow
+98 diag 'error' attribute: signed multiplication overflow
+99 diag 'error' attribute: signed division by zero
+100 diag 'error' attribute: signed modulo by zero
+101 diag 'error' attribute: signed addition overflow
+102 diag 'error' attribute: signed division by zero
+103 BUILDS
+104 BUILDS
+105 diag 'error' attribute: signed division by zero
+106 diag 'error' attribute: signed division by zero
+107 diag 'error' attribute: signed division by zero
+108 diag 'error' attribute: signed modulo by zero
+109 BUILDS
+110 BUILDS
+111 diag 'error' attribute: signed addition overflow
+112 diag 'error' attribute: signed addition overflow
+113 diag 'error' attribute: signed subtraction overflow
+114 diag 'error' attribute: signed subtraction overflow
+115 diag 'error' attribute: signed multiplication overflow
+116 diag 'error' attribute: signed multiplication overflow
+117 diag 'error' attribute: signed division by zero
+118 diag 'error' attribute: signed modulo by zero
+119 diag 'error' attribute: signed addition overflow
+120 diag 'error' attribute: signed division by zero
+121 BUILDS
+122 BUILDS
+123 diag 'error' attribute: signed division by zero
+124 diag 'error' attribute: signed division by zero
+125 diag 'error' attribute: signed division by zero
+126 diag 'error' attribute: signed modulo by zero
+127 BUILDS
+128 BUILDS
+129 diag 'error' attribute: signed addition overflow
+130 diag 'error' attribute: signed addition overflow
+131 diag 'error' attribute: signed subtraction overflow
+132 diag 'error' attribute: signed subtraction overflow
+133 diag 'error' attribute: signed multiplication overflow
+134 diag 'error' attribute: signed multiplication overflow
+135 diag 'error' attribute: signed division by zero
+136 diag 'error' attribute: signed modulo by zero
+137 diag 'error' attribute: signed addition overflow
+138 diag 'error' attribute: signed division by zero
+139 BUILDS
+140 BUILDS
+141 diag 'error' attribute: signed division by zero
+142 diag 'error' attribute: signed division by zero
+143 diag 'error' attribute: signed division by zero
+144 diag 'error' attribute: signed modulo by zero
+145 BUILDS
+146 BUILDS
+147 diag 'error' attribute: signed addition overflow
+148 diag 'error' attribute: signed addition overflow
+149 diag 'error' attribute: signed subtraction overflow
+150 diag 'error' attribute: signed subtraction overflow
+151 diag 'error' attribute: signed multiplication overflow
+152 diag 'error' attribute: signed multiplication overflow
+153 diag 'error' attribute: signed division by zero
+154 diag 'error' attribute: signed modulo by zero
+155 diag 'error' attribute: signed addition overflow
+156 diag 'error' attribute: signed division by zero
+157 BUILDS
+158 BUILDS
+159 diag 'error' attribute: signed division by zero
+160 diag 'error' attribute: signed division by zero
+161 linkdiag
+162 linkdiag
+163 linkdiag
+164 linkdiag
+165 linkdiag
+166 linkdiag
+167 linkdiag
+168 linkdiag
+169 linkdiag
+170 BUILDS
+171 linkdiag
+172 linkdiag
+173 linkdiag
+174 linkdiag
+175 linkdiag
+176 BUILDS
+177 linkdiag
+178 linkdiag
+179 linkdiag
+180 linkdiag
+181 linkdiag
+182 linkdiag
+183 linkdiag
+184 linkdiag
+185 linkdiag
+186 linkdiag
+187 linkdiag
+188 linkdiag
+189 linkdiag
+190 linkdiag
+191 linkdiag
+192 BUILDS
+193 linkdiag
+194 linkdiag
+195 linkdiag
+196 linkdiag
+197 linkdiag
+198 BUILDS
+199 linkdiag
+200 linkdiag
+201 linkdiag
+202 linkdiag
+203 linkdiag
+204 linkdiag
+205 linkdiag
+206 linkdiag
+207 linkdiag
+208 linkdiag
+209 linkdiag
+210 linkdiag
+211 linkdiag
+212 linkdiag
+213 linkdiag
+214 BUILDS
+215 linkdiag
+216 linkdiag
+217 linkdiag
+218 linkdiag
+219 linkdiag
+220 BUILDS
+221 linkdiag
+222 linkdiag
+223 linkdiag
+224 linkdiag
+225 linkdiag
+226 linkdiag
+227 linkdiag
+228 linkdiag
+229 linkdiag
+230 linkdiag
+231 linkdiag
+232 linkdiag
+233 linkdiag
+234 linkdiag
+235 linkdiag
+236 BUILDS
+237 linkdiag
+238 linkdiag
+239 linkdiag
+240 linkdiag
+241 linkdiag
+242 BUILDS
+243 linkdiag
+244 linkdiag
+245 linkdiag
+246 linkdiag
+247 linkdiag
+248 linkdiag
+249 linkdiag
+250 linkdiag
+251 BUILDS
+252 BUILDS
+253 linkdiag
+254 linkdiag
+255 linkdiag
+256 linkdiag
+257 linkdiag
+258 linkdiag
+259 linkdiag
+260 linkdiag
+261 linkdiag
+262 linkdiag
+263 BUILDS
+264 BUILDS
+265 linkdiag
+266 linkdiag
+267 linkdiag
+268 linkdiag
+269 BUILDS
+270 BUILDS
+271 linkdiag
+272 linkdiag
+273 linkdiag
+274 linkdiag
+275 linkdiag
+276 linkdiag
+277 linkdiag
+278 linkdiag
+279 linkdiag
+280 linkdiag
+281 BUILDS
+282 BUILDS
+283 linkdiag
+284 linkdiag
+285 linkdiag
+286 linkdiag
+287 BUILDS
+288 BUILDS
+289 linkdiag
+290 linkdiag
+291 linkdiag
+292 linkdiag
+293 linkdiag
+294 linkdiag
+295 linkdiag
+296 linkdiag
+297 linkdiag
+298 linkdiag
+299 BUILDS
+300 BUILDS
+301 linkdiag
+302 linkdiag
+303 linkdiag
+304 linkdiag
+305 BUILDS
+306 BUILDS
+307 linkdiag
+308 linkdiag
+309 linkdiag
+310 linkdiag
+311 linkdiag
+312 linkdiag
+313 linkdiag
+314 linkdiag
+315 linkdiag
+316 linkdiag
+317 BUILDS
+318 BUILDS
+319 linkdiag
+320 linkdiag
+321 diag 'error' attribute: unsigned division by zero
+322 diag 'error' attribute: unsigned modulo by zero
+323 diag 'error' attribute: unsigned division by zero
+324 diag 'error' attribute: unsigned division by zero
+325 diag 'error' attribute: unsigned modulo by zero
+326 diag 'error' attribute: unsigned division by zero
+327 diag 'error' attribute: unsigned modulo by zero
+328 linkdiag
+329 linkdiag
+330 diag 'error' attribute: unsigned division by zero
+331 diag 'error' attribute: unsigned modulo by zero
+332 diag 'error' attribute: unsigned division by zero
+333 diag 'error' attribute: unsigned division by zero
+334 diag 'error' attribute: unsigned modulo by zero
+335 diag 'error' attribute: unsigned division by zero
+336 diag 'error' attribute: unsigned modulo by zero
+337 linkdiag
+338 linkdiag
+339 diag 'error' attribute: unsigned division by zero
+340 diag 'error' attribute: unsigned modulo by zero
+341 diag 'error' attribute: unsigned division by zero
+342 diag 'error' attribute: unsigned division by zero
+343 diag 'error' attribute: unsigned modulo by zero
+344 diag 'error' attribute: unsigned division by zero
+345 diag 'error' attribute: unsigned modulo by zero
+346 linkdiag
+347 linkdiag
+348 diag 'error' attribute: unsigned division by zero
+349 diag 'error' attribute: unsigned modulo by zero
+350 diag 'error' attribute: unsigned division by zero
+351 diag 'error' attribute: unsigned division by zero
+352 diag 'error' attribute: unsigned modulo by zero
+353 diag 'error' attribute: unsigned division by zero
+354 diag 'error' attribute: unsigned modulo by zero
+355 linkdiag
+356 linkdiag
+357 diag 'error' attribute: signed division by zero
+358 diag 'error' attribute: signed modulo by zero
+359 diag 'error' attribute: signed division by zero
+360 diag 'error' attribute: signed division by zero
+361 diag 'error' attribute: signed modulo by zero
+362 diag 'error' attribute: signed division by zero
+363 diag 'error' attribute: signed modulo by zero
+364 linkdiag
+365 linkdiag
+366 diag 'error' attribute: signed division by zero
+367 diag 'error' attribute: signed modulo by zero
+368 diag 'error' attribute: signed division by zero
+369 diag 'error' attribute: signed division by zero
+370 diag 'error' attribute: signed modulo by zero
+371 diag 'error' attribute: signed division by zero
+372 diag 'error' attribute: signed modulo by zero
+373 linkdiag
+374 linkdiag
+375 diag 'error' attribute: signed division by zero
+376 diag 'error' attribute: signed modulo by zero
+377 diag 'error' attribute: signed division by zero
+378 diag 'error' attribute: signed division by zero
+379 diag 'error' attribute: signed modulo by zero
+380 diag 'error' attribute: signed division by zero
+381 diag 'error' attribute: signed modulo by zero
+382 linkdiag
+383 linkdiag
+384 diag 'error' attribute: signed division by zero
+385 diag 'error' attribute: signed modulo by zero
+386 diag 'error' attribute: signed division by zero
+387 diag 'error' attribute: signed division by zero
+388 diag 'error' attribute: signed modulo by zero
+389 diag 'error' attribute: signed division by zero
+390 diag 'error' attribute: signed modulo by zero
+391 linkdiag
+392 linkdiag

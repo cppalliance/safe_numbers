@@ -1,0 +1,58 @@
+gcc-O2       form 1   compiles rc=1 VIOLATION: if (u8{2}) compiles; true branch
+gcc-O2       form 2   compiles rc=1 VIOLATION: while (u8{0}) compiles; iterations=0
+gcc-O2       form 3   compiles rc=1 VIOLATION: !u8{2} compiles; value=0
+gcc-O2       form 4   compiles rc=1 VIOLATION: u8{2} && u8{0} compiles; value=0
+gcc-O2       form 5   compiles rc=1 VIOLATION: u8{2} || u8{0} compiles; value=1
+gcc-O2       form 6   compiles rc=1 VIOLATION: u8{2} ? 1 : 2 compiles; value=1
+gcc-O2       form 7   compiles rc=1 VIOLATION: static_cast<bool>(u8{2}) compiles; value=1
+gcc-O2       form 8   compiles rc=1 VIOLATION: form 8 compiles; it throws "Overflow in unsigned integer conversion"
+gcc-O2       form 9   compiles rc=1 VIOLATION: if (u128{1}) compiles; true branch
+gcc-O2       form 10  compiles rc=1 VIOLATION: if (sat_u8{2}) compiles; true branch
+gcc-O2       form 11  compiles rc=1 VIOLATION: if (bounded_uint<0U, 100U>{2}) compiles; true branch
+gcc-O2       form 12  compiles rc=1 VIOLATION: static_cast<char8_t>(u8{2}) compiles; value=2
+gcc-O2       form 13  compiles rc=1 VIOLATION: static_cast<char16_t>(u32{2}) compiles; value=2
+gcc-O2       form 14  compiles rc=1 VIOLATION: static_cast<char32_t>(u32{2}) compiles; value=2
+gcc-O2       form 15  compiles rc=1 VIOLATION: static_cast<char>(i32{65}) compiles; value=65
+gcc-O2       form 16  compiles rc=1 VIOLATION: static_cast<wchar_t>(i32{65}) compiles; value=65
+gcc-O2       form 17  compiles rc=1 VIOLATION: static_cast<float>(i32{65}) compiles; value=65
+gcc-O2       form 18  compiles rc=1 VIOLATION: static_cast<double>(i64{65}) compiles; value=65
+gcc-O2       form 19  compiles rc=1 VIOLATION: static_cast<long double>(i8{65}) compiles; value=65
+gcc-O2       form 50  compiles rc=0 
+gcc-O2       form 51  compiles rc=0 
+gcc-O2       form 52  compiles rc=0 
+gcc-O2       form 53  compiles rc=0 
+gcc-O2       form 60  rejected could not convert 'sixty_five' from 'const boost::safe_numbers::i32' {aka 'const boost::safe_numbers::detail::
+gcc-O2       form 61  rejected invalid 'static_cast' from type 'const boost::safe_numbers::i32' {aka 'const boost::safe_numbers::detail::sign
+gcc-O2       form 62  rejected invalid 'static_cast' from type 'const boost::safe_numbers::u32' {aka 'const boost::safe_numbers::detail::unsi
+gcc-O2       form 63  rejected invalid user-defined conversion from 'const boost::safe_numbers::f64' {aka 'const boost::safe_numbers::detail:
+gcc-O2       form 64  rejected cannot convert 'const boost::safe_numbers::u8' {aka 'const boost::safe_numbers::detail::unsigned_integer_basis
+gcc-O2       form 65  rejected could not convert 'x' from 'const boost::safe_numbers::bounded_int<-5, 5>' to 'bool'
+clang-O2     form 1   compiles rc=1 VIOLATION: if (u8{2}) compiles; true branch
+clang-O2     form 2   compiles rc=1 VIOLATION: while (u8{0}) compiles; iterations=0
+clang-O2     form 3   compiles rc=1 VIOLATION: !u8{2} compiles; value=0
+clang-O2     form 4   compiles rc=1 VIOLATION: u8{2} && u8{0} compiles; value=0
+clang-O2     form 5   compiles rc=1 VIOLATION: u8{2} || u8{0} compiles; value=1
+clang-O2     form 6   compiles rc=1 VIOLATION: u8{2} ? 1 : 2 compiles; value=1
+clang-O2     form 7   compiles rc=1 VIOLATION: static_cast<bool>(u8{2}) compiles; value=1
+clang-O2     form 8   compiles rc=1 VIOLATION: form 8 compiles; it throws "Overflow in unsigned integer conversion"
+clang-O2     form 9   compiles rc=1 VIOLATION: if (u128{1}) compiles; true branch
+clang-O2     form 10  compiles rc=1 VIOLATION: if (sat_u8{2}) compiles; true branch
+clang-O2     form 11  compiles rc=1 VIOLATION: if (bounded_uint<0U, 100U>{2}) compiles; true branch
+clang-O2     form 12  compiles rc=1 VIOLATION: static_cast<char8_t>(u8{2}) compiles; value=2
+clang-O2     form 13  compiles rc=1 VIOLATION: static_cast<char16_t>(u32{2}) compiles; value=2
+clang-O2     form 14  compiles rc=1 VIOLATION: static_cast<char32_t>(u32{2}) compiles; value=2
+clang-O2     form 15  compiles rc=1 VIOLATION: static_cast<char>(i32{65}) compiles; value=65
+clang-O2     form 16  compiles rc=1 VIOLATION: static_cast<wchar_t>(i32{65}) compiles; value=65
+clang-O2     form 17  compiles rc=1 VIOLATION: static_cast<float>(i32{65}) compiles; value=65
+clang-O2     form 18  compiles rc=1 VIOLATION: static_cast<double>(i64{65}) compiles; value=65
+clang-O2     form 19  compiles rc=1 VIOLATION: static_cast<long double>(i8{65}) compiles; value=65
+clang-O2     form 50  compiles rc=0 
+clang-O2     form 51  compiles rc=0 
+clang-O2     form 52  compiles rc=0 
+clang-O2     form 53  compiles rc=0 
+clang-O2     form 60  rejected no viable conversion from 'const i32' (aka 'const signed_integer_basis<int>') to 'bool'
+clang-O2     form 61  rejected no matching conversion for static_cast from 'const i32' (aka 'const signed_integer_basis<int>') to 'bool'
+clang-O2     form 62  rejected no matching conversion for static_cast from 'const u32' (aka 'const unsigned_integer_basis<unsigned int>') to 
+clang-O2     form 63  rejected value of type 'const f64' (aka 'const float_basis<double>') is not contextually convertible to 'bool'
+clang-O2     form 64  rejected no viable conversion from 'const u8' (aka 'const unsigned_integer_basis<unsigned char>') to 'const bool'
+clang-O2     form 65  rejected no viable conversion from 'const bounded_int<-5, 5>' to 'bool'

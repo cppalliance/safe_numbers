@@ -1,0 +1,104 @@
+=== gcc-O0
+gcc-O0: full build ok (every static_assert accepted)
+ok: runtime to_chars(u8{127}, base 2) wrote "1111111"
+ok: runtime to_chars(u8{128}, base 2) wrote "10000000"
+ok: runtime to_chars(u8{255}, base 2) wrote "11111111"
+ok: runtime to_chars(i8{-128}, base 2) wrote "-10000000"
+ok: runtime to_chars(uint8_t{128}, base 2) wrote "10000000"
+exit=0
+=== gcc-O2
+gcc-O2: full build ok (every static_assert accepted)
+ok: runtime to_chars(u8{127}, base 2) wrote "1111111"
+ok: runtime to_chars(u8{128}, base 2) wrote "10000000"
+ok: runtime to_chars(u8{255}, base 2) wrote "11111111"
+ok: runtime to_chars(i8{-128}, base 2) wrote "-10000000"
+ok: runtime to_chars(uint8_t{128}, base 2) wrote "10000000"
+exit=0
+=== gcc-ubsan
+gcc-ubsan: full build ok (every static_assert accepted)
+ok: runtime to_chars(u8{127}, base 2) wrote "1111111"
+ok: runtime to_chars(u8{128}, base 2) wrote "10000000"
+ok: runtime to_chars(u8{255}, base 2) wrote "11111111"
+ok: runtime to_chars(i8{-128}, base 2) wrote "-10000000"
+ok: runtime to_chars(uint8_t{128}, base 2) wrote "10000000"
+exit=0
+=== clang-O0
+clang-O0: full build FAILED:
+    review/verdicts/L01-F1-04/min.cpp:32:15: error: static assertion expression is not an integral constant expression
+    /Users/mattborland/Documents/boost/boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
+    review/verdicts/L01-F1-04/min.cpp:33:15: error: static assertion expression is not an integral constant expression
+    /Users/mattborland/Documents/boost/boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
+    review/verdicts/L01-F1-04/min.cpp:35:15: error: static assertion expression is not an integral constant expression
+    /Users/mattborland/Documents/boost/boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
+clang-O0: runtime-only build ok
+ok: runtime to_chars(u8{127}, base 2) wrote "1111111"
+ok: runtime to_chars(u8{128}, base 2) wrote "10000000"
+ok: runtime to_chars(u8{255}, base 2) wrote "11111111"
+ok: runtime to_chars(i8{-128}, base 2) wrote "-10000000"
+ok: runtime to_chars(uint8_t{128}, base 2) wrote "10000000"
+VIOLATION: clang-O0 rejects constexpr to_chars in base 2 for values that use every bit; the runtime call is correct
+exit=1
+=== clang-O2
+clang-O2: full build FAILED:
+    review/verdicts/L01-F1-04/min.cpp:32:15: error: static assertion expression is not an integral constant expression
+    /Users/mattborland/Documents/boost/boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
+    review/verdicts/L01-F1-04/min.cpp:33:15: error: static assertion expression is not an integral constant expression
+    /Users/mattborland/Documents/boost/boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
+    review/verdicts/L01-F1-04/min.cpp:35:15: error: static assertion expression is not an integral constant expression
+    /Users/mattborland/Documents/boost/boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
+clang-O2: runtime-only build ok
+ok: runtime to_chars(u8{127}, base 2) wrote "1111111"
+ok: runtime to_chars(u8{128}, base 2) wrote "10000000"
+ok: runtime to_chars(u8{255}, base 2) wrote "11111111"
+ok: runtime to_chars(i8{-128}, base 2) wrote "-10000000"
+ok: runtime to_chars(uint8_t{128}, base 2) wrote "10000000"
+VIOLATION: clang-O2 rejects constexpr to_chars in base 2 for values that use every bit; the runtime call is correct
+exit=1
+=== clang-ubsan
+clang-ubsan: full build FAILED:
+    review/verdicts/L01-F1-04/min.cpp:32:15: error: static assertion expression is not an integral constant expression
+    /Users/mattborland/Documents/boost/boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
+    review/verdicts/L01-F1-04/min.cpp:33:15: error: static assertion expression is not an integral constant expression
+    /Users/mattborland/Documents/boost/boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
+    review/verdicts/L01-F1-04/min.cpp:35:15: error: static assertion expression is not an integral constant expression
+    /Users/mattborland/Documents/boost/boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
+clang-ubsan: runtime-only build ok
+ok: runtime to_chars(u8{127}, base 2) wrote "1111111"
+ok: runtime to_chars(u8{128}, base 2) wrote "10000000"
+ok: runtime to_chars(u8{255}, base 2) wrote "11111111"
+ok: runtime to_chars(i8{-128}, base 2) wrote "-10000000"
+ok: runtime to_chars(uint8_t{128}, base 2) wrote "10000000"
+VIOLATION: clang-ubsan rejects constexpr to_chars in base 2 for values that use every bit; the runtime call is correct
+exit=1
+=== clang-asan
+clang-asan: full build FAILED:
+    review/verdicts/L01-F1-04/min.cpp:32:15: error: static assertion expression is not an integral constant expression
+    /Users/mattborland/Documents/boost/boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
+    review/verdicts/L01-F1-04/min.cpp:33:15: error: static assertion expression is not an integral constant expression
+    /Users/mattborland/Documents/boost/boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
+    review/verdicts/L01-F1-04/min.cpp:35:15: error: static assertion expression is not an integral constant expression
+    /Users/mattborland/Documents/boost/boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
+clang-asan: runtime-only build ok
+ok: runtime to_chars(u8{127}, base 2) wrote "1111111"
+ok: runtime to_chars(u8{128}, base 2) wrote "10000000"
+ok: runtime to_chars(u8{255}, base 2) wrote "11111111"
+ok: runtime to_chars(i8{-128}, base 2) wrote "-10000000"
+ok: runtime to_chars(uint8_t{128}, base 2) wrote "10000000"
+VIOLATION: clang-asan rejects constexpr to_chars in base 2 for values that use every bit; the runtime call is correct
+exit=1
+=== clang-fuzz
+clang-fuzz: full build FAILED:
+    review/verdicts/L01-F1-04/min.cpp:32:15: error: static assertion expression is not an integral constant expression
+    /Users/mattborland/Documents/boost/boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
+    review/verdicts/L01-F1-04/min.cpp:33:15: error: static assertion expression is not an integral constant expression
+    /Users/mattborland/Documents/boost/boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
+    review/verdicts/L01-F1-04/min.cpp:35:15: error: static assertion expression is not an integral constant expression
+    /Users/mattborland/Documents/boost/boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
+clang-fuzz: runtime-only build ok
+ok: runtime to_chars(u8{127}, base 2) wrote "1111111"
+ok: runtime to_chars(u8{128}, base 2) wrote "10000000"
+ok: runtime to_chars(u8{255}, base 2) wrote "11111111"
+ok: runtime to_chars(i8{-128}, base 2) wrote "-10000000"
+ok: runtime to_chars(uint8_t{128}, base 2) wrote "10000000"
+VIOLATION: clang-fuzz rejects constexpr to_chars in base 2 for values that use every bit; the runtime call is correct
+exit=1

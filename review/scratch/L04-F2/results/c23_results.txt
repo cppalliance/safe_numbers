@@ -1,0 +1,9 @@
+clang-fuzz pred rc=0 sat_f64: 841 pairs, 0 mismatches
+clang-fuzz bytes rc=0 sat_i16: 64 values, 0 mismatches
+clang-fuzz misc rc=0 mismatches 0
+clang-fuzz hval rc=0 i128: 196 inputs x 8 results, 0 mismatching inputs
+clang-fuzz util_pol rc=0 handler u128: 144 inputs x 23 results, 0 mismatching inputs
+clang-fuzz steps rc=0 ok 223
+clang-fuzz conv rc=0 cases 4608, mismatches 0
+clang-fuzz bf rc=0 total: cases 21504, mismatches 0, error probes 168, constant error probes 0
+clang-fuzz simdf_64_sat rc=0 f64 policy 1: cases 73578, mismatches 0, arithmetic inputs not evaluated in constant evaluation 18288

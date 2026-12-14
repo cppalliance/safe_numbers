@@ -1,0 +1,7 @@
+to_basis_cast.cpp:8:50: error: static_cast from 'bounded_float<-1.F, 1.F>' to 'f32' (aka 'float_basis<float>') uses deleted function
+    8 | bounded_float<-1.0f,1.0f> b{f32{0.5f}}; auto r = static_cast<f32>(b);
+      |                                                  ^~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/float_basis.hpp:69:55: note: candidate constructor [with T = boost::safe_numbers::bounded_float<-1.000000e+00, 1.000000e+00>] has been explicitly deleted
+   69 |     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr float_basis(T) noexcept = delete;
+      |                                                       ^
+1 error generated.

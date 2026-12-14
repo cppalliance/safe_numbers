@@ -1,0 +1,5 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     'review/scratch/L02-F2/thr.clang-asan.ca'
+relocations:     []
+...

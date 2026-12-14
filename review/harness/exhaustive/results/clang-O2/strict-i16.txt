@@ -1,0 +1,23 @@
+TIMING strict i16: 1.6 s (fork per error input, single thread)
+i16 strict_err add                    301 cases          0 mismatches
+i16 strict_err dec                      4 cases          0 mismatches
+i16 strict_err div                     17 cases          0 mismatches
+i16 strict_err inc                      2 cases          0 mismatches
+i16 strict_err mod                     11 cases          0 mismatches
+i16 strict_err mul                    301 cases          0 mismatches
+i16 strict_err neg                      4 cases          0 mismatches
+i16 strict_err sub                    301 cases          0 mismatches
+i16 strict_fn_err add                 301 cases          0 mismatches
+i16 strict_fn_err div                  17 cases          0 mismatches
+i16 strict_fn_err mod                  11 cases          0 mismatches
+i16 strict_fn_err mul                 301 cases          0 mismatches
+i16 strict_fn_err sub                 301 cases          0 mismatches
+i16 strict_ok add                  152429 cases          0 mismatches
+i16 strict_ok dec                  200003 cases          0 mismatches
+i16 strict_ok div                  203574 cases          0 mismatches
+i16 strict_ok inc                  200005 cases          0 mismatches
+i16 strict_ok mod                  203580 cases          0 mismatches
+i16 strict_ok mul                    2686 cases          0 mismatches
+i16 strict_ok neg                  200003 cases          0 mismatches
+i16 strict_ok sub                  152778 cases          0 mismatches
+SWEEP strict: 1316930 cases, 0 mismatches, 1.6 s

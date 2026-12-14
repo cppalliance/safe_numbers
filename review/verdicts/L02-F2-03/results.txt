@@ -1,0 +1,42 @@
+=== min.cpp gcc-O2
+ok:        regular file   unsigned long long 1000 values, eof
+ok:        regular file   u64                1000 values, eof
+ok:        regular file   u128               1000 values, eof
+ok:        regular file   i128               1000 values, eof
+ok:        pipe (/dev/fd) unsigned long long 1000 values, eof
+ok:        pipe (/dev/fd) u64                1000 values, eof
+VIOLATION: pipe (/dev/fd) u128               112 of 1000 values (0 wrong), then bad=1 fail=1 eof=0, last stored value 1000112
+VIOLATION: pipe (/dev/fd) i128               112 of 1000 values (0 wrong), then bad=1 fail=1 eof=0, last stored value 1000112
+exit=1
+=== mech.cpp gcc-O2 (Boost.Int128 only)
+extraction 112: stored low word 1000112, bad=1 fail=1 eof=0, pbackfail calls returning eof during it: 1
+good extractions: 112 of 1000; pbackfail calls: 1, of which returned eof: 1
+after clear(), next 24 chars: ",1000128,1000129,1000130"
+exit=1
+=== reach.cpp gcc-O2: rows.csv (300 rows of a,b,c; 7200 bytes), regular file, u128
+rows read: 300, bad=0 fail=1 eof=1
+exit=0
+=== reach.cpp gcc-O2: same, u64
+rows read: 300, bad=0 fail=1 eof=1
+exit=0
+=== min.cpp clang-O2
+ok:        regular file   unsigned long long 1000 values, eof
+ok:        regular file   u64                1000 values, eof
+VIOLATION: regular file   u128               497 of 1000 values (0 wrong), then bad=1 fail=1 eof=0, last stored value 1000497
+VIOLATION: regular file   i128               497 of 1000 values (0 wrong), then bad=1 fail=1 eof=0, last stored value 1000497
+ok:        pipe (/dev/fd) unsigned long long 1000 values, eof
+ok:        pipe (/dev/fd) u64                1000 values, eof
+VIOLATION: pipe (/dev/fd) u128               497 of 1000 values (0 wrong), then bad=1 fail=1 eof=0, last stored value 1000497
+VIOLATION: pipe (/dev/fd) i128               497 of 1000 values (0 wrong), then bad=1 fail=1 eof=0, last stored value 1000497
+exit=1
+=== mech.cpp clang-O2 (Boost.Int128 only)
+extraction 497: stored low word 1000497, bad=1 fail=1 eof=0, pbackfail calls returning eof during it: 1
+good extractions: 497 of 1000; pbackfail calls: 1, of which returned eof: 1
+after clear(), next 24 chars: "511,1000512,1000513,1000"
+exit=1
+=== reach.cpp clang-O2: rows.csv (300 rows of a,b,c; 7200 bytes), regular file, u128
+rows read: 170, bad=1 fail=1 eof=0
+exit=1
+=== reach.cpp clang-O2: same, u64
+rows read: 300, bad=0 fail=1 eof=1
+exit=0

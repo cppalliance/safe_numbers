@@ -1,0 +1,458 @@
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 3193227600
+INFO: Loaded 1 modules   (22702 inline 8-bit counters): 22702 [0x102620160, 0x102625a0e), 
+INFO: Loaded 1 PC tables (22702 PCs): 22702 [0x102625a10,0x10267e4f0), 
+INFO:        0 files found in /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-fuzz.fuzz_conversions.clang-fuzz.ILg7WV/corpus
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: A corpus is not provided, starting from an empty corpus
+#2	INITED cov: 449 ft: 449 corp: 1/1b exec/s: 0 rss: 36Mb
+	NEW_FUNC[1/5]: 0x0001024e7408 in void (anonymous namespace)::run_signed<boost::safe_numbers::detail::signed_integer_basis<int, (boost::safe_numbers::overflow_policy)0>>(sn::fuzz::reader&, char const*) fuzz_conversions.cpp:85
+	NEW_FUNC[2/5]: 0x000102576104 in void std::__1::__tree_left_rotate[abi:nqe230107]<std::__1::__tree_node_base<void*>*>(std::__1::__tree_node_base<void*>*) __tree:249
+#4	NEW    cov: 511 ft: 608 corp: 2/2b lim: 4 exec/s: 0 rss: 38Mb L: 1/1 MS: 1 ChangeBit-
+	NEW_FUNC[1/2]: 0x00010249d5cc in void (anonymous namespace)::run_unsigned<boost::safe_numbers::detail::unsigned_integer_basis<unsigned short, (boost::safe_numbers::overflow_policy)0>>(sn::fuzz::reader&, char const*) fuzz_conversions.cpp:61
+	NEW_FUNC[2/2]: 0x0001025a7408 in std::__1::enable_if<boost::multiprecision::detail::is_integral<unsigned short>::value && !is_trivial_cpp_int<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>>::value, void>::type boost::multiprecision::backends::eval_convert_to<unsigned short, 0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>(unsigned short*, boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>> const&) misc.hpp:114
+#6	NEW    cov: 573 ft: 764 corp: 3/3b lim: 4 exec/s: 0 rss: 39Mb L: 1/1 MS: 1 ChangeBinInt-
+	NEW_FUNC[1/9]: 0x000102589e70 in boost::source_location::source_location(std::__1::source_location const&) source_location.hpp:49
+	NEW_FUNC[2/9]: 0x00010258c104 in boost::source_location::source_location(std::__1::source_location const&) source_location.hpp:49
+#8	NEW    cov: 628 ft: 834 corp: 4/5b lim: 4 exec/s: 0 rss: 40Mb L: 2/2 MS: 1 CopyPart-
+	NEW_FUNC[1/3]: 0x0001024f2eec in void (anonymous namespace)::run_signed<boost::safe_numbers::detail::signed_integer_basis<long long, (boost::safe_numbers::overflow_policy)0>>(sn::fuzz::reader&, char const*) fuzz_conversions.cpp:85
+	NEW_FUNC[2/3]: 0x0001025ad5a8 in std::__1::enable_if<boost::multiprecision::detail::is_integral<long long>::value && !is_trivial_cpp_int<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>>::value, void>::type boost::multiprecision::backends::eval_convert_to<long long, 0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>(long long*, boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>> const&) misc.hpp:114
+#10	NEW    cov: 667 ft: 912 corp: 5/6b lim: 4 exec/s: 0 rss: 40Mb L: 1/2 MS: 1 ChangeBit-
+	NEW_FUNC[1/1]: 0x0001024c5418 in void (anonymous namespace)::run_unsigned<boost::safe_numbers::detail::unsigned_integer_basis<unsigned long long, (boost::safe_numbers::overflow_policy)1>>(sn::fuzz::reader&, char const*) fuzz_conversions.cpp:61
+#12	NEW    cov: 703 ft: 973 corp: 6/7b lim: 4 exec/s: 0 rss: 40Mb L: 1/2 MS: 1 ChangeBit-
+#13	NEW    cov: 703 ft: 988 corp: 7/8b lim: 4 exec/s: 0 rss: 40Mb L: 1/2 MS: 1 CrossOver-
+#14	NEW    cov: 705 ft: 990 corp: 8/10b lim: 4 exec/s: 0 rss: 40Mb L: 2/2 MS: 1 ChangeBit-
+	NEW_FUNC[1/2]: 0x000102496ab8 in void (anonymous namespace)::run_unsigned<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char, (boost::safe_numbers::overflow_policy)0>>(sn::fuzz::reader&, char const*) fuzz_conversions.cpp:61
+	NEW_FUNC[2/2]: 0x00010259a0c8 in std::__1::enable_if<boost::multiprecision::detail::is_integral<unsigned char>::value && !is_trivial_cpp_int<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>>::value, void>::type boost::multiprecision::backends::eval_convert_to<unsigned char, 0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>(unsigned char*, boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>> const&) misc.hpp:114
+#19	NEW    cov: 738 ft: 1029 corp: 9/11b lim: 4 exec/s: 0 rss: 40Mb L: 1/2 MS: 5 CopyPart-CrossOver-EraseBytes-ShuffleBytes-ChangeBit-
+	NEW_FUNC[1/2]: 0x0001024cfe88 in void (anonymous namespace)::run_signed<boost::safe_numbers::detail::signed_integer_basis<signed char, (boost::safe_numbers::overflow_policy)0>>(sn::fuzz::reader&, char const*) fuzz_conversions.cpp:85
+	NEW_FUNC[2/2]: 0x0001025ab1f4 in std::__1::enable_if<boost::multiprecision::detail::is_integral<signed char>::value && !is_trivial_cpp_int<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>>::value, void>::type boost::multiprecision::backends::eval_convert_to<signed char, 0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>(signed char*, boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>> const&) misc.hpp:114
+#21	NEW    cov: 774 ft: 1158 corp: 10/12b lim: 4 exec/s: 0 rss: 40Mb L: 1/2 MS: 1 ChangeByte-
+#23	NEW    cov: 780 ft: 1167 corp: 11/15b lim: 4 exec/s: 0 rss: 40Mb L: 3/3 MS: 2 CrossOver-InsertByte-
+	NEW_FUNC[1/4]: 0x000102591bd8 in std::__1::enable_if<std::is_convertible<boost::multiprecision::detail::expression<boost::multiprecision::detail::shift_left, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1>, int, void, void>::result_type, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1>>::value, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1>&>::type boost:
+	NEW_FUNC[2/4]: 0x000102591f84 in void boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1>::do_bitwise_or<boost::multiprecision::detail::expression<boost::multiprecision::detail::shift_left, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1>, int, void, void>, boost::multiprecision::detail::shift_left>(boost::multiprecision::detail::expression<boost::multiprecision::detail::shift_left, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsi
+#28	NEW    cov: 814 ft: 1248 corp: 12/18b lim: 4 exec/s: 0 rss: 42Mb L: 3/3 MS: 5 ShuffleBytes-CrossOver-InsertByte-ShuffleBytes-InsertByte-
+	NEW_FUNC[1/8]: 0x00010254d180 in void (anonymous namespace)::run_bounded<boost::safe_numbers::bounded_int<-128, 127>, boost::safe_numbers::bounded_int<-100, 100>>(sn::fuzz::reader&, char const*, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> co
+	NEW_FUNC[2/8]: 0x0001025a2668 in std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>::__annotate_shrink[abi:nqe230107](unsigned long) const string:2256
+#29	NEW    cov: 914 ft: 1406 corp: 13/19b lim: 4 exec/s: 0 rss: 44Mb L: 1/3 MS: 1 ChangeBit-
+	NEW_FUNC[1/1]: 0x0001024aeac0 in void (anonymous namespace)::run_unsigned<boost::safe_numbers::detail::unsigned_integer_basis<unsigned long long, (boost::safe_numbers::overflow_policy)0>>(sn::fuzz::reader&, char const*) fuzz_conversions.cpp:61
+#30	NEW    cov: 944 ft: 1436 corp: 14/20b lim: 4 exec/s: 0 rss: 44Mb L: 1/3 MS: 1 ChangeBit-
+	NEW_FUNC[1/2]: 0x0001024a5634 in void (anonymous namespace)::run_unsigned<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int, (boost::safe_numbers::overflow_policy)0>>(sn::fuzz::reader&, char const*) fuzz_conversions.cpp:61
+	NEW_FUNC[2/2]: 0x0001025a8f84 in std::__1::enable_if<boost::multiprecision::detail::is_integral<unsigned int>::value && !is_trivial_cpp_int<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>>::value, void>::type boost::multiprecision::backends::eval_convert_to<unsigned int, 0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>(unsigned int*, boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>> const&) misc.hpp:114
+#37	NEW    cov: 985 ft: 1499 corp: 15/23b lim: 4 exec/s: 0 rss: 44Mb L: 3/3 MS: 1 ShuffleBytes-
+	NEW_FUNC[1/1]: 0x0001025a6f5c in std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>::__erase_external_with_move(unsigned long, unsigned long) string:3273
+#38	NEW    cov: 992 ft: 1516 corp: 16/25b lim: 4 exec/s: 0 rss: 44Mb L: 2/3 MS: 1 InsertByte-
+	NEW_FUNC[1/2]: 0x0001024b9530 in void (anonymous namespace)::run_unsigned<boost::safe_numbers::detail::unsigned_integer_basis<boost::int128::uint128, (boost::safe_numbers::overflow_policy)0>>(sn::fuzz::reader&, char const*) fuzz_conversions.cpp:61
+	NEW_FUNC[2/2]: 0x0001025a9a04 in boost::safe_numbers::detail::unsigned_integer_basis<boost::int128::uint128, (boost::safe_numbers::overflow_policy)0> sn::oracle::from_z<boost::safe_numbers::detail::unsigned_integer_basis<boost::int128::uint128, (boost::safe_numbers::overflow_policy)0>, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1>>(boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&) adapt.hpp:86
+#40	NEW    cov: 1050 ft: 1596 corp: 17/26b lim: 4 exec/s: 0 rss: 45Mb L: 1/3 MS: 1 ChangeByte-
+#42	NEW    cov: 1051 ft: 1597 corp: 18/29b lim: 4 exec/s: 0 rss: 45Mb L: 3/3 MS: 2 CrossOver-InsertByte-
+#43	NEW    cov: 1052 ft: 1599 corp: 19/30b lim: 4 exec/s: 0 rss: 45Mb L: 1/3 MS: 1 CrossOver-
+	NEW_FUNC[1/1]: 0x000102540ca8 in void (anonymous namespace)::run_bounded<boost::safe_numbers::bounded_int<-100, 100>, boost::safe_numbers::bounded_int<-1000, 50>>(sn::fuzz::reader&, char const*, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> co
+#44	NEW    cov: 1102 ft: 1700 corp: 20/32b lim: 4 exec/s: 0 rss: 45Mb L: 2/3 MS: 1 CopyPart-
+#45	NEW    cov: 1106 ft: 1704 corp: 21/34b lim: 4 exec/s: 0 rss: 45Mb L: 2/3 MS: 1 ChangeByte-
+#46	NEW    cov: 1111 ft: 1717 corp: 22/36b lim: 4 exec/s: 0 rss: 45Mb L: 2/3 MS: 1 InsertByte-
+#48	NEW    cov: 1116 ft: 1722 corp: 23/38b lim: 4 exec/s: 0 rss: 45Mb L: 2/3 MS: 2 CrossOver-ChangeBinInt-
+#49	NEW    cov: 1120 ft: 1731 corp: 24/40b lim: 4 exec/s: 0 rss: 45Mb L: 2/3 MS: 1 CrossOver-
+	NEW_FUNC[1/1]: 0x0001025b091c in void sn::oracle::detail::put<boost::safe_numbers::bounded_int<-100, 100>>(sn::oracle::observation&, boost::safe_numbers::bounded_int<-100, 100> const&) observe.hpp:87
+#50	NEW    cov: 1158 ft: 1769 corp: 25/41b lim: 4 exec/s: 0 rss: 45Mb L: 1/3 MS: 1 ChangeByte-
+#52	NEW    cov: 1159 ft: 1770 corp: 26/43b lim: 4 exec/s: 0 rss: 45Mb L: 2/3 MS: 2 CopyPart-ChangeByte-
+	NEW_FUNC[1/2]: 0x00010251602c in void (anonymous namespace)::run_bounded<boost::safe_numbers::bounded_uint<10u, 200u>, boost::safe_numbers::bounded_uint<100u, 300u>>(sn::fuzz::reader&, char const*, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1>
+	NEW_FUNC[2/2]: 0x0001025afda0 in void sn::oracle::detail::put<boost::safe_numbers::bounded_uint<10u, 200u>>(sn::oracle::observation&, boost::safe_numbers::bounded_uint<10u, 200u> const&) observe.hpp:87
+#53	NEW    cov: 1233 ft: 1852 corp: 27/45b lim: 4 exec/s: 0 rss: 46Mb L: 2/3 MS: 1 InsertByte-
+#57	NEW    cov: 1233 ft: 1853 corp: 28/47b lim: 4 exec/s: 0 rss: 46Mb L: 2/3 MS: 4 CopyPart-CrossOver-ChangeByte-ChangeByte-
+#60	NEW    cov: 1264 ft: 1884 corp: 29/51b lim: 4 exec/s: 0 rss: 46Mb L: 4/4 MS: 3 CopyPart-CrossOver-InsertByte-
+#67	NEW    cov: 1265 ft: 1885 corp: 30/55b lim: 4 exec/s: 0 rss: 46Mb L: 4/4 MS: 2 ShuffleBytes-CopyPart-
+#68	NEW    cov: 1278 ft: 1899 corp: 31/58b lim: 4 exec/s: 0 rss: 46Mb L: 3/4 MS: 1 ShuffleBytes-
+#69	NEW    cov: 1288 ft: 1909 corp: 32/60b lim: 4 exec/s: 0 rss: 46Mb L: 2/4 MS: 1 ChangeBit-
+	NEW_FUNC[1/1]: 0x000102535b60 in void (anonymous namespace)::run_bounded<boost::safe_numbers::bounded_uint<70000u, 4000000000u>, boost::safe_numbers::bounded_uint<0u, 65535u>>(sn::fuzz::reader&, char const*, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template
+#71	NEW    cov: 1340 ft: 1964 corp: 33/61b lim: 4 exec/s: 0 rss: 46Mb L: 1/4 MS: 2 ShuffleBytes-ChangeByte-
+#75	NEW    cov: 1340 ft: 1965 corp: 34/63b lim: 4 exec/s: 0 rss: 46Mb L: 2/4 MS: 4 ChangeByte-ShuffleBytes-ChangeBit-ShuffleBytes-
+#79	NEW    cov: 1367 ft: 1992 corp: 35/67b lim: 4 exec/s: 0 rss: 46Mb L: 4/4 MS: 4 CrossOver-CrossOver-CopyPart-InsertByte-
+#82	NEW    cov: 1388 ft: 2029 corp: 36/69b lim: 4 exec/s: 0 rss: 46Mb L: 2/4 MS: 3 ChangeByte-ChangeByte-EraseBytes-
+#84	NEW    cov: 1388 ft: 2030 corp: 37/73b lim: 4 exec/s: 0 rss: 46Mb L: 4/4 MS: 2 InsertByte-CrossOver-
+#88	NEW    cov: 1389 ft: 2032 corp: 38/77b lim: 4 exec/s: 0 rss: 46Mb L: 4/4 MS: 4 ShuffleBytes-CrossOver-ChangeByte-ChangeBinInt-
+	NEW_FUNC[1/3]: 0x000102559028 in void (anonymous namespace)::run_bounded<boost::safe_numbers::bounded_int<-1000, 50>, boost::safe_numbers::bounded_int<-128, 127>>(sn::fuzz::reader&, char const*, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> co
+	NEW_FUNC[2/3]: 0x0001025ac290 in std::__1::enable_if<boost::multiprecision::detail::is_integral<short>::value && !is_trivial_cpp_int<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>>::value, void>::type boost::multiprecision::backends::eval_convert_to<short, 0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>(short*, boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>> const&) misc.hpp:114
+#91	NEW    cov: 1472 ft: 2130 corp: 39/79b lim: 4 exec/s: 0 rss: 46Mb L: 2/4 MS: 2 ShuffleBytes-ShuffleBytes-
+	NEW_FUNC[1/2]: 0x00010251fcb0 in void (anonymous namespace)::run_bounded<boost::safe_numbers::bounded_uint<100u, 300u>, boost::safe_numbers::bounded_uint<10u, 200u>>(sn::fuzz::reader&, char const*, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1>
+	NEW_FUNC[2/2]: 0x0001025b006c in void sn::oracle::detail::put<boost::safe_numbers::bounded_uint<100u, 300u>>(sn::oracle::observation&, boost::safe_numbers::bounded_uint<100u, 300u> const&) observe.hpp:87
+#94	NEW    cov: 1546 ft: 2207 corp: 40/82b lim: 4 exec/s: 0 rss: 46Mb L: 3/4 MS: 3 ChangeBinInt-ChangeByte-ShuffleBytes-
+#103	NEW    cov: 1559 ft: 2223 corp: 41/83b lim: 4 exec/s: 0 rss: 46Mb L: 1/4 MS: 4 ChangeByte-ShuffleBytes-CrossOver-ChangeBit-
+	NEW_FUNC[1/2]: 0x0001024db948 in void (anonymous namespace)::run_signed<boost::safe_numbers::detail::signed_integer_basis<short, (boost::safe_numbers::overflow_policy)0>>(sn::fuzz::reader&, char const*) fuzz_conversions.cpp:85
+	NEW_FUNC[2/2]: 0x0001025ac850 in boost::safe_numbers::detail::signed_integer_basis<short, (boost::safe_numbers::overflow_policy)0>::operator signed char<signed char>() const signed_integer_basis.hpp:420
+#105	NEW    cov: 1596 ft: 2262 corp: 42/84b lim: 4 exec/s: 0 rss: 46Mb L: 1/4 MS: 2 ShuffleBytes-ChangeBit-
+	NEW_FUNC[1/1]: 0x0001025ad32c in boost::safe_numbers::detail::signed_integer_basis<int, (boost::safe_numbers::overflow_policy)0>::operator short<short>() const signed_integer_basis.hpp:420
+#110	NEW    cov: 1628 ft: 2294 corp: 43/88b lim: 4 exec/s: 0 rss: 46Mb L: 4/4 MS: 5 InsertByte-ChangeBinInt-ShuffleBytes-ShuffleBytes-InsertByte-
+#115	NEW    cov: 1628 ft: 2302 corp: 44/90b lim: 4 exec/s: 0 rss: 46Mb L: 2/4 MS: 5 CrossOver-ChangeASCIIInt-ChangeBit-EraseBytes-ChangeBit-
+#119	NEW    cov: 1629 ft: 2307 corp: 45/92b lim: 4 exec/s: 0 rss: 46Mb L: 2/4 MS: 4 ShuffleBytes-CopyPart-ShuffleBytes-ChangeBit-
+#120	NEW    cov: 1642 ft: 2323 corp: 46/94b lim: 4 exec/s: 0 rss: 46Mb L: 2/4 MS: 1 EraseBytes-
+	NEW_FUNC[1/1]: 0x0001025abd64 in void sn::oracle::detail::put<int>(sn::oracle::observation&, int const&) observe.hpp:87
+#123	NEW    cov: 1672 ft: 2353 corp: 47/98b lim: 4 exec/s: 0 rss: 46Mb L: 4/4 MS: 3 ShuffleBytes-CopyPart-CopyPart-
+#128	NEW    cov: 1677 ft: 2364 corp: 48/102b lim: 4 exec/s: 0 rss: 46Mb L: 4/4 MS: 5 ShuffleBytes-CopyPart-CrossOver-ChangeBit-CrossOver-
+	NEW_FUNC[1/2]: 0x000102565514 in void (anonymous namespace)::run_bounded<boost::safe_numbers::bounded_int<-9223372036854775808ll, 9223372036854775807ll>, boost::safe_numbers::bounded_int<-1000, 50>>(sn::fuzz::reader&, char const*, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecisi
+	NEW_FUNC[2/2]: 0x0001025b11c8 in void sn::oracle::detail::put<boost::safe_numbers::bounded_int<-9223372036854775808ll, 9223372036854775807ll>>(sn::oracle::observation&, boost::safe_numbers::bounded_int<-9223372036854775808ll, 9223372036854775807ll> const&) observe.hpp:87
+#136	NEW    cov: 1743 ft: 2436 corp: 49/103b lim: 4 exec/s: 0 rss: 47Mb L: 1/4 MS: 3 ChangeBit-EraseBytes-ChangeByte-
+	NEW_FUNC[1/3]: 0x00010250a548 in void (anonymous namespace)::run_signed<boost::safe_numbers::detail::signed_integer_basis<int, (boost::safe_numbers::overflow_policy)1>>(sn::fuzz::reader&, char const*) fuzz_conversions.cpp:85
+	NEW_FUNC[2/3]: 0x00010257408c in std::__1::enable_if<boost::multiprecision::detail::is_integral<int>::value, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1>&>::type boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1>::operator>>=<int>(int) number.hpp:822
+#140	NEW    cov: 1782 ft: 2475 corp: 50/107b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 4 ChangeBinInt-ChangeBinInt-ChangeByte-ShuffleBytes-
+#146	NEW    cov: 1789 ft: 2482 corp: 51/111b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 1 ShuffleBytes-
+#147	NEW    cov: 1790 ft: 2483 corp: 52/114b lim: 4 exec/s: 0 rss: 47Mb L: 3/4 MS: 1 ChangeBit-
+#149	NEW    cov: 1791 ft: 2484 corp: 53/118b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 2 InsertByte-CopyPart-
+#159	NEW    cov: 1791 ft: 2487 corp: 54/121b lim: 4 exec/s: 0 rss: 47Mb L: 3/4 MS: 5 ChangeByte-CMP-CrossOver-CopyPart-ChangeByte- DE: "\000\000"-
+#169	NEW    cov: 1797 ft: 2523 corp: 55/125b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 5 CopyPart-ChangeBit-ChangeBinInt-ChangeBinInt-ChangeByte-
+	NEW_FUNC[1/1]: 0x0001025ac004 in void sn::oracle::detail::put<long long>(sn::oracle::observation&, long long const&) observe.hpp:87
+#174	NEW    cov: 1826 ft: 2552 corp: 56/129b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 5 PersAutoDict-CopyPart-PersAutoDict-InsertByte-CrossOver- DE: "\000\000"-"\000\000"-
+#176	NEW    cov: 1827 ft: 2553 corp: 57/133b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 2 PersAutoDict-PersAutoDict- DE: "\000\000"-"\000\000"-
+	NEW_FUNC[1/1]: 0x0001025b0634 in void sn::oracle::detail::put<boost::safe_numbers::bounded_uint<70000u, 4000000000u>>(sn::oracle::observation&, boost::safe_numbers::bounded_uint<70000u, 4000000000u> const&) observe.hpp:87
+#180	NEW    cov: 1870 ft: 2610 corp: 58/135b lim: 4 exec/s: 0 rss: 47Mb L: 2/4 MS: 4 ShuffleBytes-EraseBytes-ShuffleBytes-CrossOver-
+#183	NEW    cov: 1876 ft: 2616 corp: 59/137b lim: 4 exec/s: 0 rss: 47Mb L: 2/4 MS: 3 ChangeBit-CopyPart-InsertByte-
+#195	NEW    cov: 1877 ft: 2617 corp: 60/141b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 2 CopyPart-CopyPart-
+#209	NEW    cov: 1879 ft: 2623 corp: 61/144b lim: 4 exec/s: 0 rss: 47Mb L: 3/4 MS: 4 CMP-ShuffleBytes-EraseBytes-InsertByte- DE: "\001\000\000\000"-
+	NEW_FUNC[1/1]: 0x000102599768 in void boost::multiprecision::backends::right_shift_generic<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>>(boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>&, unsigned __int128) bitwise.hpp:573
+#223	NEW    cov: 1884 ft: 2628 corp: 62/147b lim: 4 exec/s: 0 rss: 47Mb L: 3/4 MS: 4 PersAutoDict-InsertByte-ChangeBinInt-CopyPart- DE: "\000\000"-
+#224	NEW    cov: 1889 ft: 2633 corp: 63/149b lim: 4 exec/s: 0 rss: 47Mb L: 2/4 MS: 1 CrossOver-
+#247	NEW    cov: 1890 ft: 2634 corp: 64/153b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 3 CrossOver-CrossOver-CopyPart-
+	NEW_FUNC[1/1]: 0x00010252abbc in void (anonymous namespace)::run_bounded<boost::safe_numbers::bounded_uint<0u, 65535u>, boost::safe_numbers::bounded_uint<100u, 300u>>(sn::fuzz::reader&, char const*, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1> const&, boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1
+#257	NEW    cov: 1952 ft: 2696 corp: 65/154b lim: 4 exec/s: 0 rss: 47Mb L: 1/4 MS: 5 ChangeBit-InsertByte-CopyPart-EraseBytes-ChangeBit-
+#264	NEW    cov: 1953 ft: 2697 corp: 66/158b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 2 CopyPart-InsertByte-
+#266	NEW    cov: 1979 ft: 2723 corp: 67/162b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 2 CopyPart-ChangeBinInt-
+#268	NEW    cov: 1982 ft: 2726 corp: 68/163b lim: 4 exec/s: 0 rss: 47Mb L: 1/4 MS: 2 CopyPart-ChangeByte-
+#272	NEW    cov: 1982 ft: 2729 corp: 69/166b lim: 4 exec/s: 0 rss: 47Mb L: 3/4 MS: 4 ChangeByte-ShuffleBytes-CopyPart-CrossOver-
+	NEW_FUNC[1/1]: 0x0001025abac8 in void sn::oracle::detail::put<short>(sn::oracle::observation&, short const&) observe.hpp:87
+#276	NEW    cov: 1988 ft: 2735 corp: 70/170b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 4 ChangeByte-ShuffleBytes-ChangeBinInt-CMP- DE: "\001 "-
+#278	NEW    cov: 1991 ft: 2740 corp: 71/172b lim: 4 exec/s: 0 rss: 47Mb L: 2/4 MS: 2 EraseBytes-ChangeBit-
+#283	NEW    cov: 2017 ft: 2766 corp: 72/176b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 5 ChangeByte-PersAutoDict-CopyPart-ShuffleBytes-ChangeBinInt- DE: "\001 "-
+#287	NEW    cov: 2043 ft: 2792 corp: 73/180b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 4 EraseBytes-CrossOver-CrossOver-ChangeBinInt-
+#289	NEW    cov: 2043 ft: 2804 corp: 74/182b lim: 4 exec/s: 0 rss: 47Mb L: 2/4 MS: 2 ChangeByte-CrossOver-
+#310	NEW    cov: 2044 ft: 2805 corp: 75/185b lim: 4 exec/s: 0 rss: 47Mb L: 3/4 MS: 1 ChangeByte-
+#311	NEW    cov: 2073 ft: 2834 corp: 76/189b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 1 CopyPart-
+#329	NEW    cov: 2074 ft: 2835 corp: 77/193b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 3 PersAutoDict-EraseBytes-CopyPart- DE: "\000\000"-
+#345	NEW    cov: 2079 ft: 2840 corp: 78/197b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 1 ChangeBinInt-
+#358	NEW    cov: 2105 ft: 2866 corp: 79/201b lim: 4 exec/s: 0 rss: 47Mb L: 4/4 MS: 3 ChangeBinInt-PersAutoDict-ChangeBinInt- DE: "\000\000"-
+#392	NEW    cov: 2132 ft: 2893 corp: 80/205b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 4 ShuffleBytes-CopyPart-ChangeBinInt-PersAutoDict- DE: "\000\000"-
+#398	NEW    cov: 2158 ft: 2919 corp: 81/209b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 1 ChangeBinInt-
+#399	NEW    cov: 2159 ft: 2920 corp: 82/213b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 1 PersAutoDict- DE: "\000\000"-
+#402	NEW    cov: 2172 ft: 2937 corp: 83/217b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 3 ChangeByte-ChangeBit-InsertByte-
+#414	NEW    cov: 2177 ft: 2942 corp: 84/220b lim: 4 exec/s: 0 rss: 48Mb L: 3/4 MS: 2 InsertByte-ChangeBit-
+#419	NEW    cov: 2190 ft: 2959 corp: 85/224b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 5 CrossOver-ChangeByte-CrossOver-CrossOver-CopyPart-
+#426	NEW    cov: 2203 ft: 2978 corp: 86/226b lim: 4 exec/s: 0 rss: 48Mb L: 2/4 MS: 2 ChangeBinInt-ChangeByte-
+#433	NEW    cov: 2210 ft: 2992 corp: 87/229b lim: 4 exec/s: 0 rss: 48Mb L: 3/4 MS: 2 CopyPart-ChangeByte-
+#434	NEW    cov: 2215 ft: 2997 corp: 88/233b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 1 CopyPart-
+#435	NEW    cov: 2216 ft: 2998 corp: 89/237b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 1 ChangeBit-
+#475	NEW    cov: 2217 ft: 2999 corp: 90/241b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 5 ShuffleBytes-CrossOver-ChangeByte-PersAutoDict-ChangeBinInt- DE: "\001\000\000\000"-
+#484	NEW    cov: 2218 ft: 3000 corp: 91/245b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 4 CrossOver-CopyPart-ChangeByte-ShuffleBytes-
+#488	NEW    cov: 2244 ft: 3026 corp: 92/249b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 4 CrossOver-CopyPart-PersAutoDict-CopyPart- DE: "\001 "-
+	NEW_FUNC[1/1]: 0x0001025b0334 in boost::safe_numbers::bounded_uint<100u, 300u>::operator boost::safe_numbers::bounded_uint<10u, 200u><10u, 200u>() const bounded_integers.hpp:193
+#491	NEW    cov: 2261 ft: 3046 corp: 93/253b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 3 InsertByte-CrossOver-CrossOver-
+#511	NEW    cov: 2287 ft: 3072 corp: 94/257b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 5 CopyPart-PersAutoDict-PersAutoDict-InsertByte-CopyPart- DE: "\000\000"-"\001 "-
+#523	REDUCE cov: 2287 ft: 3072 corp: 94/256b lim: 4 exec/s: 0 rss: 48Mb L: 2/4 MS: 2 CopyPart-CrossOver-
+#558	NEW    cov: 2299 ft: 3087 corp: 95/260b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 5 InsertByte-ChangeByte-ChangeBinInt-ChangeBit-PersAutoDict- DE: "\000\000"-
+#578	NEW    cov: 2300 ft: 3088 corp: 96/262b lim: 4 exec/s: 0 rss: 48Mb L: 2/4 MS: 5 ShuffleBytes-ShuffleBytes-ShuffleBytes-ChangeBit-CopyPart-
+#602	NEW    cov: 2301 ft: 3089 corp: 97/266b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 4 ShuffleBytes-ChangeBit-CrossOver-ShuffleBytes-
+	NEW_FUNC[1/3]: 0x00010259e3d4 in sn::oracle::describe(sn::oracle::observation const&) observe.hpp:262
+	NEW_FUNC[2/3]: 0x00010259f658 in std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> sn::oracle::describe<boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1>>(sn::oracle::expectation<boost::multiprecision::number<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>, (boost::multiprecision::expression_template_option)1>> const&) int_oracle.hpp:695
+#610	NEW    cov: 2356 ft: 3187 corp: 98/270b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 3 ChangeByte-EraseBytes-PersAutoDict- DE: "\001 "-
+#613	NEW    cov: 2362 ft: 3197 corp: 99/272b lim: 4 exec/s: 0 rss: 48Mb L: 2/4 MS: 3 CrossOver-ShuffleBytes-InsertByte-
+#631	NEW    cov: 2379 ft: 3214 corp: 100/276b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 3 CrossOver-ChangeBit-ChangeBit-
+#662	NEW    cov: 2405 ft: 3240 corp: 101/280b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 1 InsertByte-
+#669	NEW    cov: 2406 ft: 3241 corp: 102/282b lim: 4 exec/s: 0 rss: 48Mb L: 2/4 MS: 2 ChangeBinInt-InsertByte-
+#676	NEW    cov: 2432 ft: 3267 corp: 103/286b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 2 EraseBytes-CopyPart-
+#680	NEW    cov: 2435 ft: 3270 corp: 104/289b lim: 4 exec/s: 0 rss: 48Mb L: 3/4 MS: 4 ChangeBinInt-ShuffleBytes-InsertByte-CopyPart-
+#687	NEW    cov: 2443 ft: 3278 corp: 105/293b lim: 4 exec/s: 0 rss: 48Mb L: 4/4 MS: 2 ShuffleBytes-ShuffleBytes-
+#753	REDUCE cov: 2443 ft: 3278 corp: 105/292b lim: 4 exec/s: 0 rss: 49Mb L: 2/4 MS: 1 EraseBytes-
+#770	NEW    cov: 2473 ft: 3308 corp: 106/296b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 2 EraseBytes-CrossOver-
+#771	NEW    cov: 2473 ft: 3311 corp: 107/300b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 1 ChangeASCIIInt-
+#772	NEW    cov: 2499 ft: 3337 corp: 108/304b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 1 ChangeByte-
+#784	NEW    cov: 2525 ft: 3363 corp: 109/308b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 2 CrossOver-CrossOver-
+#792	NEW    cov: 2552 ft: 3390 corp: 110/312b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 3 ChangeByte-ChangeBit-CopyPart-
+#803	NEW    cov: 2553 ft: 3393 corp: 111/316b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 1 ChangeBit-
+#815	NEW    cov: 2559 ft: 3399 corp: 112/318b lim: 4 exec/s: 0 rss: 49Mb L: 2/4 MS: 2 EraseBytes-ChangeByte-
+#856	NEW    cov: 2585 ft: 3425 corp: 113/322b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 1 CrossOver-
+#871	NEW    cov: 2585 ft: 3426 corp: 114/326b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 5 CrossOver-InsertByte-CopyPart-InsertByte-InsertByte-
+#883	NEW    cov: 2598 ft: 3442 corp: 115/330b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 2 ShuffleBytes-CrossOver-
+#909	NEW    cov: 2599 ft: 3443 corp: 116/334b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 1 ChangeByte-
+#925	NEW    cov: 2625 ft: 3469 corp: 117/338b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 1 ChangeBinInt-
+	NEW_FUNC[1/1]: 0x0001025af3c8 in boost::safe_numbers::detail::signed_integer_basis<boost::int128::int128, (boost::safe_numbers::overflow_policy)0>::operator int<int>() const signed_integer_basis.hpp:420
+#950	NEW    cov: 2657 ft: 3501 corp: 118/342b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 5 EraseBytes-CopyPart-ChangeBit-ShuffleBytes-InsertByte-
+#982	NEW    cov: 2683 ft: 3527 corp: 119/346b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 2 InsertByte-PersAutoDict- DE: "\001 "-
+#987	NEW    cov: 2699 ft: 3545 corp: 120/350b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 5 ChangeBinInt-ChangeByte-CrossOver-CopyPart-CrossOver-
+#1017	NEW    cov: 2725 ft: 3571 corp: 121/354b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 5 InsertByte-ChangeBinInt-CopyPart-CrossOver-ShuffleBytes-
+#1027	NEW    cov: 2728 ft: 3579 corp: 122/357b lim: 4 exec/s: 0 rss: 49Mb L: 3/4 MS: 5 EraseBytes-ChangeByte-ChangeByte-InsertByte-ChangeBinInt-
+#1040	NEW    cov: 2754 ft: 3605 corp: 123/361b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 3 ChangeBinInt-EraseBytes-CrossOver-
+#1046	REDUCE cov: 2754 ft: 3605 corp: 123/359b lim: 4 exec/s: 0 rss: 49Mb L: 2/4 MS: 1 EraseBytes-
+#1056	NEW    cov: 2759 ft: 3610 corp: 124/363b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 5 ShuffleBytes-CopyPart-ShuffleBytes-ChangeBit-ChangeBit-
+#1135	NEW    cov: 2759 ft: 3611 corp: 125/367b lim: 4 exec/s: 0 rss: 49Mb L: 4/4 MS: 4 InsertByte-ChangeByte-CopyPart-ChangeByte-
+#1187	NEW    cov: 2762 ft: 3614 corp: 126/371b lim: 4 exec/s: 0 rss: 50Mb L: 4/4 MS: 2 CopyPart-CopyPart-
+#1204	NEW    cov: 2768 ft: 3620 corp: 127/375b lim: 4 exec/s: 0 rss: 50Mb L: 4/4 MS: 2 CrossOver-ChangeBinInt-
+#1230	NEW    cov: 2794 ft: 3646 corp: 128/379b lim: 4 exec/s: 0 rss: 50Mb L: 4/4 MS: 1 CopyPart-
+#1236	NEW    cov: 2794 ft: 3648 corp: 129/383b lim: 4 exec/s: 0 rss: 50Mb L: 4/4 MS: 1 CrossOver-
+#1248	REDUCE cov: 2794 ft: 3648 corp: 129/382b lim: 4 exec/s: 0 rss: 50Mb L: 2/4 MS: 2 ChangeBit-EraseBytes-
+#1260	NEW    cov: 2797 ft: 3651 corp: 130/385b lim: 4 exec/s: 0 rss: 50Mb L: 3/4 MS: 2 EraseBytes-ShuffleBytes-
+#1279	NEW    cov: 2827 ft: 3681 corp: 131/389b lim: 4 exec/s: 0 rss: 50Mb L: 4/4 MS: 4 ChangeByte-CrossOver-ChangeBit-ShuffleBytes-
+#1288	NEW    cov: 2830 ft: 3684 corp: 132/393b lim: 4 exec/s: 0 rss: 50Mb L: 4/4 MS: 4 CopyPart-ChangeBinInt-InsertByte-CrossOver-
+#1303	NEW    cov: 2837 ft: 3691 corp: 133/397b lim: 4 exec/s: 0 rss: 50Mb L: 4/4 MS: 5 ShuffleBytes-ShuffleBytes-CopyPart-ChangeByte-ChangeBinInt-
+#1304	NEW    cov: 2867 ft: 3721 corp: 134/401b lim: 4 exec/s: 0 rss: 50Mb L: 4/4 MS: 1 ChangeBinInt-
+#1324	NEW    cov: 2893 ft: 3747 corp: 135/405b lim: 4 exec/s: 0 rss: 50Mb L: 4/4 MS: 5 ChangeBit-InsertByte-EraseBytes-EraseBytes-CrossOver-
+#1365	NEW    cov: 2920 ft: 3774 corp: 136/409b lim: 4 exec/s: 0 rss: 50Mb L: 4/4 MS: 1 ChangeByte-
+#1377	NEW    cov: 2921 ft: 3775 corp: 137/413b lim: 4 exec/s: 0 rss: 50Mb L: 4/4 MS: 2 InsertByte-ChangeByte-
+	NEW_FUNC[1/2]: 0x00010259067c in std::__1::enable_if<!is_trivial_cpp_int<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>>::value, void>::type boost::multiprecision::backends::eval_increment<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>(boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>&) add.hpp:246
+	NEW_FUNC[2/2]: 0x000102590f38 in std::__1::enable_if<!is_trivial_cpp_int<boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>>::value, void>::type boost::multiprecision::backends::eval_decrement<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>(boost::multiprecision::backends::cpp_int_backend<0ul, 0ul, (boost::multiprecision::cpp_integer_type)1, (boost::multiprecision::cpp_int_check_type)0, std::__1::allocator<unsigned long long>>&) add.hpp:263
+#1396	NEW    cov: 2936 ft: 3793 corp: 138/417b lim: 4 exec/s: 0 rss: 51Mb L: 4/4 MS: 4 PersAutoDict-ShuffleBytes-PersAutoDict-ChangeBinInt- DE: "\001 "-"\001\000\000\000"-
+#1397	NEW    cov: 2963 ft: 3820 corp: 139/421b lim: 4 exec/s: 0 rss: 51Mb L: 4/4 MS: 1 ChangeBit-
+	NEW_FUNC[1/1]: 0x0001025ae02c in boost::safe_numbers::detail::signed_integer_basis<long long, (boost::safe_numbers::overflow_policy)0>::operator int<int>() const signed_integer_basis.hpp:420
+#1406	NEW    cov: 2995 ft: 3852 corp: 140/425b lim: 4 exec/s: 0 rss: 51Mb L: 4/4 MS: 4 InsertByte-ChangeBit-ChangeBit-ChangeByte-
+#1422	NEW    cov: 2998 ft: 3885 corp: 141/429b lim: 4 exec/s: 0 rss: 51Mb L: 4/4 MS: 1 ChangeBinInt-
+#1431	NEW    cov: 3004 ft: 3891 corp: 142/433b lim: 4 exec/s: 0 rss: 51Mb L: 4/4 MS: 4 CopyPart-CopyPart-ShuffleBytes-ChangeBit-
+#1484	NEW    cov: 3005 ft: 3892 corp: 143/437b lim: 4 exec/s: 0 rss: 51Mb L: 4/4 MS: 3 ChangeBinInt-EraseBytes-InsertByte-
+#1541	NEW    cov: 3006 ft: 3893 corp: 144/441b lim: 4 exec/s: 0 rss: 51Mb L: 4/4 MS: 2 ShuffleBytes-CopyPart-
+#1554	NEW    cov: 3009 ft: 3896 corp: 145/445b lim: 4 exec/s: 0 rss: 51Mb L: 4/4 MS: 3 CopyPart-ShuffleBytes-CopyPart-
+#1572	NEW    cov: 3009 ft: 3906 corp: 146/449b lim: 4 exec/s: 0 rss: 51Mb L: 4/4 MS: 3 EraseBytes-PersAutoDict-ShuffleBytes- DE: "\001 "-
+#1583	NEW    cov: 3035 ft: 3932 corp: 147/453b lim: 4 exec/s: 0 rss: 51Mb L: 4/4 MS: 1 ChangeBinInt-
+	NEW_FUNC[1/1]: 0x0001025addc8 in boost::safe_numbers::detail::signed_integer_basis<long long, (boost::safe_numbers::overflow_policy)0>::operator short<short>() const signed_integer_basis.hpp:420
+#1584	NEW    cov: 3067 ft: 3964 corp: 148/457b lim: 4 exec/s: 0 rss: 52Mb L: 4/4 MS: 1 CopyPart-
+#1591	NEW    cov: 3070 ft: 3967 corp: 149/461b lim: 4 exec/s: 0 rss: 52Mb L: 4/4 MS: 2 CMP-ChangeBinInt- DE: "\011\000"-
+	NEW_FUNC[1/1]: 0x0001025af158 in boost::safe_numbers::detail::signed_integer_basis<boost::int128::int128, (boost::safe_numbers::overflow_policy)0>::operator short<short>() const signed_integer_basis.hpp:420
+#1653	NEW    cov: 3102 ft: 3999 corp: 150/465b lim: 4 exec/s: 0 rss: 52Mb L: 4/4 MS: 2 PersAutoDict-ChangeByte- DE: "\011\000"-
+#1665	NEW    cov: 3103 ft: 4000 corp: 151/469b lim: 4 exec/s: 0 rss: 52Mb L: 4/4 MS: 2 ChangeBit-CrossOver-
+#1737	NEW    cov: 3104 ft: 4001 corp: 152/473b lim: 4 exec/s: 0 rss: 52Mb L: 4/4 MS: 2 ChangeBit-ChangeBit-
+#1867	NEW    cov: 3107 ft: 4004 corp: 153/477b lim: 4 exec/s: 0 rss: 52Mb L: 4/4 MS: 5 ChangeByte-ShuffleBytes-InsertByte-ChangeBit-InsertByte-
+#1874	NEW    cov: 3113 ft: 4010 corp: 154/481b lim: 4 exec/s: 0 rss: 52Mb L: 4/4 MS: 2 ShuffleBytes-CrossOver-
+#1893	NEW    cov: 3114 ft: 4011 corp: 155/485b lim: 4 exec/s: 0 rss: 52Mb L: 4/4 MS: 4 ShuffleBytes-CrossOver-CopyPart-CopyPart-
+#1930	NEW    cov: 3115 ft: 4012 corp: 156/489b lim: 4 exec/s: 0 rss: 52Mb L: 4/4 MS: 2 ChangeByte-CrossOver-
+#1996	REDUCE cov: 3115 ft: 4012 corp: 156/488b lim: 4 exec/s: 0 rss: 52Mb L: 1/4 MS: 1 EraseBytes-
+#2014	NEW    cov: 3115 ft: 4013 corp: 157/491b lim: 4 exec/s: 0 rss: 52Mb L: 3/4 MS: 3 EraseBytes-ShuffleBytes-ChangeBit-
+#2105	NEW    cov: 3116 ft: 4014 corp: 158/495b lim: 4 exec/s: 0 rss: 52Mb L: 4/4 MS: 1 CrossOver-
+#2108	REDUCE cov: 3116 ft: 4014 corp: 158/494b lim: 4 exec/s: 0 rss: 52Mb L: 2/4 MS: 3 CopyPart-ChangeBit-EraseBytes-
+#2185	NEW    cov: 3119 ft: 4017 corp: 159/496b lim: 4 exec/s: 0 rss: 52Mb L: 2/4 MS: 2 ShuffleBytes-EraseBytes-
+#2188	NEW    cov: 3124 ft: 4022 corp: 160/499b lim: 4 exec/s: 0 rss: 52Mb L: 3/4 MS: 3 ShuffleBytes-ChangeByte-ChangeBit-
+#2193	NEW    cov: 3150 ft: 4048 corp: 161/503b lim: 4 exec/s: 0 rss: 52Mb L: 4/4 MS: 5 ChangeByte-InsertByte-CrossOver-ChangeBinInt-ChangeBinInt-
+#2206	NEW    cov: 3181 ft: 4079 corp: 162/507b lim: 4 exec/s: 0 rss: 52Mb L: 4/4 MS: 3 CrossOver-ShuffleBytes-CopyPart-
+#2289	NEW    cov: 3212 ft: 4110 corp: 163/511b lim: 4 exec/s: 0 rss: 53Mb L: 4/4 MS: 3 CopyPart-ChangeByte-ChangeBit-
+#2307	NEW    cov: 3242 ft: 4140 corp: 164/515b lim: 4 exec/s: 0 rss: 53Mb L: 4/4 MS: 3 CrossOver-CrossOver-ChangeByte-
+#2374	NEW    cov: 3243 ft: 4141 corp: 165/519b lim: 4 exec/s: 0 rss: 53Mb L: 4/4 MS: 2 ChangeBit-ChangeBinInt-
+#2401	REDUCE cov: 3243 ft: 4141 corp: 165/518b lim: 4 exec/s: 0 rss: 53Mb L: 2/4 MS: 2 EraseBytes-ChangeBit-
+#2417	NEW    cov: 3269 ft: 4167 corp: 166/522b lim: 4 exec/s: 0 rss: 53Mb L: 4/4 MS: 1 ChangeBit-
+	NEW_FUNC[1/1]: 0x0001025afb24 in boost::safe_numbers::detail::signed_integer_basis<int, (boost::safe_numbers::overflow_policy)1>::operator short<short>() const signed_integer_basis.hpp:420
+#2437	NEW    cov: 3301 ft: 4199 corp: 167/526b lim: 4 exec/s: 0 rss: 53Mb L: 4/4 MS: 5 ChangeBinInt-EraseBytes-CrossOver-ChangeByte-CrossOver-
+#2439	NEW    cov: 3304 ft: 4202 corp: 168/529b lim: 4 exec/s: 0 rss: 53Mb L: 3/4 MS: 2 EraseBytes-CopyPart-
+#2442	REDUCE cov: 3304 ft: 4202 corp: 168/528b lim: 4 exec/s: 0 rss: 53Mb L: 3/4 MS: 3 ChangeASCIIInt-ChangeByte-EraseBytes-
+#2451	NEW    cov: 3305 ft: 4203 corp: 169/532b lim: 4 exec/s: 0 rss: 53Mb L: 4/4 MS: 4 ShuffleBytes-ChangeBit-ChangeByte-CrossOver-
+#2472	NEW    cov: 3306 ft: 4204 corp: 170/536b lim: 4 exec/s: 0 rss: 53Mb L: 4/4 MS: 1 ChangeBinInt-
+#2575	NEW    cov: 3306 ft: 4205 corp: 171/540b lim: 4 exec/s: 0 rss: 53Mb L: 4/4 MS: 3 ShuffleBytes-CopyPart-ChangeBinInt-
+#2580	NEW    cov: 3312 ft: 4211 corp: 172/544b lim: 4 exec/s: 0 rss: 53Mb L: 4/4 MS: 5 ChangeByte-ChangeBinInt-PersAutoDict-ShuffleBytes-CrossOver- DE: "\000\000"-
+#2598	NEW    cov: 3313 ft: 4212 corp: 173/548b lim: 4 exec/s: 0 rss: 53Mb L: 4/4 MS: 3 ChangeBinInt-EraseBytes-PersAutoDict- DE: "\001 "-
+	NEW_FUNC[1/1]: 0x0001025af63c in boost::safe_numbers::detail::signed_integer_basis<boost::int128::int128, (boost::safe_numbers::overflow_policy)0>::operator long long<long long>() const signed_integer_basis.hpp:420
+#2605	NEW    cov: 3345 ft: 4244 corp: 174/552b lim: 4 exec/s: 0 rss: 53Mb L: 4/4 MS: 2 CrossOver-InsertByte-
+#2765	NEW    cov: 3348 ft: 4247 corp: 175/556b lim: 4 exec/s: 0 rss: 53Mb L: 4/4 MS: 5 ChangeBinInt-ChangeByte-ShuffleBytes-ChangeByte-CrossOver-
+#2776	NEW    cov: 3349 ft: 4248 corp: 176/560b lim: 4 exec/s: 0 rss: 53Mb L: 4/4 MS: 1 ChangeBinInt-
+#2788	NEW    cov: 3375 ft: 4274 corp: 177/564b lim: 4 exec/s: 0 rss: 53Mb L: 4/4 MS: 2 ChangeByte-ShuffleBytes-
+#3057	NEW    cov: 3375 ft: 4275 corp: 178/569b lim: 6 exec/s: 0 rss: 53Mb L: 5/5 MS: 4 CopyPart-ChangeByte-EraseBytes-CMP- DE: "\324UUU"-
+#3082	NEW    cov: 3378 ft: 4278 corp: 179/573b lim: 6 exec/s: 0 rss: 54Mb L: 4/5 MS: 5 CopyPart-EraseBytes-EraseBytes-CopyPart-InsertByte-
+#3109	NEW    cov: 3378 ft: 4279 corp: 180/579b lim: 6 exec/s: 0 rss: 54Mb L: 6/6 MS: 2 ChangeASCIIInt-CopyPart-
+#3115	NEW    cov: 3380 ft: 4281 corp: 181/584b lim: 6 exec/s: 0 rss: 54Mb L: 5/6 MS: 1 InsertByte-
+#3163	NEW    cov: 3383 ft: 4284 corp: 182/590b lim: 6 exec/s: 0 rss: 54Mb L: 6/6 MS: 3 CopyPart-CrossOver-ChangeByte-
+#3235	NEW    cov: 3386 ft: 4287 corp: 183/596b lim: 6 exec/s: 0 rss: 54Mb L: 6/6 MS: 2 PersAutoDict-CrossOver- DE: "\000\000"-
+#3269	NEW    cov: 3387 ft: 4288 corp: 184/601b lim: 6 exec/s: 0 rss: 54Mb L: 5/6 MS: 4 ShuffleBytes-ChangeByte-PersAutoDict-CopyPart- DE: "\000\000"-
+#3471	NEW    cov: 3392 ft: 4293 corp: 185/606b lim: 6 exec/s: 0 rss: 54Mb L: 5/6 MS: 2 ChangeBit-CopyPart-
+#3596	NEW    cov: 3395 ft: 4298 corp: 186/612b lim: 6 exec/s: 0 rss: 54Mb L: 6/6 MS: 5 CMP-ChangeBinInt-ChangeByte-PersAutoDict-ChangeBit- DE: "\000\010"-"\324UUU"-
+#3609	NEW    cov: 3403 ft: 4313 corp: 187/615b lim: 6 exec/s: 0 rss: 54Mb L: 3/6 MS: 3 ChangeBit-ChangeBit-EraseBytes-
+#3661	REDUCE cov: 3403 ft: 4313 corp: 187/614b lim: 6 exec/s: 0 rss: 54Mb L: 2/6 MS: 2 CrossOver-CrossOver-
+#3678	REDUCE cov: 3403 ft: 4313 corp: 187/613b lim: 6 exec/s: 0 rss: 54Mb L: 3/6 MS: 2 ChangeBinInt-EraseBytes-
+#3696	NEW    cov: 3404 ft: 4314 corp: 188/618b lim: 6 exec/s: 0 rss: 54Mb L: 5/6 MS: 3 ShuffleBytes-InsertByte-ChangeByte-
+#3724	NEW    cov: 3417 ft: 4331 corp: 189/622b lim: 6 exec/s: 0 rss: 54Mb L: 4/6 MS: 3 CrossOver-ChangeBit-ChangeBit-
+#3818	NEW    cov: 3417 ft: 4332 corp: 190/628b lim: 6 exec/s: 0 rss: 54Mb L: 6/6 MS: 4 ChangeByte-ChangeByte-ChangeByte-InsertRepeatedBytes-
+#4038	NEW    cov: 3417 ft: 4333 corp: 191/635b lim: 8 exec/s: 0 rss: 55Mb L: 7/7 MS: 5 ChangeByte-EraseBytes-CopyPart-ShuffleBytes-InsertRepeatedBytes-
+#4120	REDUCE cov: 3417 ft: 4334 corp: 192/643b lim: 8 exec/s: 0 rss: 55Mb L: 8/8 MS: 2 InsertByte-InsertRepeatedBytes-
+#4196	REDUCE cov: 3417 ft: 4334 corp: 192/641b lim: 8 exec/s: 0 rss: 55Mb L: 4/8 MS: 1 EraseBytes-
+#4505	NEW    cov: 3417 ft: 4335 corp: 193/650b lim: 11 exec/s: 0 rss: 55Mb L: 9/9 MS: 4 CopyPart-InsertByte-ChangeBinInt-CrossOver-
+#4507	NEW    cov: 3418 ft: 4336 corp: 194/654b lim: 11 exec/s: 0 rss: 55Mb L: 4/9 MS: 2 CopyPart-ChangeByte-
+#4524	NEW    cov: 3418 ft: 4339 corp: 195/665b lim: 11 exec/s: 0 rss: 55Mb L: 11/11 MS: 2 InsertByte-InsertRepeatedBytes-
+#4547	NEW    cov: 3418 ft: 4347 corp: 196/674b lim: 11 exec/s: 0 rss: 55Mb L: 9/11 MS: 3 ChangeBit-InsertRepeatedBytes-ShuffleBytes-
+#4551	NEW    cov: 3418 ft: 4348 corp: 197/684b lim: 11 exec/s: 0 rss: 55Mb L: 10/11 MS: 4 EraseBytes-PersAutoDict-InsertRepeatedBytes-ShuffleBytes- DE: "\001\000\000\000"-
+#4864	REDUCE cov: 3418 ft: 4348 corp: 197/682b lim: 14 exec/s: 0 rss: 55Mb L: 2/11 MS: 3 ChangeBit-ChangeByte-EraseBytes-
+#5006	REDUCE cov: 3418 ft: 4348 corp: 197/677b lim: 14 exec/s: 0 rss: 56Mb L: 6/10 MS: 2 ChangeBinInt-EraseBytes-
+#5032	NEW    cov: 3418 ft: 4350 corp: 198/679b lim: 14 exec/s: 0 rss: 56Mb L: 2/10 MS: 1 EraseBytes-
+#5139	NEW    cov: 3424 ft: 4364 corp: 199/683b lim: 14 exec/s: 0 rss: 56Mb L: 4/10 MS: 2 InsertByte-InsertByte-
+#5230	REDUCE cov: 3424 ft: 4364 corp: 199/682b lim: 14 exec/s: 0 rss: 56Mb L: 5/10 MS: 1 EraseBytes-
+#5246	NEW    cov: 3430 ft: 4371 corp: 200/694b lim: 14 exec/s: 0 rss: 56Mb L: 12/12 MS: 1 InsertRepeatedBytes-
+#5247	NEW    cov: 3430 ft: 4372 corp: 201/706b lim: 14 exec/s: 0 rss: 56Mb L: 12/12 MS: 1 ChangeBinInt-
+#5308	NEW    cov: 3431 ft: 4373 corp: 202/710b lim: 14 exec/s: 0 rss: 56Mb L: 4/12 MS: 1 ChangeBit-
+#5620	REDUCE cov: 3431 ft: 4373 corp: 202/709b lim: 17 exec/s: 0 rss: 56Mb L: 2/12 MS: 2 ShuffleBytes-EraseBytes-
+#6067	NEW    cov: 3432 ft: 4374 corp: 203/713b lim: 21 exec/s: 0 rss: 56Mb L: 4/12 MS: 2 ChangeBinInt-ShuffleBytes-
+#6153	REDUCE cov: 3432 ft: 4374 corp: 203/712b lim: 21 exec/s: 0 rss: 56Mb L: 2/12 MS: 1 EraseBytes-
+#6319	REDUCE cov: 3432 ft: 4374 corp: 203/711b lim: 21 exec/s: 0 rss: 56Mb L: 3/12 MS: 1 EraseBytes-
+#6512	NEW    cov: 3433 ft: 4375 corp: 204/732b lim: 21 exec/s: 0 rss: 56Mb L: 21/21 MS: 3 ChangeBit-CMP-CrossOver- DE: "C.BOUNDED.CONV.2"-
+#6708	REDUCE cov: 3434 ft: 4376 corp: 205/751b lim: 21 exec/s: 0 rss: 57Mb L: 19/21 MS: 1 InsertRepeatedBytes-
+#7416	REDUCE cov: 3434 ft: 4376 corp: 205/748b lim: 25 exec/s: 0 rss: 57Mb L: 3/21 MS: 3 InsertByte-CrossOver-CrossOver-
+#7946	NEW    cov: 3434 ft: 4377 corp: 206/770b lim: 29 exec/s: 0 rss: 57Mb L: 22/22 MS: 5 InsertByte-CopyPart-ChangeBinInt-InsertByte-CopyPart-
+#8377	REDUCE cov: 3434 ft: 4377 corp: 206/765b lim: 33 exec/s: 0 rss: 58Mb L: 16/22 MS: 1 EraseBytes-
+#8443	NEW    cov: 3435 ft: 4378 corp: 207/769b lim: 33 exec/s: 0 rss: 58Mb L: 4/22 MS: 1 ChangeByte-
+#8491	NEW    cov: 3435 ft: 4379 corp: 208/774b lim: 33 exec/s: 0 rss: 58Mb L: 5/22 MS: 3 InsertByte-ChangeBinInt-ChangeBinInt-
+#8589	NEW    cov: 3436 ft: 4380 corp: 209/780b lim: 33 exec/s: 0 rss: 58Mb L: 6/22 MS: 3 ShuffleBytes-InsertByte-CrossOver-
+#9477	REDUCE cov: 3436 ft: 4380 corp: 209/779b lim: 38 exec/s: 0 rss: 58Mb L: 21/21 MS: 3 ChangeByte-InsertRepeatedBytes-EraseBytes-
+#10148	REDUCE cov: 3436 ft: 4380 corp: 209/778b lim: 43 exec/s: 0 rss: 59Mb L: 3/21 MS: 1 EraseBytes-
+#11048	NEW    cov: 3436 ft: 4381 corp: 210/781b lim: 48 exec/s: 0 rss: 59Mb L: 3/21 MS: 5 ShuffleBytes-ChangeBit-ChangeBinInt-EraseBytes-ShuffleBytes-
+#11701	REDUCE cov: 3436 ft: 4382 corp: 211/798b lim: 53 exec/s: 0 rss: 59Mb L: 17/21 MS: 3 ShuffleBytes-EraseBytes-ChangeBit-
+#11808	REDUCE cov: 3436 ft: 4382 corp: 211/797b lim: 53 exec/s: 0 rss: 59Mb L: 3/21 MS: 2 PersAutoDict-EraseBytes- DE: "\000\010"-
+#11938	REDUCE cov: 3436 ft: 4382 corp: 211/790b lim: 53 exec/s: 0 rss: 59Mb L: 9/21 MS: 5 ShuffleBytes-InsertByte-InsertByte-ChangeBit-CrossOver-
+#12464	NEW    cov: 3437 ft: 4383 corp: 212/845b lim: 58 exec/s: 0 rss: 60Mb L: 55/55 MS: 1 InsertRepeatedBytes-
+#13496	REDUCE cov: 3437 ft: 4383 corp: 212/838b lim: 68 exec/s: 0 rss: 60Mb L: 48/48 MS: 2 ShuffleBytes-EraseBytes-
+#13982	REDUCE cov: 3437 ft: 4383 corp: 212/837b lim: 68 exec/s: 0 rss: 60Mb L: 8/48 MS: 1 EraseBytes-
+#14333	REDUCE cov: 3437 ft: 4383 corp: 212/836b lim: 68 exec/s: 0 rss: 61Mb L: 3/48 MS: 1 EraseBytes-
+#14484	REDUCE cov: 3437 ft: 4383 corp: 212/835b lim: 68 exec/s: 0 rss: 61Mb L: 7/48 MS: 1 CrossOver-
+#14556	NEW    cov: 3437 ft: 4384 corp: 213/841b lim: 68 exec/s: 0 rss: 61Mb L: 6/48 MS: 2 CrossOver-ShuffleBytes-
+#14573	NEW    cov: 3437 ft: 4385 corp: 214/844b lim: 68 exec/s: 0 rss: 61Mb L: 3/48 MS: 2 EraseBytes-ChangeBit-
+#15213	REDUCE cov: 3437 ft: 4386 corp: 215/868b lim: 74 exec/s: 0 rss: 61Mb L: 24/48 MS: 5 ShuffleBytes-InsertByte-ShuffleBytes-CopyPart-CrossOver-
+#15601	NEW    cov: 3438 ft: 4387 corp: 216/872b lim: 74 exec/s: 0 rss: 61Mb L: 4/48 MS: 3 CMP-PersAutoDict-CrossOver- DE: "\000\340;e"-"\000\000"-
+#15632	REDUCE cov: 3438 ft: 4387 corp: 216/869b lim: 74 exec/s: 0 rss: 61Mb L: 3/48 MS: 1 EraseBytes-
+#16349	REDUCE cov: 3438 ft: 4387 corp: 216/868b lim: 80 exec/s: 0 rss: 62Mb L: 3/48 MS: 2 ShuffleBytes-EraseBytes-
+#18267	NEW    cov: 3439 ft: 4388 corp: 217/872b lim: 98 exec/s: 0 rss: 63Mb L: 4/48 MS: 3 EraseBytes-InsertByte-ChangeBit-
+#18903	NEW    cov: 3442 ft: 4391 corp: 218/876b lim: 104 exec/s: 0 rss: 63Mb L: 4/48 MS: 1 CrossOver-
+#18946	REDUCE cov: 3442 ft: 4391 corp: 218/872b lim: 104 exec/s: 0 rss: 63Mb L: 44/44 MS: 3 CrossOver-CrossOver-EraseBytes-
+#21573	NEW    cov: 3444 ft: 4398 corp: 219/882b lim: 128 exec/s: 0 rss: 64Mb L: 10/44 MS: 2 ShuffleBytes-EraseBytes-
+#22812	REDUCE cov: 3444 ft: 4398 corp: 219/880b lim: 135 exec/s: 0 rss: 65Mb L: 19/44 MS: 4 CopyPart-EraseBytes-ChangeByte-CrossOver-
+#22978	REDUCE cov: 3444 ft: 4398 corp: 219/879b lim: 135 exec/s: 0 rss: 65Mb L: 3/44 MS: 1 EraseBytes-
+#23210	REDUCE cov: 3444 ft: 4398 corp: 219/878b lim: 135 exec/s: 0 rss: 65Mb L: 2/44 MS: 2 CopyPart-EraseBytes-
+#23431	NEW    cov: 3444 ft: 4399 corp: 220/881b lim: 135 exec/s: 0 rss: 65Mb L: 3/44 MS: 1 InsertByte-
+#23857	REDUCE cov: 3444 ft: 4399 corp: 220/880b lim: 135 exec/s: 0 rss: 65Mb L: 18/44 MS: 1 EraseBytes-
+#24855	REDUCE cov: 3444 ft: 4399 corp: 220/868b lim: 142 exec/s: 0 rss: 66Mb L: 12/44 MS: 3 CMP-ShuffleBytes-EraseBytes- DE: "C.BOUNDED.CONV.2"-
+#25216	REDUCE cov: 3444 ft: 4399 corp: 220/862b lim: 142 exec/s: 0 rss: 66Mb L: 13/44 MS: 1 EraseBytes-
+#26070	REDUCE cov: 3444 ft: 4399 corp: 220/861b lim: 149 exec/s: 0 rss: 66Mb L: 11/44 MS: 4 CrossOver-ChangeBinInt-PersAutoDict-EraseBytes- DE: "\324UUU"-
+#26416	REDUCE cov: 3445 ft: 4400 corp: 221/881b lim: 149 exec/s: 0 rss: 66Mb L: 20/44 MS: 1 CMP- DE: "\000\000"-
+#26899	REDUCE cov: 3445 ft: 4400 corp: 221/864b lim: 149 exec/s: 0 rss: 67Mb L: 27/27 MS: 3 ChangeBit-InsertByte-EraseBytes-
+#27106	REDUCE cov: 3445 ft: 4400 corp: 221/863b lim: 149 exec/s: 0 rss: 67Mb L: 3/27 MS: 2 CopyPart-EraseBytes-
+#27424	NEW    cov: 3445 ft: 4401 corp: 222/909b lim: 149 exec/s: 0 rss: 67Mb L: 46/46 MS: 3 CrossOver-InsertRepeatedBytes-InsertRepeatedBytes-
+#29275	REDUCE cov: 3445 ft: 4401 corp: 222/908b lim: 163 exec/s: 0 rss: 68Mb L: 4/46 MS: 1 EraseBytes-
+#30027	REDUCE cov: 3445 ft: 4401 corp: 222/901b lim: 170 exec/s: 0 rss: 68Mb L: 20/46 MS: 2 ShuffleBytes-EraseBytes-
+#30203	NEW    cov: 3446 ft: 4402 corp: 223/905b lim: 170 exec/s: 0 rss: 68Mb L: 4/46 MS: 1 ChangeByte-
+#31134	REDUCE cov: 3446 ft: 4402 corp: 223/904b lim: 177 exec/s: 0 rss: 69Mb L: 2/46 MS: 1 EraseBytes-
+#32575	REDUCE cov: 3446 ft: 4402 corp: 223/903b lim: 191 exec/s: 32575 rss: 72Mb L: 2/46 MS: 1 EraseBytes-
+#33376	REDUCE cov: 3446 ft: 4402 corp: 223/902b lim: 198 exec/s: 33376 rss: 73Mb L: 4/46 MS: 1 EraseBytes-
+#36937	REDUCE cov: 3446 ft: 4402 corp: 223/901b lim: 233 exec/s: 36937 rss: 74Mb L: 5/46 MS: 1 EraseBytes-
+#39638	REDUCE cov: 3446 ft: 4402 corp: 223/900b lim: 254 exec/s: 39638 rss: 75Mb L: 5/46 MS: 1 EraseBytes-
+#39741	REDUCE cov: 3446 ft: 4402 corp: 223/894b lim: 254 exec/s: 39741 rss: 75Mb L: 11/46 MS: 3 CopyPart-PersAutoDict-EraseBytes- DE: "\000\000"-
+#41057	REDUCE cov: 3446 ft: 4402 corp: 223/893b lim: 261 exec/s: 41057 rss: 76Mb L: 8/46 MS: 1 EraseBytes-
+#42159	REDUCE cov: 3446 ft: 4402 corp: 223/891b lim: 269 exec/s: 42159 rss: 77Mb L: 10/46 MS: 2 InsertByte-EraseBytes-
+#42943	REDUCE cov: 3446 ft: 4402 corp: 223/890b lim: 269 exec/s: 42943 rss: 77Mb L: 4/46 MS: 4 PersAutoDict-ChangeByte-ChangeBinInt-EraseBytes- DE: "\001 "-
+#45225	REDUCE cov: 3446 ft: 4402 corp: 223/887b lim: 285 exec/s: 45225 rss: 78Mb L: 17/46 MS: 2 ChangeBit-EraseBytes-
+#47031	REDUCE cov: 3446 ft: 4402 corp: 223/885b lim: 301 exec/s: 47031 rss: 79Mb L: 11/46 MS: 1 EraseBytes-
+#47208	REDUCE cov: 3446 ft: 4402 corp: 223/880b lim: 301 exec/s: 47208 rss: 79Mb L: 12/46 MS: 2 ChangeASCIIInt-EraseBytes-
+#49829	REDUCE cov: 3446 ft: 4402 corp: 223/879b lim: 325 exec/s: 49829 rss: 80Mb L: 4/46 MS: 1 EraseBytes-
+#50308	REDUCE cov: 3446 ft: 4402 corp: 223/878b lim: 325 exec/s: 50308 rss: 81Mb L: 3/46 MS: 4 ChangeBit-InsertByte-ChangeBit-EraseBytes-
+#50585	REDUCE cov: 3446 ft: 4402 corp: 223/872b lim: 325 exec/s: 50585 rss: 81Mb L: 40/40 MS: 2 InsertRepeatedBytes-EraseBytes-
+#52651	REDUCE cov: 3446 ft: 4402 corp: 223/855b lim: 341 exec/s: 52651 rss: 82Mb L: 23/23 MS: 1 EraseBytes-
+#55447	REDUCE cov: 3446 ft: 4402 corp: 223/852b lim: 365 exec/s: 55447 rss: 83Mb L: 5/23 MS: 1 EraseBytes-
+#56430	REDUCE cov: 3446 ft: 4402 corp: 223/845b lim: 373 exec/s: 56430 rss: 84Mb L: 16/20 MS: 3 CrossOver-PersAutoDict-EraseBytes- DE: "\324UUU"-
+#58841	REDUCE cov: 3446 ft: 4402 corp: 223/841b lim: 389 exec/s: 58841 rss: 85Mb L: 6/20 MS: 1 EraseBytes-
+#59802	REDUCE cov: 3446 ft: 4402 corp: 223/840b lim: 397 exec/s: 59802 rss: 85Mb L: 3/20 MS: 1 EraseBytes-
+#59868	REDUCE cov: 3446 ft: 4402 corp: 223/839b lim: 397 exec/s: 59868 rss: 85Mb L: 3/20 MS: 1 EraseBytes-
+#60734	REDUCE cov: 3446 ft: 4402 corp: 223/838b lim: 405 exec/s: 60734 rss: 86Mb L: 15/20 MS: 1 EraseBytes-
+#65550	REDUCE cov: 3446 ft: 4402 corp: 223/833b lim: 445 exec/s: 65550 rss: 88Mb L: 10/20 MS: 1 EraseBytes-
+#65944	REDUCE cov: 3446 ft: 4402 corp: 223/832b lim: 445 exec/s: 65944 rss: 88Mb L: 3/20 MS: 4 ChangeByte-CopyPart-EraseBytes-EraseBytes-
+#68520	REDUCE cov: 3446 ft: 4402 corp: 223/830b lim: 469 exec/s: 68520 rss: 90Mb L: 3/20 MS: 1 EraseBytes-
+#68850	REDUCE cov: 3446 ft: 4402 corp: 223/823b lim: 469 exec/s: 68850 rss: 90Mb L: 3/20 MS: 5 ChangeBit-ChangeByte-CopyPart-CrossOver-EraseBytes-
+#71177	REDUCE cov: 3446 ft: 4402 corp: 223/822b lim: 485 exec/s: 71177 rss: 91Mb L: 4/20 MS: 2 InsertByte-EraseBytes-
+#71713	REDUCE cov: 3446 ft: 4402 corp: 223/819b lim: 485 exec/s: 35856 rss: 91Mb L: 8/20 MS: 1 EraseBytes-
+#72641	REDUCE cov: 3446 ft: 4402 corp: 223/818b lim: 493 exec/s: 36320 rss: 92Mb L: 4/20 MS: 3 CopyPart-ChangeBit-EraseBytes-
+#81122	REDUCE cov: 3446 ft: 4402 corp: 223/817b lim: 571 exec/s: 40561 rss: 97Mb L: 3/20 MS: 1 EraseBytes-
+#89823	REDUCE cov: 3446 ft: 4402 corp: 223/816b lim: 652 exec/s: 44911 rss: 101Mb L: 3/20 MS: 1 EraseBytes-
+#98290	REDUCE cov: 3446 ft: 4402 corp: 223/815b lim: 733 exec/s: 49145 rss: 105Mb L: 11/20 MS: 2 CrossOver-EraseBytes-
+#108481	REDUCE cov: 3446 ft: 4402 corp: 223/812b lim: 832 exec/s: 54240 rss: 110Mb L: 5/20 MS: 1 EraseBytes-
+#109539	REDUCE cov: 3446 ft: 4402 corp: 223/811b lim: 841 exec/s: 54769 rss: 111Mb L: 3/20 MS: 3 CMP-EraseBytes-EraseBytes- DE: "q\021\001\000"-
+#118507	REDUCE cov: 3446 ft: 4402 corp: 223/809b lim: 922 exec/s: 39502 rss: 115Mb L: 10/20 MS: 3 ChangeByte-ChangeByte-EraseBytes-
+#123473	REDUCE cov: 3446 ft: 4402 corp: 223/807b lim: 967 exec/s: 41157 rss: 118Mb L: 4/20 MS: 1 EraseBytes-
+#124679	REDUCE cov: 3446 ft: 4402 corp: 223/805b lim: 976 exec/s: 41559 rss: 118Mb L: 4/20 MS: 1 EraseBytes-
+#129745	REDUCE cov: 3446 ft: 4402 corp: 223/804b lim: 1021 exec/s: 43248 rss: 121Mb L: 19/19 MS: 1 EraseBytes-
+#131072	pulse  cov: 3446 ft: 4402 corp: 223/804b lim: 1030 exec/s: 43690 rss: 122Mb
+#132691	REDUCE cov: 3447 ft: 4403 corp: 224/812b lim: 1050 exec/s: 44230 rss: 122Mb L: 8/19 MS: 1 PersAutoDict- DE: "q\021\001\000"-
+#144483	REDUCE cov: 3447 ft: 4403 corp: 224/810b lim: 1160 exec/s: 48161 rss: 128Mb L: 3/19 MS: 2 ShuffleBytes-EraseBytes-
+#148129	REDUCE cov: 3447 ft: 4403 corp: 224/808b lim: 1190 exec/s: 49376 rss: 130Mb L: 6/19 MS: 1 EraseBytes-
+#148771	REDUCE cov: 3447 ft: 4403 corp: 224/807b lim: 1190 exec/s: 49590 rss: 130Mb L: 4/19 MS: 2 PersAutoDict-EraseBytes- DE: "\011\000"-
+#161472	REDUCE cov: 3447 ft: 4403 corp: 224/806b lim: 1310 exec/s: 40368 rss: 136Mb L: 4/19 MS: 1 EraseBytes-
+#170692	REDUCE cov: 3447 ft: 4403 corp: 224/805b lim: 1400 exec/s: 42673 rss: 141Mb L: 2/19 MS: 5 EraseBytes-ShuffleBytes-CopyPart-ShuffleBytes-ChangeBit-
+#173668	REDUCE cov: 3447 ft: 4403 corp: 224/804b lim: 1420 exec/s: 43417 rss: 142Mb L: 3/19 MS: 1 EraseBytes-
+#178054	REDUCE cov: 3447 ft: 4403 corp: 224/803b lim: 1460 exec/s: 44513 rss: 144Mb L: 3/19 MS: 1 EraseBytes-
+#179606	REDUCE cov: 3447 ft: 4403 corp: 224/802b lim: 1470 exec/s: 44901 rss: 145Mb L: 10/19 MS: 2 CopyPart-EraseBytes-
+#187162	REDUCE cov: 3447 ft: 4403 corp: 224/801b lim: 1540 exec/s: 46790 rss: 148Mb L: 18/18 MS: 1 EraseBytes-
+#196898	REDUCE cov: 3447 ft: 4403 corp: 224/799b lim: 1630 exec/s: 39379 rss: 153Mb L: 4/18 MS: 1 EraseBytes-
+#200069	REDUCE cov: 3448 ft: 4405 corp: 225/803b lim: 1660 exec/s: 40013 rss: 155Mb L: 4/18 MS: 1 CopyPart-
+#262144	pulse  cov: 3448 ft: 4405 corp: 225/803b lim: 2270 exec/s: 43690 rss: 184Mb
+#301860	REDUCE cov: 3448 ft: 4405 corp: 225/802b lim: 2666 exec/s: 37732 rss: 203Mb L: 9/18 MS: 1 EraseBytes-
+#332948	REDUCE cov: 3448 ft: 4405 corp: 225/801b lim: 2974 exec/s: 36994 rss: 218Mb L: 2/18 MS: 3 InsertByte-EraseBytes-ChangeByte-
+#350101	REDUCE cov: 3448 ft: 4405 corp: 225/800b lim: 3139 exec/s: 35010 rss: 227Mb L: 3/18 MS: 3 ChangeBit-ChangeByte-EraseBytes-
+#383006	REDUCE cov: 3448 ft: 4405 corp: 225/799b lim: 3458 exec/s: 34818 rss: 242Mb L: 2/18 MS: 5 ChangeBit-ChangeASCIIInt-CrossOver-CopyPart-EraseBytes-
+#524253	REDUCE cov: 3451 ft: 4408 corp: 226/901b lim: 4096 exec/s: 30838 rss: 308Mb L: 102/102 MS: 2 EraseBytes-InsertRepeatedBytes-
+#524288	pulse  cov: 3451 ft: 4408 corp: 226/901b lim: 4096 exec/s: 30840 rss: 308Mb
+#525903	REDUCE cov: 3451 ft: 4408 corp: 226/871b lim: 4096 exec/s: 30935 rss: 309Mb L: 72/72 MS: 5 InsertRepeatedBytes-PersAutoDict-EraseBytes-CrossOver-EraseBytes- DE: "\000\340;e"-
+#526772	REDUCE cov: 3451 ft: 4408 corp: 226/848b lim: 4096 exec/s: 30986 rss: 310Mb L: 49/49 MS: 4 PersAutoDict-ShuffleBytes-CrossOver-EraseBytes- DE: "q\021\001\000"-
+#545597	REDUCE cov: 3451 ft: 4408 corp: 226/838b lim: 4096 exec/s: 30310 rss: 319Mb L: 39/39 MS: 5 CrossOver-CMP-ChangeASCIIInt-CMP-EraseBytes- DE: "C.BOUNDED.CONV.2"-"\253\002\347\001@`\000\000"-
+#546293	REDUCE cov: 3451 ft: 4408 corp: 226/829b lim: 4096 exec/s: 30349 rss: 319Mb L: 30/30 MS: 1 EraseBytes-
+#551534	REDUCE cov: 3451 ft: 4408 corp: 226/828b lim: 4096 exec/s: 29028 rss: 321Mb L: 29/29 MS: 1 EraseBytes-
+#552496	REDUCE cov: 3451 ft: 4408 corp: 226/815b lim: 4096 exec/s: 29078 rss: 322Mb L: 16/18 MS: 2 CMP-EraseBytes- DE: "\000\000`0\000=\320Q"-
+#554817	REDUCE cov: 3451 ft: 4408 corp: 226/810b lim: 4096 exec/s: 29200 rss: 323Mb L: 11/18 MS: 1 EraseBytes-
+#560707	REDUCE cov: 3452 ft: 4409 corp: 227/821b lim: 4096 exec/s: 29510 rss: 326Mb L: 11/18 MS: 5 InsertByte-InsertByte-InsertByte-InsertRepeatedBytes-ChangeBit-
+#595565	REDUCE cov: 3452 ft: 4409 corp: 227/819b lim: 4096 exec/s: 29778 rss: 342Mb L: 7/18 MS: 3 ChangeBit-ChangeBinInt-EraseBytes-
+#599154	REDUCE cov: 3452 ft: 4409 corp: 227/818b lim: 4096 exec/s: 28531 rss: 344Mb L: 6/18 MS: 4 CrossOver-ChangeByte-CopyPart-EraseBytes-
+#610520	REDUCE cov: 3452 ft: 4409 corp: 227/817b lim: 4096 exec/s: 29072 rss: 350Mb L: 5/18 MS: 1 EraseBytes-
+#704182	REDUCE cov: 3452 ft: 4409 corp: 227/816b lim: 4096 exec/s: 28167 rss: 393Mb L: 4/18 MS: 2 ChangeBit-EraseBytes-
+#713899	REDUCE cov: 3452 ft: 4409 corp: 227/815b lim: 4096 exec/s: 28555 rss: 398Mb L: 10/18 MS: 2 EraseBytes-CopyPart-
+#770098	REDUCE cov: 3452 ft: 4409 corp: 227/814b lim: 4096 exec/s: 28522 rss: 424Mb L: 2/18 MS: 4 ChangeBit-EraseBytes-ChangeByte-ChangeBit-
+#828998	REDUCE cov: 3455 ft: 4412 corp: 228/827b lim: 4096 exec/s: 29607 rss: 452Mb L: 13/18 MS: 5 PersAutoDict-CMP-CopyPart-CrossOver-ChangeByte- DE: "\324UUU"-"\003\000\000\000"-
+#831942	REDUCE cov: 3455 ft: 4412 corp: 228/826b lim: 4096 exec/s: 29712 rss: 453Mb L: 12/18 MS: 4 ShuffleBytes-ChangeASCIIInt-EraseBytes-ChangeASCIIInt-
+#841690	REDUCE cov: 3455 ft: 4412 corp: 228/824b lim: 4096 exec/s: 29023 rss: 458Mb L: 10/18 MS: 3 ChangeByte-ChangeASCIIInt-EraseBytes-
+#883961	REDUCE cov: 3455 ft: 4412 corp: 228/823b lim: 4096 exec/s: 29465 rss: 478Mb L: 9/18 MS: 1 EraseBytes-
+#1048576	pulse  cov: 3455 ft: 4412 corp: 228/823b lim: 4096 exec/s: 30840 rss: 505Mb
+#1159006	NEW    cov: 3456 ft: 4413 corp: 229/840b lim: 4096 exec/s: 32194 rss: 507Mb L: 17/18 MS: 5 ShuffleBytes-CMP-ShuffleBytes-CMP-CopyPart- DE: "\356\266\333n"-"\001\000\000\000"-
+#1189653	REDUCE cov: 3456 ft: 4413 corp: 229/839b lim: 4096 exec/s: 32152 rss: 507Mb L: 2/18 MS: 2 EraseBytes-ChangeBit-
+#1191915	REDUCE cov: 3456 ft: 4413 corp: 229/838b lim: 4096 exec/s: 32213 rss: 507Mb L: 16/18 MS: 2 CopyPart-EraseBytes-
+#1244281	REDUCE cov: 3456 ft: 4413 corp: 229/837b lim: 4096 exec/s: 32744 rss: 507Mb L: 15/18 MS: 1 EraseBytes-
+#1385172	REDUCE cov: 3456 ft: 4413 corp: 229/835b lim: 4096 exec/s: 32980 rss: 508Mb L: 13/18 MS: 1 EraseBytes-
+#1406185	NEW    cov: 3469 ft: 4426 corp: 230/853b lim: 4096 exec/s: 33480 rss: 508Mb L: 18/18 MS: 3 ChangeBinInt-ChangeByte-CMP- DE: "C.BOUNDED.CONV.2"-
+#1406727	REDUCE cov: 3469 ft: 4426 corp: 230/851b lim: 4096 exec/s: 33493 rss: 508Mb L: 16/18 MS: 2 ShuffleBytes-EraseBytes-
+#1418123	REDUCE cov: 3469 ft: 4426 corp: 230/848b lim: 4096 exec/s: 32979 rss: 508Mb L: 13/18 MS: 1 EraseBytes-
+#1420305	REDUCE cov: 3469 ft: 4426 corp: 230/847b lim: 4096 exec/s: 33030 rss: 508Mb L: 2/18 MS: 2 EraseBytes-ChangeBinInt-
+#1468816	REDUCE cov: 3469 ft: 4426 corp: 230/845b lim: 4096 exec/s: 33382 rss: 508Mb L: 11/18 MS: 1 EraseBytes-
+#1600545	REDUCE cov: 3469 ft: 4426 corp: 230/844b lim: 4096 exec/s: 34054 rss: 509Mb L: 2/18 MS: 4 ChangeBit-ShuffleBytes-EraseBytes-ChangeByte-
+#1633253	REDUCE cov: 3469 ft: 4426 corp: 230/843b lim: 4096 exec/s: 34026 rss: 509Mb L: 2/18 MS: 3 EraseBytes-ShuffleBytes-ChangeByte-
+#1635069	REDUCE cov: 3469 ft: 4426 corp: 230/841b lim: 4096 exec/s: 34063 rss: 509Mb L: 11/18 MS: 1 EraseBytes-
+#1980386	REDUCE cov: 3469 ft: 4426 corp: 230/840b lim: 4096 exec/s: 33565 rss: 509Mb L: 2/18 MS: 2 EraseBytes-ChangeByte-
+#2097152	pulse  cov: 3469 ft: 4426 corp: 230/840b lim: 4096 exec/s: 33825 rss: 509Mb
+#2457836	REDUCE cov: 3470 ft: 4427 corp: 231/881b lim: 4096 exec/s: 34136 rss: 509Mb L: 41/41 MS: 5 CrossOver-ChangeBit-ChangeBinInt-InsertByte-InsertRepeatedBytes-
+#2460688	REDUCE cov: 3470 ft: 4427 corp: 231/870b lim: 4096 exec/s: 34176 rss: 509Mb L: 30/30 MS: 2 CrossOver-EraseBytes-
+#2461660	REDUCE cov: 3470 ft: 4427 corp: 231/857b lim: 4096 exec/s: 34189 rss: 509Mb L: 17/18 MS: 2 ChangeBinInt-EraseBytes-
+#2461768	REDUCE cov: 3470 ft: 4427 corp: 231/853b lim: 4096 exec/s: 34191 rss: 509Mb L: 13/18 MS: 3 ShuffleBytes-ChangeASCIIInt-EraseBytes-
+#2464761	REDUCE cov: 3470 ft: 4427 corp: 231/852b lim: 4096 exec/s: 34232 rss: 509Mb L: 12/18 MS: 3 PersAutoDict-ChangeBit-EraseBytes- DE: "\001 "-
+#2473157	REDUCE cov: 3470 ft: 4427 corp: 231/851b lim: 4096 exec/s: 34349 rss: 509Mb L: 11/18 MS: 1 EraseBytes-
+#2568651	REDUCE cov: 3470 ft: 4427 corp: 231/850b lim: 4096 exec/s: 34248 rss: 509Mb L: 3/18 MS: 4 ShuffleBytes-EraseBytes-ShuffleBytes-InsertByte-
+#2584590	REDUCE cov: 3470 ft: 4427 corp: 231/849b lim: 4096 exec/s: 34461 rss: 509Mb L: 2/18 MS: 4 CrossOver-ChangeByte-EraseBytes-ChangeBit-
+#3034554	REDUCE cov: 3470 ft: 4427 corp: 231/848b lim: 4096 exec/s: 34096 rss: 509Mb L: 2/18 MS: 4 InsertByte-ChangeByte-EraseBytes-ChangeBit-
+#3255107	REDUCE cov: 3473 ft: 4430 corp: 232/867b lim: 4096 exec/s: 34264 rss: 509Mb L: 19/19 MS: 3 CopyPart-ChangeByte-ChangeBinInt-
+#3256078	REDUCE cov: 3473 ft: 4430 corp: 232/862b lim: 4096 exec/s: 34274 rss: 509Mb L: 14/18 MS: 1 EraseBytes-
+#3256400	REDUCE cov: 3473 ft: 4430 corp: 232/859b lim: 4096 exec/s: 34277 rss: 509Mb L: 11/18 MS: 2 CopyPart-EraseBytes-
+#3296656	REDUCE cov: 3473 ft: 4430 corp: 232/857b lim: 4096 exec/s: 34340 rss: 509Mb L: 9/18 MS: 1 EraseBytes-
+#3572534	REDUCE cov: 3473 ft: 4430 corp: 232/856b lim: 4096 exec/s: 34351 rss: 509Mb L: 2/18 MS: 3 ChangeByte-ChangeByte-EraseBytes-
+#3664946	REDUCE cov: 3473 ft: 4430 corp: 232/855b lim: 4096 exec/s: 34251 rss: 509Mb L: 2/18 MS: 2 ChangeBit-EraseBytes-
+#4117286	DONE   cov: 3473 ft: 4430 corp: 232/855b lim: 4096 exec/s: 34027 rss: 509Mb
+###### Recommended dictionary. ######
+"\000\000" # Uses: 32851
+"\001\000\000\000" # Uses: 28430
+"\001 " # Uses: 32434
+"\011\000" # Uses: 32476
+"\324UUU" # Uses: 28316
+"\000\010" # Uses: 32646
+"C.BOUNDED.CONV.2" # Uses: 19947
+"\000\340;e" # Uses: 28330
+"q\021\001\000" # Uses: 27454
+"\253\002\347\001@`\000\000" # Uses: 18173
+"\000\000`0\000=\320Q" # Uses: 18172
+"\003\000\000\000" # Uses: 21327
+"\356\266\333n" # Uses: 18975
+###### End of recommended dictionary. ######
+Done 4117286 runs in 121 second(s)
+stat::number_of_executed_units: 4117286
+stat::average_exec_per_sec:     34027
+stat::new_units_added:          365
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              509
+fuzz: fuzz_conversions in clang-fuzz for 120s: exit 0 (work dir /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-fuzz.fuzz_conversions.clang-fuzz.ILg7WV)
+rc=0

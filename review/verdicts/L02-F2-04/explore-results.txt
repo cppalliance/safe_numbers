@@ -1,0 +1,41 @@
+Validator notes for L02-F2-04. Host darwin-arm64, GCC 16.2.0, Apple clang 21.0.0, Homebrew clang 23.1.7.
+
+1. The finding's repro.cpp, 128-bit form with the macro, by case (E = build error on _compile_assert_fail)
+
+config / flags                                  c1      c2      c3      c4      c5
+gcc-O2, gcc-ca, simd-array (GCC -O2)            builds  builds  builds  E       builds
+gcc-ubsan (GCC -O2 -g, UBSan)                   E       E       E       E       E
+GCC -O1                                         E       E       E       E       E
+GCC -Os                                         E       E       E       builds  E
+GCC -O3                                         builds  builds  builds  builds  builds
+clang-O2, clang-ubsan, clang-asan, clang-fuzz   builds  builds  builds  builds  E
+Apple Clang -O1, -Os                            builds  builds  builds  builds  E
+Apple Clang -O3                                 builds  builds  builds  builds  builds
+gcc-O0, clang-O0                                builds  builds  builds  builds  builds
+
+In every row the 128-bit form without the macro runs with rc 0 and the 64-bit twin builds with the macro.
+The claim's table lists all five cases as errors for "GCC 16.2 -O2". On this host that holds at -O1 and
+under UBSan; at plain -O2 only case 4 fails.
+
+2. explore.cpp variants (macro off: every variant runs, no exception, guarded value as expected)
+
+variant                                                      gcc-O2 macro on   clang-O2 macro on
+V1  i128, constants and guard in one body, no helper         E                 E
+V2  i128, plain function template helper                     builds            E
+V3  i128, constexpr non-template helper                      builds            E
+V4  u128, constants and guard in one body                    builds            builds
+V5  u128, plain inline non-template helper                   builds            E
+V6  u64 behind a noinline guard predicate                    E                 E
+V7  u8{200} + u8{100} behind a runtime flag                  E                 E
+V8  i128 guarded by checked_mul                              builds            builds
+V9  i64 twin of V1                                           builds            builds
+V10 i128 addition behind a max - b guard (no division)       builds            builds
+
+3. Mechanism, V1 shape, gcc-O2, macro off: the code of run() is
+   bl boost::int128::operator/(int128, int128)   (the guard's MAX / 3, not folded)
+   compare of the quotient with 2^126
+   on the "fits" side: throw_exception_outlined<std::overflow_error>   (the product, folded to "overflows")
+   So the guard stays a runtime test while the multiplication behind it is already known to overflow.
+
+4. facts.cpp (cpp_int only): the guard is false in all five cases of repro.cpp, so the guarded
+   operation is never executed.

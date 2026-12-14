@@ -1,0 +1,49 @@
+cmath_bounded.cpp:8:50: error: no matching function for call to 'sqrt(boost::safe_numbers::bounded_float<0.0, 4.0e+0>&)'
+    8 | bounded_float<0.0,4.0> a{f64{1.0}}; auto r = sqrt(a);
+      |                                              ~~~~^~~
+  • there are 2 candidates
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:22,
+                 from cmath_bounded.cpp:1:
+    • candidate 1: 'template<class T>  requires  non_bounded_float_library_type<T> constexpr T boost::safe_numbers::sqrt(T)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/cmath.hpp:82:39:
+         82 | BOOST_SAFE_NUMBERS_DETAIL_FLOAT_UNARY(sqrt)
+            |                                       ^~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DETAIL_FLOAT_UNARY'
+         37 | BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto fn(const T x) -> T                           \
+            |                                                             ^~
+      • template argument deduction/substitution failed:
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DETAIL_FLOAT_UNARY'
+           37 | BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto fn(const T x) -> T                           \
+              |                                                             ^~
+        • constraints not satisfied
+        • in definition of macro 'BOOST_SAFE_NUMBERS_DETAIL_FLOAT_UNARY'
+             37 | BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto fn(const T x) -> T                           \
+                |                                                             ^~
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/unsigned_integers.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:9:
+          • /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp: In substitution of 'template<class T>  requires  non_bounded_float_library_type<T> constexpr T boost::safe_numbers::sqrt(T) [with T = boost::safe_numbers::bounded_float<0.0, 4.0e+0>]':
+          • required from here
+            cmath_bounded.cpp:8:50:   
+                8 | bounded_float<0.0,4.0> a{f64{1.0}}; auto r = sqrt(a);
+                  |                                              ~~~~^~~
+          • required for the satisfaction of 'non_bounded_float_library_type<T>' [with T = boost::safe_numbers::bounded_float<0.0, 4.0e+0>]
+            /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp:504:9:   
+              504 | concept non_bounded_float_library_type = is_float_library_type_v<T> && !is_bounded_type_v<T>;
+                  |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          • the expression '!(is_bounded_type_v<T>) [with T = boost::safe_numbers::bounded_float<0.0, 4.0e+0>]' evaluated to 'false'
+            /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp:504:72:
+              504 | concept non_bounded_float_library_type = is_float_library_type_v<T> && !is_bounded_type_v<T>;
+                  |                                                                        ^~~~~~~~~~~~~~~~~~~~~
+In file included from /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/cmath:55,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/float_basis.hpp:26,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/floats.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:12:
+    • candidate 2: 'double sqrt(double)'
+      /Library/Developer/CommandLineTools/SDKs/MacOSX27.sdk/usr/include/math.h:467:15:
+        467 | extern double sqrt(double);
+            |               ^~~~
+      • no known conversion for argument 1 from 'boost::safe_numbers::bounded_float<0.0, 4.0e+0>' to 'double'
+        /Library/Developer/CommandLineTools/SDKs/MacOSX27.sdk/usr/include/math.h:467:20:
+          467 | extern double sqrt(double);
+              |                    ^~~~~~

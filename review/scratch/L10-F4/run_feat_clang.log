@@ -1,0 +1,55 @@
+clang-O2 u8 rc=0 cases=63 flagged=0
+clang-O2 u16 rc=0 cases=63 flagged=0
+clang-O2 u32 rc=0 cases=63 flagged=0
+clang-O2 u64 rc=0 cases=63 flagged=0
+clang-O2 u128 rc=0 cases=62 flagged=0
+clang-O2 sat_u8 rc=0 cases=63 flagged=0
+clang-O2 strict_u8 rc=0 cases=62 flagged=0
+clang-O2 hu8 rc=0 cases=63 flagged=0
+clang-O2 sat_u128 rc=0 cases=62 flagged=0
+clang-O2 bu10 rc=0 cases=24 flagged=0
+clang-O2 b128 rc=0 cases=24 flagged=0
+clang-O2 i8 rc=1 cases=38 flagged=2
+   REJECTED FEAT div_ceil i8 :: feat_i8.cpp:138:11: note: in instantiation of function template specialization 'boost::safe_numbers::div_ceil<boost::safe_numbers::detail::signed_integer_basis<signed char>>' requested here
+   REJECTED FEAT bitswap i8 :: feat_i8.cpp:234:11: note: in instantiation of function template specialization 'boost::safe_numbers::bitswap<boost::safe_numbers::detail::signed_integer_basis<signed char>>' requested here
+clang-O2 i16 rc=1 cases=38 flagged=2
+   REJECTED FEAT div_ceil i16 :: feat_i16.cpp:138:11: note: in instantiation of function template specialization 'boost::safe_numbers::div_ceil<boost::safe_numbers::detail::signed_integer_basis<short>>' requested here
+   REJECTED FEAT bitswap i16 :: feat_i16.cpp:234:11: note: in instantiation of function template specialization 'boost::safe_numbers::bitswap<boost::safe_numbers::detail::signed_integer_basis<short>>' requested here
+clang-O2 i32 rc=1 cases=38 flagged=2
+   REJECTED FEAT div_ceil i32 :: feat_i32.cpp:138:11: note: in instantiation of function template specialization 'boost::safe_numbers::div_ceil<boost::safe_numbers::detail::signed_integer_basis<int>>' requested here
+   REJECTED FEAT bitswap i32 :: feat_i32.cpp:234:11: note: in instantiation of function template specialization 'boost::safe_numbers::bitswap<boost::safe_numbers::detail::signed_integer_basis<int>>' requested here
+clang-O2 i64 rc=1 cases=38 flagged=2
+   REJECTED FEAT div_ceil i64 :: feat_i64.cpp:138:11: note: in instantiation of function template specialization 'boost::safe_numbers::div_ceil<boost::safe_numbers::detail::signed_integer_basis<long long>>' requested here
+   REJECTED FEAT bitswap i64 :: feat_i64.cpp:234:11: note: in instantiation of function template specialization 'boost::safe_numbers::bitswap<boost::safe_numbers::detail::signed_integer_basis<long long>>' requested here
+clang-O2 i128 rc=1 cases=37 flagged=3
+   REJECTED FEAT div_ceil i128 :: feat_i128.cpp:138:11: note: in instantiation of function template specialization 'boost::safe_numbers::div_ceil<boost::safe_numbers::detail::signed_integer_basis<boost::int128::int128>>' requested here
+   REJECTED FEAT byteswap i128 :: feat_i128.cpp:228:11: note: in instantiation of function template specialization 'boost::safe_numbers::byteswap<boost::safe_numbers::detail::signed_integer_basis<boost::int128::int128>>' requested here
+   REJECTED FEAT bitswap i128 :: feat_i128.cpp:234:11: note: in instantiation of function template specialization 'boost::safe_numbers::bitswap<boost::safe_numbers::detail::signed_integer_basis<boost::int128::int128>>' requested here
+clang-O2 sat_i32 rc=1 cases=38 flagged=2
+   REJECTED FEAT div_ceil sat_i32 :: feat_sat_i32.cpp:138:11: note: in instantiation of function template specialization 'boost::safe_numbers::div_ceil<boost::safe_numbers::detail::signed_integer_basis<int, boost::safe_numbers::overflow_policy::saturate>>' requested 
+   REJECTED FEAT bitswap sat_i32 :: feat_sat_i32.cpp:234:11: note: in instantiation of function template specialization 'boost::safe_numbers::bitswap<boost::safe_numbers::detail::signed_integer_basis<int, boost::safe_numbers::overflow_policy::saturate>>' requested h
+clang-O2 strict_i32 rc=1 cases=37 flagged=2
+   REJECTED FEAT div_ceil strict_i32 :: feat_strict_i32.cpp:138:11: note: in instantiation of function template specialization 'boost::safe_numbers::div_ceil<boost::safe_numbers::detail::signed_integer_basis<int, boost::safe_numbers::overflow_policy::strict>>' requested
+   REJECTED FEAT bitswap strict_i32 :: feat_strict_i32.cpp:234:11: note: in instantiation of function template specialization 'boost::safe_numbers::bitswap<boost::safe_numbers::detail::signed_integer_basis<int, boost::safe_numbers::overflow_policy::strict>>' requested 
+clang-O2 hi32 rc=1 cases=38 flagged=2
+   REJECTED FEAT div_ceil hi32 :: feat_hi32.cpp:138:11: note: in instantiation of function template specialization 'boost::safe_numbers::div_ceil<boost::safe_numbers::detail::signed_integer_basis<int, wh{}>>' requested here
+   REJECTED FEAT bitswap hi32 :: feat_hi32.cpp:234:11: note: in instantiation of function template specialization 'boost::safe_numbers::bitswap<boost::safe_numbers::detail::signed_integer_basis<int, wh{}>>' requested here
+clang-O2 hi8 rc=1 cases=37 flagged=2
+   REJECTED FEAT div_ceil hi8 :: feat_hi8.cpp:138:11: note: in instantiation of function template specialization 'boost::safe_numbers::div_ceil<boost::safe_numbers::detail::signed_integer_basis<signed char, wh{}>>' requested here
+   REJECTED FEAT bitswap hi8 :: feat_hi8.cpp:234:11: note: in instantiation of function template specialization 'boost::safe_numbers::bitswap<boost::safe_numbers::detail::signed_integer_basis<signed char, wh{}>>' requested here
+clang-O2 sat_i128 rc=1 cases=37 flagged=3
+   REJECTED FEAT div_ceil sat_i128 :: feat_sat_i128.cpp:138:11: note: in instantiation of function template specialization 'boost::safe_numbers::div_ceil<boost::safe_numbers::detail::signed_integer_basis<boost::int128::int128, boost::safe_numbers::overflow_policy::sat
+   REJECTED FEAT byteswap sat_i128 :: feat_sat_i128.cpp:228:11: note: in instantiation of function template specialization 'boost::safe_numbers::byteswap<boost::safe_numbers::detail::signed_integer_basis<boost::int128::int128, boost::safe_numbers::overflow_policy::sat
+   REJECTED FEAT bitswap sat_i128 :: feat_sat_i128.cpp:234:11: note: in instantiation of function template specialization 'boost::safe_numbers::bitswap<boost::safe_numbers::detail::signed_integer_basis<boost::int128::int128, boost::safe_numbers::overflow_policy::satu
+clang-O2 bi5 rc=1 cases=15 flagged=1
+   REJECTED FEAT div_ceil bi5 :: feat_bi5.cpp:138:11: note: in instantiation of function template specialization 'boost::safe_numbers::div_ceil<boost::safe_numbers::bounded_int<-5, 5>>' requested here
+clang-O2 bi128 rc=1 cases=15 flagged=1
+   REJECTED FEAT div_ceil bi128 :: feat_bi128.cpp:138:11: note: in instantiation of function template specialization 'boost::safe_numbers::div_ceil<boost::safe_numbers::bounded_int<boost::int128::int128{0, 18446744073709551615}, boost::int128::int128{0, 1}>>' reque
+clang-O2 f32 rc=0 cases=28 flagged=0
+clang-O2 f64 rc=0 cases=28 flagged=0
+clang-O2 sat_f32 rc=0 cases=28 flagged=0
+clang-O2 sat_f64 rc=0 cases=28 flagged=0
+clang-O2 hf32 rc=0 cases=28 flagged=0
+clang-O2 bf1 rc=0 cases=11 flagged=0
+clang-O2 bd1 rc=0 cases=11 flagged=0
+finished

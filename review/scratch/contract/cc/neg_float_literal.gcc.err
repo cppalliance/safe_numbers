@@ -1,0 +1,87 @@
+neg_float_literal.cpp:8:10: error: no match for 'operator-' (operand type is 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'})
+    8 | auto r = -1.0_f32;
+      |          ^~~~~~~~
+  • there are 8 candidates
+    • candidate 1: 'operator-(float)' (built-in)
+      • no known conversion for argument 1 from 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} to 'float'
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:11,
+                 from neg_float_literal.cpp:1:
+    • candidate 2: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator-(bounded_int<Min, Max>, bounded_int<RHSMin, RHSMax>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:1408:63:
+       1408 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("subtraction", operator-)
+            |                                                               ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP'
+       1390 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP'
+         1390 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
+              |                ^~~~~~~~~
+    • candidate 3: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator-(bounded_uint<Min, Max>, bounded_uint<RHSMin, RHSMax>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:1464:64:
+       1464 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("subtraction", operator-)
+            |                                                                ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP'
+       1446 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP'
+         1446 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
+              |                ^~~~~~~~~
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/limits.hpp:13,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:14:
+    • candidate 4: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator-(bounded_float<Min, Max>, bounded_float<RHSMin, RHSMax>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_floats.hpp:269:65:
+        269 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP("subtraction", operator-)
+            |                                                                 ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP'
+        251 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_float<LHSMin, LHSMax>,                                                       \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP'
+          251 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_float<LHSMin, LHSMax>,                                                       \
+              |                ^~~~~~~~~
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/unsigned_integers.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:9:
+    • candidate 5: 'template<class LHSBasis, auto LHSPolicy, class RHSBasis, auto RHSPolicy>  requires (fundamental_unsigned_integral<LHSBasis>) && (fundamental_unsigned_integral<RHSBasis>) && (!(is_same_v<LHSBasis, RHSBasis>) || (policies_differ<LHSPolicy, RHSPolicy>)()) constexpr auto boost::safe_numbers::detail::operator-(unsigned_integer_basis<T, ErrorPolicy>, unsigned_integer_basis<RHSBasis, RHSPolicy>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:1361:68:
+       1361 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP("subtraction", operator-)
+            |                                                                    ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP'
+        900 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::unsigned_integer_basis<LHSBasis, LHSPolicy>,                                                       \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP'
+          900 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::unsigned_integer_basis<LHSBasis, LHSPolicy>,                                                       \
+              |                ^~~~~~~~~
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/signed_integers.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:10:
+    • candidate 6: 'template<class LHSBasis, auto LHSPolicy, class RHSBasis, auto RHSPolicy>  requires (fundamental_signed_integral<LHSBasis>) && (fundamental_signed_integral<RHSBasis>) && (!(is_same_v<LHSBasis, RHSBasis>) || (policies_differ<LHSPolicy, RHSPolicy>)()) constexpr auto boost::safe_numbers::detail::operator-(signed_integer_basis<T, ErrorPolicy>, signed_integer_basis<RHSBasis, RHSPolicy>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/signed_integer_basis.hpp:1533:66:
+       1533 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("subtraction", operator-)
+            |                                                                  ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP'
+        930 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::signed_integer_basis<LHSBasis, LHSPolicy>,                                                                    \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP'
+          930 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::signed_integer_basis<LHSBasis, LHSPolicy>,                                                                    \
+              |                ^~~~~~~~~
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/floats.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:12:
+    • candidate 7: 'template<class LHSBasis, auto LHSPolicy, class RHSBasis, auto RHSPolicy>  requires (compatible_float_type<LHSBasis>) && (compatible_float_type<RHSBasis>) && (!(is_same_v<LHSBasis, RHSBasis>) || (policies_differ<LHSPolicy, RHSPolicy>)()) constexpr auto boost::safe_numbers::detail::operator-(float_basis<T, ErrorPolicy>, float_basis<RHSBasis, RHSPolicy>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/float_basis.hpp:1989:57:
+       1989 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("subtraction", operator-)
+            |                                                         ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP'
+       1945 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::float_basis<LHSBasis, LHSPolicy>,                                                                        \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP'
+         1945 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::float_basis<LHSBasis, LHSPolicy>,                                                                        \
+              |                ^~~~~~~~~
+    • candidate 8: 'constexpr boost::safe_numbers::detail::float_basis<float> boost::safe_numbers::detail::operator-(float_basis<float>, float_basis<float>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/float_basis.hpp:128:72:
+        128 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator-(float_basis lhs, float_basis rhs)
+            |                                                                        ^~~~~~~~
+      • candidate expects 2 arguments, 1 provided

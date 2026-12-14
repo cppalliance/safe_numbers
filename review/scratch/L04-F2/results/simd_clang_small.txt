@@ -1,0 +1,6 @@
+clang-O2 rc=0 bits 16 signed 0 policy 2 lanes 4: cases 33524, mismatches 0, error probes 168, constant error probes 0
+clang-O2 rc=0 bits 16 signed 1 policy 1 lanes 4: cases 33212, mismatches 0, error probes 192, constant error probes 0
+clang-O2 rc=0 bits 8 signed 1 policy 0 lanes 4: cases 32851, mismatches 0, error probes 320, constant error probes 0
+clang-O2 rc=0 bits 32 signed 1 policy 2 lanes 4: cases 33212, mismatches 0, error probes 144, constant error probes 0
+clang-O2 rc=0 bits 32 signed 0 policy 0 lanes 4: cases 33524, mismatches 0, error probes 392, constant error probes 0
+clang-O2 rc=0 bits 64 signed 1 policy 2 lanes 4: cases 31407, mismatches 0, error probes 144, constant error probes 0

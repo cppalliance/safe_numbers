@@ -1,0 +1,13 @@
+to_be_bytes_bounded.cpp:8:41: error: no matching function for call to 'to_be_bytes'
+    8 | bounded_uint<0U,10U> a{u8{1}}; auto r = to_be_bytes(a);
+      |                                         ^~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/byte_conversions.hpp:64:61: note: candidate template ignored: constraints not satisfied [with T = bounded_uint<0U, 10U>]
+   64 | BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto to_be_bytes(const T value) noexcept -> std::array<std::byte, sizeof(T)>
+      |                                                             ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/byte_conversions.hpp:63:11: note: because 'boost::safe_numbers::bounded_uint<0U, 10U>' does not satisfy 'non_bounded_integral_library_type'
+   63 | template <detail::non_bounded_integral_library_type T>
+      |           ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp:498:78: note: because '!is_bounded_type_v<boost::safe_numbers::bounded_uint<0U, 10U>>' evaluated to false
+  498 | concept non_bounded_integral_library_type = is_integral_library_type_v<T> && !is_bounded_type_v<T>;
+      |                                                                              ^
+1 error generated.

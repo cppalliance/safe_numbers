@@ -1,0 +1,3 @@
+signed_bitand_requires.cpp:8:81: error: static assertion failed
+    8 | template <typename A> concept andable = requires(A a) { a & a; }; static_assert(!andable<i32>);
+      |                                                                                 ^~~~~~~~~~~~~

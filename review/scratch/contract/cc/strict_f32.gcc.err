@@ -1,0 +1,57 @@
+strict_f32.cpp:8:20: error: no matching function for call to 'strict_add(boost::safe_numbers::f32, boost::safe_numbers::f32)'
+    8 | auto r = strict_add(f32{1.0f}, f32{1.0f});
+      |          ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+  • there are 4 candidates
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/unsigned_integers.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:9,
+                 from strict_f32.cpp:1:
+    • candidate 1: 'template<class BasisType, auto ErrorPolicy>  requires  fundamental_unsigned_integral<BasisType> constexpr boost::safe_numbers::detail::unsigned_integer_basis<T, ErrorPolicy> boost::safe_numbers::strict_add(detail::unsigned_integer_basis<T, ErrorPolicy>, detail::unsigned_integer_basis<T, ErrorPolicy>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2662:30:
+       2662 | [[nodiscard]] constexpr auto strict_add(const detail::unsigned_integer_basis<BasisType, ErrorPolicy> lhs,
+            |                              ^~~~~~~~~~
+      • template argument deduction/substitution failed:
+        •   'boost::safe_numbers::detail::float_basis<float>' is not derived from 'boost::safe_numbers::detail::unsigned_integer_basis<T, ErrorPolicy>'
+          strict_f32.cpp:8:20:
+              8 | auto r = strict_add(f32{1.0f}, f32{1.0f});
+                |          ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+    • candidate 2: 'template<class LHSBasis, auto LHSPolicy, class RHSBasis, auto RHSPolicy>  requires (fundamental_unsigned_integral<LHSBasis>) && (fundamental_unsigned_integral<RHSBasis>) && (!(is_same_v<LHSBasis, RHSBasis>) || (policies_differ<LHSPolicy, RHSPolicy>)()) constexpr auto boost::safe_numbers::strict_add(detail::unsigned_integer_basis<T, ErrorPolicy>, detail::unsigned_integer_basis<RHSBasis, RHSPolicy>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2669:72:
+       2669 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP("strict addition", strict_add)
+            |                                                                        ^~~~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP'
+        900 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::unsigned_integer_basis<LHSBasis, LHSPolicy>,                                                       \
+            |                ^~~~~~~~~
+      • template argument deduction/substitution failed:
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP'
+          900 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::unsigned_integer_basis<LHSBasis, LHSPolicy>,                                                       \
+              |                ^~~~~~~~~
+        •   'boost::safe_numbers::detail::float_basis<float>' is not derived from 'boost::safe_numbers::detail::unsigned_integer_basis<T, ErrorPolicy>'
+          strict_f32.cpp:8:20:
+              8 | auto r = strict_add(f32{1.0f}, f32{1.0f});
+                |          ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/signed_integers.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:10:
+    • candidate 3: 'template<class BasisType, auto ErrorPolicy>  requires  fundamental_signed_integral<BasisType> constexpr boost::safe_numbers::detail::signed_integer_basis<T, ErrorPolicy> boost::safe_numbers::strict_add(detail::signed_integer_basis<T, ErrorPolicy>, detail::signed_integer_basis<T, ErrorPolicy>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/signed_integer_basis.hpp:3121:30:
+       3121 | [[nodiscard]] constexpr auto strict_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+            |                              ^~~~~~~~~~
+      • template argument deduction/substitution failed:
+        •   'boost::safe_numbers::detail::float_basis<float>' is not derived from 'boost::safe_numbers::detail::signed_integer_basis<T, ErrorPolicy>'
+          strict_f32.cpp:8:20:
+              8 | auto r = strict_add(f32{1.0f}, f32{1.0f});
+                |          ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+    • candidate 4: 'template<class LHSBasis, auto LHSPolicy, class RHSBasis, auto RHSPolicy>  requires (fundamental_signed_integral<LHSBasis>) && (fundamental_signed_integral<RHSBasis>) && (!(is_same_v<LHSBasis, RHSBasis>) || (policies_differ<LHSPolicy, RHSPolicy>)()) constexpr auto boost::safe_numbers::strict_add(detail::signed_integer_basis<T, ErrorPolicy>, detail::signed_integer_basis<RHSBasis, RHSPolicy>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/signed_integer_basis.hpp:3128:70:
+       3128 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("strict addition", strict_add)
+            |                                                                      ^~~~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP'
+        930 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::signed_integer_basis<LHSBasis, LHSPolicy>,                                                                    \
+            |                ^~~~~~~~~
+      • template argument deduction/substitution failed:
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP'
+          930 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::signed_integer_basis<LHSBasis, LHSPolicy>,                                                                    \
+              |                ^~~~~~~~~
+        •   'boost::safe_numbers::detail::float_basis<float>' is not derived from 'boost::safe_numbers::detail::signed_integer_basis<T, ErrorPolicy>'
+          strict_f32.cpp:8:20:
+              8 | auto r = strict_add(f32{1.0f}, f32{1.0f});
+                |          ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~

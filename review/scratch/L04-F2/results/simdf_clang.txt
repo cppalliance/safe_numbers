@@ -1,0 +1,3 @@
+clang-O2 f32 policy 2: cases 73578, mismatches 0, arithmetic inputs not evaluated in constant evaluation 18292
+clang-O2 f64 policy 0: cases 73578, mismatches 0, arithmetic inputs not evaluated in constant evaluation 18288
+clang-O2 f32 policy 1: cases 73578, mismatches 0, arithmetic inputs not evaluated in constant evaluation 18292

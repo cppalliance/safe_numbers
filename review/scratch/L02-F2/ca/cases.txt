@@ -1,0 +1,15 @@
+u64_div0|auto|u64{10U} / u64{0U}
+u64_add_ovf|auto|u64{UINT64_MAX} + u64{1U}
+i64_min_div_m1|auto|i64{INT64_MIN} / i64{-1}
+u128_div0|auto|u128{U{10U}} / u128{U{0U}}
+i128_div0|auto|i128{I{10}} / i128{I{0}}
+i128_min_div_m1|auto|i128{std::numeric_limits<I>::min()} / i128{I{-1}}
+u128_add_ovf|auto|u128{std::numeric_limits<U>::max()} + u128{U{1U}}
+u128_sub_udf|auto|u128{U{0U}} - u128{U{1U}}
+u128_mul_ovf|auto|u128{std::numeric_limits<U>::max()} * u128{U{2U}}
+i128_add_ovf|auto|i128{std::numeric_limits<I>::max()} + i128{I{1}}
+i128_mul_ovf|auto|i128{std::numeric_limits<I>::max()} * i128{I{2}}
+u128_shl_past|auto|u128{U{1U}} << u128{U{200U}}
+ok_u128_div|auto|u128{U{10U}} / u128{U{3U}}
+ok_i128_m2p63_mul_2p64|auto|i128{I{INT64_MIN}} * i128{I{INT64_C(1), UINT64_C(0)}}
+sat_fn_u128_add|auto|saturating_add(u128{std::numeric_limits<U>::max()}, u128{U{1U}})

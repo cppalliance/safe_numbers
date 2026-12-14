@@ -1,0 +1,6 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+cases 3359370 violations 0 handler calls 0
+bf<lowest,max>d: 126 values in domain of 138, cases so far 446621, violations 0
+bf<1,1+ulp>: 47 values in domain of 138, cases so far 457804, violations 0
+cases 457804 violations 0
+rc=0

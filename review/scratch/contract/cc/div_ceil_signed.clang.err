@@ -1,0 +1,13 @@
+In file included from div_ceil_signed.cpp:1:
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:10:
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/signed_integers.hpp:9:
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/signed_integer_basis.hpp:132:23: error: static assertion failed due to requirement 'dependent_false<int>': Bitwise XOR is deliberately disabled for signed safe integers (see Ada)
+  132 |         static_assert(dependent_false<BasisType>, "Bitwise XOR is deliberately disabled for signed safe integers (see Ada)");
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/integer_utilities.hpp:189:80: note: in instantiation of member function 'boost::safe_numbers::detail::operator^' requested here
+  189 |         return d + T{static_cast<underlying_type>(r != static_cast<T>(0) && (r ^ b) > static_cast<T>(0) ? 1 : 0)};
+      |                                                                                ^
+div_ceil_signed.cpp:8:10: note: in instantiation of function template specialization 'boost::safe_numbers::div_ceil<boost::safe_numbers::detail::signed_integer_basis<int>>' requested here
+    8 | auto r = div_ceil(i32{7}, i32{2});
+      |          ^
+1 error generated.

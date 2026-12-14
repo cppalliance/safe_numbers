@@ -1,0 +1,2 @@
+gcc-O0: round trip: 4494967296 patterns, 0 mismatches
+clang-O0: round trip: 4494967296 patterns, 0 mismatches

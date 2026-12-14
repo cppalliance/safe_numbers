@@ -1,0 +1,20 @@
+bounded_uint_sat_bounds.cpp:8:34: error: 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char, boost::safe_numbers::overflow_policy::saturate>' is not a valid type for a template non-type parameter because it is not structural
+    8 | bounded_uint<sat_u8{1}, sat_u8{9}> x {u8{5}};
+      |                                  ^
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/unsigned_integers.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:9,
+                 from bounded_uint_sat_bounds.cpp:1:
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:57:15: note: 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char, boost::safe_numbers::overflow_policy::saturate>::basis_' is not public
+   57 |     BasisType basis_ {0U};
+      |               ^~~~~~
+bounded_uint_sat_bounds.cpp:8:34: error: 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char, boost::safe_numbers::overflow_policy::saturate>' is not a valid type for a template non-type parameter because it is not structural
+    8 | bounded_uint<sat_u8{1}, sat_u8{9}> x {u8{5}};
+      |                                  ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:57:15: note: 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char, boost::safe_numbers::overflow_policy::saturate>::basis_' is not public
+   57 |     BasisType basis_ {0U};
+      |               ^~~~~~
+bounded_uint_sat_bounds.cpp:8:39: error: cannot convert 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} to 'int' in initialization
+    8 | bounded_uint<sat_u8{1}, sat_u8{9}> x {u8{5}};
+      |                                       ^~~~~
+      |                                       |
+      |                                       boost::safe_numbers::u8 {aka boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>}

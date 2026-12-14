@@ -1,0 +1,36 @@
+=== gcc-O2
+f64 general    no precision:   compared 3664, text differs from std 94, exact-fit rejected 2292, exact-fit wrong 0, largest extra bytes needed 16
+f64 general    with precision: compared 21984, text differs from std 0, exact-fit rejected 0, exact-fit wrong 0
+f64 fixed      no precision:   compared 3664, text differs from std 1419, exact-fit rejected 722, exact-fit wrong 0, largest extra bytes needed 16
+f64 fixed      with precision: compared 21984, text differs from std 0, exact-fit rejected 0, exact-fit wrong 0
+f64 scientific no precision:   compared 3664, text differs from std 0, exact-fit rejected 2288, exact-fit wrong 0, largest extra bytes needed 9
+f64 scientific with precision: compared 21984, text differs from std 0, exact-fit rejected 1, exact-fit wrong 0
+f64 hex        no precision:   compared 3664, text differs from std 1, exact-fit rejected 3660, exact-fit wrong 0, largest extra bytes needed 17
+f64 hex        with precision: compared 21984, text differs from std 21, exact-fit rejected 0, exact-fit wrong 0
+f32 general    no precision:   compared 3648, text differs from std 211, exact-fit rejected 3167, exact-fit wrong 0, largest extra bytes needed 9
+f32 general    with precision: compared 21888, text differs from std 0, exact-fit rejected 0, exact-fit wrong 0
+f32 fixed      no precision:   compared 3648, text differs from std 1219, exact-fit rejected 1036, exact-fit wrong 0, largest extra bytes needed 8
+f32 fixed      with precision: compared 21888, text differs from std 0, exact-fit rejected 0, exact-fit wrong 0
+f32 scientific no precision:   compared 3648, text differs from std 0, exact-fit rejected 3087, exact-fit wrong 0, largest extra bytes needed 9
+f32 scientific with precision: compared 21888, text differs from std 0, exact-fit rejected 0, exact-fit wrong 0
+f32 hex        no precision:   compared 3648, text differs from std 10, exact-fit rejected 3635, exact-fit wrong 0, largest extra bytes needed 9
+f32 hex        with precision: compared 21888, text differs from std 39, exact-fit rejected 0, exact-fit wrong 0
+exit=0
+=== clang-O2
+f64 general    no precision:   compared 3664, text differs from std 94, exact-fit rejected 2292, exact-fit wrong 0, largest extra bytes needed 16
+f64 general    with precision: compared 21984, text differs from std 0, exact-fit rejected 0, exact-fit wrong 0
+f64 fixed      no precision:   compared 3664, text differs from std 1419, exact-fit rejected 722, exact-fit wrong 0, largest extra bytes needed 16
+f64 fixed      with precision: compared 21984, text differs from std 0, exact-fit rejected 0, exact-fit wrong 0
+f64 scientific no precision:   compared 3664, text differs from std 0, exact-fit rejected 2288, exact-fit wrong 0, largest extra bytes needed 9
+f64 scientific with precision: compared 21984, text differs from std 0, exact-fit rejected 1, exact-fit wrong 0
+f64 hex        no precision:   compared 3664, text differs from std 1, exact-fit rejected 3660, exact-fit wrong 0, largest extra bytes needed 17
+f64 hex        with precision: compared 21984, text differs from std 21, exact-fit rejected 0, exact-fit wrong 0
+f32 general    no precision:   compared 3648, text differs from std 211, exact-fit rejected 3167, exact-fit wrong 0, largest extra bytes needed 9
+f32 general    with precision: compared 21888, text differs from std 0, exact-fit rejected 0, exact-fit wrong 0
+f32 fixed      no precision:   compared 3648, text differs from std 1219, exact-fit rejected 1036, exact-fit wrong 0, largest extra bytes needed 8
+f32 fixed      with precision: compared 21888, text differs from std 0, exact-fit rejected 0, exact-fit wrong 0
+f32 scientific no precision:   compared 3648, text differs from std 0, exact-fit rejected 3087, exact-fit wrong 0, largest extra bytes needed 9
+f32 scientific with precision: compared 21888, text differs from std 0, exact-fit rejected 0, exact-fit wrong 0
+f32 hex        no precision:   compared 3648, text differs from std 4, exact-fit rejected 3641, exact-fit wrong 0, largest extra bytes needed 9
+f32 hex        with precision: compared 21888, text differs from std 39, exact-fit rejected 0, exact-fit wrong 0
+exit=0

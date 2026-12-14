@@ -1,0 +1,27 @@
+# Style of the harness sources (CLAUDE.md: Allman braces, no brace on the condition line).
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 120
+BreakBeforeBraces: Allman
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: None
+AllowShortLambdasOnASingleLine: All
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortLoopsOnASingleLine: false
+AccessModifierOffset: -4
+NamespaceIndentation: None
+FixNamespaceComments: true
+SortIncludes: Never
+ReflowComments: false
+Cpp11BracedListStyle: true
+SpaceBeforeCpp11BracedList: true
+AlignTrailingComments: true
+PointerAlignment: Left
+IndentCaseLabels: true
+BreakConstructorInitializers: BeforeComma
+AllowAllArgumentsOnNextLine: true
+BinPackArguments: true
+BinPackParameters: true
+AlwaysBreakTemplateDeclarations: Yes
+IncludeBlocks: Preserve

@@ -1,0 +1,11 @@
+sty_add                      error_probes=160 constant=0
+sty_sub                      error_probes=160 constant=0
+sty_mul                      error_probes=160 constant=0
+sty_div                      error_probes=160 constant=0
+sty_mod                      error_probes=160 constant=0
+fstr_add                     error_probes=160 constant=0
+fstr_sub                     error_probes=160 constant=0
+fstr_mul                     error_probes=160 constant=0
+fstr_div                     error_probes=160 constant=0
+fstr_mod                     error_probes=160 constant=0
+TOTAL cases=1600 mismatches=0

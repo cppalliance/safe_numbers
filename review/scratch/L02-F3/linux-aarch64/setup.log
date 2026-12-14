@@ -1,0 +1,21 @@
+host=linux-aarch64 BOOST_ROOT=/Users/mattborland/Documents/boost
+gcc=/usr/bin/g++-13 (gcc13) clang=/usr/bin/clang++ (clang18) fuzz-clang=/usr/bin/clang++ (clang18)
+charconv: review/deps/linux-aarch64-gcc13 built
+charconv: review/deps/linux-aarch64-gcc13-noexcept built
+charconv: review/deps/linux-aarch64-clang18 built
+charconv: review/deps/linux-aarch64-clang18-asan built
+charconv: review/deps/linux-aarch64-clang18-fuzz built
+gcc-O0 ok
+gcc-O2 ok
+gcc-ubsan ok
+clang-O0 ok
+clang-O2 ok
+clang-ubsan ok
+clang-asan ok
+gcc-ca ok
+gcc-noexcept limited library operators do not compile with -fno-exceptions (raw throw in constant-evaluated branches, review/findings/HX-03); conversions, comparisons and checked_* do
+simd-array ok
+gcc-m32 n/a no working '/usr/bin/g++-13 -m32' (no 32-bit multilib on linux-aarch64)
+gcc-x87 n/a no working '/usr/bin/g++-13 -m32' (no 32-bit multilib on linux-aarch64)
+gcc16-cxx26 n/a needs GCC >= 16 (found 'gcc13')
+clang-fuzz ok

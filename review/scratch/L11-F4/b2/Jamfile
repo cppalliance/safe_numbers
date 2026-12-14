@@ -1,0 +1,4 @@
+# A consumer of the library target, as compile_time_checks.adoc describes: it gets the define
+# only through the propagated feature and the usage requirements of boost_safe_numbers.
+project : requirements <library>/boost/safe_numbers//boost_safe_numbers ;
+obj consumer : consumer.cpp ;

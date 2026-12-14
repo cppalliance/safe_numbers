@@ -1,0 +1,15 @@
+In file included from include/boost/safe_numbers/signed_integers.hpp:9,
+                 from include/boost/safe_numbers.hpp:10,
+                 from review/scratch/L02-F3/w/sub_i128.cpp:1:
+include/boost/safe_numbers/detail/signed_integer_basis.hpp: In instantiation of 'constexpr auto boost::safe_numbers::sub(detail::signed_integer_basis<BasisType, TypePolicy>, detail::signed_integer_basis<BasisType, TypePolicy>) [with overflow_policy Policy = boost::safe_numbers::overflow_policy::widen; BasisType = boost::int128::int128; auto ErrorPolicy = boost::safe_numbers::overflow_policy::throw_exception]':
+review/scratch/L02-F3/w/sub_i128.cpp:7:46:   required from here
+    7 |     const auto r {sub<overflow_policy::widen>(a, b)};
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+include/boost/safe_numbers/detail/signed_integer_basis.hpp:3272:31: error: static assertion failed: Policy is not supported for subtraction
+ 3272 |         static_assert(detail::dependent_false<BasisType>, "Policy is not supported for subtraction");
+      |                       ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~
+  • 'boost::safe_numbers::detail::dependent_false<boost::int128::int128>' evaluates to false
+review/scratch/L02-F3/w/sub_i128.cpp: In function 'int main(int, char**)':
+review/scratch/L02-F3/w/sub_i128.cpp:7:16: error: deduced type 'const void' for 'r' is incomplete
+    7 |     const auto r {sub<overflow_policy::widen>(a, b)};
+      |                ^

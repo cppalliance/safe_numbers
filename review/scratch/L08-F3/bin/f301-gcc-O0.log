@@ -1,0 +1,70 @@
+== host control (gcc-O0): both parts built with the same flags
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+ok: both parts return the documented results
+x86_64
+g++ (GCC) 16.2.0
+== control A: both parts -std=c++26 -O0 -g (std::simd backend in both) | objects linked in the order: /tmp/std26_1.o /tmp/std26_2.o
+part 1: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+ok: both parts return the documented results
+== control A: both parts -std=c++26 -O0 -g (std::simd backend in both) | objects linked in the order: /tmp/std26_2.o /tmp/std26_1.o
+part 1: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+ok: both parts return the documented results
+== control B: part 1 -std=c++23, part 2 -std=c++26, -O0 -g, array backend forced in both | objects linked in the order: /tmp/farr23_1.o /tmp/farr26_2.o
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+ok: both parts return the documented results
+== control B: part 1 -std=c++23, part 2 -std=c++26, -O0 -g, array backend forced in both | objects linked in the order: /tmp/farr26_2.o /tmp/farr23_1.o
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+ok: both parts return the documented results
+== mix 1: part 1 -std=c++26 -O0 -g, part 2 -std=c++26 -O0 -g -mavx2 (std::simd backend in both) | objects linked in the order: /tmp/std26_1.o /tmp/avx2_2.o
+part 1: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 32
+VIOLATION: sum of the lanes of vec<u32, 8>{x} + {0, ..., 7}, x = 10: expected 108 from both parts
+    part 1 returned 108
+    part 2 returned 0
+VIOLATION: sum of the lanes of vec<basic_u32<wrapping>, 8>{x, ..., x + 6, max} + {0, ..., 0, 1}, x = 10: expected 91 from both parts
+    part 1 returned 91
+    part 2 returned 0
+VIOLATION: sum of the lanes of a vec<u32, 8>{x, ..., x + 7} passed by value to the other part, x = 10: expected 108 from both parts
+    part 1 returned 62
+    part 2 returned 3605067
+== mix 1: part 1 -std=c++26 -O0 -g, part 2 -std=c++26 -O0 -g -mavx2 (std::simd backend in both) | objects linked in the order: /tmp/avx2_2.o /tmp/std26_1.o
+part 1: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 32
+VIOLATION: sum of the lanes of vec<u32, 8>{x} + {0, ..., 7}, x = 10: expected 108 from both parts
+    part 1 returned 0
+    part 2 returned 108
+VIOLATION: sum of the lanes of vec<basic_u32<wrapping>, 8>{x, ..., x + 6, max} + {0, ..., 0, 1}, x = 10: expected 91 from both parts
+    part 1 returned 0
+    part 2 returned 91
+VIOLATION: sum of the lanes of a vec<u32, 8>{x, ..., x + 7} passed by value to the other part, x = 10: expected 108 from both parts
+    part 1 returned 62
+    part 2 returned 3625673
+== mix 2: part 1 -std=c++23 -O0 -g (array backend), part 2 -std=c++26 -O0 -g (std::simd backend) | objects linked in the order: /tmp/arr23_1.o /tmp/std26_2.o
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+VIOLATION: sum of the lanes of vec<u32, 4>{x} + {0, 1, 2, 3}, x = 10: expected 46 from both parts
+    part 1 returned 46
+    part 2 returned 0
+VIOLATION: sum of the lanes of vec<basic_u32<wrapping>, 4>{x, x + 1, x + 2, max} + {0, 0, 0, 1}, x = 10: expected 33 from both parts
+    part 1 returned 33
+    part 2 returned 0
+VIOLATION: sum of the lanes of a vec<u32, 4>{x, x + 1, x + 2, x + 3} passed by value to the other part, x = 10: expected 46 from both parts
+    part 1 returned 0
+    part 2 returned 4294768616
+== mix 2: part 1 -std=c++23 -O0 -g (array backend), part 2 -std=c++26 -O0 -g (std::simd backend) | objects linked in the order: /tmp/std26_2.o /tmp/arr23_1.o
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+VIOLATION: sum of the lanes of vec<u32, 4>{x} + {0, 1, 2, 3}, x = 10: expected 46 from both parts
+    part 1 threw std::overflow_error
+    part 2 returned 46
+VIOLATION: sum of the lanes of vec<basic_u32<wrapping>, 4>{x, x + 1, x + 2, max} + {0, 0, 0, 1}, x = 10: expected 33 from both parts
+    part 1 returned 12
+    part 2 returned 33
+VIOLATION: sum of the lanes of a vec<u32, 4>{x, x + 1, x + 2, x + 3} passed by value to the other part, x = 10: expected 46 from both parts
+    part 1 returned 0
+    part 2 returned 4294768184

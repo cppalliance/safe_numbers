@@ -1,0 +1,58 @@
+# sn-matrix review/findings/L11-F4-03/run.sh on the host (darwin-arm64, GCC 16.2, Apple Clang 21, Clang 23)
+config        result
+gcc-O0        pass  [1s]
+gcc-O2        pass  [9s]
+gcc-ubsan     pass  [11s]
+clang-O0      pass  [1s]
+clang-O2      pass  [18s]
+clang-ubsan   pass  [2s]
+clang-asan    pass  [19s]
+gcc-ca        pass  [9s]
+simd-array    pass  [9s]
+clang-fuzz    pass  [2s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+
+# sh review/findings/L11-F4-03/linux-aarch64.sh (clion/ubuntu-arm64/cpp-env:1.0, Ubuntu 24.04 aarch64, GCC 13.3.0, Clang 18.1.3)
+SN_GCC='/usr/bin/g++-13'
+config        result
+gcc-O0        pass  [1s]
+gcc-O2        VIOLATION  i32{INT32_MAX} + i32{1} built with the compile-time checks on; at runtime it throws "Overflow detect  [12s]
+gcc-ubsan     VIOLATION  i32{INT32_MAX} + i32{1} built with the compile-time checks on; at runtime it throws "Overflow detect  [14s]
+clang-O0      pass  [3s]
+clang-O2      pass  [32s]
+clang-ubsan   pass  [3s]
+clang-asan    pass  [24s]
+gcc-ca        VIOLATION  i32{INT32_MAX} + i32{1} built with the compile-time checks on; at runtime it throws "Overflow detect  [10s]
+simd-array    VIOLATION  i32{INT32_MAX} + i32{1} built with the compile-time checks on; at runtime it throws "Overflow detect  [11s]
+clang-fuzz    pass  [3s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+
+# sh review/verdicts/L11-F4-03/container.sh clion/ubuntu-x64/cpp-env:1.0 gcc-O0 gcc-O2 clang-O2 (Ubuntu 24.04 x86_64 under emulation, GCC 13.3.0, Clang 18.1.3)
+config        result
+gcc-O0        pass  [4s]
+gcc-O2        VIOLATION  i32{INT32_MAX} + i32{1} built with the compile-time checks on; at runtime it throws "Overflow detect  [42s]
+clang-O2      pass  [78s]
+
+# per-form log of gcc-O2 on Linux aarch64 (GCC 13.3.0), from review/verdicts/L11-F4-03/container.sh
+control: i32{INT32_MAX} * i32{2} is rejected in gcc-O2 (signed multiplication overflow)
+VIOLATION: i32{INT32_MAX} + i32{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i32 addition"
+VIOLATION: i32{INT32_MIN} + i32{-1} built with the compile-time checks on; at runtime it throws "Underflow detected in i32 addition"
+VIOLATION: i32{INT32_MIN} - i32{1} built with the compile-time checks on; at runtime it throws "Underflow detected in i32 subtraction"
+VIOLATION: i32{INT32_MAX} - i32{-1} built with the compile-time checks on; at runtime it throws "Overflow detected in i32 subtraction"
+VIOLATION: i8{INT8_MAX} + i8{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i8 addition"
+VIOLATION: i16{INT16_MIN} - i16{1} built with the compile-time checks on; at runtime it throws "Underflow detected in i16 subtraction"
+VIOLATION: i64{INT64_MAX} + i64{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i64 addition"
+VIOLATION: i32 v{INT32_MAX}; v += i32{1} built with the compile-time checks on; at runtime it throws "Overflow detected in i32 addition"
+VIOLATION: add<overflow_policy::throw_exception>(i32{INT32_MAX}, i32{1}) built with the compile-time checks on; at runtime it throws "Overflow detected in i32 addition"
+
+# per-form log of clang-O2 on Linux aarch64 (Clang 18.1.3)
+control: i32{INT32_MAX} * i32{2} is rejected in clang-O2 (signed multiplication overflow)
+form 1: rejected (signed addition overflow)
+form 2: rejected (signed addition overflow)
+form 3: rejected (signed subtraction overflow)
+form 4: rejected (signed subtraction overflow)
+form 5: rejected (signed addition overflow)
+form 6: rejected (signed subtraction overflow)
+form 7: rejected (signed addition overflow)
+form 8: rejected (signed addition overflow)
+form 9: rejected (signed addition overflow)

@@ -1,0 +1,4 @@
+review/scratch/L02-F2/ca/nodiv_t8.cpp:55:20: error: use of undeclared identifier 't8'
+   55 |                    t8() == u128 {U {UINT64_C(0x688589cc0e9505e), UINT64_C(0x2f2fee5580000000)}} && t10() == u128 {}};
+      |                    ^~
+1 error generated.

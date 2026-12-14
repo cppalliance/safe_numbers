@@ -1,0 +1,16 @@
+config        result
+gcc-O0        VIOLATION  std::ifstream on a FIFO, u128: read 112 of 5000 values, then eof=0 bad=1; the builtin reads 5000 val  [1s]
+gcc-O2        VIOLATION  std::ifstream on a FIFO, u128: read 112 of 5000 values, then eof=0 bad=1; the builtin reads 5000 val  [1s]
+gcc-ubsan     VIOLATION  std::ifstream on a FIFO, u128: read 112 of 5000 values, then eof=0 bad=1; the builtin reads 5000 val  [2s]
+clang-O0      VIOLATION  std::ifstream on a regular file, u128: read 497 of 5000 values, then eof=0 bad=1; the builtin reads   [1s]
+clang-O2      VIOLATION  std::ifstream on a regular file, u128: read 497 of 5000 values, then eof=0 bad=1; the builtin reads   [2s]
+clang-ubsan   VIOLATION  std::ifstream on a regular file, u128: read 497 of 5000 values, then eof=0 bad=1; the builtin reads   [3s]
+clang-asan    VIOLATION  std::ifstream on a regular file, u128: read 497 of 5000 values, then eof=0 bad=1; the builtin reads   [3s]
+gcc-ca        VIOLATION  std::ifstream on a FIFO, u128: read 112 of 5000 values, then eof=0 bad=1; the builtin reads 5000 val  [1s]
+simd-array    VIOLATION  std::ifstream on a FIFO, u128: read 112 of 5000 values, then eof=0 bad=1; the builtin reads 5000 val  [2s]
+clang-fuzz    VIOLATION  std::ifstream on a regular file, u128: read 497 of 5000 values, then eof=0 bad=1; the builtin reads   [2s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.12Cpxs
+config        result
+gcc-noexcept  VIOLATION  std::ifstream on a FIFO, u128: read 112 of 5000 values, then eof=0 bad=1; the builtin reads 5000 val  [2s]
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.VwY1h3

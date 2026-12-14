@@ -1,0 +1,12 @@
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/unsigned_integers.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:9,
+                 from constexpr_sat_div0.cpp:1:
+constexpr_sat_div0.cpp:8:41:   in 'constexpr' expansion of 'boost::safe_numbers::detail::operator/(boost::safe_numbers::detail::unsigned_integer_basis<unsigned char, boost::safe_numbers::overflow_policy::saturate>(1), boost::safe_numbers::detail::unsigned_integer_basis<unsigned char, boost::safe_numbers::overflow_policy::saturate>(0))'
+    8 | constexpr sat_u8 x {sat_u8{1} / sat_u8{0}};
+      |                                         ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:103:26:   in 'constexpr' expansion of 'boost::safe_numbers::detail::binary_div<unsigned char, boost::safe_numbers::overflow_policy::saturate>(lhs, rhs)'
+  103 |         return binary_div(lhs, rhs);
+      |                ~~~~~~~~~~^~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:1878:17: error: expression '<throw-expression>' is not a constant expression
+ 1878 |                 throw std::domain_error("Unsigned division by zero"); // LCOV_EXCL_LINE
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

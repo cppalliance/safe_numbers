@@ -1,0 +1,10 @@
+sat_shl_signed.cpp:8:10: error: no matching function for call to 'saturating_shl'
+    8 | auto r = saturating_shl(i8{1}, i8{1});
+      |          ^~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2735:30: note: candidate template ignored: could not match 'detail::unsigned_integer_basis' against 'signed_integer_basis'
+ 2735 | [[nodiscard]] constexpr auto saturating_shl(const detail::unsigned_integer_basis<BasisType, ErrorPolicy> lhs,
+      |                              ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2742:78: note: candidate template ignored: could not match 'boost::safe_numbers::detail::unsigned_integer_basis' against 'signed_integer_basis'
+ 2742 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP("saturating left shift", saturating_shl)
+      |                                                                              ^
+1 error generated.

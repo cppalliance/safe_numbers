@@ -1,0 +1,77 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+== control: both c++26 -O2 | link order p1 p2
+part 1 backend: std::simd, part 2 backend: std::simd
+ok
+rc=0
+== control: both c++26 -O2 | link order p2 p1
+part 1 backend: std::simd, part 2 backend: std::simd
+ok
+rc=0
+== control: both c++26 -O0 | link order p1 p2
+part 1 backend: std::simd, part 2 backend: std::simd
+ok
+rc=0
+== control: both c++26 -O0 | link order p2 p1
+part 1 backend: std::simd, part 2 backend: std::simd
+ok
+rc=0
+== control: both c++23 -O0 | link order p1 p2
+part 1 backend: array, part 2 backend: array
+ok
+rc=0
+== control: both c++23 -O0 | link order p2 p1
+part 1 backend: array, part 2 backend: array
+ok
+rc=0
+== std mix c++23/c++26 -O2 | link order p1 p2
+part 1 backend: array, part 2 backend: std::simd
+ok
+rc=0
+== std mix c++23/c++26 -O2 | link order p2 p1
+part 1 backend: array, part 2 backend: std::simd
+ok
+rc=0
+== std mix c++23/c++26 -O0 | link order p1 p2
+part 1 backend: array, part 2 backend: std::simd
+VIOLATION: sum of the lanes of vec<u32, 4>{x} + {0, 1, 2, 3}: expected 46, part 1 returned 46, part 2 returned 0
+VIOLATION: vec<basic_u32<wrapping>, 4>: {x, x + 1, x + 2, max} + {0, 0, 0, 1}: expected 33, part 1 returned 33, part 2 returned 0
+rc=1
+== std mix c++23/c++26 -O0 | link order p2 p1
+part 1 backend: array, part 2 backend: std::simd
+terminate called after throwing an instance of 'boost::wrapexcept<std::overflow_error>'
+  what():  Overflow detected in u32 addition
+rc=134
+== ISA mix sse2/avx2 c++26 -O2 | link order p1 p2
+part 1 backend: std::simd, part 2 backend: std::simd
+ok
+rc=0
+== ISA mix sse2/avx2 c++26 -O2 | link order p2 p1
+part 1 backend: std::simd, part 2 backend: std::simd
+ok
+rc=0
+== ISA mix sse2/avx2 c++26 -O0 | link order p1 p2
+part 1 backend: std::simd, part 2 backend: std::simd
+VIOLATION: sum of the lanes of vec<u32, 8>{x} + {0, ..., 7}: expected 108, part 1 returned 108, part 2 returned 0
+VIOLATION: vec<basic_u32<wrapping>, 8>: {x, ..., x + 6, max} + {0, ..., 0, 1}: expected 91, part 1 returned 91, part 2 returned 0
+rc=1
+== ISA mix sse2/avx2 c++26 -O0 | link order p2 p1
+part 1 backend: std::simd, part 2 backend: std::simd
+VIOLATION: sum of the lanes of vec<u32, 8>{x} + {0, ..., 7}: expected 108, part 1 returned 0, part 2 returned 108
+VIOLATION: vec<basic_u32<wrapping>, 8>: {x, ..., x + 6, max} + {0, ..., 0, 1}: expected 91, part 1 returned 0, part 2 returned 91
+rc=1
+== macro mix FORCE_ARRAY c++26 -O2 | link order p1 p2
+part 1 backend: array, part 2 backend: std::simd
+ok
+rc=0
+== macro mix FORCE_ARRAY c++26 -O2 | link order p2 p1
+part 1 backend: array, part 2 backend: std::simd
+ok
+rc=0
+== ISA mix array backend c++23 -O0 | link order p1 p2
+part 1 backend: array, part 2 backend: array
+ok
+rc=0
+== ISA mix array backend c++23 -O0 | link order p2 p1
+part 1 backend: array, part 2 backend: array
+ok
+rc=0

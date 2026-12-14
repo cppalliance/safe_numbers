@@ -1,0 +1,40 @@
+== /usr/bin/clang++ -O0 -std=c++20 -ffp-contract=off (no library, no harness)
+std::min(0.0f, -0.0f)        got 00000000 want 00000000 ok
+-0.0f < 0.0f ? x : 0.0f      got 00000000 want 00000000 ok
+std::max(-0.0f, +0.0f)       got 80000000 want 80000000 ok
+std::min(1.0f, sNaN)         got 3f800000 want 3f800000 ok
+sNaN > 0.0f ? x : 0.0f       got 00000000 want 00000000 ok
+std::min(+0.0f, -0.0f) rt    got 00000000 want 00000000 ok
+rc=0
+== /usr/bin/clang++ -O1 -std=c++20 -ffp-contract=off (no library, no harness)
+std::min(0.0f, -0.0f)        got 80000000 want 00000000 MISMATCH
+-0.0f < 0.0f ? x : 0.0f      got 80000000 want 00000000 MISMATCH
+std::max(-0.0f, +0.0f)       got 00000000 want 80000000 MISMATCH
+std::min(1.0f, sNaN)         got 7fe00000 want 3f800000 MISMATCH
+sNaN > 0.0f ? x : 0.0f       got 7fe00000 want 00000000 MISMATCH
+std::min(+0.0f, -0.0f) rt    got 00000000 want 00000000 ok
+rc=1
+== /usr/bin/clang++ -O2 -std=c++20 -ffp-contract=off (no library, no harness)
+std::min(0.0f, -0.0f)        got 80000000 want 00000000 MISMATCH
+-0.0f < 0.0f ? x : 0.0f      got 80000000 want 00000000 MISMATCH
+std::max(-0.0f, +0.0f)       got 00000000 want 80000000 MISMATCH
+std::min(1.0f, sNaN)         got 7fe00000 want 3f800000 MISMATCH
+sNaN > 0.0f ? x : 0.0f       got 7fe00000 want 00000000 MISMATCH
+std::min(+0.0f, -0.0f) rt    got 00000000 want 00000000 ok
+rc=1
+== /opt/homebrew/opt/llvm/bin/clang++ -O2 -std=c++20 -ffp-contract=off (no library, no harness)
+std::min(0.0f, -0.0f)        got 00000000 want 00000000 ok
+-0.0f < 0.0f ? x : 0.0f      got 00000000 want 00000000 ok
+std::max(-0.0f, +0.0f)       got 80000000 want 80000000 ok
+std::min(1.0f, sNaN)         got 3f800000 want 3f800000 ok
+sNaN > 0.0f ? x : 0.0f       got 00000000 want 00000000 ok
+std::min(+0.0f, -0.0f) rt    got 00000000 want 00000000 ok
+rc=0
+== /opt/homebrew/bin/g++-16 -O2 -std=c++20 -ffp-contract=off (no library, no harness)
+std::min(0.0f, -0.0f)        got 00000000 want 00000000 ok
+-0.0f < 0.0f ? x : 0.0f      got 00000000 want 00000000 ok
+std::max(-0.0f, +0.0f)       got 80000000 want 80000000 ok
+std::min(1.0f, sNaN)         got 3f800000 want 3f800000 ok
+sNaN > 0.0f ? x : 0.0f       got 00000000 want 00000000 ok
+std::min(+0.0f, -0.0f) rt    got 00000000 want 00000000 ok
+rc=0

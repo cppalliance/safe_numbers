@@ -1,0 +1,14 @@
+config        result
+gcc-O0        pass  [0s]
+gcc-O2        pass  [0s]
+gcc-ubsan     pass  [0s]
+clang-O0      VIOLATION  static_cast<unsigned _BitInt(7)>(u8 {200}): source value 200, maximum of the target 127, returned 72  [4s]
+clang-O2      VIOLATION  static_cast<unsigned _BitInt(7)>(u8 {200}): source value 200, maximum of the target 127, returned 72  [3s]
+clang-ubsan   VIOLATION  static_cast<unsigned _BitInt(7)>(u8 {200}): source value 200, maximum of the target 127, returned 72  [4s]
+clang-asan    VIOLATION  static_cast<unsigned _BitInt(7)>(u8 {200}): source value 200, maximum of the target 127, returned 72  [4s]
+gcc-ca        pass  [0s]
+simd-array    pass  [0s]
+clang-fuzz    VIOLATION  static_cast<unsigned _BitInt(7)>(u8 {200}): source value 200, maximum of the target 127, returned 72  [2s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.p29pf8
+exit=1

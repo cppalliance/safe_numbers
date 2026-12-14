@@ -1,0 +1,74 @@
+thr_add          cases=841 both_error=490 F1=0 F2=0
+thr_sub          cases=841 both_error=486 F1=0 F2=0
+thr_mul          cases=841 both_error=519 F1=0 F2=0
+thr_div          cases=841 both_error=528 F1=0 F2=0
+F2 sat_add a=0x0 b=0x7fc00000: not constant; runtime value 0x7fc00000 flag=0
+F2 sat_add a=0x0 b=0xffc00000: not constant; runtime value 0xffc00000 flag=0
+F2 sat_add a=0x0 b=0x7fc00001: not constant; runtime value 0x7fc00001 flag=0
+sat_add          cases=841 both_error=0 F1=0 F2=402
+F2 sat_sub a=0x0 b=0x7fc00000: not constant; runtime value 0x7fc00000 flag=0
+F2 sat_sub a=0x0 b=0xffc00000: not constant; runtime value 0xffc00000 flag=0
+F2 sat_sub a=0x0 b=0x7fc00001: not constant; runtime value 0x7fc00001 flag=0
+sat_sub          cases=841 both_error=0 F1=0 F2=402
+F2 sat_mul a=0x0 b=0x7f800000: not constant; runtime value 0x7fc00000 flag=0
+F2 sat_mul a=0x0 b=0xff800000: not constant; runtime value 0x7fc00000 flag=0
+F2 sat_mul a=0x0 b=0x7fc00000: not constant; runtime value 0x7fc00000 flag=0
+sat_mul          cases=841 both_error=0 F1=0 F2=408
+F2 sat_div a=0x0 b=0x0: not constant; runtime value 0x7fc00000 flag=0
+F2 sat_div a=0x0 b=0x80000000: not constant; runtime value 0x7fc00000 flag=0
+F2 sat_div a=0x0 b=0x7fc00000: not constant; runtime value 0x7fc00000 flag=0
+sat_div          cases=841 both_error=0 F1=0 F2=446
+F2 ovf_add a=0x0 b=0x7fc00000: not constant; runtime value 0x7fc00000 flag=1
+F2 ovf_add a=0x0 b=0xffc00000: not constant; runtime value 0xffc00000 flag=1
+F2 ovf_add a=0x0 b=0x7fc00001: not constant; runtime value 0x7fc00001 flag=1
+ovf_add          cases=841 both_error=0 F1=0 F2=402
+F2 ovf_sub a=0x0 b=0x7fc00000: not constant; runtime value 0x7fc00000 flag=1
+F2 ovf_sub a=0x0 b=0xffc00000: not constant; runtime value 0xffc00000 flag=1
+F2 ovf_sub a=0x0 b=0x7fc00001: not constant; runtime value 0x7fc00001 flag=1
+ovf_sub          cases=841 both_error=0 F1=0 F2=402
+F2 ovf_mul a=0x0 b=0x7f800000: not constant; runtime value 0x7fc00000 flag=1
+F2 ovf_mul a=0x0 b=0xff800000: not constant; runtime value 0x7fc00000 flag=1
+F2 ovf_mul a=0x0 b=0x7fc00000: not constant; runtime value 0x7fc00000 flag=1
+ovf_mul          cases=841 both_error=0 F1=0 F2=408
+F2 ovf_div a=0x0 b=0x0: not constant; runtime value 0x7fc00000 flag=1
+F2 ovf_div a=0x0 b=0x80000000: not constant; runtime value 0x7fc00000 flag=1
+F2 ovf_div a=0x0 b=0x7fc00000: not constant; runtime value 0x7fc00000 flag=1
+ovf_div          cases=841 both_error=0 F1=0 F2=446
+F2 fb_add a=0x0 b=0x7fc00000: not constant; runtime value 0x7fc00000 flag=0
+F2 fb_add a=0x0 b=0xffc00000: not constant; runtime value 0xffc00000 flag=0
+F2 fb_add a=0x0 b=0x7fc00001: not constant; runtime value 0x7fc00001 flag=0
+fb_add           cases=841 both_error=0 F1=0 F2=402
+F2 fb_sub a=0x0 b=0x7fc00000: not constant; runtime value 0x7fc00000 flag=0
+F2 fb_sub a=0x0 b=0xffc00000: not constant; runtime value 0xffc00000 flag=0
+F2 fb_sub a=0x0 b=0x7fc00001: not constant; runtime value 0x7fc00001 flag=0
+fb_sub           cases=841 both_error=0 F1=0 F2=402
+F2 fb_mul a=0x0 b=0x7f800000: not constant; runtime value 0x7fc00000 flag=0
+F2 fb_mul a=0x0 b=0xff800000: not constant; runtime value 0x7fc00000 flag=0
+F2 fb_mul a=0x0 b=0x7fc00000: not constant; runtime value 0x7fc00000 flag=0
+fb_mul           cases=841 both_error=0 F1=0 F2=408
+F2 fb_div a=0x0 b=0x0: not constant; runtime value 0x7fc00000 flag=0
+F2 fb_div a=0x0 b=0x80000000: not constant; runtime value 0x7fc00000 flag=0
+F2 fb_div a=0x0 b=0x7fc00000: not constant; runtime value 0x7fc00000 flag=0
+fb_div           cases=841 both_error=0 F1=0 F2=446
+F2 kind_add a=0x0 b=0x7fc00000: not constant; runtime value 0x42d20000 flag=0
+F2 kind_add a=0x0 b=0xffc00000: not constant; runtime value 0x42d20000 flag=0
+F2 kind_add a=0x0 b=0x7fc00001: not constant; runtime value 0x42d20000 flag=0
+kind_add         cases=841 both_error=0 F1=0 F2=402
+F2 kind_sub a=0x0 b=0x7fc00000: not constant; runtime value 0x42d20000 flag=0
+F2 kind_sub a=0x0 b=0xffc00000: not constant; runtime value 0x42d20000 flag=0
+F2 kind_sub a=0x0 b=0x7fc00001: not constant; runtime value 0x42d20000 flag=0
+kind_sub         cases=841 both_error=0 F1=0 F2=402
+F2 kind_mul a=0x0 b=0x7f800000: not constant; runtime value 0x42d00000 flag=0
+F2 kind_mul a=0x0 b=0xff800000: not constant; runtime value 0x42d00000 flag=0
+F2 kind_mul a=0x0 b=0x7fc00000: not constant; runtime value 0x42d20000 flag=0
+kind_mul         cases=841 both_error=0 F1=0 F2=408
+F2 kind_div a=0x0 b=0x0: not constant; runtime value 0x42d00000 flag=0
+F2 kind_div a=0x0 b=0x80000000: not constant; runtime value 0x42d00000 flag=0
+F2 kind_div a=0x0 b=0x7fc00000: not constant; runtime value 0x42d20000 flag=0
+kind_div         cases=841 both_error=0 F1=0 F2=446
+cmp_3way         cases=841 both_error=0 F1=0 F2=0
+cmp_eq           cases=841 both_error=0 F1=0 F2=0
+cmp_lt           cases=841 both_error=0 F1=0 F2=0
+cmp_le           cases=841 both_error=0 F1=0 F2=0
+cmp_ne           cases=841 both_error=0 F1=0 F2=0
+TOTAL cases=21025 F1=0 F2=6632

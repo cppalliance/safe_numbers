@@ -1,0 +1,10 @@
+image clion/alpine-arm32/cpp-env:1.0: armv7l, Alpine clang version 19.1.4
+== clang++ -O2 
+basic_f32<H>: 784 groups of four; kind log differs 0; value differs 0; == differs 0
+sat_f32: 784 groups of four; kind log differs 0; value differs 0; == differs 0
+== clang++ -Os 
+basic_f32<H>: 784 groups of four; kind log differs 0; value differs 0; == differs 0
+sat_f32: 784 groups of four; kind log differs 0; value differs 0; == differs 0
+== clang++ -O3 
+basic_f32<H>: 784 groups of four; kind log differs 0; value differs 0; == differs 0
+sat_f32: 784 groups of four; kind log differs 0; value differs 0; == differs 0

@@ -1,0 +1,88 @@
+# ---------------------------------------------------------------------------
+# Regression tests from the adversarial review (review/triage/CLUSTERS.md).
+# Copy review/regressions/*.cpp into test/ and append these lines to test/Jamfile, after the
+# compile_assert block (the CA lines reuse $(ca-req), $(ca-gcc-only) and $(ca-no-sanitizer)).
+# Every test fails until its cluster is fixed; the comment on a line says where it fails today
+# when that is not every toolset. These lines were written in the format of test/Jamfile but were
+# not run through b2; the tests were built with review/harness/bin/sn-cxx (see CLUSTERS.md).
+
+# S1
+run test_review_K-01_bounded_narrower_basis.cpp ;
+compile-fail compile_fail_review_K-02_signed_to_float.cpp ;
+run test_review_K-03_extraction_failure_assigns.cpp ;
+run test_review_K-04_extraction_8bit_range.cpp ;
+run test_review_K-05_extraction_negative_after_whitespace.cpp ;
+run test_review_K-06_u128_literal_tokens.cpp ;
+run test_review_K-07_shl_widen.cpp ;
+run test_review_K-08_gcd_lcm_preconditions.cpp ;
+compile compile_review_K-09_rotl_int_min.cpp ;
+run test_review_K-10_bounded_bit_ceil.cpp ;
+run test_review_K-11_bounded_float_narrowing.cpp ;
+run test_review_K-12_lround_out_of_range.cpp ;
+run test_review_K-13_partial_load_narrow_size.cpp ;
+# Fails today only with icpx (Intel bit-level is_true_zero); skips where no DAZ-only mode exists
+run test_review_K-14_daz_zero_over_subnormal.cpp : : : <pch>off ;
+run test_review_K-15_float_to_chars_overrun.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
+run test_review_K-16_hex_from_chars.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
+run test_review_K-17_wide_extraction_128.cpp ;
+run test_review_K-18_uniform_int_power_range.cpp ;
+
+# S2
+run test_review_K-19_from_chars_failure.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
+run test_review_K-20_utilities_noexcept.cpp ;
+compile compile_review_K-21_bounded_div_ceil.cpp ;
+# Fails today on GCC only (Clang rejects the token already)
+compile-fail compile_fail_review_K-22_literal_beyond_u64.cpp ;
+# Fails today only with cl.exe x64 and x86 (Windows intrinsic branch)
+run test_review_K-23_handler_i64_mul_wrap.cpp ;
+# Skips where no DAZ-only mode exists (x86 MXCSR.DAZ, aarch64 FPCR.FIZ)
+run test_review_K-24_daz_subnormal_divisor.cpp : : : <pch>off ;
+# Fails today only on 32-bit x86 with SSE2 math at -O0 (variant=debug address-model=32
+# cxxflags="-msse2 -mfpmath=sse" on an x86 host); passes on 64-bit targets
+run test_review_K-25_snan_operand_i686.cpp ;
+# Clang only: GCC rejects it today
+compile-fail compile_fail_review_K-26_clang_try_block_assert.cpp : $(ca-req) <toolset>gcc:<build>no <toolset>msvc:<build>no <toolset>intel-linux:<build>no $(ca-no-sanitizer) ;
+run test_review_K-27_float_to_chars_exact_fit.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
+run test_review_K-28_hex_to_chars_negative_subnormal.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
+run test_review_K-29_extraction_128_putback.cpp ;
+
+# S3
+compile compile_review_K-30_no_exceptions.cpp : <exception-handling>off <pch>off ;
+compile compile_review_K-31_safe_type_bounds.cpp ;
+compile-fail compile_fail_review_K-32_bounded_from_bool.cpp ;
+compile compile_review_K-33_safe_to_safe_cast.cpp ;
+compile compile_review_K-34_limits_has_denorm_cxx23.cpp : <cxxstd>23 <pch>off ;
+compile compile_review_K-35_i128_byteswap.cpp ;
+compile compile_review_K-36_signed_bitswap.cpp ;
+compile compile_review_K-37_signed_div_ceil.cpp ;
+compile-fail compile_fail_review_K-38_shr_widen.cpp ;
+# Fails today only with GCC 16 -std=c++26 on x86-64 (std::simd backend), as the existing simd tests
+# rely on the gcc-16 C++26 CI job; compiles with the array backend elsewhere
+compile compile_review_K-39_std_simd_backend.cpp ;
+compile-fail compile_fail_review_K-40_ca_u128_div_by_zero.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) ;
+# Clang only: GCC rejects it today (test/compile_fail_ca_signed_div_min.cpp)
+compile-fail compile_fail_review_K-41_ca_clang_min_div.cpp : $(ca-req) <toolset>gcc:<build>no <toolset>msvc:<build>no <toolset>intel-linux:<build>no $(ca-no-sanitizer) ;
+run test_review_K-42_ca_handler_signed_division.cpp : : : $(ca-req) <toolset>msvc:<build>no <toolset>intel-linux:<build>no $(ca-no-sanitizer) ;
+run test_review_K-43_ca_bounded_shift_count.cpp : : : $(ca-req) <toolset>msvc:<build>no <toolset>intel-linux:<build>no $(ca-no-sanitizer) ;
+run test_review_K-44_ca_dominating_comparison.cpp : : : $(ca-req) <toolset>msvc:<build>no <toolset>intel-linux:<build>no $(ca-no-sanitizer) ;
+run test_review_K-45_ca_unfolded_128bit_guard.cpp : : : $(ca-req) <toolset>msvc:<build>no <toolset>intel-linux:<build>no $(ca-no-sanitizer) ;
+# Fails today with GCC 15 and 16 under ASan; GCC 13, 14 and Clang build it
+run test_review_K-46_ca_asan_abs_diff.cpp : : : $(ca-req) $(ca-gcc-only) <address-sanitizer>norecover ;
+compile-fail compile_fail_review_K-47_ca_two_violations.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) ;
+# Fails today with GCC 11, 12 and 13.3 (Ubuntu 24.04); GCC 14 and 16 reject it
+compile-fail compile_fail_review_K-48_ca_signed_add_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) ;
+run test_review_K-49_format_128_specs.cpp ;
+run test_review_K-50_format_width_overflow.cpp ;
+# Opt-in: allocates 2 GiB and writes about 4 GiB of text (skips when the allocation fails)
+# run test_review_K-51_to_chars_huge_precision.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
+# Fails today on Clang only
+compile compile_review_K-52_constexpr_to_chars_base2.cpp ;
+
+# S4: the expectation is the text of the diagnostic, which b2 cannot check. These would pass both
+# today and after any fix, so they are not coverage; compare the compiler output by hand instead.
+# compile-fail compile_fail_review_K-53_constexpr_div_message.cpp ;
+# compile-fail compile_fail_review_K-54_clang_call_site.cpp : $(ca-req) <toolset>gcc:<build>no <toolset>msvc:<build>no <toolset>intel-linux:<build>no $(ca-no-sanitizer) ;
+
+# Unvalidated (added at Matt's request from review/critique/CRITIQUE.md; not a K cluster)
+# U-01 asserts the opposite of the Q-04 answer (a): bounded constructors range check a wider builtin
+run test_review_U-01_bounded_ctor_wider_builtin.cpp ;

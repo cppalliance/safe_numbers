@@ -1,0 +1,4 @@
+f32_incr.cpp: In function 'void f()':
+f32_incr.cpp:8:24: error: no match for 'operator++' (operand type is 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'})
+    8 | f32 a{1.0f}; void f(){ ++a; }
+      |                        ^~~

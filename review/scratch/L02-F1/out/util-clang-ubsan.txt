@@ -1,0 +1,2 @@
+clang-ubsan: edge values: 1793
+clang-ubsan: util: cases=7236993 violations=0

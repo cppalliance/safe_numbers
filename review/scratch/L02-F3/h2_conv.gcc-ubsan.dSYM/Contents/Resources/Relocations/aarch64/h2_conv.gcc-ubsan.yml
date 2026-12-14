@@ -1,0 +1,38 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     'review/scratch/L02-F3/h2_conv.gcc-ubsan'
+relocations:
+  - { offset: 0x171BB, size: 0x8, addend: 0x0, symName: __ZStL8__ioinit, symObjAddr: 0x9BF8D, symBinAddr: 0x10000E200, symSize: 0x0 }
+  - { offset: 0x17CA9, size: 0x8, addend: 0x0, symName: __GLOBAL__sub_I_h2_conv.cpp, symObjAddr: 0x5A40, symBinAddr: 0x100004D20, symSize: 0x38 }
+  - { offset: 0x17CC1, size: 0x8, addend: 0x0, symName: __GLOBAL__sub_I_h2_conv.cpp, symObjAddr: 0x5A40, symBinAddr: 0x100004D20, symSize: 0x38 }
+  - { offset: 0x17D14, size: 0x8, addend: 0x0, symName: __ZNK5boost10wrapexceptISt12domain_errorE7rethrowEv, symObjAddr: 0x46EC, symBinAddr: 0x100004E24, symSize: 0x84 }
+  - { offset: 0x17D3F, size: 0x8, addend: 0x0, symName: __ZNK5boost10wrapexceptISt12domain_errorE5cloneEv, symObjAddr: 0x3D80, symBinAddr: 0x100004660, symSize: 0x3C4 }
+  - { offset: 0x17E4B, size: 0x8, addend: 0x0, symName: __ZN5boost10wrapexceptISt12domain_errorEC1ERKS2_, symObjAddr: 0x4144, symBinAddr: 0x100004A24, symSize: 0x2E0 }
+  - { offset: 0x17EEE, size: 0x8, addend: 0x0, symName: __ZN5boost9exceptionC2ERKS0_, symObjAddr: 0x39C0, symBinAddr: 0x1000042A0, symSize: 0x3C0 }
+  - { offset: 0x18134, size: 0x8, addend: 0x0, symName: __ZN2sn6opaqueIN5boost12safe_numbers6detail22unsigned_integer_basisINS1_6int1287uint128ELNS2_15overflow_policyE1EEEEET_S9_, symObjAddr: 0x3800, symBinAddr: 0x1000040E0, symSize: 0x20 }
+  - { offset: 0x18186, size: 0x8, addend: 0x0, symName: __ZN2sn6opaqueIN5boost12safe_numbers6detail22unsigned_integer_basisINS1_6int1287uint128ELNS2_15overflow_policyE0EEEEET_S9_, symObjAddr: 0x3160, symBinAddr: 0x100003A40, symSize: 0x20 }
+  - { offset: 0x18216, size: 0x8, addend: 0x0, symName: __ZN2sn6opaqueIN5boost12safe_numbers6detail20signed_integer_basisINS1_6int1286int128ELNS2_15overflow_policyE4EEEEET_S9_, symObjAddr: 0x2F0C, symBinAddr: 0x1000037EC, symSize: 0x18 }
+  - { offset: 0x18268, size: 0x8, addend: 0x0, symName: __ZN2sn6opaqueIN5boost12safe_numbers6detail20signed_integer_basisINS1_6int1286int128ELNS2_15overflow_policyE1EEEEET_S9_, symObjAddr: 0x2CA0, symBinAddr: 0x100003580, symSize: 0x20 }
+  - { offset: 0x1829B, size: 0x8, addend: 0x0, symName: __ZN2sn6opaqueIN5boost12safe_numbers6detail20signed_integer_basisINS1_6int1286int128ELNS2_15overflow_policyE0EEEEET_S9_, symObjAddr: 0x21C0, symBinAddr: 0x100002AA0, symSize: 0x20 }
+  - { offset: 0x18306, size: 0x8, addend: 0x0, symName: __ZN5boost10wrapexceptISt12domain_errorEC1ERKS1_RKNS_15source_locationE, symObjAddr: 0x1D6C, symBinAddr: 0x10000264C, symSize: 0x454 }
+  - { offset: 0x185DB, size: 0x8, addend: 0x0, symName: __Z5probeIbN5boost12safe_numbers6detail22unsigned_integer_basisINS0_6int1287uint128ELNS1_15overflow_policyE1EEEEvPKcT0_, symObjAddr: 0x3820, symBinAddr: 0x100004100, symSize: 0x1A0 }
+  - { offset: 0x186F1, size: 0x8, addend: 0x0, symName: __Z5probeIDiN5boost12safe_numbers6detail22unsigned_integer_basisINS0_6int1287uint128ELNS1_15overflow_policyE0EEEEvPKcT0_, symObjAddr: 0x34C0, symBinAddr: 0x100003DA0, symSize: 0x1A0 }
+  - { offset: 0x187E2, size: 0x8, addend: 0x0, symName: __Z5probeIDsN5boost12safe_numbers6detail22unsigned_integer_basisINS0_6int1287uint128ELNS1_15overflow_policyE0EEEEvPKcT0_, symObjAddr: 0x3660, symBinAddr: 0x100003F40, symSize: 0x1A0 }
+  - { offset: 0x188D3, size: 0x8, addend: 0x0, symName: __Z5probeIDuN5boost12safe_numbers6detail22unsigned_integer_basisINS0_6int1287uint128ELNS1_15overflow_policyE0EEEEvPKcT0_, symObjAddr: 0x3320, symBinAddr: 0x100003C00, symSize: 0x1A0 }
+  - { offset: 0x189C4, size: 0x8, addend: 0x0, symName: __Z5probeIbN5boost12safe_numbers6detail22unsigned_integer_basisINS0_6int1287uint128ELNS1_15overflow_policyE0EEEEvPKcT0_, symObjAddr: 0x3180, symBinAddr: 0x100003A60, symSize: 0x1A0 }
+  - { offset: 0x18B3B, size: 0x8, addend: 0x0, symName: __Z5probeIwN5boost12safe_numbers6detail20signed_integer_basisINS0_6int1286int128ELNS1_15overflow_policyE0EEEEvPKcT0_, symObjAddr: 0x2AA0, symBinAddr: 0x100003380, symSize: 0x200 }
+  - { offset: 0x18C97, size: 0x8, addend: 0x0, symName: __Z5probeIcN5boost12safe_numbers6detail20signed_integer_basisINS0_6int1286int128ELNS1_15overflow_policyE0EEEEvPKcT0_, symObjAddr: 0x28A4, symBinAddr: 0x100003184, symSize: 0x1FC }
+  - { offset: 0x18DF3, size: 0x8, addend: 0x0, symName: __Z5probeIdN5boost12safe_numbers6detail20signed_integer_basisINS0_6int1286int128ELNS1_15overflow_policyE4EEEEvPKcT0_, symObjAddr: 0x2F24, symBinAddr: 0x100003804, symSize: 0x23C }
+  - { offset: 0x1902B, size: 0x8, addend: 0x0, symName: __Z5probeIfN5boost12safe_numbers6detail20signed_integer_basisINS0_6int1286int128ELNS1_15overflow_policyE1EEEEvPKcT0_, symObjAddr: 0x2CC0, symBinAddr: 0x1000035A0, symSize: 0x24C }
+  - { offset: 0x19263, size: 0x8, addend: 0x0, symName: __Z5probeIeN5boost12safe_numbers6detail20signed_integer_basisINS0_6int1286int128ELNS1_15overflow_policyE0EEEEvPKcT0_, symObjAddr: 0x2668, symBinAddr: 0x100002F48, symSize: 0x23C }
+  - { offset: 0x1949B, size: 0x8, addend: 0x0, symName: __Z5probeIdN5boost12safe_numbers6detail20signed_integer_basisINS0_6int1286int128ELNS1_15overflow_policyE0EEEEvPKcT0_, symObjAddr: 0x242C, symBinAddr: 0x100002D0C, symSize: 0x23C }
+  - { offset: 0x196D3, size: 0x8, addend: 0x0, symName: __Z5probeIfN5boost12safe_numbers6detail20signed_integer_basisINS0_6int1286int128ELNS1_15overflow_policyE0EEEEvPKcT0_, symObjAddr: 0x21E0, symBinAddr: 0x100002AC0, symSize: 0x24C }
+  - { offset: 0x199C6, size: 0x8, addend: 0x0, symName: __ZN5boost12safe_numbers6detail24throw_exception_outlinedISt12domain_errorEEvPKcRKNS_15source_locationE, symObjAddr: 0x4620, symBinAddr: 0x100004D58, symSize: 0xCC }
+  - { offset: 0x19A84, size: 0x8, addend: 0x0, symName: __ZN5boost10wrapexceptISt12domain_errorED0Ev, symObjAddr: 0xAA4, symBinAddr: 0x100001384, symSize: 0x3AC }
+  - { offset: 0x19AA6, size: 0x8, addend: 0x0, symName: __ZN5boost10wrapexceptISt12domain_errorED0Ev, symObjAddr: 0xAA4, symBinAddr: 0x100001384, symSize: 0x3AC }
+  - { offset: 0x19B54, size: 0x8, addend: 0x0, symName: __ZN5boost10wrapexceptISt12domain_errorED1Ev, symObjAddr: 0x700, symBinAddr: 0x100000FE0, symSize: 0x3A4 }
+  - { offset: 0x19C68, size: 0x8, addend: 0x0, symName: _main, symObjAddr: 0x56E0, symBinAddr: 0x100004EC0, symSize: 0x34C }
+  - { offset: 0x1A4EF, size: 0x8, addend: 0x0, symName: __ZN5boost16exception_detail20copy_boost_exceptionEPNS_9exceptionEPKS1_, symObjAddr: 0x16C0, symBinAddr: 0x100001FA0, symSize: 0x6AC }
+  - { offset: 0x1A79E, size: 0x8, addend: 0x0, symName: __ZN5boost16exception_detail10clone_baseD2Ev, symObjAddr: 0x1560, symBinAddr: 0x100001E40, symSize: 0x50 }
+  - { offset: 0x1AA33, size: 0x8, addend: 0x0, symName: __ZN5boost16exception_detail12refcount_ptrINS0_20error_info_containerEE7releaseEv, symObjAddr: 0x15B0, symBinAddr: 0x100001E90, symSize: 0x110 }
+...

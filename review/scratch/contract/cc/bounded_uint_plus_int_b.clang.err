@@ -1,0 +1,19 @@
+bounded_uint_plus_int_b.cpp:8:71: error: invalid operands to binary expression ('bounded_uint<0U, 10U>' and 'bounded_int<0, 10>')
+    8 | bounded_uint<0U,10U> a{u8{1}}; bounded_int<0,10> b{i8{1}}; auto r = a + b;
+      |                                                                     ~ ^ ~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:209:72: note: candidate function not viable: no known conversion from 'bounded_int<0, 10>' to 'bounded_uint<0U, 10U>' for 2nd argument
+  209 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(bounded_uint lhs, bounded_uint rhs) -> bounded_uint
+      |                                                                        ^                           ~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:801:72: note: candidate function not viable: no known conversion from 'bounded_uint<0U, 10U>' to 'bounded_int<0, 10>' for 1st argument
+  801 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(bounded_int lhs, bounded_int rhs) -> bounded_int
+      |                                                                        ^         ~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:1407:60: note: candidate template ignored: could not match 'boost::safe_numbers::bounded_int' against 'bounded_uint'
+ 1407 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("addition", operator+)
+      |                                                            ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:1463:61: note: candidate template ignored: could not match 'boost::safe_numbers::bounded_uint' against 'bounded_int'
+ 1463 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("addition", operator+)
+      |                                                             ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_floats.hpp:268:62: note: candidate template ignored: could not match 'boost::safe_numbers::bounded_float' against 'bounded_uint'
+  268 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP("addition", operator+)
+      |                                                              ^
+1 error generated.

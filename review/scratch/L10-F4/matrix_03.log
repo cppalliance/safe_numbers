@@ -1,0 +1,14 @@
+config        result
+gcc-O0        VIOLATION  form 1 (uniform_int_distribution<u32>::result_type) does not compile: the nested type does not exist  [7s]
+gcc-O2        VIOLATION  form 1 (uniform_int_distribution<u32>::result_type) does not compile: the nested type does not exist  [7s]
+gcc-ubsan     VIOLATION  form 1 (uniform_int_distribution<u32>::result_type) does not compile: the nested type does not exist  [7s]
+clang-O0      VIOLATION  form 1 (uniform_int_distribution<u32>::result_type) does not compile: the nested type does not exist  [15s]
+clang-O2      VIOLATION  form 1 (uniform_int_distribution<u32>::result_type) does not compile: the nested type does not exist  [15s]
+clang-ubsan   VIOLATION  form 1 (uniform_int_distribution<u32>::result_type) does not compile: the nested type does not exist  [15s]
+clang-asan    VIOLATION  form 1 (uniform_int_distribution<u32>::result_type) does not compile: the nested type does not exist  [15s]
+gcc-ca        VIOLATION  form 1 (uniform_int_distribution<u32>::result_type) does not compile: the nested type does not exist  [6s]
+simd-array    VIOLATION  form 1 (uniform_int_distribution<u32>::result_type) does not compile: the nested type does not exist  [6s]
+clang-fuzz    VIOLATION  form 1 (uniform_int_distribution<u32>::result_type) does not compile: the nested type does not exist  [10s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.iwCb5k
+done

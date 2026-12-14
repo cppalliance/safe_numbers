@@ -1,0 +1,13 @@
+config        result
+gcc-O0        VIOLATION  static_cast<float>(bounded_int<-5000000000, 5000000000>{5}) is not a constant expression (the conver  [1s]
+gcc-O2        VIOLATION  static_cast<float>(bounded_int<-5000000000, 5000000000>{5}) is not a constant expression (the conver  [1s]
+gcc-ubsan     VIOLATION  static_cast<float>(bounded_int<-5000000000, 5000000000>{5}) is not a constant expression (the conver  [2s]
+clang-O0      VIOLATION  static_cast<float>(bounded_int<-5000000000, 5000000000>{5}) is not a constant expression (the conver  [1s]
+clang-O2      VIOLATION  static_cast<float>(bounded_int<-5000000000, 5000000000>{5}) is not a constant expression (the conver  [2s]
+clang-ubsan   UB      include/boost/safe_numbers/bounded_integers.hpp:759:74: runtime error: 3.40282e+38 is outside the range of rep  [1s]
+clang-asan    VIOLATION  static_cast<float>(bounded_int<-5000000000, 5000000000>{5}) did not return 5: the child process ende  [2s]
+gcc-ca        VIOLATION  static_cast<float>(bounded_int<-5000000000, 5000000000>{5}) is not a constant expression (the conver  [1s]
+simd-array    VIOLATION  static_cast<float>(bounded_int<-5000000000, 5000000000>{5}) is not a constant expression (the conver  [1s]
+clang-fuzz    UB      include/boost/safe_numbers/bounded_integers.hpp:759:74: runtime error: 3.40282e+38 is outside the range of rep  [1s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.Cr2aEF

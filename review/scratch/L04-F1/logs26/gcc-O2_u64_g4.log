@@ -1,0 +1,6 @@
+sty_add                      cases=9492 ct_skipped=2939 mismatches=0
+sty_sub                      cases=9492 ct_skipped=3883 mismatches=0
+sty_mul                      cases=9492 ct_skipped=7475 mismatches=0
+sty_div                      cases=9492 ct_skipped=81 mismatches=0
+sty_mod                      cases=9492 ct_skipped=81 mismatches=0
+TOTAL cases=47460 mismatches=0

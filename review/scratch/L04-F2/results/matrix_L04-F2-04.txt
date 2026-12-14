@@ -1,0 +1,14 @@
+config        result
+gcc-O0        VIOLATION  shr<overflow_policy::widen>(u8{64}, u8{3}) compiles and returns 8  [2s]
+gcc-O2        VIOLATION  shr<overflow_policy::widen>(u8{64}, u8{3}) compiles and returns 8  [2s]
+gcc-ubsan     UB      include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2408:17: runtime error: execution reached an unre  [3s]
+clang-O0      VIOLATION  shr<overflow_policy::widen>(u8{64}, u8{3}) compiles and returns 8  [5s]
+clang-O2      VIOLATION  shr<overflow_policy::widen>(u8{64}, u8{3}) compiles and returns 8  [6s]
+clang-ubsan   UB      include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2408:17: runtime error: execution reached an unre  [8s]
+clang-asan    VIOLATION  shr<overflow_policy::widen>(u8{64}, u8{3}) compiles and returns 8  [5s]
+gcc-ca        VIOLATION  shr<overflow_policy::widen>(u8{64}, u8{3}) compiles and returns 8  [2s]
+simd-array    VIOLATION  shr<overflow_policy::widen>(u8{64}, u8{3}) compiles and returns 8  [1s]
+clang-fuzz    UB      include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2408:17: runtime error: execution reached an unre  [4s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.4vDQ9z
+rc=1

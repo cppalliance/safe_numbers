@@ -1,0 +1,14 @@
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/simd.hpp:16,
+                 from simd_vec_u128.cpp:2:
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/simd/vec.hpp: In instantiation of 'class boost::safe_numbers::simd::vec<boost::safe_numbers::detail::unsigned_integer_basis<boost::int128::uint128>, 2>':
+simd_vec_u128.cpp:8:20:   required from here
+    8 | simd::vec<u128, 2> v {};
+      |                    ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/simd/vec.hpp:199:39: error: static assertion failed: simd::vec does not support 128-bit elements (u128, i128): std::simd has no 128-bit lanes
+  199 |     static_assert(!detail::simd_impl::is_128_bit_element_v<T>,
+      |                    ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+  • '!(bool)boost::safe_numbers::detail::simd_impl::is_128_bit_element_v<boost::safe_numbers::detail::unsigned_integer_basis<boost::int128::uint128> >' evaluates to false
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/simd/vec.hpp:202:38: error: static assertion failed: simd::vec supports the unsigned types u8, u16, u32, and u64, the signed types i8, i16, i32, and i64, and the floating point types f32 and f64 in any policy form
+  202 |     static_assert(detail::simd_impl::is_supported_element_v<T>,
+      |                   ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+  • 'boost::safe_numbers::detail::simd_impl::is_supported_element_v<boost::safe_numbers::detail::unsigned_integer_basis<boost::int128::uint128> >' evaluates to false

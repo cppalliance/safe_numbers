@@ -1,0 +1,54 @@
+== gcc-O0 rc=1
+A ec=84 at_last=1
+B ec=0 len=2147483647
+C ec=84 len=2147487744
+VIOLATION: C: precision INT_MAX - 5 must give 2147483648 characters
+D ec=84 len=2147487744
+VIOLATION: D: precision INT_MAX must give 2147483653 characters
+== gcc-O2 rc=1
+A ec=84 at_last=1
+B ec=0 len=2147483647
+C ec=84 len=2147487744
+VIOLATION: C: precision INT_MAX - 5 must give 2147483648 characters
+D ec=84 len=2147487744
+VIOLATION: D: precision INT_MAX must give 2147483653 characters
+== gcc-ubsan rc=1
+A ec=84 at_last=1
+B ec=0 len=2147483647
+C ec=84 len=2147487744
+VIOLATION: C: precision INT_MAX - 5 must give 2147483648 characters
+D ec=84 len=2147487744
+VIOLATION: D: precision INT_MAX must give 2147483653 characters
+== clang-O0 rc=1
+A ec=84 at_last=1
+B ec=0 len=2147483647
+C ec=0 len=2147483648
+D ec=0 len=7
+VIOLATION: D: precision INT_MAX must give 2147483653 characters
+== clang-O2 rc=1
+A ec=84 at_last=1
+B ec=0 len=2147483647
+C ec=0 len=2147483648
+D ec=0 len=7
+VIOLATION: D: precision INT_MAX must give 2147483653 characters
+== clang-ubsan rc=1
+A ec=84 at_last=1
+B ec=0 len=2147483647
+C ec=0 len=2147483648
+D ec=0 len=7
+VIOLATION: D: precision INT_MAX must give 2147483653 characters
+== clang-asan rc=1
+A ec=84 at_last=1
+B ec=0 len=2147483647
+C ec=0 len=2147483648
+D ec=0 len=7
+VIOLATION: D: precision INT_MAX must give 2147483653 characters
+== clang-fuzz rc=1
+charconv/include/boost/charconv/detail/dragonbox/floff.hpp:1530:42: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+charconv/include/boost/charconv/detail/dragonbox/floff.hpp:1538:83: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+A ec=84 at_last=1
+B ec=0 len=2147483647
+C ec=84 len=2147487744
+VIOLATION: C: precision INT_MAX - 5 must give 2147483648 characters
+D ec=84 len=2147487744
+VIOLATION: D: precision INT_MAX must give 2147483653 characters

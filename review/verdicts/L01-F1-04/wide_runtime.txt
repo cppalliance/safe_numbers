@@ -1,0 +1,10 @@
+gcc-O0 build-rc=0 run-rc=0 ok-lines=12 other=0
+gcc-O2 build-rc=0 run-rc=0 ok-lines=12 other=0
+gcc-ubsan build-rc=0 run-rc=0 ok-lines=12 other=0
+clang-O0 build-rc=0 run-rc=0 ok-lines=12 other=0
+clang-O2 build-rc=0 run-rc=0 ok-lines=12 other=0
+clang-ubsan build-rc=0 run-rc=0 ok-lines=12 other=0
+clang-asan build-rc=0 run-rc=0 ok-lines=12 other=0
+clang-fuzz build-rc=0 run-rc=0 ok-lines=12 other=0
+gcc-O2+O3 build-rc=0 run-rc=0 ok-lines=12 other=0
+clang-O2+O3 build-rc=0 run-rc=0 ok-lines=12 other=0

@@ -1,0 +1,9 @@
+fsat_shl                     cases=1363 ct_skipped=0 mismatches=0
+fsat_shr                     cases=1363 ct_skipped=0 mismatches=0
+fovf_shl                     cases=1363 ct_skipped=0 mismatches=0
+fovf_shr                     cases=1363 ct_skipped=0 mismatches=0
+fchk_shl                     cases=1363 ct_skipped=0 mismatches=0
+fchk_shr                     cases=1363 ct_skipped=0 mismatches=0
+fstr_shl                     cases=1363 ct_skipped=1031 mismatches=0
+fstr_shr                     cases=1363 ct_skipped=611 mismatches=0
+TOTAL cases=10904 mismatches=0

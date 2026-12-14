@@ -1,0 +1,17 @@
+image clion/alpine-arm32/cpp-env:1.0: armv7l, Alpine clang version 19.1.4
+== clang++ -O2 
+MISMATCH: vec<f32,16> min lane 4: 007fffff , 00000000: vector 007fffff, scalar 00000000
+MISMATCH: vec<f32,16> min lane 13: 80000000 , 80000001: vector 80000000, scalar 80000001
+vec<f32,16>: comparison mismatches 3456, min/max mismatches 864
+bad (7236)
+== clang++ -O3 
+MISMATCH: vec<f32,16> min lane 4: 007fffff , 00000000: vector 007fffff, scalar 00000000
+MISMATCH: vec<f32,16> min lane 13: 80000000 , 80000001: vector 80000000, scalar 80000001
+vec<f32,16>: comparison mismatches 3456, min/max mismatches 864
+bad (7236)
+image clion/alpine-arm32/cpp-env:1.0: armv7l, g++ (Alpine 14.2.0) 14.2.0
+== g++ -O3 -mfpu=neon 
+vec<f32,4>: comparison mismatches 0, min/max mismatches 0
+vec<f32,8>: comparison mismatches 0, min/max mismatches 0
+vec<f32,16>: comparison mismatches 0, min/max mismatches 0
+ok (0)

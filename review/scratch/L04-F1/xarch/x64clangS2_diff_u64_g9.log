@@ -1,0 +1,6 @@
+fchk_add                     cases=24437 ct_skipped=0 mismatches=0
+fchk_sub                     cases=24437 ct_skipped=0 mismatches=0
+fchk_mul                     cases=24437 ct_skipped=0 mismatches=0
+fchk_div                     cases=24437 ct_skipped=0 mismatches=0
+fchk_mod                     cases=24437 ct_skipped=0 mismatches=0
+TOTAL cases=122185 mismatches=0

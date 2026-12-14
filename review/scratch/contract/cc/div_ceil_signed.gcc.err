@@ -1,0 +1,14 @@
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/signed_integers.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:10,
+                 from div_ceil_signed.cpp:1:
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/signed_integer_basis.hpp: In instantiation of 'constexpr boost::safe_numbers::detail::signed_integer_basis<int> boost::safe_numbers::detail::operator^(signed_integer_basis<int>, signed_integer_basis<int>)':
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/integer_utilities.hpp:189:80:   required from here
+  189 |         return d + T{static_cast<underlying_type>(r != static_cast<T>(0) && (r ^ b) > static_cast<T>(0) ? 1 : 0)};
+      |                                                                             ~~~^~~~
+div_ceil_signed.cpp:8:18:   in 'constexpr' expansion of 'boost::safe_numbers::div_ceil<detail::signed_integer_basis<int> >(boost::safe_numbers::detail::signed_integer_basis<int>(7), boost::safe_numbers::detail::signed_integer_basis<int>(2))'
+    8 | auto r = div_ceil(i32{7}, i32{2});
+      |          ~~~~~~~~^~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/signed_integer_basis.hpp:132:23: error: static assertion failed: Bitwise XOR is deliberately disabled for signed safe integers (see Ada)
+  132 |         static_assert(dependent_false<BasisType>, "Bitwise XOR is deliberately disabled for signed safe integers (see Ada)");
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~
+  • 'boost::safe_numbers::detail::dependent_false<int>' evaluates to false

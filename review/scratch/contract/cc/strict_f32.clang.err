@@ -1,0 +1,16 @@
+strict_f32.cpp:8:10: error: no matching function for call to 'strict_add'
+    8 | auto r = strict_add(f32{1.0f}, f32{1.0f});
+      |          ^~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2662:30: note: candidate template ignored: could not match 'detail::unsigned_integer_basis' against 'float_basis'
+ 2662 | [[nodiscard]] constexpr auto strict_add(const detail::unsigned_integer_basis<BasisType, ErrorPolicy> lhs,
+      |                              ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2669:72: note: candidate template ignored: could not match 'boost::safe_numbers::detail::unsigned_integer_basis' against 'float_basis'
+ 2669 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP("strict addition", strict_add)
+      |                                                                        ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/signed_integer_basis.hpp:3121:30: note: candidate template ignored: could not match 'detail::signed_integer_basis' against 'float_basis'
+ 3121 | [[nodiscard]] constexpr auto strict_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+      |                              ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/signed_integer_basis.hpp:3128:70: note: candidate template ignored: could not match 'boost::safe_numbers::detail::signed_integer_basis' against 'float_basis'
+ 3128 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("strict addition", strict_add)
+      |                                                                      ^
+1 error generated.

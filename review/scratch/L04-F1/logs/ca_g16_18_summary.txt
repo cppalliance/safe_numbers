@@ -1,0 +1,6 @@
+BUILD-FAIL gcc-ca i8 g16 (19s) see review/scratch/L04-F1/logs/gcc-ca_i8_g16.log
+BUILD-FAIL gcc-ca i16 g16 (5s) see review/scratch/L04-F1/logs/gcc-ca_i16_g16.log
+BUILD-FAIL gcc-ca i32 g16 (6s) see review/scratch/L04-F1/logs/gcc-ca_i32_g16.log
+BUILD-FAIL gcc-ca i64 g16 (6s) see review/scratch/L04-F1/logs/gcc-ca_i64_g16.log
+BUILD-FAIL gcc-ca i128 g16 (16s) see review/scratch/L04-F1/logs/gcc-ca_i128_g16.log
+gcc-ca g16-18 done

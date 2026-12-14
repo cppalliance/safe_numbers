@@ -1,0 +1,7 @@
+f_byteswap             cases=65536 skipped=0 ct_errors=0 mismatches=0
+f_byteswap            (swapped) cases=65536 skipped=0 ct_errors=0 mismatches=0
+f_midpoint             cases=65536 skipped=0 ct_errors=0 mismatches=0
+f_gcd                  cases=65536 skipped=511 ct_errors=0 mismatches=0
+f_lcm                  cases=65536 skipped=63743 ct_errors=0 mismatches=0
+f_abs_diff             cases=65536 skipped=32768 ct_errors=0 mismatches=0
+TOTAL cases=393216 mismatches=0

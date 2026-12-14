@@ -1,0 +1,71 @@
+== SN_REPRO_FLAGS=-mfpu=vfpv3-d16
+arm32 step: armv7l, Alpine clang version 19.1.4, flags: -std=c++20 -O2 -ffp-contract=off -w -mfpu=vfpv3-d16
+simd::vec<f32, 4>: 0 of 3072 lanes differ from the scalar operation
+simd::vec<f32, 8>: 0 of 6144 lanes differ from the scalar operation
+simd::vec<f32, 16>: 0 of 12288 lanes differ from the scalar operation
+simd::vec<f32, 3>: 0 of 2304 lanes differ from the scalar operation
+simd::vec<sat_f32, 4>: 0 of 3072 lanes differ from the scalar operation
+simd::vec<basic_f32<H>, 4>: 0 of 3072 lanes differ from the scalar operation
+overflowing_* on simd::vec<f32, 4>: 0 of 3072 lanes differ from the scalar operation
+simd::vec<f32, 4> == and <: 0 of 2048 mask lanes differ from the scalar comparison; min and max: 0 of 2048 lanes differ
+simd::vec<f32, 16> == and <: 0 of 8192 mask lanes differ from the scalar comparison; min and max: 0 of 8192 lanes differ
+ok: every vector lane equals the scalar operation
+== SN_REPRO_FLAGS=-fno-slp-vectorize
+arm32 step: armv7l, Alpine clang version 19.1.4, flags: -std=c++20 -O2 -ffp-contract=off -w -fno-slp-vectorize
+simd::vec<f32, 4>: 0 of 3072 lanes differ from the scalar operation
+simd::vec<f32, 8>: 0 of 6144 lanes differ from the scalar operation
+simd::vec<f32, 16>: 0 of 12288 lanes differ from the scalar operation
+simd::vec<f32, 3>: 0 of 2304 lanes differ from the scalar operation
+simd::vec<sat_f32, 4>: 0 of 3072 lanes differ from the scalar operation
+simd::vec<basic_f32<H>, 4>: 0 of 3072 lanes differ from the scalar operation
+overflowing_* on simd::vec<f32, 4>: 0 of 3072 lanes differ from the scalar operation
+simd::vec<f32, 4> == and <: 0 of 2048 mask lanes differ from the scalar comparison; min and max: 0 of 2048 lanes differ
+simd::vec<f32, 16> == and <: 0 of 8192 mask lanes differ from the scalar comparison; min and max: 0 of 8192 lanes differ
+ok: every vector lane equals the scalar operation
+== SN_REPRO_FLAGS=-DSN_BARE_ONLY
+arm32 step: armv7l, Alpine clang version 19.1.4, flags: -std=c++20 -O2 -ffp-contract=off -w -DSN_BARE_ONLY
+BARE: 00800000 + 807fffff: four additions on a struct give 00800000, one scalar addition gives 00000001
+BARE: 00000001 + 00000001: four additions on a struct give 00000000, one scalar addition gives 00000002
+== SN_REPRO_FLAGS=-O3
+arm32 step: armv7l, Alpine clang version 19.1.4, flags: -std=c++20 -O2 -ffp-contract=off -w -O3
+simd::vec<f32, 4>: 0 of 3072 lanes differ from the scalar operation
+simd::vec<f32, 8>: 1704 of 6144 lanes differ from the scalar operation
+simd::vec<f32, 16>: 3408 of 12288 lanes differ from the scalar operation
+simd::vec<f32, 3>: 0 of 2304 lanes differ from the scalar operation
+simd::vec<sat_f32, 4>: 852 of 3072 lanes differ from the scalar operation
+simd::vec<basic_f32<H>, 4>: 0 of 3072 lanes differ from the scalar operation
+overflowing_* on simd::vec<f32, 4>: 852 of 3072 lanes differ from the scalar operation
+simd::vec<f32, 4> == and <: 0 of 2048 mask lanes differ from the scalar comparison; min and max: 80 of 2048 lanes differ
+simd::vec<f32, 16> == and <: 960 of 8192 mask lanes differ from the scalar comparison; min and max: 640 of 8192 lanes differ
+VIOLATION: 8496 vector or mask lanes differ from the scalar operation on the same operands
+== SN_REPRO_FLAGS=-Os
+arm32 step: armv7l, Alpine clang version 19.1.4, flags: -std=c++20 -O2 -ffp-contract=off -w -Os
+simd::vec<f32, 4>: 852 of 3072 lanes differ from the scalar operation
+simd::vec<f32, 8>: 1704 of 6144 lanes differ from the scalar operation
+simd::vec<f32, 16>: 3408 of 12288 lanes differ from the scalar operation
+simd::vec<f32, 3>: 0 of 2304 lanes differ from the scalar operation
+simd::vec<sat_f32, 4>: 852 of 3072 lanes differ from the scalar operation
+simd::vec<basic_f32<H>, 4>: 0 of 3072 lanes differ from the scalar operation
+overflowing_* on simd::vec<f32, 4>: 852 of 3072 lanes differ from the scalar operation
+simd::vec<f32, 4> == and <: 240 of 2048 mask lanes differ from the scalar comparison; min and max: 160 of 2048 lanes differ
+simd::vec<f32, 16> == and <: 960 of 8192 mask lanes differ from the scalar comparison; min and max: 640 of 8192 lanes differ
+VIOLATION: 9668 vector or mask lanes differ from the scalar operation on the same operands
+== SN_REPRO_FLAGS=-O1
+arm32 step: armv7l, Alpine clang version 19.1.4, flags: -std=c++20 -O2 -ffp-contract=off -w -O1
+simd::vec<f32, 4>: 0 of 3072 lanes differ from the scalar operation
+simd::vec<f32, 8>: 0 of 6144 lanes differ from the scalar operation
+simd::vec<f32, 16>: 0 of 12288 lanes differ from the scalar operation
+simd::vec<f32, 3>: 0 of 2304 lanes differ from the scalar operation
+simd::vec<sat_f32, 4>: 0 of 3072 lanes differ from the scalar operation
+simd::vec<basic_f32<H>, 4>: 0 of 3072 lanes differ from the scalar operation
+overflowing_* on simd::vec<f32, 4>: 0 of 3072 lanes differ from the scalar operation
+simd::vec<f32, 4> == and <: 0 of 2048 mask lanes differ from the scalar comparison; min and max: 0 of 2048 lanes differ
+simd::vec<f32, 16> == and <: 0 of 8192 mask lanes differ from the scalar comparison; min and max: 0 of 8192 lanes differ
+ok: every vector lane equals the scalar operation
+== SN_REPRO_FLAGS=-DSN_BARE_ONLY -mfpu=vfpv3-d16
+arm32 step: armv7l, Alpine clang version 19.1.4, flags: -std=c++20 -O2 -ffp-contract=off -w -DSN_BARE_ONLY -mfpu=vfpv3-d16
+BARE: 00800000 + 807fffff: four additions on a struct give 00000001, one scalar addition gives 00000001
+BARE: 00000001 + 00000001: four additions on a struct give 00000002, one scalar addition gives 00000002
+== gcc -O3 -mfpu=neon
+simd::vec<f32, 16> == and <: 0 of 8192 mask lanes differ from the scalar comparison; min and max: 0 of 8192 lanes differ
+ok: every vector lane equals the scalar operation

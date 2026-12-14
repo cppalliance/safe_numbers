@@ -1,0 +1,16 @@
+config        result
+gcc-O0        VIOLATION  f64{-0x1p-1074} hex text "-1.0000000000001p-1023" denotes -0x1p-1023 (-1.11254e-308 instead of -4.94  [1s]
+gcc-O2        VIOLATION  f64{-0x1p-1074} hex text "-1.0000000000001p-1023" denotes -0x1p-1023 (-1.11254e-308 instead of -4.94  [1s]
+gcc-ubsan     VIOLATION  f64{-0x1p-1074} hex text "-1.0000000000001p-1023" denotes -0x1p-1023 (-1.11254e-308 instead of -4.94  [2s]
+clang-O0      VIOLATION  f64{-0x1p-1074} hex text "-1.0000000000001p-1023" denotes -0x1p-1023 (-1.11254e-308 instead of -4.94  [1s]
+clang-O2      VIOLATION  f64{-0x1p-1074} hex text "-1.0000000000001p-1023" denotes -0x1p-1023 (-1.11254e-308 instead of -4.94  [2s]
+clang-ubsan   VIOLATION  f64{-0x1p-1074} hex text "-1.0000000000001p-1023" denotes -0x1p-1023 (-1.11254e-308 instead of -4.94  [2s]
+clang-asan    VIOLATION  f64{-0x1p-1074} hex text "-1.0000000000001p-1023" denotes -0x1p-1023 (-1.11254e-308 instead of -4.94  [1s]
+gcc-ca        VIOLATION  f64{-0x1p-1074} hex text "-1.0000000000001p-1023" denotes -0x1p-1023 (-1.11254e-308 instead of -4.94  [1s]
+simd-array    VIOLATION  f64{-0x1p-1074} hex text "-1.0000000000001p-1023" denotes -0x1p-1023 (-1.11254e-308 instead of -4.94  [1s]
+clang-fuzz    VIOLATION  f64{-0x1p-1074} hex text "-1.0000000000001p-1023" denotes -0x1p-1023 (-1.11254e-308 instead of -4.94  [2s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.b3mBlg
+config        result
+gcc-noexcept  build-error  [1s]
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.5b9ByQ

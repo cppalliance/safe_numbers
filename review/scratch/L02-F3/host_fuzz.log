@@ -1,0 +1,9 @@
+FZ128: 7413248 inputs, seed 21, no violation
+FZ128: 7350528 inputs, seed 22, no violation
+stat::number_of_executed_units: 1824215
+stat::average_exec_per_sec:     15076
+stat::new_units_added:          334
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              515
+fuzz: fuzz_conversions in clang-fuzz for 120s: exit 0 (work dir /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-fuzz.fuzz_conversions.clang-fuzz.ssfJAm)
+DONE

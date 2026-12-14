@@ -1,0 +1,22 @@
+image clion/alpine-i386/cpp-env:1.0: i686, Alpine clang version 19.1.4
+== clang++ -O1 -mno-sse -mfpmath=387
+FLT_EVAL_METHOD=2
+f32: band cases 117308; no error, finite result 0; error with a finite stored fallback 117308; error with a non-finite stored fallback 0; other 0; delivered bytes differ from the bare operation 0; bare operation not finite 0
+f64: band cases 117142; no error, finite result 0; error with a finite stored fallback 117142; error with a non-finite stored fallback 0; other 0; delivered bytes differ from the bare operation 0; bare operation not finite 0
+== clang++ -O2 -mno-sse -mfpmath=387
+FLT_EVAL_METHOD=2
+f32: band cases 117308; no error, finite result 0; error with a finite stored fallback 117308; error with a non-finite stored fallback 0; other 0; delivered bytes differ from the bare operation 0; bare operation not finite 0
+f64: band cases 117142; no error, finite result 0; error with a finite stored fallback 117142; error with a non-finite stored fallback 0; other 0; delivered bytes differ from the bare operation 0; bare operation not finite 0
+== clang++ -O0 -mno-sse -mfpmath=387
+FLT_EVAL_METHOD=2
+f32: band cases 117308; no error, finite result 117308; error with a finite stored fallback 0; error with a non-finite stored fallback 0; other 0; delivered bytes differ from the bare operation 0; bare operation not finite 0
+f64: band cases 117142; no error, finite result 117142; error with a finite stored fallback 0; error with a non-finite stored fallback 0; other 0; delivered bytes differ from the bare operation 0; bare operation not finite 0
+image clion/alpine-i386/cpp-env:1.0: i686, g++ (Alpine 14.2.0) 14.2.0
+== g++ -O2 -mfpmath=387 -std=gnu++20 
+FLT_EVAL_METHOD=2
+f32: band cases 117308; no error, finite result 0; error with a finite stored fallback 0; error with a non-finite stored fallback 117308; other 0; delivered bytes differ from the bare operation 0; bare operation not finite 0
+f64: band cases 117142; no error, finite result 0; error with a finite stored fallback 0; error with a non-finite stored fallback 117142; other 0; delivered bytes differ from the bare operation 0; bare operation not finite 0
+== g++ -O2 -mfpmath=387 
+FLT_EVAL_METHOD=2
+f32: band cases 117308; no error, finite result 117308; error with a finite stored fallback 0; error with a non-finite stored fallback 0; other 0; delivered bytes differ from the bare operation 0; bare operation not finite 0
+f64: band cases 117142; no error, finite result 117142; error with a finite stored fallback 0; error with a non-finite stored fallback 0; other 0; delivered bytes differ from the bare operation 0; bare operation not finite 0

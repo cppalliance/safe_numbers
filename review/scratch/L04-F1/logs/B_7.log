@@ -1,0 +1,4 @@
+bounded_uint<1000,60000>                 cases=307200 ct_vs_rt=0 rt_vs_reference=0
+bounded_uint<0,65535>                    cases=307200 ct_vs_rt=0 rt_vs_reference=0
+bounded_int<-32768,32767>                cases=307200 ct_vs_rt=0 rt_vs_reference=0
+TOTAL cases=921600 ct_vs_rt=0 rt_vs_reference=0

@@ -1,0 +1,12 @@
+image clion/alpine-arm32/cpp-env:1.0: armv7l, g++ (Alpine 14.2.0) 14.2.0, float_ops, flags: -O0
+FUZZ: 1326080 inputs, seed 1212, no violation
+exit 0
+image clion/alpine-arm32/cpp-env:1.0: armv7l, g++ (Alpine 14.2.0) 14.2.0, float_ops, flags: -O2
+FUZZ: 6594560 inputs, seed 1212, no violation
+exit 0
+image clion/alpine-arm32/cpp-env:1.0: armv7l, g++ (Alpine 14.2.0) 14.2.0, int_ops, flags: -O0
+FUZZ: 1342464 inputs, seed 1212, no violation
+exit 0
+image clion/alpine-arm32/cpp-env:1.0: armv7l, g++ (Alpine 14.2.0) 14.2.0, int_ops, flags: -O2
+FUZZ: 6099968 inputs, seed 1212, no violation
+exit 0

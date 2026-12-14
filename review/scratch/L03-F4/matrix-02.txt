@@ -1,0 +1,14 @@
+config        result
+gcc-O0        VIOLATION  if (x) with x a u8 compiles (observed: u8 {2} takes the true branch)  [22s]
+gcc-O2        VIOLATION  if (x) with x a u8 compiles (observed: u8 {2} takes the true branch)  [20s]
+gcc-ubsan     VIOLATION  if (x) with x a u8 compiles (observed: u8 {2} takes the true branch)  [25s]
+clang-O0      VIOLATION  if (x) with x a u8 compiles (observed: u8 {2} takes the true branch)  [37s]
+clang-O2      VIOLATION  if (x) with x a u8 compiles (observed: u8 {2} takes the true branch)  [35s]
+clang-ubsan   VIOLATION  if (x) with x a u8 compiles (observed: u8 {2} takes the true branch)  [30s]
+clang-asan    VIOLATION  if (x) with x a u8 compiles (observed: u8 {2} takes the true branch)  [38s]
+gcc-ca        VIOLATION  if (x) with x a u8 compiles (observed: u8 {2} takes the true branch)  [18s]
+simd-array    VIOLATION  if (x) with x a u8 compiles (observed: u8 {2} takes the true branch)  [15s]
+clang-fuzz    VIOLATION  if (x) with x a u8 compiles (observed: u8 {2} takes the true branch)  [24s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.UxAvtH
+exit=1

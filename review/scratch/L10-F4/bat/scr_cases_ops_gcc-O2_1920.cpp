@@ -1,0 +1,405 @@
+
+#include <boost/safe_numbers.hpp>
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <compare>
+#include <concepts>
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <numeric>
+#include <optional>
+#include <ranges>
+#include <set>
+#include <tuple>
+#include <type_traits>
+#include <unordered_map>
+#include <unordered_set>
+#include <utility>
+#include <variant>
+#include <vector>
+using namespace boost::safe_numbers;
+struct wh
+{
+    template <typename T>
+    constexpr auto on_error(const error_kind, const T value, const char*) const noexcept -> T { return value; }
+};
+struct wh2
+{
+    template <typename T>
+    constexpr auto on_error(const error_kind, const T value, const char*) const noexcept -> T { return value; }
+};
+using hu8 = basic_u8<wh>;
+using h2u8 = basic_u8<wh2>;
+using hi32 = basic_i32<wh>;
+using hf32 = basic_f32<wh>;
+using bu10 = bounded_uint<0U, 10U>;
+using bu20 = bounded_uint<0U, 20U>;
+using bul10 = bounded_uint<0UL, 10UL>;
+using bi5 = bounded_int<-5, 5>;
+using bi6 = bounded_int<-5, 6>;
+using bf1 = bounded_float<0.0F, 1.0F>;
+using bf2 = bounded_float<0.0F, 2.0F>;
+using bd1 = bounded_float<0.0, 1.0>;
+
+void test_0()
+{
+    auto l {f32{1.0F}};
+    auto r {hf32{1.0F}};
+    (void)fmax(l, r);
+}
+void test_1()
+{
+    auto l {f32{1.0F}};
+    auto r {hf32{1.0F}};
+    (void)copysign(l, r);
+}
+void test_2()
+{
+    auto l {f32{1.0F}};
+    auto r {hf32{1.0F}};
+    (void)nextafter(l, r);
+}
+void test_3()
+{
+    auto l {f32{1.0F}};
+    auto r {hf32{1.0F}};
+    (void)isunordered(l, r);
+}
+void test_4()
+{
+    auto l {f32{1.0F}};
+    auto r {hf32{1.0F}};
+    (void)isgreater(l, r);
+}
+void test_5()
+{
+    auto l {f32{1.0F}};
+    auto r {hf32{1.0F}};
+    (void)isgreaterequal(l, r);
+}
+void test_6()
+{
+    auto l {f32{1.0F}};
+    auto r {hf32{1.0F}};
+    (void)isless(l, r);
+}
+void test_7()
+{
+    auto l {f32{1.0F}};
+    auto r {hf32{1.0F}};
+    (void)islessequal(l, r);
+}
+void test_8()
+{
+    auto l {f32{1.0F}};
+    auto r {hf32{1.0F}};
+    (void)islessgreater(l, r);
+}
+void test_9()
+{
+    auto l {f32{1.0F}};
+    auto r {hf32{1.0F}};
+    (void)fma(l, l, r);
+}
+void test_10()
+{
+    auto l {f32{1.0F}};
+    auto r {hf32{1.0F}};
+    (void)fma(l, r, l);
+}
+void test_11()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)overflowing_add(l, r);
+}
+void test_12()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)overflowing_sub(l, r);
+}
+void test_13()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)overflowing_mul(l, r);
+}
+void test_14()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)overflowing_div(l, r);
+}
+void test_15()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)atan2(l, r);
+}
+void test_16()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)pow(l, r);
+}
+void test_17()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)hypot(l, r);
+}
+void test_18()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)fmod(l, r);
+}
+void test_19()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)remainder(l, r);
+}
+void test_20()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)fdim(l, r);
+}
+void test_21()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)fmin(l, r);
+}
+void test_22()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)fmax(l, r);
+}
+void test_23()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)copysign(l, r);
+}
+void test_24()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)nextafter(l, r);
+}
+void test_25()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)isunordered(l, r);
+}
+void test_26()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)isgreater(l, r);
+}
+void test_27()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)isgreaterequal(l, r);
+}
+void test_28()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)isless(l, r);
+}
+void test_29()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)islessequal(l, r);
+}
+void test_30()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)islessgreater(l, r);
+}
+void test_31()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)fma(l, l, r);
+}
+void test_32()
+{
+    auto l {hf32{1.0F}};
+    auto r {f32{1.0F}};
+    (void)fma(l, r, l);
+}
+void test_33()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)overflowing_add(l, r);
+}
+void test_34()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)overflowing_sub(l, r);
+}
+void test_35()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)overflowing_mul(l, r);
+}
+void test_36()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)overflowing_div(l, r);
+}
+void test_37()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)atan2(l, r);
+}
+void test_38()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)pow(l, r);
+}
+void test_39()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)hypot(l, r);
+}
+void test_40()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)fmod(l, r);
+}
+void test_41()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)remainder(l, r);
+}
+void test_42()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)fdim(l, r);
+}
+void test_43()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)fmin(l, r);
+}
+void test_44()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)fmax(l, r);
+}
+void test_45()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)copysign(l, r);
+}
+void test_46()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)nextafter(l, r);
+}
+void test_47()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)isunordered(l, r);
+}
+void test_48()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)isgreater(l, r);
+}
+void test_49()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)isgreaterequal(l, r);
+}
+void test_50()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)isless(l, r);
+}
+void test_51()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)islessequal(l, r);
+}
+void test_52()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)islessgreater(l, r);
+}
+void test_53()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)fma(l, l, r);
+}
+void test_54()
+{
+    auto l {f32{1.0F}};
+    auto r {1.0F};
+    (void)fma(l, r, l);
+}
+void test_55()
+{
+    auto l {1.0F};
+    auto r {f32{1.0F}};
+    (void)overflowing_add(l, r);
+}
+void test_56()
+{
+    auto l {1.0F};
+    auto r {f32{1.0F}};
+    (void)overflowing_sub(l, r);
+}
+void test_57()
+{
+    auto l {1.0F};
+    auto r {f32{1.0F}};
+    (void)overflowing_mul(l, r);
+}
+void test_58()
+{
+    auto l {1.0F};
+    auto r {f32{1.0F}};
+    (void)overflowing_div(l, r);
+}
+void test_59()
+{
+    auto l {1.0F};
+    auto r {f32{1.0F}};
+    (void)atan2(l, r);
+}

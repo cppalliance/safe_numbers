@@ -1,0 +1,199 @@
+In file included from format_wide.cpp:1:
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:13:
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/iostream.hpp:11:
+In file included from /Users/mattborland/Documents/boost/boost/int128/iostream.hpp:17:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/iostream:46:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:1417:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/ostream:201:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/format:211:
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_functions.h:99:30: error: call to implicitly-deleted default constructor of 'formatter<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int, boost::safe_numbers::overflow_policy::throw_exception>, wchar_t>'
+   99 |       formatter<_Tp, _CharT> __f;
+      |                              ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_functions.h:98:62: note: while substituting into a lambda expression here
+   98 |     __parse_ = [](basic_format_parse_context<_CharT>& __ctx) {
+      |                                                              ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_functions.h:393:25: note: in instantiation of function template specialization 'std::__format::__compile_time_handle<wchar_t>::__enable<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>>' requested here
+  393 |       __handle.template __enable<_Tp>();
+      |                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_functions.h:389:99: note: while substituting into a lambda expression here
+  389 |   static constexpr array<__format::__compile_time_handle<_CharT>, sizeof...(_Args)> __handles_{[] {
+      |                                                                                                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_functions.h:373:54: note: in instantiation of static data member 'std::basic_format_string<wchar_t, boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>>::__handles_' requested here
+  373 |                            _Context{__types_.data(), __handles_.data(), sizeof...(_Args)});
+      |                                                      ^
+format_wide.cpp:8:22: note: in instantiation of function template specialization 'std::basic_format_string<wchar_t, boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>>::basic_format_string<wchar_t[3]>' requested here
+    8 | auto s = std::format(L"{}", u32{65});
+      |                      ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/formatter.h:40:20: note: default constructor of 'formatter<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, wchar_t>' is implicitly deleted because base class '__disabled_formatter' has a deleted default constructor
+   40 | struct formatter : __disabled_formatter {};
+      |                    ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/formatter.h:25:3: note: '__disabled_formatter' has been explicitly marked deleted here
+   25 |   __disabled_formatter()                                       = delete;
+      |   ^
+In file included from format_wide.cpp:1:
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:13:
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/iostream.hpp:11:
+In file included from /Users/mattborland/Documents/boost/boost/int128/iostream.hpp:17:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/iostream:46:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:1417:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/ostream:201:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/format:211:
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_functions.h:100:28: error: no member named 'parse' in 'std::formatter<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, wchar_t>'
+  100 |       __ctx.advance_to(__f.parse(__ctx));
+      |                        ~~~ ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_functions.h:389:85: error: constexpr variable '__handles_' must be initialized by a constant expression
+  389 |   static constexpr array<__format::__compile_time_handle<_CharT>, sizeof...(_Args)> __handles_{[] {
+      |                                                                                     ^         ~~~~~
+  390 |     using _Tp = remove_cvref_t<_Args>;
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  391 |     __format::__compile_time_handle<_CharT> __handle;
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  392 |     if (__format::__determine_arg_t<_Context, _Tp>() == __format::__arg_t::__handle)
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  393 |       __handle.template __enable<_Tp>();
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  394 | 
+  395 |     return __handle;
+      |     ~~~~~~~~~~~~~~~~
+  396 |   }()...};
+      |   ~~~~~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_functions.h:373:54: note: in instantiation of static data member 'std::basic_format_string<wchar_t, boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>>::__handles_' requested here
+  373 |                            _Context{__types_.data(), __handles_.data(), sizeof...(_Args)});
+      |                                                      ^
+format_wide.cpp:8:22: note: in instantiation of function template specialization 'std::basic_format_string<wchar_t, boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>>::basic_format_string<wchar_t[3]>' requested here
+    8 | auto s = std::format(L"{}", u32{65});
+      |                      ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_functions.h:393:25: note: subexpression not valid in a constant expression
+  393 |       __handle.template __enable<_Tp>();
+      |                         ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_functions.h:389:96: note: in call to '[] {
+    using _Tp = remove_cvref_t<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int, boost::safe_numbers::overflow_policy::throw_exception>>;
+    __format::__compile_time_handle<wchar_t> __handle;
+    if (__format::__determine_arg_t<_Context, _Tp>() == __format::__arg_t::__handle)
+        __handle.template __enable<_Tp>();
+    return __handle;
+}.operator()()'
+  389 |   static constexpr array<__format::__compile_time_handle<_CharT>, sizeof...(_Args)> __handles_{[] {
+      |                                                                                                ^~~~
+  390 |     using _Tp = remove_cvref_t<_Args>;
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  391 |     __format::__compile_time_handle<_CharT> __handle;
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  392 |     if (__format::__determine_arg_t<_Context, _Tp>() == __format::__arg_t::__handle)
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  393 |       __handle.template __enable<_Tp>();
+      |       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  394 | 
+  395 |     return __handle;
+      |     ~~~~~~~~~~~~~~~~
+  396 |   }()...};
+      |   ~~~
+format_wide.cpp:8:22: error: call to consteval function 'std::basic_format_string<wchar_t, boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>>::basic_format_string<wchar_t[3]>' is not a constant expression
+    8 | auto s = std::format(L"{}", u32{65});
+      |                      ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_functions.h:373:65: note: initializer of '__handles_' is not a constant expression
+  373 |                            _Context{__types_.data(), __handles_.data(), sizeof...(_Args)});
+      |                                                                 ^
+format_wide.cpp:8:22: note: in call to 'basic_format_string<wchar_t[3]>(L"{}")'
+    8 | auto s = std::format(L"{}", u32{65});
+      |                      ^~~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_functions.h:389:85: note: declared here
+  389 |   static constexpr array<__format::__compile_time_handle<_CharT>, sizeof...(_Args)> __handles_{[] {
+      |                                                                                     ^
+In file included from format_wide.cpp:1:
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:13:
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/iostream.hpp:11:
+In file included from /Users/mattborland/Documents/boost/boost/int128/iostream.hpp:17:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/iostream:46:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:1417:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/ostream:201:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/format:202:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/container_adaptor.h:20:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/range_default_formatter.h:24:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/range_formatter.h:24:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_context.h:17:
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_arg_store.h:175:17: error: static assertion failed due to requirement '__arg != __arg_t::__none': the supplied type is not formattable
+  175 |   static_assert(__arg != __arg_t::__none, "the supplied type is not formattable");
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_arg_store.h:224:54: note: in instantiation of function template specialization 'std::__format::__create_format_arg<std::wformat_context, boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>>' requested here
+  224 |         basic_format_arg<_Context> __arg = __format::__create_format_arg<_Context>(__args);
+      |                                                      ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_arg_store.h:264:19: note: in instantiation of function template specialization 'std::__format::__create_packed_storage<std::wformat_context, boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>>' requested here
+  264 |         __format::__create_packed_storage(__storage.__types_, __storage.__values_, __args...);
+      |                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_functions.h:78:10: note: in instantiation of member function 'std::__format_arg_store<std::wformat_context, boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>>::__format_arg_store' requested here
+   78 |   return std::__format_arg_store<wformat_context, _Args...>(__args...);
+      |          ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_functions.h:524:41: note: in instantiation of function template specialization 'std::make_wformat_args<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>>' requested here
+  524 |   return std::vformat(__fmt.get(), std::make_wformat_args(__args...));
+      |                                         ^
+format_wide.cpp:8:15: note: in instantiation of function template specialization 'std::format<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>>' requested here
+    8 | auto s = std::format(L"{}", u32{65});
+      |               ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_arg_store.h:175:23: note: expression evaluates to '0 != 0'
+  175 |   static_assert(__arg != __arg_t::__none, "the supplied type is not formattable");
+      |                 ~~~~~~^~~~~~~~~~~~~~~~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_arg_store.h:176:17: error: static assertion failed
+  176 |   static_assert(__formattable_with<_Tp, _Context>);
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_arg_store.h:176:17: note: because '__formattable_with<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, std::wformat_context>' evaluated to false
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/concepts.h:47:5: note: because 'std::formatter<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, wchar_t>' does not satisfy 'semiregular'
+   47 |     semiregular<_Formatter> &&
+      |     ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__concepts/semiregular.h:27:23: note: because 'std::formatter<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, wchar_t>' does not satisfy 'copyable'
+   27 | concept semiregular = copyable<_Tp> && default_initializable<_Tp>;
+      |                       ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__concepts/copyable.h:30:5: note: because 'std::formatter<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, wchar_t>' does not satisfy 'copy_constructible'
+   30 |     copy_constructible<_Tp> &&
+      |     ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__concepts/constructible.h:45:5: note: because 'std::formatter<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, wchar_t>' does not satisfy 'move_constructible'
+   45 |     move_constructible<_Tp> &&
+      |     ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__concepts/constructible.h:39:30: note: because 'constructible_from<std::formatter<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, wchar_t>, std::formatter<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, wchar_t>>' evaluated to false
+   39 | concept move_constructible = constructible_from<_Tp, _Tp> && convertible_to<_Tp, _Tp>;
+      |                              ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__concepts/constructible.h:27:51: note: because 'is_constructible_v<std::formatter<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, wchar_t>, std::formatter<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, wchar_t>>' evaluated to false
+   27 | concept constructible_from = destructible<_Tp> && is_constructible_v<_Tp, _Args...>;
+      |                                                   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__concepts/constructible.h:27:51: error: call to implicitly-deleted copy constructor of 'std::formatter<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, wchar_t>'
+   27 | concept constructible_from = destructible<_Tp> && is_constructible_v<_Tp, _Args...>;
+      |                                                   ^~~~~~~~~~~~~~~~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/formatter.h:40:20: note: copy constructor of 'formatter<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, wchar_t>' is implicitly deleted because base class '__disabled_formatter' has a deleted copy constructor
+   40 | struct formatter : __disabled_formatter {};
+      |                    ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/formatter.h:26:3: note: '__disabled_formatter' has been explicitly marked deleted here
+   26 |   __disabled_formatter(const __disabled_formatter&)            = delete;
+      |   ^
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/formatter.h:40:8: note: 'formatter<boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>, wchar_t>' defined here
+   40 | struct formatter : __disabled_formatter {};
+      |        ^
+In file included from format_wide.cpp:1:
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:13:
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/iostream.hpp:11:
+In file included from /Users/mattborland/Documents/boost/boost/int128/iostream.hpp:17:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/iostream:46:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/istream:1417:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/ostream:201:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/format:202:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/container_adaptor.h:20:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/range_default_formatter.h:24:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/range_formatter.h:24:
+In file included from /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_context.h:17:
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_arg_store.h:215:12: error: no matching constructor for initialization of 'basic_format_arg<std::wformat_context>'
+  215 |     return basic_format_arg<_Context>{__arg, __value};
+      |            ^                         ~~~~~~~~~~~~~~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_arg.h:352:34: note: candidate constructor not viable: no known conversion from 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned int>' to '__basic_format_arg_value<std::wformat_context>' for 2nd argument
+  352 |   _LIBCPP_HIDE_FROM_ABI explicit basic_format_arg(__format::__arg_t __type,
+      |                                  ^
+  353 |                                                   __basic_format_arg_value<_Context> __value) noexcept
+      |                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_arg.h:280:34: note: candidate constructor (the implicit copy constructor) not viable: requires 1 argument, but 2 were provided
+  280 | class _LIBCPP_NO_SPECIALIZATIONS basic_format_arg {
+      |                                  ^~~~~~~~~~~~~~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_arg.h:280:34: note: candidate constructor (the implicit move constructor) not viable: requires 1 argument, but 2 were provided
+  280 | class _LIBCPP_NO_SPECIALIZATIONS basic_format_arg {
+      |                                  ^~~~~~~~~~~~~~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__format/format_arg.h:284:25: note: candidate constructor not viable: requires 0 arguments, but 2 were provided
+  284 |   _LIBCPP_HIDE_FROM_ABI basic_format_arg() noexcept : __type_{__format::__arg_t::__none} {}
+      |                         ^
+8 errors generated.

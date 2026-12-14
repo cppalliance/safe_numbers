@@ -1,0 +1,10 @@
+simd::overflowing_add mismatches=0
+simd::overflowing_sub mismatches=0
+simd::overflowing_mul mismatches=0
+simd::saturating_add mismatches=0
+simd::saturating_sub mismatches=0
+simd::saturating_mul mismatches=0
+sat vec operator_add mismatches=0
+sat vec operator_sub mismatches=0
+sat vec operator_mul mismatches=0
+TOTAL cases=119466 mismatches=0

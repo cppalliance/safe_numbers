@@ -1,0 +1,13 @@
+gcd_bounded.cpp:8:41: error: no matching function for call to 'gcd'
+    8 | bounded_uint<0U,10U> a{u8{1}}; auto r = gcd(a, a);
+      |                                         ^~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/numeric.hpp:24:61: note: candidate template ignored: constraints not satisfied [with T = bounded_uint<0U, 10U>]
+   24 | BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto gcd(const T m, const T n) noexcept -> T
+      |                                                             ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/numeric.hpp:23:11: note: because 'boost::safe_numbers::bounded_uint<0U, 10U>' does not satisfy 'non_bounded_integral_library_type'
+   23 | template <detail::non_bounded_integral_library_type T>
+      |           ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp:498:78: note: because '!is_bounded_type_v<boost::safe_numbers::bounded_uint<0U, 10U>>' evaluated to false
+  498 | concept non_bounded_integral_library_type = is_integral_library_type_v<T> && !is_bounded_type_v<T>;
+      |                                                                              ^
+1 error generated.

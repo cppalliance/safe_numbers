@@ -1,0 +1,2 @@
+gcc-ubsan: edge values: 1793
+gcc-ubsan: util: cases=7236993 violations=0

@@ -1,0 +1,5 @@
+clang-O0: u core: cases=1162292 violations=0
+clang-O0: u mul: cases=10267581 violations=0
+clang-O0: u div: cases=30650370 violations=0
+clang-O0: u add: cases=1411049 violations=0
+clang-O0: u shift: cases=5933399 violations=0

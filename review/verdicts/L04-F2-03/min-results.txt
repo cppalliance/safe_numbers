@@ -1,0 +1,76 @@
+min.cpp, runtime mode (review/harness/bin/sn-cxx <config> review/verdicts/L04-F2-03/min.cpp -o <out>)
+=== gcc-O0 ===
+calling shl<widen>(u8{3}, u8{7})
+  returned 128 in a 1-byte result, no error reported; exact value 384
+VIOLATION: shl<widen>(u8{3}, u8{7}) returned 128 with no error, exact value 384
+calling shl<widen>(u8{1}, u8{200}), then testing count >= 8
+  returned normally; count >= 8 evaluated to 1, expected 1
+exit=1
+=== gcc-O2 ===
+calling shl<widen>(u8{3}, u8{7})
+  returned 128 in a 1-byte result, no error reported; exact value 384
+VIOLATION: shl<widen>(u8{3}, u8{7}) returned 128 with no error, exact value 384
+calling shl<widen>(u8{1}, u8{200}), then testing count >= 8
+  returned normally; count >= 8 evaluated to 0, expected 1
+VIOLATION: after shl<widen>(u8{1}, u8{200}) the test 200 >= 8 is false
+exit=1
+=== clang-O0 ===
+calling shl<widen>(u8{3}, u8{7})
+exit=133
+=== clang-O2 ===
+calling shl<widen>(u8{3}, u8{7})
+  returned 128 in a 1-byte result, no error reported; exact value 384
+VIOLATION: shl<widen>(u8{3}, u8{7}) returned 128 with no error, exact value 384
+calling shl<widen>(u8{1}, u8{200}), then testing count >= 8
+  returned normally; count >= 8 evaluated to 0, expected 1
+VIOLATION: after shl<widen>(u8{1}, u8{200}) the test 200 >= 8 is false
+exit=1
+=== gcc-ubsan ===
+calling shl<widen>(u8{3}, u8{7})
+include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2282:17: runtime error: execution reached an unreachable program point
+exit=134
+=== clang-ubsan ===
+calling shl<widen>(u8{3}, u8{7})
+include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2282:17: runtime error: execution reached an unreachable program point
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2282:17 
+exit=134
+=== clang-asan ===
+calling shl<widen>(u8{3}, u8{7})
+  returned 128 in a 1-byte result, no error reported; exact value 384
+VIOLATION: shl<widen>(u8{3}, u8{7}) returned 128 with no error, exact value 384
+calling shl<widen>(u8{1}, u8{200}), then testing count >= 8
+  returned normally; count >= 8 evaluated to 0, expected 1
+VIOLATION: after shl<widen>(u8{1}, u8{200}) the test 200 >= 8 is false
+exit=1
+=== gcc-ca ===
+calling shl<widen>(u8{3}, u8{7})
+  returned 128 in a 1-byte result, no error reported; exact value 384
+VIOLATION: shl<widen>(u8{3}, u8{7}) returned 128 with no error, exact value 384
+calling shl<widen>(u8{1}, u8{200}), then testing count >= 8
+  returned normally; count >= 8 evaluated to 0, expected 1
+VIOLATION: after shl<widen>(u8{1}, u8{200}) the test 200 >= 8 is false
+exit=1
+
+min.cpp, -DMIN_CONSTEXPR (the build must fail)
+=== gcc-O0 ===
+include/boost/safe_numbers/detail/config.hpp:54:63: error: '__builtin_unreachable()' is not a constant expression
+   54 | #  define BOOST_SAFE_NUMBERS_UNREACHABLE __builtin_unreachable()
+include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2282:17: note: in expansion of macro 'BOOST_SAFE_NUMBERS_UNREACHABLE'
+ 2282 |                 BOOST_SAFE_NUMBERS_UNREACHABLE;
+=== gcc-O2 ===
+include/boost/safe_numbers/detail/config.hpp:54:63: error: '__builtin_unreachable()' is not a constant expression
+   54 | #  define BOOST_SAFE_NUMBERS_UNREACHABLE __builtin_unreachable()
+include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2282:17: note: in expansion of macro 'BOOST_SAFE_NUMBERS_UNREACHABLE'
+ 2282 |                 BOOST_SAFE_NUMBERS_UNREACHABLE;
+=== clang-O0 ===
+review/verdicts/L04-F2-03/min.cpp:28:16: error: constexpr variable 'r' must be initialized by a constant expression
+ 2282 |                 BOOST_SAFE_NUMBERS_UNREACHABLE;
+include/boost/safe_numbers/detail/config.hpp:54:42: note: expanded from macro 'BOOST_SAFE_NUMBERS_UNREACHABLE'
+   54 | #  define BOOST_SAFE_NUMBERS_UNREACHABLE __builtin_unreachable()
+1 error generated.
+=== clang-O2 ===
+review/verdicts/L04-F2-03/min.cpp:28:16: error: constexpr variable 'r' must be initialized by a constant expression
+ 2282 |                 BOOST_SAFE_NUMBERS_UNREACHABLE;
+include/boost/safe_numbers/detail/config.hpp:54:42: note: expanded from macro 'BOOST_SAFE_NUMBERS_UNREACHABLE'
+   54 | #  define BOOST_SAFE_NUMBERS_UNREACHABLE __builtin_unreachable()
+1 error generated.

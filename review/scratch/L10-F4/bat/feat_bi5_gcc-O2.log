@@ -1,0 +1,19 @@
+In file included from include/boost/safe_numbers.hpp:11,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L10-F4/bat/feat_bi5.cpp:2:
+include/boost/safe_numbers/bounded_integers.hpp: In instantiation of 'constexpr auto boost::safe_numbers::operator^(bounded_int<Min, Max>, bounded_int<Min, Max>) [with auto Min = -5; auto Max = 5]':
+include/boost/safe_numbers/integer_utilities.hpp:189:80:   required from 'constexpr T boost::safe_numbers::div_ceil(T, T) [with T = bounded_int<-5, 5>]'
+  189 |         return d + T{static_cast<underlying_type>(r != static_cast<T>(0) && (r ^ b) > static_cast<T>(0) ? 1 : 0)};
+      |                                                                             ~~~^~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L10-F4/bat/feat_bi5.cpp:138:19:   required from here
+  138 |     (void)div_ceil(v, v);
+      |           ~~~~~~~~^~~~~~
+include/boost/safe_numbers/bounded_integers.hpp:1424:48: error: static assertion failed: Can not perform xor between bounded_int types as the results would be non-sensical
+ 1424 |     static_assert(boost::safe_numbers::detail::dependent_false<boost::safe_numbers::bounded_int<Min, Max>>,                    \
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/bounded_integers.hpp:1435:1: note: in expansion of macro 'BOOST_SAFE_NUMBERS_DEFINE_BOUNDED_INT_BITWISE_OP'
+ 1435 | BOOST_SAFE_NUMBERS_DEFINE_BOUNDED_INT_BITWISE_OP("xor", operator^)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  • 'boost::safe_numbers::detail::dependent_false<boost::safe_numbers::bounded_int<-5, 5> >' evaluates to false
+  • in expansion of macro 'BOOST_SAFE_NUMBERS_DEFINE_BOUNDED_INT_BITWISE_OP'
+     1435 | BOOST_SAFE_NUMBERS_DEFINE_BOUNDED_INT_BITWISE_OP("xor", operator^)
+          | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

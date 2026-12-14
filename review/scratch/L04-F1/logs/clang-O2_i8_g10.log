@@ -1,0 +1,8 @@
+fstr_add                     cases=65536 ct_skipped=16384 mismatches=0
+fstr_sub                     cases=65536 ct_skipped=16384 mismatches=0
+fstr_mul                     cases=65536 ct_skipped=62463 mismatches=0
+fstr_div                     cases=65536 ct_skipped=257 mismatches=0
+fstr_mod                     cases=65536 ct_skipped=257 mismatches=0
+fwid_add                     cases=65536 ct_skipped=0 mismatches=0
+fwid_mul                     cases=65536 ct_skipped=0 mismatches=0
+TOTAL cases=458752 mismatches=0

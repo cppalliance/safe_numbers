@@ -1,0 +1,12 @@
+thr_add                      cases=65536 ct_skipped=32640 mismatches=0
+thr_sub                      cases=65536 ct_skipped=32640 mismatches=0
+thr_mul                      cases=65536 ct_skipped=63568 mismatches=0
+thr_div                      cases=65536 ct_skipped=256 mismatches=0
+thr_mod                      cases=65536 ct_skipped=256 mismatches=0
+thr_inc                      cases=81 ct_skipped=1 mismatches=0
+thr_dec                      cases=81 ct_skipped=1 mismatches=0
+thr_pinc                     cases=81 ct_skipped=1 mismatches=0
+thr_pdec                     cases=81 ct_skipped=1 mismatches=0
+thr_cmp3                     cases=65536 ct_skipped=0 mismatches=0
+thr_rel                      cases=65536 ct_skipped=0 mismatches=0
+TOTAL cases=459076 mismatches=0

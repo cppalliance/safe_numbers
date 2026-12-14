@@ -1,0 +1,60 @@
+image clion/alpine-i386/cpp-env:1.0: i686, g++ (Alpine 14.2.0) 14.2.0
+== g++ -O0 -msse2 -mfpmath=sse
+VIOLATION: f32, signaling NaN (bits 0x7f800001) as right operand of - with 1.0: handler called 1 time(s) with kind nan_operation and message "Operation with NAN detected in f32 subtraction" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f32 subtraction" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 subtraction")
+VIOLATION: f32, signaling NaN (bits 0x7f800001) as left operand of * with 1.0: handler called 1 time(s) with kind nan_operation and message "Operation with NAN detected in f32 multiplication" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f32 multiplication" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication")
+VIOLATION: f32, signaling NaN (bits 0x7f800001) as right operand of * with 1.0: handler called 1 time(s) with kind nan_operation and message "Operation with NAN detected in f32 multiplication" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f32 multiplication" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication")
+VIOLATION: 48 of 48 operations with a signaling NaN operand were not reported as invalid_operation (FLT_EVAL_METHOD is 0)
+== g++ -Og -msse2 -mfpmath=sse
+target: 32-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+== g++ -O1 -msse2 -mfpmath=sse
+target: 32-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+== g++ -O2 -msse2 -mfpmath=sse
+target: 32-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+== g++ -O3 -msse2 -mfpmath=sse
+target: 32-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+== g++ -Os -msse2 -mfpmath=sse
+target: 32-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+== g++ -O2 -fno-inline -msse2 -mfpmath=sse
+VIOLATION: f64, signaling NaN (bits 0x7ff0000000000001) as right operand of - with 1.0: handler called 1 time(s) with kind nan_operation and message "Operation with NAN detected in f64 subtraction" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f64 subtraction" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f64 subtraction")
+VIOLATION: f64, signaling NaN (bits 0x7ff0000000000001) as left operand of * with 1.0: handler called 1 time(s) with kind nan_operation and message "Operation with NAN detected in f64 multiplication" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f64 multiplication" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f64 multiplication")
+VIOLATION: f64, signaling NaN (bits 0x7ff0000000000001) as right operand of * with 1.0: handler called 1 time(s) with kind nan_operation and message "Operation with NAN detected in f64 multiplication" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f64 multiplication" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f64 multiplication")
+VIOLATION: 24 of 48 operations with a signaling NaN operand were not reported as invalid_operation (FLT_EVAL_METHOD is 0)
+== g++ -O0 -mfpmath=387 -msse2 -mfpmath=sse
+VIOLATION: f32, signaling NaN (bits 0x7f800001) as right operand of - with 1.0: handler called 1 time(s) with kind nan_operation and message "Operation with NAN detected in f32 subtraction" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f32 subtraction" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 subtraction")
+VIOLATION: f32, signaling NaN (bits 0x7f800001) as left operand of * with 1.0: handler called 1 time(s) with kind nan_operation and message "Operation with NAN detected in f32 multiplication" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f32 multiplication" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication")
+VIOLATION: f32, signaling NaN (bits 0x7f800001) as right operand of * with 1.0: handler called 1 time(s) with kind nan_operation and message "Operation with NAN detected in f32 multiplication" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f32 multiplication" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication")
+VIOLATION: 48 of 48 operations with a signaling NaN operand were not reported as invalid_operation (FLT_EVAL_METHOD is 0)
+image clion/alpine-i386/cpp-env:1.0: i686, Alpine clang version 19.1.4
+== clang++ -O0 -msse2 -mfpmath=sse
+VIOLATION: f32, signaling NaN (bits 0x7f800001) as right operand of - with 1.0: handler called 1 time(s) with kind nan_operation and message "Operation with NAN detected in f32 subtraction" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f32 subtraction" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 subtraction")
+VIOLATION: f32, signaling NaN (bits 0x7f800001) as left operand of * with 1.0: handler called 1 time(s) with kind nan_operation and message "Operation with NAN detected in f32 multiplication" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f32 multiplication" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication")
+VIOLATION: f32, signaling NaN (bits 0x7f800001) as right operand of * with 1.0: handler called 1 time(s) with kind nan_operation and message "Operation with NAN detected in f32 multiplication" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f32 multiplication" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication")
+VIOLATION: 48 of 48 operations with a signaling NaN operand were not reported as invalid_operation (FLT_EVAL_METHOD is 0)
+== clang++ -O1 -msse2 -mfpmath=sse
+target: 32-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+== clang++ -O2 -msse2 -mfpmath=sse
+target: 32-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+== clang++ -Os -msse2 -mfpmath=sse
+target: 32-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+== clang++ -O2 -fno-inline -msse2 -mfpmath=sse
+VIOLATION: f32, signaling NaN (bits 0x7f800001) as right operand of - with 1.0: handler called 1 time(s) with kind invalid_operation and message "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 subtraction" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f32 subtraction" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 subtraction")
+VIOLATION: f32, signaling NaN (bits 0x7f800001) as left operand of * with 1.0: handler called 1 time(s) with kind invalid_operation and message "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f32 multiplication" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication")
+VIOLATION: f32, signaling NaN (bits 0x7f800001) as right operand of * with 1.0: handler called 1 time(s) with kind invalid_operation and message "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f32 multiplication" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication")
+VIOLATION: 48 of 48 operations with a signaling NaN operand were not reported as invalid_operation (FLT_EVAL_METHOD is 0)
+image clion/alpine-i386/cpp-env:1.0: i686, g++ (Alpine 14.2.0) 14.2.0
+== g++ -O0 
+VIOLATION: f32, signaling NaN (bits 0x7f800001) as right operand of - with 1.0: handler called 1 time(s) with kind nan_operation and message "Operation with NAN detected in f32 subtraction" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f32 subtraction" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 subtraction")
+VIOLATION: f32, signaling NaN (bits 0x7f800001) as left operand of * with 1.0: handler called 1 time(s) with kind nan_operation and message "Operation with NAN detected in f32 multiplication" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f32 multiplication" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication")
+VIOLATION: f32, signaling NaN (bits 0x7f800001) as right operand of * with 1.0: handler called 1 time(s) with kind nan_operation and message "Operation with NAN detected in f32 multiplication" (expected invalid_operation); the throwing type's what() is "Operation with NAN detected in f32 multiplication" (expected "Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication")
+VIOLATION: 48 of 48 operations with a signaling NaN operand were not reported as invalid_operation (FLT_EVAL_METHOD is 0)
+== g++ -O2 
+target: 32-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation

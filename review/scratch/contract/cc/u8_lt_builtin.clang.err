@@ -1,0 +1,31 @@
+u8_lt_builtin.cpp:8:18: error: invalid operands to binary expression ('u32' (aka 'unsigned_integer_basis<unsigned int>') and 'unsigned int')
+    8 | auto r = (u32{1} < 2U);
+      |           ~~~~~~ ^ ~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:77:72: note: candidate function not viable: no known conversion from 'unsigned int' to 'unsigned_integer_basis<unsigned int>' for 2nd argument
+   77 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator<=>(unsigned_integer_basis lhs, unsigned_integer_basis rhs) noexcept
+      |                                                                        ^                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:1034:67: note: candidate template ignored: could not match 'boost::safe_numbers::detail::unsigned_integer_basis<RHSBasis, RHSPolicy>' against 'unsigned int'
+ 1034 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP("comparison", operator<=>)
+      |                                                                   ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:1034:67: note: candidate template ignored: could not match 'boost::safe_numbers::detail::unsigned_integer_basis<LHSBasis, LHSPolicy>' against 'unsigned int'
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/signed_integer_basis.hpp:1065:65: note: candidate template ignored: could not match 'boost::safe_numbers::detail::signed_integer_basis' against 'unsigned_integer_basis'
+ 1065 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("comparison", operator<=>)
+      |                                                                 ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/signed_integer_basis.hpp:1065:65: note: candidate template ignored: could not match 'boost::safe_numbers::detail::signed_integer_basis<LHSBasis, LHSPolicy>' against 'unsigned int'
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:1405:62: note: candidate template ignored: could not match 'boost::safe_numbers::bounded_int' against 'unsigned_integer_basis'
+ 1405 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("comparison", operator<=>)
+      |                                                              ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:1405:62: note: candidate template ignored: could not match 'boost::safe_numbers::bounded_int<LHSMin, LHSMax>' against 'unsigned int'
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:1461:63: note: candidate template ignored: could not match 'boost::safe_numbers::bounded_uint' against 'unsigned_integer_basis'
+ 1461 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("comparison", operator<=>)
+      |                                                               ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:1461:63: note: candidate template ignored: could not match 'boost::safe_numbers::bounded_uint<LHSMin, LHSMax>' against 'unsigned int'
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/float_basis.hpp:1986:56: note: candidate template ignored: could not match 'boost::safe_numbers::detail::float_basis' against 'unsigned_integer_basis'
+ 1986 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("comparison", operator<=>)
+      |                                                        ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/float_basis.hpp:1986:56: note: candidate template ignored: could not match 'boost::safe_numbers::detail::float_basis<LHSBasis, LHSPolicy>' against 'unsigned int'
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_floats.hpp:266:64: note: candidate template ignored: could not match 'boost::safe_numbers::bounded_float' against 'unsigned_integer_basis'
+  266 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP("comparison", operator<=>)
+      |                                                                ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_floats.hpp:266:64: note: candidate template ignored: could not match 'boost::safe_numbers::bounded_float<LHSMin, LHSMax>' against 'unsigned int'
+1 error generated.

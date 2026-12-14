@@ -1,0 +1,212 @@
+## truthy c++26
+case 0: gcc-O2=compiles clang-fuzz=compiles  // control: comparison is the documented way
+case 1: gcc-O2=compiles clang-fuzz=compiles  // if (u8)
+case 2: gcc-O2=compiles clang-fuzz=compiles  // while (u8)
+case 3: gcc-O2=compiles clang-fuzz=compiles  // !u8
+case 4: gcc-O2=compiles clang-fuzz=compiles  // u8 && u8
+case 5: gcc-O2=compiles clang-fuzz=compiles  // u8 || u8
+case 6: gcc-O2=compiles clang-fuzz=compiles  // u8 ? a : b
+case 7: gcc-O2=compiles clang-fuzz=compiles  // static_cast<bool>(u8)
+case 8: gcc-O2=compiles clang-fuzz=compiles  // for (; u32; )
+case 9: gcc-O2=compiles clang-fuzz=compiles  // if (u32)
+case 10: gcc-O2=compiles clang-fuzz=compiles  // if (u64)
+case 11: gcc-O2=compiles clang-fuzz=compiles  // if (u128)
+case 12: gcc-O2=compiles clang-fuzz=compiles  // if (sat_u8)
+case 13: gcc-O2=compiles clang-fuzz=compiles  // if (strict_u16)
+case 14: gcc-O2=compiles clang-fuzz=compiles  // if (bounded_uint)
+case 15: gcc-O2=compiles clang-fuzz=compiles  // static_cast<char8_t>(u8)
+case 16: gcc-O2=compiles clang-fuzz=compiles  // static_cast<char16_t>(u32)
+case 17: gcc-O2=compiles clang-fuzz=compiles  // static_cast<char32_t>(u32)
+case 18: gcc-O2=REJECTED clang-fuzz=REJECTED  // static_cast<char>(u8)
+case 19: gcc-O2=REJECTED clang-fuzz=REJECTED  // static_cast<wchar_t>(u32)
+case 20: gcc-O2=REJECTED clang-fuzz=REJECTED  // static_cast<float>(u32)
+case 21: gcc-O2=REJECTED clang-fuzz=REJECTED  // if (i32)
+case 22: gcc-O2=REJECTED clang-fuzz=REJECTED  // static_cast<bool>(i32)
+case 23: gcc-O2=compiles clang-fuzz=compiles  // static_cast<char>(i32)
+case 24: gcc-O2=compiles clang-fuzz=compiles  // static_cast<wchar_t>(i32)
+case 25: gcc-O2=compiles clang-fuzz=compiles  // static_cast<float>(i32)
+case 26: gcc-O2=compiles clang-fuzz=compiles  // static_cast<double>(i64)
+case 27: gcc-O2=compiles clang-fuzz=compiles  // static_cast<long double>(i8)
+case 28: gcc-O2=REJECTED clang-fuzz=REJECTED  // static_cast<char8_t>(i32)
+case 29: gcc-O2=REJECTED clang-fuzz=REJECTED  // if (bounded_int)
+case 30: gcc-O2=compiles clang-fuzz=compiles  // static_cast<double>(bounded_int)
+case 31: gcc-O2=compiles clang-fuzz=compiles  // static_cast<char>(bounded_int)
+case 32: gcc-O2=compiles clang-fuzz=compiles  // static_cast<bool>(bounded_uint)
+case 33: gcc-O2=compiles clang-fuzz=compiles  // static_cast<char32_t>(bounded_uint)
+case 34: gcc-O2=compiles clang-fuzz=compiles  // bool b {u8}
+case 35: gcc-O2=REJECTED clang-fuzz=REJECTED  // bool b = u8 (implicit, must be rejected)
+case 36: gcc-O2=compiles clang-fuzz=compiles  // static_assert(u8) in a constant expression
+case 37: gcc-O2=compiles clang-fuzz=compiles  // noexcept(u8) operand and explicit(u8)
+case 38: gcc-O2=compiles clang-fuzz=compiles  // static_cast<float>(i128)
+case 39: gcc-O2=compiles clang-fuzz=compiles  // static_cast<bool>(u128)
+case 40: gcc-O2=REJECTED clang-fuzz=REJECTED  // if (f32) (floats must stay rejected)
+case 41: gcc-O2=REJECTED clang-fuzz=REJECTED  // static_cast<double>(f32)
+case 42: gcc-O2=REJECTED clang-fuzz=REJECTED  // static_cast<int>(f64)
+case 43: gcc-O2=compiles clang-fuzz=compiles  // static_cast<signed char>(i32) control: documented narrowing
+## ctor c++26
+case 1: gcc-O2=REJECTED clang-fuzz=REJECTED  // R u8(bool)
+case 2: gcc-O2=REJECTED clang-fuzz=REJECTED  // R u8{true}
+case 3: gcc-O2=REJECTED clang-fuzz=REJECTED  // R static_cast<u16>(bool)
+case 4: gcc-O2=REJECTED clang-fuzz=REJECTED  // R (u32)bool C-style
+case 5: gcc-O2=REJECTED clang-fuzz=REJECTED  // R u64(bool)
+case 6: gcc-O2=REJECTED clang-fuzz=REJECTED  // R u128(bool)
+case 7: gcc-O2=REJECTED clang-fuzz=REJECTED  // R u128{true}
+case 8: gcc-O2=REJECTED clang-fuzz=REJECTED  // R i8(bool)
+case 9: gcc-O2=REJECTED clang-fuzz=REJECTED  // R i128{false}
+case 10: gcc-O2=REJECTED clang-fuzz=REJECTED  // R sat_u8(bool)
+case 11: gcc-O2=REJECTED clang-fuzz=REJECTED  // R strict_i32{true}
+case 12: gcc-O2=REJECTED clang-fuzz=REJECTED  // R basic_u16<recorder>(bool)
+case 13: gcc-O2=REJECTED clang-fuzz=REJECTED  // R u8(const bool&) through a reference
+case 14: gcc-O2=REJECTED clang-fuzz=REJECTED  // R u8(a < b) comparison result
+case 15: gcc-O2=REJECTED clang-fuzz=REJECTED  // R std::vector<u8>::emplace_back(bool)
+case 16: gcc-O2=REJECTED clang-fuzz=REJECTED  // R std::optional<u8>{std::in_place, true}
+case 17: gcc-O2=REJECTED clang-fuzz=REJECTED  // R f32(bool)
+case 18: gcc-O2=REJECTED clang-fuzz=REJECTED  // R f64{true}
+case 19: gcc-O2=compiles clang-fuzz=compiles  // 
+case 20: gcc-O2=compiles clang-fuzz=compiles  // ? u8(std::vector<bool>::reference)
+case 21: gcc-O2=compiles clang-fuzz=compiles  // ? u8(std::true_type{})
+case 22: gcc-O2=compiles clang-fuzz=compiles  // ? u8(std::atomic<bool>)
+case 23: gcc-O2=compiles clang-fuzz=compiles  // ? u8(std::bitset<8>::reference)
+case 24: gcc-O2=REJECTED clang-fuzz=REJECTED  // ? u8(bool bit-field)
+case 25: gcc-O2=compiles clang-fuzz=compiles  // ? u8(std::reference_wrapper<bool>)
+case 26: gcc-O2=compiles clang-fuzz=compiles  // ? u8(+flag) promoted bool
+case 27: gcc-O2=REJECTED clang-fuzz=REJECTED  // ? u128(std::vector<bool>::reference)
+case 28: gcc-O2=compiles clang-fuzz=compiles  // 
+case 29: gcc-O2=compiles clang-fuzz=compiles  // 
+case 30: gcc-O2=REJECTED clang-fuzz=REJECTED  // R f32{1.5}
+case 31: gcc-O2=REJECTED clang-fuzz=REJECTED  // R f64{1.5f}
+case 32: gcc-O2=REJECTED clang-fuzz=REJECTED  // R f32{1}
+case 33: gcc-O2=REJECTED clang-fuzz=REJECTED  // R f32(1.5L)
+case 34: gcc-O2=REJECTED clang-fuzz=REJECTED  // R f64(f32)
+case 35: gcc-O2=REJECTED clang-fuzz=REJECTED  // R f32(f64)
+case 36: gcc-O2=REJECTED clang-fuzz=REJECTED  // R sat_f32(f32)
+case 37: gcc-O2=REJECTED clang-fuzz=REJECTED  // R f32(u8)
+case 38: gcc-O2=REJECTED clang-fuzz=REJECTED  // R static_cast<f64>(1.5f)
+case 39: gcc-O2=REJECTED clang-fuzz=REJECTED  // R f32(std::reference_wrapper<double>)
+case 40: gcc-O2=REJECTED clang-fuzz=REJECTED  // R f64(i32)
+case 41: gcc-O2=REJECTED clang-fuzz=REJECTED  // R f32 x = 1.5f (implicit)
+case 42: gcc-O2=REJECTED clang-fuzz=REJECTED  // R f32 x = {1.5f} (copy-list)
+case 43: gcc-O2=compiles clang-fuzz=compiles  // 
+case 44: gcc-O2=compiles clang-fuzz=compiles  // 
+case 45: gcc-O2=compiles clang-fuzz=compiles  // 
+case 46: gcc-O2=compiles clang-fuzz=compiles  // 
+case 47: gcc-O2=compiles clang-fuzz=compiles  // 
+case 48: gcc-O2=compiles clang-fuzz=compiles  // 
+case 49: gcc-O2=compiles clang-fuzz=compiles  // 
+case 50: gcc-O2=compiles clang-fuzz=compiles  // C f32{1.5f}, f64{1.5}, const float lvalue, float&
+case 51: gcc-O2=compiles clang-fuzz=compiles  // C f32 copy from non-const lvalue and rvalue
+case 52: gcc-O2=REJECTED clang-fuzz=REJECTED  // C f32(std::reference_wrapper<float>) ?
+case 53: gcc-O2=compiles clang-fuzz=compiles  // C u8{255}, u32{42U}, u64{0}, i8{-128}, default
+case 54: gcc-O2=compiles clang-fuzz=compiles  // C sat_u8{static_cast<std::uint8_t>(u8)} documented route
+case 55: gcc-O2=compiles clang-fuzz=compiles  // C f64{static_cast<double>(static_cast<float>(f32))} documented route
+case 56: gcc-O2=compiles clang-fuzz=compiles  // 
+case 57: gcc-O2=compiles clang-fuzz=compiles  // 
+case 58: gcc-O2=compiles clang-fuzz=compiles  // 
+case 59: gcc-O2=compiles clang-fuzz=compiles  // 
+case 60: gcc-O2=REJECTED clang-fuzz=REJECTED  // R u8 x = 1
+case 61: gcc-O2=REJECTED clang-fuzz=REJECTED  // R u8 x = {1}
+case 62: gcc-O2=REJECTED clang-fuzz=REJECTED  // R std::uint8_t y = u8
+case 63: gcc-O2=REJECTED clang-fuzz=REJECTED  // R function argument int -> u32
+case 64: gcc-O2=REJECTED clang-fuzz=REJECTED  // R return 1 from a function returning u8
+case 65: gcc-O2=REJECTED clang-fuzz=REJECTED  // R return {1} from a function returning u8
+case 66: gcc-O2=REJECTED clang-fuzz=REJECTED  // R aggregate member init S{1}
+case 67: gcc-O2=REJECTED clang-fuzz=REJECTED  // R assignment x = 5
+case 68: gcc-O2=REJECTED clang-fuzz=REJECTED  // R assignment x = {5}
+case 69: gcc-O2=REJECTED clang-fuzz=REJECTED  // R switch (u32)
+case 70: gcc-O2=REJECTED' (operand types are 'int [2' and 'boost::safe_numbers::u32' {aka 'boost::safe_number clang-fuzz=REJECTED for type 'int[2'  // R array index arr[u32
+case 71: gcc-O2=REJECTED clang-fuzz=REJECTED  // R u8{256} narrowing constant
+case 72: gcc-O2=REJECTED clang-fuzz=REJECTED  // R u8{-1}
+case 73: gcc-O2=REJECTED clang-fuzz=REJECTED  // R u32{1.0}
+case 74: gcc-O2=REJECTED clang-fuzz=REJECTED  // R i8{128}
+case 75: gcc-O2=REJECTED clang-fuzz=REJECTED  // R std::uint32_t y = f(u32) ternary mixing: flag ? u32 : 1U
+case 76: gcc-O2=REJECTED clang-fuzz=REJECTED  // R u32 from nullptr
+case 77: gcc-O2=REJECTED clang-fuzz=REJECTED  // R u64 from pointer
+case 78: gcc-O2=REJECTED clang-fuzz=REJECTED  // R new int[u32
+case 79: gcc-O2=REJECTED clang-fuzz=REJECTED  // R f32 x = f32{} + 1.0f
+case 80: gcc-O2=REJECTED clang-fuzz=REJECTED  // R u8 == 0 literal zero
+case 81: gcc-O2=REJECTED clang-fuzz=REJECTED  // R enum class scoped -> u8
+case 82: gcc-O2=REJECTED clang-fuzz=REJECTED  // R std::byte -> u8
+## misc c++26
+case 1: gcc-O2=compiles clang-fuzz=compiles  // C u128 from every builtin unsigned type (paren)
+case 2: gcc-O2=compiles clang-fuzz=compiles  // C u128 from every builtin unsigned type (brace)
+case 3: gcc-O2=compiles clang-fuzz=compiles  // C i128 from every builtin signed type
+case 4: gcc-O2=compiles clang-fuzz=compiles  // C u128 from unsigned __int128, i128 from __int128
+case 5: gcc-O2=compiles clang-fuzz=compiles  // C u64 from unsigned long / size_t variable (brace, same width)
+case 6: gcc-O2=compiles clang-fuzz=compiles  // C i64 from long / ptrdiff_t variable (brace, same width)
+case 7: gcc-O2=compiles clang-fuzz=compiles  // C static_cast<std::size_t>(u64), <unsigned long>(u32), <unsigned long long>(u8)
+case 8: gcc-O2=compiles clang-fuzz=compiles  // C static_cast<std::ptrdiff_t>(i64), <long>(i8), <int>(i16)
+case 9: gcc-O2=compiles clang-fuzz=compiles  // C noexcept: conversion to own basis, construction, default construction
+case 10: gcc-O2=compiles clang-fuzz=compiles  // C noexcept: bounded conversion to own basis and underlying
+case 11: gcc-O2=compiles clang-fuzz=compiles  // C literals.adoc Usage block verbatim
+case 12: gcc-O2=REJECTED clang-fuzz=REJECTED  // ? 1_f32 (integer token with a float suffix)
+case 13: gcc-O2=REJECTED clang-fuzz=REJECTED  // R 1.5_u8 (floating token with an integer suffix)
+case 14: gcc-O2=REJECTED clang-fuzz=REJECTED  // R 'a'_u8
+case 15: gcc-O2=REJECTED', 'long unsigned int' arguments clang-fuzz=REJECTED  // R "12"_u128
+case 16: gcc-O2=REJECTED clang-fuzz=REJECTED  // R -5_u8 (unary minus on unsigned)
+case 17: gcc-O2=compiles clang-fuzz=compiles  // C 0x7F_i8, 0b1010_u8, 1'000_u16, 0xFFFF'FFFF_u32, 017_u8
+case 18: gcc-O2=compiles clang-fuzz=compiles  // C 1e3_f32, 0x1p3_f64, 1._f32, .5_f64, 1'000.5_f32
+case 19: gcc-O2=REJECTED clang-fuzz=REJECTED  // R -1.5_f32 (no unary minus on floats)
+case 20: gcc-O2=REJECTED clang-fuzz=compiles  // ? unsigned _BitInt(7) target from u8 (Clang extension)
+case 21: gcc-O2=compiles clang-fuzz=compiles  // ? u8 from unscoped enum (implicitly convertible to the basis)
+case 22: gcc-O2=compiles clang-fuzz=compiles  // ? u8 from char, i8 from char, u32 from char32_t, u16 from wchar_t
+case 23: gcc-O2=REJECTED clang-fuzz=REJECTED  // R static_cast<std::byte>(u8), static_cast<plain_enum>(u8)
+case 24: gcc-O2=REJECTED clang-fuzz=REJECTED  // R static_cast<plain_enum>(u8)
+case 25: gcc-O2=REJECTED clang-fuzz=REJECTED  // R static_cast<int>(u32) (other signedness: not settled)
+case 26: gcc-O2=REJECTED clang-fuzz=REJECTED  // R static_cast<unsigned>(i32) (other signedness: not settled)
+case 27: gcc-O2=REJECTED clang-fuzz=REJECTED  // R static_cast<void*>(u64), static_cast<int*>(u64)
+case 28: gcc-O2=compiles clang-fuzz=compiles  // C explicit conversion in direct-init: std::uint64_t y {u8}; std::uint8_t z(u64)
+case 29: gcc-O2=REJECTED clang-fuzz=REJECTED  // R std::uint64_t y = u8 (copy-init)
+case 30: gcc-O2=compiles clang-fuzz=compiles  // C constexpr conversion and round trip
+case 31: gcc-O2=compiles clang-fuzz=compiles  // C trivially copyable, standard layout, size and alignment
+case 32: gcc-O2=compiles clang-fuzz=compiles  // C is_convertible false both ways; is_constructible true
+## ctx c++26
+case 1: gcc-O2=REJECTED clang-fuzz=REJECTED  // R int arr[u8{3}
+case 2: gcc-O2=REJECTED clang-fuzz=REJECTED  // R std::array<int, u32{3}>
+case 3: gcc-O2=REJECTED clang-fuzz=REJECTED  // R case u8{1}:
+case 4: gcc-O2=REJECTED clang-fuzz=REJECTED  // R enum { e = u8{1} }
+case 5: gcc-O2=REJECTED clang-fuzz=REJECTED  // R bit-field width
+case 6: gcc-O2=REJECTED clang-fuzz=REJECTED  // R alignas(u8{8})
+case 7: gcc-O2=REJECTED clang-fuzz=REJECTED  // R std::vector<int> v(u64{5})
+case 8: gcc-O2=REJECTED' (operand types are 'std::vector<int>' and 'boost::safe_numbers::u64' {aka 'boost::sa clang-fuzz=REJECTED for type 'std::vector<int>'  // R v[u64{1}
+case 9: gcc-O2=REJECTED clang-fuzz=REJECTED  // R std::string(u64{3}, 'a')
+case 10: gcc-O2=REJECTED clang-fuzz=REJECTED  // R pointer arithmetic p + u32
+case 11: gcc-O2=REJECTED clang-fuzz=REJECTED  // R shift builtin by safe: 1 << u8{3}
+case 12: gcc-O2=REJECTED clang-fuzz=REJECTED  // R if constexpr (i32{1})
+case 13: gcc-O2=compiles clang-fuzz=compiles  // ? if constexpr (u8{1})
+case 14: gcc-O2=REJECTED clang-fuzz=REJECTED  // R std::vector<u8> v {1, 2, 3}
+case 15: gcc-O2=REJECTED clang-fuzz=REJECTED  // R std::array<u8, 2> a {1, 2}
+case 16: gcc-O2=compiles clang-fuzz=compiles  // C all aliases of api_reference.adoc exist
+case 17: gcc-O2=compiles clang-fuzz=compiles  // C u8::basis_type etc. and static_cast<T::basis_type>
+## s2s c++26
+case 0: gcc-O2=compiles clang-fuzz=compiles  // control: safe to builtin and back
+case 1: gcc-O2=REJECTED clang-fuzz=REJECTED  // (a) widening unsigned: static_cast<u64>(u8)
+case 2: gcc-O2=REJECTED clang-fuzz=REJECTED  // (a) widening signed: static_cast<i32>(i16)
+case 3: gcc-O2=REJECTED clang-fuzz=REJECTED  // (b) narrowing unsigned: static_cast<u8>(u16)
+case 4: gcc-O2=REJECTED clang-fuzz=REJECTED  // (b) narrowing signed: static_cast<i8>(i64)
+case 5: gcc-O2=REJECTED clang-fuzz=REJECTED  // (c) signed to unsigned: static_cast<u32>(i32)
+case 6: gcc-O2=REJECTED clang-fuzz=REJECTED  // (c) unsigned to signed: static_cast<i32>(u32)
+case 7: gcc-O2=REJECTED clang-fuzz=REJECTED  // doc signed_integers.adoc:175-179 verbatim
+case 8: gcc-O2=REJECTED clang-fuzz=REJECTED  // doc signed_integers.adoc:160-165 verbatim
+case 9: gcc-O2=REJECTED clang-fuzz=REJECTED  // 128-bit: static_cast<u128>(u64)
+case 10: gcc-O2=REJECTED clang-fuzz=REJECTED  // 128-bit: static_cast<i64>(i128)
+case 11: gcc-O2=REJECTED clang-fuzz=REJECTED  // functional cast u64(u8)
+case 12: gcc-O2=REJECTED clang-fuzz=REJECTED  // brace u64{u8}
+case 13: gcc-O2=REJECTED clang-fuzz=REJECTED  // implicit (must stay rejected): u64 b = u8
+## bytes c++26
+case 0: gcc-O2=compiles clang-fuzz=compiles  // control: example form, span<const byte, 4>{const array}
+case 1: gcc-O2=REJECTED clang-fuzz=REJECTED  // contract form: from_be_bytes<u32>(to_be_bytes(x))
+case 2: gcc-O2=REJECTED clang-fuzz=REJECTED  // std::array lvalue
+case 3: gcc-O2=REJECTED clang-fuzz=REJECTED  // std::span{mutable array}: span<std::byte, 4>
+case 4: gcc-O2=REJECTED clang-fuzz=REJECTED  // std::span<std::byte> (dynamic extent, mutable bytes)
+case 5: gcc-O2=compiles clang-fuzz=compiles  // std::span<const std::byte> (dynamic extent, const bytes)
+case 6: gcc-O2=REJECTED clang-fuzz=REJECTED  // std::vector<std::byte>
+case 7: gcc-O2=REJECTED)' clang-fuzz=REJECTED  // C array
+case 8: gcc-O2=compiles clang-fuzz=compiles  // std::span{const array}: span<const std::byte, 4>
+case 9: gcc-O2=compiles clang-fuzz=compiles  // explicit N: from_be_bytes<u32, 4>(mutable array)
+case 10: gcc-O2=compiles clang-fuzz=compiles  // std::as_bytes(std::span{buf})
+case 11: gcc-O2=REJECTED clang-fuzz=REJECTED  // std::span{to_be_bytes(x)} (rvalue array)
+case 12: gcc-O2=REJECTED clang-fuzz=REJECTED  // subspan with fixed count: s.first<4>() on span<std::byte>
+case 13: gcc-O2=compiles clang-fuzz=compiles  // subspan of const dynamic: s.first<4>() on span<const std::byte>
+case 14: gcc-O2=REJECTED clang-fuzz=REJECTED  // from_le_bytes mutable fixed span
+case 15: gcc-O2=REJECTED clang-fuzz=REJECTED  // from_ne_bytes mutable dynamic span
+case 16: gcc-O2=compiles clang-fuzz=compiles  // constexpr round trip through span of a constexpr array

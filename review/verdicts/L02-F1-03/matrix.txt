@@ -1,0 +1,13 @@
+config        result
+gcc-O0        VIOLATION  bitswap(i8) does not compile: no matching function for call to 'bitswap_impl'  [6s]
+gcc-O2        VIOLATION  bitswap(i8) does not compile: no matching function for call to 'bitswap_impl'  [6s]
+gcc-ubsan     VIOLATION  bitswap(i8) does not compile: no matching function for call to 'bitswap_impl'  [6s]
+clang-O0      VIOLATION  bitswap(i8) does not compile: no matching function for call to 'bitswap_impl'  [11s]
+clang-O2      VIOLATION  bitswap(i8) does not compile: no matching function for call to 'bitswap_impl'  [12s]
+clang-ubsan   VIOLATION  bitswap(i8) does not compile: no matching function for call to 'bitswap_impl'  [12s]
+clang-asan    VIOLATION  bitswap(i8) does not compile: no matching function for call to 'bitswap_impl'  [11s]
+gcc-ca        VIOLATION  bitswap(i8) does not compile: no matching function for call to 'bitswap_impl'  [4s]
+simd-array    VIOLATION  bitswap(i8) does not compile: no matching function for call to 'bitswap_impl'  [4s]
+clang-fuzz    VIOLATION  bitswap(i8) does not compile: no matching function for call to 'bitswap_impl'  [6s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.bq2frW

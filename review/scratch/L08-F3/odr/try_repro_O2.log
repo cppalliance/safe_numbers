@@ -1,0 +1,57 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+== control c++26 -O2 | link order p1 p2
+part 1: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+ok: both parts return the documented results
+rc=0
+== control c++26 -O2 | link order p2 p1
+part 1: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+ok: both parts return the documented results
+rc=0
+== std mix c++23/c++26 -O2 | link order p1 p2
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+VIOLATION: sum of the lanes of the vec<u32, 4>{x, x + 1, x + 2, x + 3} returned by the other part: expected 46 from both parts
+    part 1 returned 46
+    part 2 returned 8416928
+rc=1
+== std mix c++23/c++26 -O2 | link order p2 p1
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+VIOLATION: sum of the lanes of the vec<u32, 4>{x, x + 1, x + 2, x + 3} returned by the other part: expected 46 from both parts
+    part 1 returned 46
+    part 2 returned 8416928
+rc=1
+== ISA mix sse2/avx2 c++26 -O2 | link order p1 p2
+part 1: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 32
+rc=139
+== ISA mix sse2/avx2 c++26 -O2 | link order p2 p1
+part 1: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 32
+rc=139
+== macro mix c++26 -O2 | link order p1 p2
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+VIOLATION: sum of the lanes of the vec<u32, 4>{x, x + 1, x + 2, x + 3} returned by the other part: expected 46 from both parts
+    part 1 returned 46
+    part 2 returned 8416928
+rc=1
+== macro mix c++26 -O2 | link order p2 p1
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend std::simd, simd::vec<u32, 4> sizeof 16 alignof 16, simd::vec<u32, 8> sizeof 32 alignof 16
+VIOLATION: sum of the lanes of the vec<u32, 4>{x, x + 1, x + 2, x + 3} returned by the other part: expected 46 from both parts
+    part 1 returned 46
+    part 2 returned 8416928
+rc=1
+== control: c++23/c++26, array backend forced in both, -O2 | link order p1 p2
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+ok: both parts return the documented results
+rc=0
+== control: c++23/c++26, array backend forced in both, -O2 | link order p2 p1
+part 1: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+part 2: backend array, simd::vec<u32, 4> sizeof 16 alignof 4, simd::vec<u32, 8> sizeof 32 alignof 4
+ok: both parts return the documented results
+rc=0

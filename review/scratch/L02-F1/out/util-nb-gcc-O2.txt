@@ -1,0 +1,2 @@
+nb-gcc-O2: edge values: 1793
+nb-gcc-O2: util: cases=7236993 violations=0

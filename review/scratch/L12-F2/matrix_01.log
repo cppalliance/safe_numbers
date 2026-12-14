@@ -1,0 +1,13 @@
+config        result
+gcc-O0        VIOLATION  f32, signaling NaN (bits 0x7f800001) as left operand of + with 1.0: handler called 1 time(s) with ki  [6s]
+gcc-O2        pass  [10s]
+gcc-ubsan     pass  [1s]
+clang-O0      VIOLATION  f32, signaling NaN (bits 0x7f800001) as left operand of + with 1.0: handler called 1 time(s) with ki  [20s]
+clang-O2      pass  [24s]
+clang-ubsan   pass  [1s]
+clang-asan    pass  [1s]
+gcc-ca        pass  [1s]
+simd-array    pass  [0s]
+clang-fuzz    pass  [1s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.kCwFTh

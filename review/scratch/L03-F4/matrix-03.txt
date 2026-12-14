@@ -1,0 +1,14 @@
+config        result
+gcc-O0        VIOLATION  from_be_bytes<u32>(to_be_bytes(x)) does not compile: no matching function for the call  [5s]
+gcc-O2        VIOLATION  from_be_bytes<u32>(to_be_bytes(x)) does not compile: no matching function for the call  [6s]
+gcc-ubsan     VIOLATION  from_be_bytes<u32>(to_be_bytes(x)) does not compile: no matching function for the call  [7s]
+clang-O0      VIOLATION  from_be_bytes<u32>(to_be_bytes(x)) does not compile: no matching function for the call  [13s]
+clang-O2      VIOLATION  from_be_bytes<u32>(to_be_bytes(x)) does not compile: no matching function for the call  [15s]
+clang-ubsan   VIOLATION  from_be_bytes<u32>(to_be_bytes(x)) does not compile: no matching function for the call  [12s]
+clang-asan    VIOLATION  from_be_bytes<u32>(to_be_bytes(x)) does not compile: no matching function for the call  [11s]
+gcc-ca        VIOLATION  from_be_bytes<u32>(to_be_bytes(x)) does not compile: no matching function for the call  [7s]
+simd-array    VIOLATION  from_be_bytes<u32>(to_be_bytes(x)) does not compile: no matching function for the call  [6s]
+clang-fuzz    VIOLATION  from_be_bytes<u32>(to_be_bytes(x)) does not compile: no matching function for the call  [11s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.a7YYo3
+exit=1

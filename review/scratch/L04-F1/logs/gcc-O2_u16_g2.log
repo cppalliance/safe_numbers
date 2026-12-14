@@ -1,0 +1,14 @@
+gen_add                      cases=8626 ct_skipped=2859 mismatches=0
+gen_sub                      cases=8626 ct_skipped=3637 mismatches=0
+gen_mul                      cases=8626 ct_skipped=7034 mismatches=0
+gen_div                      cases=8626 ct_skipped=117 mismatches=0
+gen_mod                      cases=8626 ct_skipped=117 mismatches=0
+sat_inc                      cases=116 ct_skipped=0 mismatches=0
+sat_dec                      cases=116 ct_skipped=0 mismatches=0
+sty_inc                      cases=116 ct_skipped=1 mismatches=0
+sty_dec                      cases=116 ct_skipped=1 mismatches=0
+fb_inc                       cases=116 ct_skipped=0 mismatches=0
+fb_dec                       cases=116 ct_skipped=0 mismatches=0
+kind_inc                     cases=116 ct_skipped=0 mismatches=0
+kind_dec                     cases=116 ct_skipped=0 mismatches=0
+TOTAL cases=44058 mismatches=0

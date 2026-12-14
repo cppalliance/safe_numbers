@@ -1,0 +1,14 @@
+config        result
+gcc-O0        VIOLATION  std::numeric_limits<u8>::has_denorm does not compile with -std=c++23: the member does not exist (it   [11s]
+gcc-O2        VIOLATION  std::numeric_limits<u8>::has_denorm does not compile with -std=c++23: the member does not exist (it   [9s]
+gcc-ubsan     VIOLATION  std::numeric_limits<u8>::has_denorm does not compile with -std=c++23: the member does not exist (it   [13s]
+clang-O0      VIOLATION  std::numeric_limits<u8>::has_denorm does not compile with -std=c++23: the member does not exist (it   [18s]
+clang-O2      VIOLATION  std::numeric_limits<u8>::has_denorm does not compile with -std=c++23: the member does not exist (it   [14s]
+clang-ubsan   VIOLATION  std::numeric_limits<u8>::has_denorm does not compile with -std=c++23: the member does not exist (it   [15s]
+clang-asan    VIOLATION  std::numeric_limits<u8>::has_denorm does not compile with -std=c++23: the member does not exist (it   [15s]
+gcc-ca        VIOLATION  std::numeric_limits<u8>::has_denorm does not compile with -std=c++23: the member does not exist (it   [7s]
+simd-array    VIOLATION  std::numeric_limits<u8>::has_denorm does not compile with -std=c++23: the member does not exist (it   [6s]
+clang-fuzz    VIOLATION  std::numeric_limits<u8>::has_denorm does not compile with -std=c++23: the member does not exist (it   [7s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.AAJEOd
+exit=1

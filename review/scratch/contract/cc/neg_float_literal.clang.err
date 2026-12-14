@@ -1,0 +1,4 @@
+neg_float_literal.cpp:8:10: error: invalid argument type 'f32' (aka 'float_basis<float>') to unary expression
+    8 | auto r = -1.0_f32;
+      |          ^~~~~~~~
+1 error generated.

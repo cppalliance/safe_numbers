@@ -1,0 +1,25 @@
+bounded_uint_char_bounds.cpp:8:26: error: no matching constructor for initialization of 'bounded_uint<u'a', u'z'>'
+    8 | bounded_uint<u'a', u'z'> x {u16{100}};
+      |                          ^ ~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:73:7: note: candidate constructor (the implicit copy constructor) not viable: no known conversion from 'u16' (aka 'unsigned_integer_basis<unsigned short>') to 'const bounded_uint<u'a', u'z'>' for 1st argument
+   73 | class bounded_uint
+      |       ^~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:73:7: note: candidate constructor (the implicit move constructor) not viable: no known conversion from 'u16' (aka 'unsigned_integer_basis<unsigned short>') to 'bounded_uint<u'a', u'z'>' for 1st argument
+   73 | class bounded_uint
+      |       ^~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:133:55: note: candidate constructor not viable: no known conversion from 'u16' (aka 'unsigned_integer_basis<unsigned short>') to 'const basis_type' (aka 'const boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>') for 1st argument
+  133 |     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const basis_type val)
+      |                                                       ^            ~~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:157:55: note: candidate constructor not viable: no known conversion from 'u16' (aka 'unsigned_integer_basis<unsigned short>') to 'const underlying_type' (aka 'const unsigned char') for 1st argument
+  157 |     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const underlying_type val) : bounded_uint{basis_type{val}} {}
+      |                                                       ^            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:73:69: note: candidate template ignored: constraints not satisfied [with OtherBasis = bounded_uint<u'a', u'z'>]
+   73 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] explicit constexpr operator OtherBasis() const;
+      |                                                                     ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:72:15: note: because 'boost::safe_numbers::bounded_uint<u'a', u'z'>' does not satisfy 'fundamental_unsigned_integral'
+   72 |     template <fundamental_unsigned_integral OtherBasis>
+      |               ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp:40:41: note: because 'is_fundamental_unsigned_integral_v<boost::safe_numbers::bounded_uint<u'a', u'z'>>' evaluated to false
+   40 | concept fundamental_unsigned_integral = is_fundamental_unsigned_integral_v<T>;
+      |                                         ^
+1 error generated.

@@ -1,0 +1,91 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+== control c++26 -O2 N=4: weak library functions in p1.o: 3  in p2.o: 3
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_mul_lanes<long, 4>(std::simd::basic_vec<long, decltype ((__deduce_abi<long, 4>)
+0000000000000000 W boost::safe_numbers::simd::vec<boost::safe_numbers::detail::signed_integer_basis<long, (boost::safe_numbers::overflow_policy)0>, 4>
+0000000000000000 W boost::safe_numbers::simd::vec<boost::safe_numbers::detail::unsigned_integer_basis<unsigned long, (boost::safe_numbers::overflow_po
+-- link order p1 p2
+ok
+rc=0
+-- link order p2 p1
+ok
+rc=0
+== std mix c++23/c++26 -O2 N=4: weak library functions in p1.o: 4  in p2.o: 3
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_add_lanes<long, 4>(boost::safe_numbers::detail::simd_impl::array_vec<long, 4> c
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_mul_lanes<long, 4>(boost::safe_numbers::detail::simd_impl::array_vec<long, 4> c
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_sub_lanes<long, 4>(boost::safe_numbers::detail::simd_impl::array_vec<long, 4> c
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::mul_lanes<unsigned long, 4>(boost::safe_numbers::detail::simd_impl::array_vec<unsigned
+-- link order p1 p2
+ok
+rc=0
+-- link order p2 p1
+ok
+rc=0
+== ISA mix sse2/avx2 c++26 -O2 N=4: weak library functions in p1.o: 3  in p2.o: 1
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_mul_lanes<long, 4>(std::simd::basic_vec<long, decltype ((__deduce_abi<long, 4>)
+0000000000000000 W boost::safe_numbers::simd::vec<boost::safe_numbers::detail::signed_integer_basis<long, (boost::safe_numbers::overflow_policy)0>, 4>
+0000000000000000 W boost::safe_numbers::simd::vec<boost::safe_numbers::detail::unsigned_integer_basis<unsigned long, (boost::safe_numbers::overflow_po
+-- link order p1 p2
+ok
+rc=0
+-- link order p2 p1
+ok
+rc=0
+== macro mix c++26 -O2 N=4: weak library functions in p1.o: 4  in p2.o: 3
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_add_lanes<long, 4>(boost::safe_numbers::detail::simd_impl::array_vec<long, 4> c
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_mul_lanes<long, 4>(boost::safe_numbers::detail::simd_impl::array_vec<long, 4> c
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_sub_lanes<long, 4>(boost::safe_numbers::detail::simd_impl::array_vec<long, 4> c
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::mul_lanes<unsigned long, 4>(boost::safe_numbers::detail::simd_impl::array_vec<unsigned
+-- link order p1 p2
+ok
+rc=0
+-- link order p2 p1
+ok
+rc=0
+== control c++26 -O2 N=8: weak library functions in p1.o: 4  in p2.o: 4
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_mul_lanes<long, 8>(std::simd::basic_vec<long, decltype ((__deduce_abi<long, 8>)
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::mul_lanes<unsigned long, 8>(std::simd::basic_vec<unsigned long, decltype ((__deduce_ab
+0000000000000000 W boost::safe_numbers::simd::vec<boost::safe_numbers::detail::signed_integer_basis<long, (boost::safe_numbers::overflow_policy)0>, 8>
+0000000000000000 W boost::safe_numbers::simd::vec<boost::safe_numbers::detail::unsigned_integer_basis<unsigned long, (boost::safe_numbers::overflow_po
+-- link order p1 p2
+ok
+rc=0
+-- link order p2 p1
+ok
+rc=0
+== std mix c++23/c++26 -O2 N=8: weak library functions in p1.o: 6  in p2.o: 4
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::saturated_lanes<boost::safe_numbers::detail::signed_integer_basis<long, (boost::safe_n
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_add_lanes<long, 8>(boost::safe_numbers::detail::simd_impl::array_vec<long, 8> c
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_mul_lanes<long, 8>(boost::safe_numbers::detail::simd_impl::array_vec<long, 8> c
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_sub_lanes<long, 8>(boost::safe_numbers::detail::simd_impl::array_vec<long, 8> c
+0000000000000000 W boost::safe_numbers::simd::vec<boost::safe_numbers::detail::unsigned_integer_basis<unsigned long, (boost::safe_numbers::overflow_po
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::mul_lanes<unsigned long, 8>(boost::safe_numbers::detail::simd_impl::array_vec<unsigned
+-- link order p1 p2
+ok
+rc=0
+-- link order p2 p1
+ok
+rc=0
+== ISA mix sse2/avx2 c++26 -O2 N=8: weak library functions in p1.o: 4  in p2.o: 3
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_mul_lanes<long, 8>(std::simd::basic_vec<long, decltype ((__deduce_abi<long, 8>)
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::mul_lanes<unsigned long, 8>(std::simd::basic_vec<unsigned long, decltype ((__deduce_ab
+0000000000000000 W boost::safe_numbers::simd::vec<boost::safe_numbers::detail::signed_integer_basis<long, (boost::safe_numbers::overflow_policy)0>, 8>
+0000000000000000 W boost::safe_numbers::simd::vec<boost::safe_numbers::detail::unsigned_integer_basis<unsigned long, (boost::safe_numbers::overflow_po
+-- link order p1 p2
+ok
+rc=0
+-- link order p2 p1
+ok
+rc=0
+== macro mix c++26 -O2 N=8: weak library functions in p1.o: 6  in p2.o: 4
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::saturated_lanes<boost::safe_numbers::detail::signed_integer_basis<long, (boost::safe_n
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_add_lanes<long, 8>(boost::safe_numbers::detail::simd_impl::array_vec<long, 8> c
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_mul_lanes<long, 8>(boost::safe_numbers::detail::simd_impl::array_vec<long, 8> c
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::signed_sub_lanes<long, 8>(boost::safe_numbers::detail::simd_impl::array_vec<long, 8> c
+0000000000000000 W boost::safe_numbers::simd::vec<boost::safe_numbers::detail::unsigned_integer_basis<unsigned long, (boost::safe_numbers::overflow_po
+0000000000000000 W auto boost::safe_numbers::detail::simd_impl::mul_lanes<unsigned long, 8>(boost::safe_numbers::detail::simd_impl::array_vec<unsigned
+-- link order p1 p2
+ok
+rc=0
+-- link order p2 p1
+ok
+rc=0

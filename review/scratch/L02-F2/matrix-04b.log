@@ -1,0 +1,13 @@
+config        result
+gcc-O0        pass  [22s]
+gcc-O2        VIOLATION  case 1: the 128-bit form runs without error when built without the checks, and the 64-bit twin build  [14s]
+gcc-ubsan     VIOLATION  case 1: the 128-bit form runs without error when built without the checks, and the 64-bit twin build  [17s]
+clang-O0      pass  [24s]
+clang-O2      VIOLATION  case 5: the 128-bit form runs without error when built without the checks, and the 64-bit twin build  [22s]
+clang-ubsan   VIOLATION  case 5: the 128-bit form runs without error when built without the checks, and the 64-bit twin build  [23s]
+clang-asan    VIOLATION  case 5: the 128-bit form runs without error when built without the checks, and the 64-bit twin build  [27s]
+gcc-ca        VIOLATION  case 1: the 128-bit form runs without error when built without the checks, and the 64-bit twin build  [15s]
+simd-array    VIOLATION  case 1: the 128-bit form runs without error when built without the checks, and the 64-bit twin build  [15s]
+clang-fuzz    VIOLATION  case 5: the 128-bit form runs without error when built without the checks, and the 64-bit twin build  [17s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.9trRlM

@@ -1,0 +1,13 @@
+config        result
+gcc-O0        pass  [1s]
+gcc-O2        pass  [0s]
+gcc-ubsan     pass  [1s]
+clang-O0      pass  [1s]
+clang-O2      VIOLATION  min(vec{+0.0}, v): lane 0 is -0x0p+0 (bits 80000000), documented 0x0p+0 (bits 00000000); operand lan  [0s]
+clang-ubsan   pass  [1s]
+clang-asan    VIOLATION  min(vec{+0.0}, v): lane 0 is -0x0p+0 (bits 80000000), documented 0x0p+0 (bits 00000000); operand lan  [1s]
+gcc-ca        pass  [1s]
+simd-array    pass  [0s]
+clang-fuzz    pass  [1s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.YGHe1p

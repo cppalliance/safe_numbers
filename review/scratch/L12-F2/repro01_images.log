@@ -1,0 +1,35 @@
+image clion/alpine-arm32/cpp-env:1.0: armv7l, g++ (Alpine 14.2.0) 14.2.0
+== g++ -O0 
+target: 32-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+== g++ -O2 -fno-inline 
+target: 32-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+image clion/ubuntu-ppc64le/cpp-env:1.0: ppc64le, g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+== g++ -O0 
+target: 64-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+== g++ -O2 -fno-inline 
+target: 64-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+image clion/ubuntu-x390x/cpp-env:1.0: s390x, g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+== g++ -O0 
+target: 64-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+== g++ -O2 -fno-inline 
+target: 64-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+image clion/ubuntu-x64/cpp-env:1.2: x86_64, g++ (Ubuntu 14.2.0-19ubuntu2) 14.2.0
+== g++ -O0 
+target: 64-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+== g++ -O2 -fno-inline 
+target: 64-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+image clion/ubuntu-arm64/cpp-env:1.0: aarch64, g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+== g++ -O0 
+target: 64-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation
+== g++ -O2 -fno-inline 
+target: 64-bit pointers, FLT_EVAL_METHOD 0
+ok: 48 operations with a signaling NaN operand reported invalid_operation; 16 quiet NaN controls reported nan_operation

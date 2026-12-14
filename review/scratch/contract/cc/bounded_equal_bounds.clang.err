@@ -1,0 +1,7 @@
+bounded_equal_bounds.cpp:8:1: error: constraints not satisfied for class template 'bounded_uint' [with Min = 5U, Max = 5U]
+    8 | bounded_uint<5U, 5U> x {u8{5}};
+      | ^~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:72:15: note: because 'detail::raw_value(5U) > detail::raw_value(5U)' (5 > 5) evaluated to false
+   72 |               detail::raw_value(Max) > detail::raw_value(Min))
+      |               ^
+1 error generated.

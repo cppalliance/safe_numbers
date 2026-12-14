@@ -1,0 +1,11 @@
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/examples/compile_fail_basic_bounded_usage_constexpr.cpp:5:
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp: In function 'int main()':
+/Users/mattborland/Documents/boost/libs/safe_numbers/examples/compile_fail_basic_bounded_usage_constexpr.cpp:18:49:   in 'constexpr' expansion of 'boost::safe_numbers::operator+(x, y)'
+   18 |         constexpr bounded_uint<0u, 100u> z {x + y};
+      |                                                 ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:211:22:   in 'constexpr' expansion of 'boost::safe_numbers::bounded_uint<0, 100>::add_op(lhs, rhs)'
+  211 |         return add_op(lhs, rhs);
+      |                ~~~~~~^~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:285:13: error: expression '<throw-expression>' is not a constant expression
+  285 |             throw std::domain_error("bounded_uint addition result out of range"); // LCOV_EXCL_LINE
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

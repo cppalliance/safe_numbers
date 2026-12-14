@@ -1,0 +1,28 @@
+to_be_bytes_bounded.cpp:8:52: error: no matching function for call to 'to_be_bytes(boost::safe_numbers::bounded_uint<0, 10>&)'
+    8 | bounded_uint<0U,10U> a{u8{1}}; auto r = to_be_bytes(a);
+      |                                         ~~~~~~~~~~~^~~
+  • there is 1 candidate
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:20,
+                 from to_be_bytes_bounded.cpp:1:
+    • candidate 1: 'template<class T>  requires  non_bounded_integral_library_type<T> constexpr std::array<std::byte, sizeof (T)> boost::safe_numbers::to_be_bytes(T)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/byte_conversions.hpp:64:61:
+         64 | BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto to_be_bytes(const T value) noexcept -> std::array<std::byte, sizeof(T)>
+            |                                                             ^~~~~~~~~~~
+      • template argument deduction/substitution failed:
+        • constraints not satisfied
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/unsigned_integers.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:9:
+          • /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp: In substitution of 'template<class T>  requires  non_bounded_integral_library_type<T> constexpr std::array<std::byte, sizeof (T)> boost::safe_numbers::to_be_bytes(T) [with T = boost::safe_numbers::bounded_uint<0, 10>]':
+          • required from here
+            to_be_bytes_bounded.cpp:8:52:   
+                8 | bounded_uint<0U,10U> a{u8{1}}; auto r = to_be_bytes(a);
+                  |                                         ~~~~~~~~~~~^~~
+          • required for the satisfaction of 'non_bounded_integral_library_type<T>' [with T = boost::safe_numbers::bounded_uint<0, 10>]
+            /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp:498:9:   
+              498 | concept non_bounded_integral_library_type = is_integral_library_type_v<T> && !is_bounded_type_v<T>;
+                  |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          • the expression '!(is_bounded_type_v<T>) [with T = boost::safe_numbers::bounded_uint<0, 10>]' evaluated to 'false'
+            /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp:498:78:
+              498 | concept non_bounded_integral_library_type = is_integral_library_type_v<T> && !is_bounded_type_v<T>;
+                  |                                                                              ^~~~~~~~~~~~~~~~~~~~~

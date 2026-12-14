@@ -1,0 +1,4 @@
+  SPURIOUS powf(0x1.08c4fep+0, 0x1.4943bep+11): runtime inf, correctly rounded result is finite
+  SPURIOUS powf(0x1.0bc9a2p+0, 0x1.ecb888p+10): runtime inf, correctly rounded result is finite
+  SPURIOUS powf(0x1.18a02ap+0, 0x1.e30202p+9): runtime inf, correctly rounded result is finite
+powf: 8000000 x values, 58614 pairs whose correctly rounded result is max, 213 differences, 3 of them runtime infinite where the correct result is finite

@@ -1,0 +1,3 @@
+g++ (Ubuntu 14.2.0-19ubuntu2) 14.2.0
+FZ128: 88281088 inputs, seed 11, no violation
+rc=0

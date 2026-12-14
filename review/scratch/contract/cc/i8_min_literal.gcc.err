@@ -1,0 +1,16 @@
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:10,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/unsigned_integers.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:9,
+                 from i8_min_literal.cpp:1:
+i8_min_literal.cpp:8:21:   in 'constexpr' expansion of 'boost::safe_numbers::literals::operator""_i8(128)'
+    8 | constexpr auto r = -128_i8;
+      |                     ^~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/throw_exception.hpp:41:122: error: call to non-'constexpr' function 'void boost::safe_numbers::detail::throw_exception_outlined(const char*, const boost::source_location&) [with Exception = std::overflow_error]'
+   41 | #define BOOST_SAFE_NUMBERS_THROW_EXCEPTION(exc_type, msg) boost::safe_numbers::detail::throw_exception_outlined<exc_type>(msg, BOOST_CURRENT_LOCATION)
+      |                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/literals.hpp:90:9: note: in expansion of macro 'BOOST_SAFE_NUMBERS_THROW_EXCEPTION'
+   90 |         BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::overflow_error, "Overflow detected in literal construction");
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/throw_exception.hpp:34:6: note: 'void boost::safe_numbers::detail::throw_exception_outlined(const char*, const boost::source_location&) [with Exception = std::overflow_error]' declared here
+   34 | void throw_exception_outlined(const char* const msg, const boost::source_location& loc)
+      |      ^~~~~~~~~~~~~~~~~~~~~~~~

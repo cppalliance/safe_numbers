@@ -1,0 +1,220 @@
+review/scratch/L04-F1/diffB.cpp: In instantiation of 'constexpr enc apply(int, long long int, long long int) [with B = boost::safe_numbers::bounded_uint<10, 200>; bool Signed = false]':
+review/scratch/L04-F1/diffB.cpp:224:91:   required from 'void run(const char*) [with B = boost::safe_numbers::bounded_uint<10, 200>; bool Signed = false; long long int Lo = 10; long long int Hi = 200; long unsigned int N = 191]'
+  224 |                 out[(i * N + j) * n_ops + static_cast<std::size_t>(op)] = apply<B, Signed>(op, v[i], v[j]);
+      |                                                                           ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~
+review/scratch/L04-F1/diffB.cpp:276:54:   required from here
+  276 |     run<bounded_uint<10U, 200U>, false, 10, 200, 191>("bounded_uint<10,200>");
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~
+review/scratch/L04-F1/diffB.cpp:234:57:   in 'constexpr' expansion of 'fill<boost::safe_numbers::bounded_uint<10, 200>, false, 10, 200, 191>()'
+  234 |     static constexpr auto ct {fill<B, Signed, Lo, Hi, N>()};
+      |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+review/scratch/L04-F1/diffB.cpp:83:66: error: no match for 'operator+' (operand type is 'boost::safe_numbers::bounded_uint<10, 200>')
+   83 |                     return static_cast<long long>(static_cast<U>(+x));
+      |                                                                  ^~
+  • there are 5 candidates
+    • candidate 1: 'operator+(int)' (built-in)
+      • no known conversion for argument 1 from 'boost::safe_numbers::bounded_uint<10, 200>' to 'int'
+In file included from include/boost/safe_numbers.hpp:11,
+                 from review/scratch/L04-F1/diffB.cpp:5:
+    • candidate 2: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_int<Min, Max>, bounded_int<RHSMin, RHSMax>)'
+      include/boost/safe_numbers/bounded_integers.hpp:1407:60:
+       1407 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("addition", operator+)
+            |                                                            ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP'
+       1390 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP'
+         1390 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
+              |                ^~~~~~~~~
+    • candidate 3: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_uint<Min, Max>, bounded_uint<RHSMin, RHSMax>)'
+      include/boost/safe_numbers/bounded_integers.hpp:1463:61:
+       1463 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("addition", operator+)
+            |                                                             ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP'
+       1446 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP'
+         1446 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
+              |                ^~~~~~~~~
+In file included from include/boost/safe_numbers/limits.hpp:13,
+                 from include/boost/safe_numbers.hpp:14:
+    • candidate 4: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_float<Min, Max>, bounded_float<RHSMin, RHSMax>)'
+      include/boost/safe_numbers/bounded_floats.hpp:268:62:
+        268 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP("addition", operator+)
+            |                                                              ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP'
+        251 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_float<LHSMin, LHSMax>,                                                       \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP'
+          251 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_float<LHSMin, LHSMax>,                                                       \
+              |                ^~~~~~~~~
+    • candidate 5: 'constexpr boost::safe_numbers::bounded_uint<10, 200> boost::safe_numbers::operator+(bounded_uint<10, 200>, bounded_uint<10, 200>)'
+      include/boost/safe_numbers/bounded_integers.hpp:209:72:
+        209 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(bounded_uint lhs, bounded_uint rhs) -> bounded_uint
+            |                                                                        ^~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+review/scratch/L04-F1/diffB.cpp: In instantiation of 'constexpr enc apply(int, long long int, long long int) [with B = boost::safe_numbers::bounded_uint<0, 255>; bool Signed = false]':
+review/scratch/L04-F1/diffB.cpp:224:91:   required from 'void run(const char*) [with B = boost::safe_numbers::bounded_uint<0, 255>; bool Signed = false; long long int Lo = 0; long long int Hi = 255; long unsigned int N = 256]'
+  224 |                 out[(i * N + j) * n_ops + static_cast<std::size_t>(op)] = apply<B, Signed>(op, v[i], v[j]);
+      |                                                                           ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~
+review/scratch/L04-F1/diffB.cpp:277:52:   required from here
+  277 |     run<bounded_uint<0U, 255U>, false, 0, 255, 256>("bounded_uint<0,255>");
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+review/scratch/L04-F1/diffB.cpp:234:57:   in 'constexpr' expansion of 'fill<boost::safe_numbers::bounded_uint<0, 255>, false, 0, 255, 256>()'
+  234 |     static constexpr auto ct {fill<B, Signed, Lo, Hi, N>()};
+      |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+review/scratch/L04-F1/diffB.cpp:83:66: error: no match for 'operator+' (operand type is 'boost::safe_numbers::bounded_uint<0, 255>')
+   83 |                     return static_cast<long long>(static_cast<U>(+x));
+      |                                                                  ^~
+  • there are 5 candidates
+    • candidate 1: 'operator+(int)' (built-in)
+      • no known conversion for argument 1 from 'boost::safe_numbers::bounded_uint<0, 255>' to 'int'
+    • candidate 2: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_int<Min, Max>, bounded_int<RHSMin, RHSMax>)'
+      include/boost/safe_numbers/bounded_integers.hpp:1407:60:
+       1407 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("addition", operator+)
+            |                                                            ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP'
+       1390 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP'
+         1390 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
+              |                ^~~~~~~~~
+    • candidate 3: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_uint<Min, Max>, bounded_uint<RHSMin, RHSMax>)'
+      include/boost/safe_numbers/bounded_integers.hpp:1463:61:
+       1463 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("addition", operator+)
+            |                                                             ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP'
+       1446 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP'
+         1446 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
+              |                ^~~~~~~~~
+    • candidate 4: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_float<Min, Max>, bounded_float<RHSMin, RHSMax>)'
+      include/boost/safe_numbers/bounded_floats.hpp:268:62:
+        268 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP("addition", operator+)
+            |                                                              ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP'
+        251 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_float<LHSMin, LHSMax>,                                                       \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP'
+          251 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_float<LHSMin, LHSMax>,                                                       \
+              |                ^~~~~~~~~
+    • candidate 5: 'constexpr boost::safe_numbers::bounded_uint<0, 255> boost::safe_numbers::operator+(bounded_uint<0, 255>, bounded_uint<0, 255>)'
+      include/boost/safe_numbers/bounded_integers.hpp:209:72:
+        209 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(bounded_uint lhs, bounded_uint rhs) -> bounded_uint
+            |                                                                        ^~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+review/scratch/L04-F1/diffB.cpp: In instantiation of 'constexpr enc apply(int, long long int, long long int) [with B = boost::safe_numbers::bounded_uint<1, 255>; bool Signed = false]':
+review/scratch/L04-F1/diffB.cpp:224:91:   required from 'void run(const char*) [with B = boost::safe_numbers::bounded_uint<1, 255>; bool Signed = false; long long int Lo = 1; long long int Hi = 255; long unsigned int N = 255]'
+  224 |                 out[(i * N + j) * n_ops + static_cast<std::size_t>(op)] = apply<B, Signed>(op, v[i], v[j]);
+      |                                                                           ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~
+review/scratch/L04-F1/diffB.cpp:278:52:   required from here
+  278 |     run<bounded_uint<1U, 255U>, false, 1, 255, 255>("bounded_uint<1,255>");
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+review/scratch/L04-F1/diffB.cpp:234:57:   in 'constexpr' expansion of 'fill<boost::safe_numbers::bounded_uint<1, 255>, false, 1, 255, 255>()'
+  234 |     static constexpr auto ct {fill<B, Signed, Lo, Hi, N>()};
+      |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+review/scratch/L04-F1/diffB.cpp:83:66: error: no match for 'operator+' (operand type is 'boost::safe_numbers::bounded_uint<1, 255>')
+   83 |                     return static_cast<long long>(static_cast<U>(+x));
+      |                                                                  ^~
+  • there are 5 candidates
+    • candidate 1: 'operator+(int)' (built-in)
+      • no known conversion for argument 1 from 'boost::safe_numbers::bounded_uint<1, 255>' to 'int'
+    • candidate 2: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_int<Min, Max>, bounded_int<RHSMin, RHSMax>)'
+      include/boost/safe_numbers/bounded_integers.hpp:1407:60:
+       1407 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("addition", operator+)
+            |                                                            ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP'
+       1390 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP'
+         1390 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
+              |                ^~~~~~~~~
+    • candidate 3: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_uint<Min, Max>, bounded_uint<RHSMin, RHSMax>)'
+      include/boost/safe_numbers/bounded_integers.hpp:1463:61:
+       1463 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("addition", operator+)
+            |                                                             ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP'
+       1446 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP'
+         1446 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
+              |                ^~~~~~~~~
+    • candidate 4: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_float<Min, Max>, bounded_float<RHSMin, RHSMax>)'
+      include/boost/safe_numbers/bounded_floats.hpp:268:62:
+        268 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP("addition", operator+)
+            |                                                              ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP'
+        251 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_float<LHSMin, LHSMax>,                                                       \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP'
+          251 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_float<LHSMin, LHSMax>,                                                       \
+              |                ^~~~~~~~~
+    • candidate 5: 'constexpr boost::safe_numbers::bounded_uint<1, 255> boost::safe_numbers::operator+(bounded_uint<1, 255>, bounded_uint<1, 255>)'
+      include/boost/safe_numbers/bounded_integers.hpp:209:72:
+        209 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(bounded_uint lhs, bounded_uint rhs) -> bounded_uint
+            |                                                                        ^~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+review/scratch/L04-F1/diffB.cpp: In instantiation of 'constexpr enc apply(int, long long int, long long int) [with B = boost::safe_numbers::bounded_uint<0, 254>; bool Signed = false]':
+review/scratch/L04-F1/diffB.cpp:224:91:   required from 'void run(const char*) [with B = boost::safe_numbers::bounded_uint<0, 254>; bool Signed = false; long long int Lo = 0; long long int Hi = 254; long unsigned int N = 255]'
+  224 |                 out[(i * N + j) * n_ops + static_cast<std::size_t>(op)] = apply<B, Signed>(op, v[i], v[j]);
+      |                                                                           ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~
+review/scratch/L04-F1/diffB.cpp:279:52:   required from here
+  279 |     run<bounded_uint<0U, 254U>, false, 0, 254, 255>("bounded_uint<0,254>");
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+review/scratch/L04-F1/diffB.cpp:234:57:   in 'constexpr' expansion of 'fill<boost::safe_numbers::bounded_uint<0, 254>, false, 0, 254, 255>()'
+  234 |     static constexpr auto ct {fill<B, Signed, Lo, Hi, N>()};
+      |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~^~
+review/scratch/L04-F1/diffB.cpp:83:66: error: no match for 'operator+' (operand type is 'boost::safe_numbers::bounded_uint<0, 254>')
+   83 |                     return static_cast<long long>(static_cast<U>(+x));
+      |                                                                  ^~
+  • there are 5 candidates
+    • candidate 1: 'operator+(int)' (built-in)
+      • no known conversion for argument 1 from 'boost::safe_numbers::bounded_uint<0, 254>' to 'int'
+    • candidate 2: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_int<Min, Max>, bounded_int<RHSMin, RHSMax>)'
+      include/boost/safe_numbers/bounded_integers.hpp:1407:60:
+       1407 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("addition", operator+)
+            |                                                            ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP'
+       1390 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP'
+         1390 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
+              |                ^~~~~~~~~
+    • candidate 3: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_uint<Min, Max>, bounded_uint<RHSMin, RHSMax>)'
+      include/boost/safe_numbers/bounded_integers.hpp:1463:61:
+       1463 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("addition", operator+)
+            |                                                             ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP'
+       1446 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP'
+         1446 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
+              |                ^~~~~~~~~
+    • candidate 4: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_float<Min, Max>, bounded_float<RHSMin, RHSMax>)'
+      include/boost/safe_numbers/bounded_floats.hpp:268:62:
+        268 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP("addition", operator+)
+            |                                                              ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP'
+        251 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_float<LHSMin, LHSMax>,                                                       \
+            |                ^~~~~~~~~
+      • candidate expects 2 arguments, 1 provided
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP'
+          251 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_float<LHSMin, LHSMax>,                                                       \
+              |                ^~~~~~~~~
+    • candidate 5: 'constexpr boost::safe_numbers::bounded_uint<0, 254> boost::safe_numbers::operator+(bounded_uint<0, 254>, bounded_uint<0, 254>)'
+      include/boost/safe_numbers/bounded_integers.hpp:209:72:
+        209 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(bounded_uint lhs, bounded_uint rhs) -> bounded_uint
+            |                                                                        ^~~~~~~~
+      • candidate expects 2 arguments, 1 provided

@@ -1,0 +1,6 @@
+VIOLATION: bounded_float<0.0, 2.0>{1.0000000000000002} -> bounded_float<0.0f, 1.0f>: source 1.0000000000000002 (0x1.0000000000001p+0) must be rejected, but the conversion returned 1 (0x1p+0)
+VIOLATION: bounded_float<0.0, 2.0>{1.00000001} -> bounded_float<0.0f, 1.0f>: source 1.0000000099999999 (0x1.0000002af31dcp+0) must be rejected, but the conversion returned 1 (0x1p+0)
+VIOLATION: bounded_float<-2.0, 2.0>{0.49999999999} -> bounded_float<0.5f, 1.0f>: source 0.49999999999 (0x1.ffffffffd405p-2) must be rejected, but the conversion returned 0.5 (0x1p-1)
+VIOLATION: bounded_float<0.0, 1e300>{1e200} -> bounded_float<0.0f, +inf>: source 9.9999999999999997e+199 (0x1.4e718d7d7625ap+664) must be rejected, but the conversion returned inf (inf)
+VIOLATION: bounded_float<-1e300, 1e300>{-1e200} -> bounded_float<-inf, 0.0f>: source -9.9999999999999997e+199 (-0x1.4e718d7d7625ap+664) must be rejected, but the conversion returned -inf (-inf)
+rc=1

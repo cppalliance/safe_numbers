@@ -1,0 +1,336 @@
+...found 25 targets...
+...updating 13 targets...
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug/cxxstd-11-iso
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug/cxxstd-11-iso"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug/cxxstd-11-iso/threading-multi
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug/cxxstd-11-iso/threading-multi"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug/cxxstd-11-iso/threading-multi/visibility-hidden
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug/cxxstd-11-iso/threading-multi/visibility-hidden"
+    
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug/cxxstd-11-iso/threading-multi/visibility-hidden/32.o
+
+    "clang++"   -std=c++11 -fvisibility-inlines-hidden -fPIC -O0 -fno-inline -Wall -g -fvisibility=hidden  -DBOOST_ALL_NO_LIB=1   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug/cxxstd-11-iso/threading-multi/visibility-hidden/32.o" "libs/config/checks/architecture/32.cpp"
+
+libs/config/checks/architecture/32.cpp:9:10: error: 'test' declared as an array with a negative size
+    9 | int test[sizeof(void*) == 4? 1 : -1];
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.
+...failed clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug/cxxstd-11-iso/threading-multi/visibility-hidden/32.o...
+
+...updated 12 targets...
+
+...failed updating 1 target...
+   clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug/cxxstd-11-iso/threading-multi/visibility-hidden/32.o
+...found 2 targets...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug/cxxstd-11-iso/threading-multi/visibility-hidden/64.o
+
+    "clang++"   -std=c++11 -fvisibility-inlines-hidden -fPIC -O0 -fno-inline -Wall -g -fvisibility=hidden  -DBOOST_ALL_NO_LIB=1   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug/cxxstd-11-iso/threading-multi/visibility-hidden/64.o" "libs/config/checks/architecture/64.cpp"
+
+
+...updated 1 target...
+...found 2 targets...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug/cxxstd-11-iso/threading-multi/visibility-hidden/arm.o
+
+    "clang++"   -std=c++11 -fvisibility-inlines-hidden -fPIC -O0 -fno-inline -Wall -g -fvisibility=hidden  -DBOOST_ALL_NO_LIB=1   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/architecture/clang-darwin-21/debug/cxxstd-11-iso/threading-multi/visibility-hidden/arm.o" "libs/config/checks/architecture/arm.cpp"
+
+
+...updated 1 target...
+...found 2 targets...
+...updating 2 targets...
+link.touch /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/test-symlink-source
+
+   touch  "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/test-symlink-source"
+
+link.mklink /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/test-symlink
+
+    ln -f -s "test-symlink-source" "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/test-symlink"
+
+
+...updated 2 targets...
+...found 182 targets...
+...updating 8 targets...
+link.mklink boost/config.hpp
+
+    ln -f -s "../libs/config/include/boost/config.hpp" "boost/config.hpp"
+
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden"
+    
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_variadic_templates.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_CXX11_VARIADIC_TEMPLATES   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_variadic_templates.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 8 targets...
+...found 1 target...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_decltype.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_CXX11_DECLTYPE   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_decltype.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 1 target...
+...found 12 targets...
+...updating 10 targets...
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release/arm_64
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release/arm_64"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release/arm_64/cxxstd-20-iso
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release/arm_64/cxxstd-20-iso"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi"
+    
+common.mkdir /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden
+
+        mkdir -p "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden"
+    
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/has_float128.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG   -I"." -I"/Users/mattborland/Documents/boost/libs/charconv/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/has_float128.o" "/Users/mattborland/Documents/boost/libs/charconv/config/has_float128.cpp"
+
+/Users/mattborland/Documents/boost/libs/charconv/config/has_float128.cpp:5:10: fatal error: 'quadmath.h' file not found
+    5 | #include <quadmath.h>
+      |          ^~~~~~~~~~~~
+1 error generated.
+...failed clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/has_float128.o...
+...skipped <p/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden>has_float128 for lack of <p/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden>has_float128.o...
+
+...updated 8 targets...
+
+...skipped 1 target...
+   <p/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden>has_float128
+
+...failed updating 1 target...
+   clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/charconv/config/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/has_float128.o
+...found 1 target...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_noexcept.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_CXX11_NOEXCEPT   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_noexcept.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 1 target...
+...found 1 target...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_rvalue_references.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_CXX11_RVALUE_REFERENCES   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_rvalue_references.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 1 target...
+...found 1 target...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/sfinae_expr.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_SFINAE_EXPR   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/sfinae_expr.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 1 target...
+...found 1 target...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_auto_declarations.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_CXX11_AUTO_DECLARATIONS   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_auto_declarations.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 1 target...
+...found 1 target...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_lambdas.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_CXX11_LAMBDAS   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_lambdas.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 1 target...
+...found 1 target...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_unified_initialization_syntax.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_CXX11_UNIFIED_INITIALIZATION_SYNTAX   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_unified_initialization_syntax.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 1 target...
+...found 1 target...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_hdr_tuple.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_CXX11_HDR_TUPLE   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_hdr_tuple.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 1 target...
+...found 1 target...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_hdr_initializer_list.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_CXX11_HDR_INITIALIZER_LIST   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_hdr_initializer_list.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 1 target...
+...found 1 target...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_constexpr.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_CXX11_CONSTEXPR   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_constexpr.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 1 target...
+...found 1 target...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_nullptr.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_CXX11_NULLPTR   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_nullptr.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 1 target...
+...found 1 target...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_numeric_limits.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_CXX11_NUMERIC_LIMITS   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_numeric_limits.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 1 target...
+...found 1 target...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_hdr_array.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_CXX11_HDR_ARRAY   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_hdr_array.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 1 target...
+...found 1 target...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_hdr_type_traits.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_CXX11_HDR_TYPE_TRAITS   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_hdr_type_traits.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 1 target...
+...found 1 target...
+...updating 1 target...
+clang-darwin.compile.c++ /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_explicit_conversion_operators.o
+
+    "clang++"   -std=c++20 -fvisibility-inlines-hidden -fPIC -O3 -Wall -fvisibility=hidden -Wno-inline -m64 --target=arm64-apple-darwin  -DBOOST_ALL_NO_LIB=1 -DNDEBUG -DTEST_BOOST_NO_CXX11_EXPLICIT_CONVERSION_OPERATORS   -I"." -I"libs/config/include"  -c -o "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/libs/config/checks/clang-darwin-21/release/arm_64/cxxstd-20-iso/threading-multi/visibility-hidden/cxx11_explicit_conversion_operators.o" "libs/config/checks/test_case.cpp"
+
+
+...updated 1 target...
+...found 1 target...
+...updating 1 target...
+
+file /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//jam11cb2aa9f.000
+# Automatically generated by B2.
+# Do not edit.
+
+module config-cache {
+  set "default address-model-32-bit-64-bit-<toolset-clang:version>21-<toolset>clang" : "2" ;
+  set "default architecture-arm-loongarch-mips-power-riscv-s390x-sparc-x86-combined-<toolset-clang:version>21-<toolset>clang" : "1" ;
+  set "symlinks supported" : "true" ;
+  set "cxx11_variadic_templates-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+  set "cxx11_decltype-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+  set "GCC libquadmath and __float128 support-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "false" ;
+  set "cxx11_noexcept-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+  set "cxx11_rvalue_references-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+  set "sfinae_expr-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+  set "cxx11_auto_declarations-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+  set "cxx11_lambdas-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+  set "cxx11_unified_initialization_syntax-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+  set "cxx11_hdr_tuple-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+  set "cxx11_hdr_initializer_list-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+  set "cxx11_constexpr-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+  set "cxx11_nullptr-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+  set "cxx11_numeric_limits-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+  set "cxx11_hdr_array-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+  set "cxx11_hdr_type_traits-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+  set "cxx11_explicit_conversion_operators-<boost.safe_numbers.compile_assert>on-<cxxstd-dialect>iso-<cxxstd>20-<python>3.9-<threading>multi-<toolset-clang:platform>darwin-<toolset-clang:version>21-<toolset>clang-<variant>release-<visibility>hidden-<x-deduced-platform>arm_64" : "true" ;
+}
+
+config-cache.write /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/project-cache.jam
+
+    cat "/var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//jam11cb2aa9f.000" > "/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L11-F4/b2/out/boost/bin.v2/project-cache.jam"
+
+
+...updated 1 target...

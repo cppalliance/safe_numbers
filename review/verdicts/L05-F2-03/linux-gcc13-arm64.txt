@@ -1,0 +1,14 @@
+### g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0, aarch64, GNU ld (GNU Binutils for Ubuntu) 2.42
+## min.cpp
+macro off:
+ok: std::domain_error thrown and caught, plugin returned -1
+  host rc=0
+macro on: build stopped: /inc/safe_numbers/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to 'boost::safe_numbers::detail::_compile_assert_fail_6' declared with attribute error: unsigned division by zero
+## variants.cpp
+macro off:
+  A const 10/0      : returned -1 (exception thrown and caught)
+  B guarded n/d, d=0: returned -1 (exception thrown and caught)
+  C plain n/d, d=0  : returned -1 (exception thrown and caught)
+  host rc=0
+macro on: build stopped: /inc/safe_numbers/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to 'boost::safe_numbers::detail::_compile_assert_fail_6' declared with attribute error: unsigned division by zero
+/inc/safe_numbers/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to 'boost::safe_numbers::detail::impl::_compile_assert_fail_18' declared with attribute error: signed division by zero

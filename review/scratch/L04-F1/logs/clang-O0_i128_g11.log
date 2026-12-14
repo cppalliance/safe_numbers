@@ -1,0 +1,6 @@
+thr_neg                      cases=351 ct_skipped=1 mismatches=0
+sat_neg                      cases=351 ct_skipped=0 mismatches=0
+sty_neg                      cases=351 ct_skipped=1 mismatches=0
+fb_neg                       cases=351 ct_skipped=0 mismatches=0
+kind_neg                     cases=351 ct_skipped=0 mismatches=0
+TOTAL cases=1755 mismatches=0

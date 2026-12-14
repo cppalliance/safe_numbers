@@ -1,0 +1,104 @@
+ok-rejected	TYPE u8 checked	static_assert	static assertion failed: overflow_tuple, checked, and widen change the result type of every operation, so they can not be type-level policies: use the overflowing_*, checked_*, and widening_* free fun	c_5f694fb704.cpp
+ok-rejected	TYPE i32 checked	static_assert	static assertion failed: overflow_tuple, checked, and widen change the result type of every operation, so they can not be type-level policies: use the overflowing_*, checked_*, and widening_* free fun	c_f7a3ca158a.cpp
+ok-rejected	TYPE f32 checked	static_assert	static assertion failed: overflow_tuple, checked, and widen change the result type of every operation, so they can not be type-level policies: use the overflowing_* free functions instead	c_24ccc7ab4d.cpp
+ok-rejected	TYPE u128 checked	static_assert	static assertion failed: overflow_tuple, checked, and widen change the result type of every operation, so they can not be type-level policies: use the overflowing_*, checked_*, and widening_* free fun	c_fbca8bc037.cpp
+ok-rejected	TYPE u8 overflow_tuple	static_assert	static assertion failed: overflow_tuple, checked, and widen change the result type of every operation, so they can not be type-level policies: use the overflowing_*, checked_*, and widening_* free fun	c_1a66e2f72f.cpp
+ok-rejected	TYPE i32 overflow_tuple	static_assert	static assertion failed: overflow_tuple, checked, and widen change the result type of every operation, so they can not be type-level policies: use the overflowing_*, checked_*, and widening_* free fun	c_0a112313dd.cpp
+ok-rejected	TYPE f32 overflow_tuple	static_assert	static assertion failed: overflow_tuple, checked, and widen change the result type of every operation, so they can not be type-level policies: use the overflowing_* free functions instead	c_6d2e1ec17e.cpp
+ok-rejected	TYPE u128 overflow_tuple	static_assert	static assertion failed: overflow_tuple, checked, and widen change the result type of every operation, so they can not be type-level policies: use the overflowing_*, checked_*, and widening_* free fun	c_5049e6050a.cpp
+ok-rejected	TYPE u8 widen	static_assert	static assertion failed: overflow_tuple, checked, and widen change the result type of every operation, so they can not be type-level policies: use the overflowing_*, checked_*, and widening_* free fun	c_d50c1fa57e.cpp
+ok-rejected	TYPE i32 widen	static_assert	static assertion failed: overflow_tuple, checked, and widen change the result type of every operation, so they can not be type-level policies: use the overflowing_*, checked_*, and widening_* free fun	c_5637cac799.cpp
+ok-rejected	TYPE f32 widen	static_assert	static assertion failed: overflow_tuple, checked, and widen change the result type of every operation, so they can not be type-level policies: use the overflowing_* free functions instead	c_69f14eb184.cpp
+ok-rejected	TYPE u128 widen	static_assert	static assertion failed: overflow_tuple, checked, and widen change the result type of every operation, so they can not be type-level policies: use the overflowing_*, checked_*, and widening_* free fun	c_1a0b5cddb0.cpp
+ok-rejected	TYPE f32 strict	static_assert	static assertion failed: float_basis supports overflow_policy::throw_exception and overflow_policy::saturate; strict is integer only	c_6168ebf9d1.cpp
+ok-rejected	TYPE basic_f32<strict>	static_assert	static assertion failed: float_basis supports overflow_policy::throw_exception and overflow_policy::saturate; strict is integer only	c_868484f1b8.cpp
+ok-rejected	TYPE basic_f64<strict>	static_assert	static assertion failed: float_basis supports overflow_policy::throw_exception and overflow_policy::saturate; strict is integer only	c_2746a45341.cpp
+ok-rejected	TYPE u8 NTTP 3	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_666753eab9.cpp
+ok-rejected	TYPE u8 NTTP saturating{}	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_8286df53bf.cpp
+ok-rejected	TYPE u8 NTTP true	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_07ddb5ff74.cpp
+ok-rejected	TYPE u8 NTTP error_kind	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_364d5acbc9.cpp
+ok-rejected	TYPE u8 NTTP 1.5	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_0635466634.cpp
+ok-rejected	TYPE u8 NTTP nullptr	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_3693f96744.cpp
+ok-rejected	TYPE basic_u8<int>	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_19fb95e67b.cpp
+ok-rejected	TYPE basic_u8<bool>	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_82e890d329.cpp
+ok-rejected	TYPE basic_u8<error_kind>	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_ea68a1aa9f.cpp
+ok-rejected	TYPE basic_u8<u8>	other	'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>' is not a valid type for a template non-type parameter because it is not structural	c_c615bbfc60.cpp
+ok-rejected	TYPE basic_i32<std::uint8_t>	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_b47b2b7a16.cpp
+ok-rejected	TYPE basic_f32<float>	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_aafc52277a.cpp
+LEAD-ACCEPTED	TYPE basic_u8<overflow_policy>			c_06e35d88ec.cpp
+ok-rejected	HANDLER basic_u16<stateful> (stateful)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_85c2492ddc.cpp
+ok-rejected	HANDLER basic_i32<stateful> (stateful)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_bb0a31836e.cpp
+ok-rejected	HANDLER basic_f64<stateful> (stateful)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_2e4da183e5.cpp
+ok-rejected	HANDLER basic_u16<nonconst> (non-const on_error)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_5d115de941.cpp
+ok-rejected	HANDLER basic_i32<nonconst> (non-const on_error)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_cfb36816fc.cpp
+ok-rejected	HANDLER basic_f64<nonconst> (non-const on_error)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_5e63eb6cf7.cpp
+ok-rejected	HANDLER basic_u16<ret_int> (returns int)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_ab650e4c19.cpp
+LEAD-ACCEPTED	HANDLER basic_i32<ret_int> (returns int)			c_92ef56d297.cpp
+ok-rejected	HANDLER basic_f64<ret_int> (returns int)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_e99ccc97fc.cpp
+ok-rejected	HANDLER basic_u16<ret_void> (returns void)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_5867038107.cpp
+ok-rejected	HANDLER basic_i32<ret_void> (returns void)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_99796d8319.cpp
+ok-rejected	HANDLER basic_f64<ret_void> (returns void)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_28442313fa.cpp
+ok-rejected	HANDLER basic_u16<two_args> (two parameters)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_12522f1e7a.cpp
+ok-rejected	HANDLER basic_i32<two_args> (two parameters)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_0c4a1afa7f.cpp
+ok-rejected	HANDLER basic_f64<two_args> (two parameters)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_655ba05b53.cpp
+ok-rejected	HANDLER basic_u16<no_member> (no on_error)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_b980894583.cpp
+ok-rejected	HANDLER basic_i32<no_member> (no on_error)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_000748d61e.cpp
+ok-rejected	HANDLER basic_f64<no_member> (no on_error)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_93848f253c.cpp
+ok-rejected	HANDLER basic_u16<virt_h> (polymorphic)	other	'((& virt_h::_ZTV6virt_h) + 16)' is not a valid template argument for 'int (**)(...)' because it is not the address of a variable	c_9f533deee1.cpp
+ok-rejected	HANDLER basic_i32<virt_h> (polymorphic)	other	'((& virt_h::_ZTV6virt_h) + 16)' is not a valid template argument for 'int (**)(...)' because it is not the address of a variable	c_13c888728b.cpp
+ok-rejected	HANDLER basic_f64<virt_h> (polymorphic)	other	'((& virt_h::_ZTV6virt_h) + 16)' is not a valid template argument for 'int (**)(...)' because it is not the address of a variable	c_7cbc3d0fd0.cpp
+ok-rejected	HANDLER basic_u16<private_h> (private on_error)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_70a2c78cf4.cpp
+ok-rejected	HANDLER basic_i32<private_h> (private on_error)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_4ab153c42b.cpp
+ok-rejected	HANDLER basic_f64<private_h> (private on_error)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_d7fa1bc8b8.cpp
+ok-rejected	HANDLER basic_u16<ref_h> (returns a reference)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_a6a8b38d1a.cpp
+ok-rejected	HANDLER basic_i32<ref_h> (returns a reference)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_60481625fb.cpp
+ok-rejected	HANDLER basic_f64<ref_h> (returns a reference)	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_9bb08535e0.cpp
+ok-rejected	HANDLER basic_u16<only8>	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_e166413101.cpp
+ok-rejected	HANDLER basic_u8<only32>	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_c51027e7dc.cpp
+ok-rejected	HANDLER basic_i32<only32>	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_c947b83ac4.cpp
+ok-rejected	HANDLER basic_f32<only32>	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_85d9b1776f.cpp
+ok-rejected	HANDLER lambda	static_assert	static assertion failed: ErrorPolicy must be a boost::safe_numbers::overflow_policy enumerator or a stateless handler type providing on_error(error_kind, BasisType, const char*) returning BasisType	c_e66c080e42.cpp
+ok-accepted	HANDLER basic_u8<only8>			c_71de8d2b46.cpp
+ok-accepted	HANDLER basic_u32<only32>			c_0dd5dd2671.cpp
+ok-accepted	HANDLER thrower			c_1e8250d0de.cpp
+ok-accepted	HANDLER derived			c_f7de0de624.cpp
+ok-accepted	HANDLER static on_error			c_b789f2c0cf.cpp
+ok-accepted	HANDLER every width			c_d93d368d27.cpp
+ok-accepted	ALIAS identities			c_bea71a0b66.cpp
+ok-rejected	WIDEN widening_add(u128)	static_assert	static assertion failed: Widening policy with uint128 is not supported	c_ff151440f4.cpp
+ok-rejected	WIDEN widening_mul(u128)	static_assert	static assertion failed: Widening policy with uint128 is not supported	c_58b82bbf5c.cpp
+ok-rejected	WIDEN add<overflow_policy::widen>(u128)	static_assert	static assertion failed: Widening policy with uint128 is not supported	c_e756f8228e.cpp
+ok-rejected	WIDEN mul<overflow_policy::widen>(u128)	static_assert	static assertion failed: Widening policy with uint128 is not supported	c_ca29089f3f.cpp
+ok-rejected	WIDEN widening_add(i128)	static_assert	static assertion failed: Widening policy with int128 is not supported	c_5f938bac3a.cpp
+ok-rejected	WIDEN widening_mul(i128)	static_assert	static assertion failed: Widening policy with int128 is not supported	c_7c697e960b.cpp
+ok-rejected	WIDEN add<overflow_policy::widen>(i128)	static_assert	static assertion failed: Widening policy with int128 is not supported	c_9b97139ef8.cpp
+ok-rejected	WIDEN mul<overflow_policy::widen>(i128)	static_assert	static assertion failed: Widening policy with int128 is not supported	c_4fbe07ff76.cpp
+ok-rejected	WIDEN widening_add(sat_u128)	static_assert	static assertion failed: Widening policy with uint128 is not supported	c_f6ec640b4e.cpp
+ok-rejected	WIDEN widening_mul(sat_u128)	static_assert	static assertion failed: Widening policy with uint128 is not supported	c_aa8880ad1a.cpp
+ok-rejected	WIDEN add<overflow_policy::widen>(sat_u128)	static_assert	static assertion failed: Widening policy with uint128 is not supported	c_1c8df5d01c.cpp
+ok-rejected	WIDEN mul<overflow_policy::widen>(sat_u128)	static_assert	static assertion failed: Widening policy with uint128 is not supported	c_47677042ed.cpp
+ok-rejected	WIDEN widening_add(strict_i128)	static_assert	static assertion failed: Widening policy with int128 is not supported	c_5d63ca011e.cpp
+ok-rejected	WIDEN widening_mul(strict_i128)	static_assert	static assertion failed: Widening policy with int128 is not supported	c_c1b38203d4.cpp
+ok-rejected	WIDEN add<overflow_policy::widen>(strict_i128)	static_assert	static assertion failed: Widening policy with int128 is not supported	c_9c8a8bbefc.cpp
+ok-rejected	WIDEN mul<overflow_policy::widen>(strict_i128)	static_assert	static assertion failed: Widening policy with int128 is not supported	c_54e516d31c.cpp
+ok-rejected	WIDEN widening_add(basic_u128<wh>)	static_assert	static assertion failed: Widening policy with uint128 is not supported	c_73b399b38b.cpp
+ok-rejected	WIDEN widening_mul(basic_u128<wh>)	static_assert	static assertion failed: Widening policy with uint128 is not supported	c_16b916da12.cpp
+ok-rejected	WIDEN add<overflow_policy::widen>(basic_u128<wh>)	static_assert	static assertion failed: Widening policy with uint128 is not supported	c_13429eaba2.cpp
+ok-rejected	WIDEN mul<overflow_policy::widen>(basic_u128<wh>)	static_assert	static assertion failed: Widening policy with uint128 is not supported	c_bd7fbc6cb8.cpp
+ok-rejected	WIDEN sub<overflow_policy::widen>(u8)	static_assert	static assertion failed: Policy is not supported for subtraction	c_abfba2aa25.cpp
+ok-rejected	WIDEN div<overflow_policy::widen>(u8)	static_assert	static assertion failed: Policy is not supported for division	c_f61cffeeef.cpp
+ok-rejected	WIDEN mod<overflow_policy::widen>(u8)	static_assert	static assertion failed: Policy is not supported for modulo	c_f73da7fb2e.cpp
+ok-accepted	WIDEN widening_add/mul u8			c_2bf1ad67a4.cpp
+ok-rejected	WIDEN sub<overflow_policy::widen>(i32)	static_assert	static assertion failed: Policy is not supported for subtraction	c_cc8ae1eeae.cpp
+ok-rejected	WIDEN div<overflow_policy::widen>(i32)	static_assert	static assertion failed: Policy is not supported for division	c_91825a7e23.cpp
+ok-rejected	WIDEN mod<overflow_policy::widen>(i32)	static_assert	static assertion failed: Policy is not supported for modulo	c_240f03ef82.cpp
+ok-accepted	WIDEN widening_add/mul i32			c_a219ea4b17.cpp
+ok-rejected	WIDEN sub<overflow_policy::widen>(u64)	static_assert	static assertion failed: Policy is not supported for subtraction	c_97caf6e84a.cpp
+ok-rejected	WIDEN div<overflow_policy::widen>(u64)	static_assert	static assertion failed: Policy is not supported for division	c_ffdd923b10.cpp
+ok-rejected	WIDEN mod<overflow_policy::widen>(u64)	static_assert	static assertion failed: Policy is not supported for modulo	c_c6d4a0ba0d.cpp
+ok-accepted	WIDEN widening_add/mul u64			c_7aaedf4890.cpp
+ok-rejected	WIDEN sub<overflow_policy::widen>(sat_u8)	static_assert	static assertion failed: Policy is not supported for subtraction	c_d32fbd9363.cpp
+ok-rejected	WIDEN div<overflow_policy::widen>(sat_u8)	static_assert	static assertion failed: Policy is not supported for division	c_4c86be39dd.cpp
+ok-rejected	WIDEN mod<overflow_policy::widen>(sat_u8)	static_assert	static assertion failed: Policy is not supported for modulo	c_a8818fa333.cpp
+ok-accepted	WIDEN widening_add/mul sat_u8			c_b12a674684.cpp
+ok-accepted	WIDEN result types			c_735675a9b6.cpp

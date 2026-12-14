@@ -1,0 +1,261 @@
+refwrap_mixed.cpp:8:41: error: no match for 'operator+' (operand types are 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' and 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<short unsigned int> >')
+    8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+      |                             ~~~~~~~~~~~ ^ ~~~~~~~~~~~
+      |                                     |             |
+      |                                     |             reference_wrapper<unsigned_integer_basis<short unsigned int>>
+      |                                     reference_wrapper<unsigned_integer_basis<unsigned char>>
+  • there are 22 candidates
+    refwrap_mixed.cpp:8:41:
+        8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+          |                             ~~~~~~~~~~~~^~~~~~~~~~~~~
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:11,
+                 from refwrap_mixed.cpp:1:
+    • candidate 1: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_int<Min, Max>, bounded_int<RHSMin, RHSMax>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:1407:60:
+       1407 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("addition", operator+)
+            |                                                            ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP'
+       1390 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
+            |                ^~~~~~~~~
+      • template argument deduction/substitution failed:
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP'
+         1390 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
+              |                ^~~~~~~~~
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' is not derived from 'boost::safe_numbers::bounded_int<Min, Max>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+    • candidate 2: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_uint<Min, Max>, bounded_uint<RHSMin, RHSMax>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:1463:61:
+       1463 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("addition", operator+)
+            |                                                             ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP'
+       1446 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
+            |                ^~~~~~~~~
+      • template argument deduction/substitution failed:
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP'
+         1446 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
+              |                ^~~~~~~~~
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' is not derived from 'boost::safe_numbers::bounded_uint<Min, Max>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/limits.hpp:13,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:14:
+    • candidate 3: 'template<auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>  requires  LHSMin != RHSMin || LHSMax != RHSMax constexpr auto boost::safe_numbers::operator+(bounded_float<Min, Max>, bounded_float<RHSMin, RHSMax>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_floats.hpp:268:62:
+        268 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP("addition", operator+)
+            |                                                              ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP'
+        251 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_float<LHSMin, LHSMax>,                                                       \
+            |                ^~~~~~~~~
+      • template argument deduction/substitution failed:
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP'
+          251 | constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_float<LHSMin, LHSMax>,                                                       \
+              |                ^~~~~~~~~
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' is not derived from 'boost::safe_numbers::bounded_float<Min, Max>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/unsigned_integers.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:9:
+    • candidate 4: 'template<class LHSBasis, auto LHSPolicy, class RHSBasis, auto RHSPolicy>  requires (fundamental_unsigned_integral<LHSBasis>) && (fundamental_unsigned_integral<RHSBasis>) && (!(is_same_v<LHSBasis, RHSBasis>) || (policies_differ<LHSPolicy, RHSPolicy>)()) constexpr auto boost::safe_numbers::detail::operator+(unsigned_integer_basis<T, ErrorPolicy>, unsigned_integer_basis<RHSBasis, RHSPolicy>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:1037:65:
+       1037 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP("addition", operator+)
+            |                                                                 ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP'
+        900 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::unsigned_integer_basis<LHSBasis, LHSPolicy>,                                                       \
+            |                ^~~~~~~~~
+      • template argument deduction/substitution failed:
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP'
+          900 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::unsigned_integer_basis<LHSBasis, LHSPolicy>,                                                       \
+              |                ^~~~~~~~~
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' is not derived from 'boost::safe_numbers::detail::unsigned_integer_basis<T, ErrorPolicy>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/signed_integers.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:10:
+    • candidate 5: 'template<class LHSBasis, auto LHSPolicy, class RHSBasis, auto RHSPolicy>  requires (fundamental_signed_integral<LHSBasis>) && (fundamental_signed_integral<RHSBasis>) && (!(is_same_v<LHSBasis, RHSBasis>) || (policies_differ<LHSPolicy, RHSPolicy>)()) constexpr auto boost::safe_numbers::detail::operator+(signed_integer_basis<T, ErrorPolicy>, signed_integer_basis<RHSBasis, RHSPolicy>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/signed_integer_basis.hpp:1068:63:
+       1068 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("addition", operator+)
+            |                                                               ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP'
+        930 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::signed_integer_basis<LHSBasis, LHSPolicy>,                                                                    \
+            |                ^~~~~~~~~
+      • template argument deduction/substitution failed:
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP'
+          930 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::signed_integer_basis<LHSBasis, LHSPolicy>,                                                                    \
+              |                ^~~~~~~~~
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' is not derived from 'boost::safe_numbers::detail::signed_integer_basis<T, ErrorPolicy>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/floats.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:12:
+    • candidate 6: 'template<class LHSBasis, auto LHSPolicy, class RHSBasis, auto RHSPolicy>  requires (compatible_float_type<LHSBasis>) && (compatible_float_type<RHSBasis>) && (!(is_same_v<LHSBasis, RHSBasis>) || (policies_differ<LHSPolicy, RHSPolicy>)()) constexpr auto boost::safe_numbers::detail::operator+(float_basis<T, ErrorPolicy>, float_basis<RHSBasis, RHSPolicy>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/float_basis.hpp:1988:54:
+       1988 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("addition", operator+)
+            |                                                      ^~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP'
+       1945 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::float_basis<LHSBasis, LHSPolicy>,                                                                        \
+            |                ^~~~~~~~~
+      • template argument deduction/substitution failed:
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP'
+         1945 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::float_basis<LHSBasis, LHSPolicy>,                                                                        \
+              |                ^~~~~~~~~
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' is not derived from 'boost::safe_numbers::detail::float_basis<T, ErrorPolicy>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+In file included from /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/string:51,
+                 from /Users/mattborland/Documents/boost/boost/assert/source_location.hpp:12,
+                 from /Users/mattborland/Documents/boost/boost/exception/exception.hpp:9,
+                 from /Users/mattborland/Documents/boost/boost/throw_exception.hpp:21,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/device_error_common.hpp:16,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/device_error_reporting.hpp:20,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/throw_exception.hpp:12,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:10:
+    • candidate 7: 'template<class _Iterator> constexpr std::reverse_iterator<_IteratorL> std::operator+(typename reverse_iterator<_IteratorL>::difference_type, const reverse_iterator<_IteratorL>&)'
+      /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/bits/stl_iterator.h:629:5:
+        629 |     operator+(typename reverse_iterator<_Iterator>::difference_type __n,
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<short unsigned int> >' is not derived from 'const std::reverse_iterator<_IteratorL>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+    • candidate 8: 'template<class _Iterator> constexpr std::move_iterator<_IteratorL> std::operator+(typename move_iterator<_IteratorL>::difference_type, const move_iterator<_IteratorL>&) requires requires{{std::operator+::__x->base() + std::operator+::__n} -> decltype(auto) [requires std::same_as<<placeholder>, _Iterator>];}'
+      /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/bits/stl_iterator.h:1806:5:
+       1806 |     operator+(typename move_iterator<_Iterator>::difference_type __n,
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<short unsigned int> >' is not derived from 'const std::move_iterator<_IteratorL>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+In file included from /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/string:58:
+    • candidate 9: 'template<class _CharT, class _Traits, class _Alloc> constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc> std::operator+(const __cxx11::basic_string<_CharT, _Traits, _Alloc>&, const __cxx11::basic_string<_CharT, _Traits, _Alloc>&)'
+      /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/bits/basic_string.h:3893:5:
+       3893 |     operator+(const basic_string<_CharT, _Traits, _Alloc>& __lhs,
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' is not derived from 'const std::__cxx11::basic_string<_CharT, _Traits, _Alloc>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+    • candidate 10: 'template<class _CharT, class _Traits, class _Alloc> constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc> std::operator+(const _CharT*, const __cxx11::basic_string<_CharT, _Traits, _Alloc>&)'
+      /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/bits/basic_string.h:3911:5:
+       3911 |     operator+(const _CharT* __lhs,
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   mismatched types 'const _CharT*' and 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+    • candidate 11: 'template<class _CharT, class _Traits, class _Alloc> constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc> std::operator+(_CharT, const __cxx11::basic_string<_CharT, _Traits, _Alloc>&)'
+      /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/bits/basic_string.h:3930:5:
+       3930 |     operator+(_CharT __lhs, const basic_string<_CharT,_Traits,_Alloc>& __rhs)
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<short unsigned int> >' is not derived from 'const std::__cxx11::basic_string<_CharT, _Traits, _Alloc>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+    • candidate 12: 'template<class _CharT, class _Traits, class _Alloc> constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc> std::operator+(const __cxx11::basic_string<_CharT, _Traits, _Alloc>&, const _CharT*)'
+      /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/bits/basic_string.h:3947:5:
+       3947 |     operator+(const basic_string<_CharT, _Traits, _Alloc>& __lhs,
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' is not derived from 'const std::__cxx11::basic_string<_CharT, _Traits, _Alloc>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+    • candidate 13: 'template<class _CharT, class _Traits, class _Alloc> constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc> std::operator+(const __cxx11::basic_string<_CharT, _Traits, _Alloc>&, _CharT)'
+      /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/bits/basic_string.h:3965:5:
+       3965 |     operator+(const basic_string<_CharT, _Traits, _Alloc>& __lhs, _CharT __rhs)
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' is not derived from 'const std::__cxx11::basic_string<_CharT, _Traits, _Alloc>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+    • candidate 14: 'template<class _CharT, class _Traits, class _Alloc> constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc> std::operator+(__cxx11::basic_string<_CharT, _Traits, _Alloc>&&, const __cxx11::basic_string<_CharT, _Traits, _Alloc>&)'
+      /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/bits/basic_string.h:3977:5:
+       3977 |     operator+(basic_string<_CharT, _Traits, _Alloc>&& __lhs,
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' is not derived from 'std::__cxx11::basic_string<_CharT, _Traits, _Alloc>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+    • candidate 15: 'template<class _CharT, class _Traits, class _Alloc> constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc> std::operator+(const __cxx11::basic_string<_CharT, _Traits, _Alloc>&, __cxx11::basic_string<_CharT, _Traits, _Alloc>&&)'
+      /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/bits/basic_string.h:3984:5:
+       3984 |     operator+(const basic_string<_CharT, _Traits, _Alloc>& __lhs,
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' is not derived from 'const std::__cxx11::basic_string<_CharT, _Traits, _Alloc>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+    • candidate 16: 'template<class _CharT, class _Traits, class _Alloc> constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc> std::operator+(__cxx11::basic_string<_CharT, _Traits, _Alloc>&&, __cxx11::basic_string<_CharT, _Traits, _Alloc>&&)'
+      /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/bits/basic_string.h:3991:5:
+       3991 |     operator+(basic_string<_CharT, _Traits, _Alloc>&& __lhs,
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' is not derived from 'std::__cxx11::basic_string<_CharT, _Traits, _Alloc>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+    • candidate 17: 'template<class _CharT, class _Traits, class _Alloc> constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc> std::operator+(const _CharT*, __cxx11::basic_string<_CharT, _Traits, _Alloc>&&)'
+      /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/bits/basic_string.h:4016:5:
+       4016 |     operator+(const _CharT* __lhs,
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   mismatched types 'const _CharT*' and 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+    • candidate 18: 'template<class _CharT, class _Traits, class _Alloc> constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc> std::operator+(_CharT, __cxx11::basic_string<_CharT, _Traits, _Alloc>&&)'
+      /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/bits/basic_string.h:4023:5:
+       4023 |     operator+(_CharT __lhs,
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<short unsigned int> >' is not derived from 'std::__cxx11::basic_string<_CharT, _Traits, _Alloc>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+    • candidate 19: 'template<class _CharT, class _Traits, class _Alloc> constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc> std::operator+(__cxx11::basic_string<_CharT, _Traits, _Alloc>&&, const _CharT*)'
+      /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/bits/basic_string.h:4030:5:
+       4030 |     operator+(basic_string<_CharT, _Traits, _Alloc>&& __lhs,
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' is not derived from 'std::__cxx11::basic_string<_CharT, _Traits, _Alloc>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+    • candidate 20: 'template<class _CharT, class _Traits, class _Alloc> constexpr std::__cxx11::basic_string<_CharT, _Traits, _Alloc> std::operator+(__cxx11::basic_string<_CharT, _Traits, _Alloc>&&, _CharT)'
+      /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/bits/basic_string.h:4037:5:
+       4037 |     operator+(basic_string<_CharT, _Traits, _Alloc>&& __lhs,
+            |     ^~~~~~~~
+      • template argument deduction/substitution failed:
+        •   'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' is not derived from 'std::__cxx11::basic_string<_CharT, _Traits, _Alloc>'
+          refwrap_mixed.cpp:8:53:
+              8 | u8 a{1}; u16 b{1}; auto r = std::ref(a) + std::ref(b);
+                |                                                     ^
+    • candidate 21: 'constexpr boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> boost::safe_numbers::detail::operator+(unsigned_integer_basis<unsigned char>, unsigned_integer_basis<unsigned char>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:82:72:
+         82 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(unsigned_integer_basis lhs, unsigned_integer_basis rhs)
+            |                                                                        ^~~~~~~~
+      • no known conversion for argument 2 from 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<short unsigned int> >' to 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'
+        /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:82:133:
+           82 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(unsigned_integer_basis lhs, unsigned_integer_basis rhs)
+              |                                                                                                              ~~~~~~~~~~~~~~~~~~~~~~~^~~
+    • candidate 22: 'constexpr boost::safe_numbers::detail::unsigned_integer_basis<short unsigned int> boost::safe_numbers::detail::operator+(unsigned_integer_basis<short unsigned int>, unsigned_integer_basis<short unsigned int>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:82:72:
+         82 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(unsigned_integer_basis lhs, unsigned_integer_basis rhs)
+            |                                                                        ^~~~~~~~
+      • no known conversion for argument 1 from 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' to 'boost::safe_numbers::detail::unsigned_integer_basis<short unsigned int>'
+        /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:82:105:
+           82 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(unsigned_integer_basis lhs, unsigned_integer_basis rhs)
+              |                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~^~~

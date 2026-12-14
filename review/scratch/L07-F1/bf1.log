@@ -1,0 +1,42 @@
+== gcc-O2
+bf<-1f,1f>: 259 values in domain of 358, cases so far 335991, violations 0
+bf<0f,1f>: 213 values in domain of 358, cases so far 563194, violations 0
+bf<.5f,100f>: 166 values in domain of 358, cases so far 701332, violations 0
+bf<-0f,1f>: 213 values in domain of 358, cases so far 928535, violations 0
+bf<-10f,-0f>: 211 values in domain of 358, cases so far 1151498, violations 0
+bf<1e-40f,1f>: 204 values in domain of 358, cases so far 1359936, violations 0
+bf<lowest,max>f: 345 values in domain of 358, cases so far 1955419, violations 0
+bf<-1,1>: 256 values in domain of 358, cases so far 2283457, violations 0
+bf<0,1e300>: 260 values in domain of 358, cases so far 2621815, violations 0
+bf<-1e-320,1e-320>: 168 values in domain of 358, cases so far 2763293, violations 0
+bf<lowest,max>d: 346 values in domain of 358, cases so far 3362231, violations 0
+bf<1,1+ulp>: 157 values in domain of 358, cases so far 3485834, violations 0
+cases 3485834 violations 0
+== clang-O2
+bf<-1f,1f>: 259 values in domain of 358, cases so far 335991, violations 0
+bf<0f,1f>: 213 values in domain of 358, cases so far 563194, violations 0
+bf<.5f,100f>: 166 values in domain of 358, cases so far 701332, violations 0
+bf<-0f,1f>: 213 values in domain of 358, cases so far 928535, violations 0
+bf<-10f,-0f>: 211 values in domain of 358, cases so far 1151498, violations 0
+bf<1e-40f,1f>: 204 values in domain of 358, cases so far 1359936, violations 0
+bf<lowest,max>f: 345 values in domain of 358, cases so far 1955419, violations 0
+bf<-1,1>: 256 values in domain of 358, cases so far 2283457, violations 0
+bf<0,1e300>: 260 values in domain of 358, cases so far 2621815, violations 0
+bf<-1e-320,1e-320>: 168 values in domain of 358, cases so far 2763293, violations 0
+bf<lowest,max>d: 346 values in domain of 358, cases so far 3362231, violations 0
+bf<1,1+ulp>: 157 values in domain of 358, cases so far 3485834, violations 0
+cases 3485834 violations 0
+== gcc-O0
+bf<-1f,1f>: 259 values in domain of 358, cases so far 335991, violations 0
+bf<0f,1f>: 213 values in domain of 358, cases so far 563194, violations 0
+bf<.5f,100f>: 166 values in domain of 358, cases so far 701332, violations 0
+bf<-0f,1f>: 213 values in domain of 358, cases so far 928535, violations 0
+bf<-10f,-0f>: 211 values in domain of 358, cases so far 1151498, violations 0
+bf<1e-40f,1f>: 204 values in domain of 358, cases so far 1359936, violations 0
+bf<lowest,max>f: 345 values in domain of 358, cases so far 1955419, violations 0
+bf<-1,1>: 256 values in domain of 358, cases so far 2283457, violations 0
+bf<0,1e300>: 260 values in domain of 358, cases so far 2621815, violations 0
+bf<-1e-320,1e-320>: 168 values in domain of 358, cases so far 2763293, violations 0
+bf<lowest,max>d: 346 values in domain of 358, cases so far 3362231, violations 0
+bf<1,1+ulp>: 157 values in domain of 358, cases so far 3485834, violations 0
+cases 3485834 violations 0

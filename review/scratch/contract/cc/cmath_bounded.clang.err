@@ -1,0 +1,31 @@
+cmath_bounded.cpp:8:46: error: no matching function for call to 'sqrt'
+    8 | bounded_float<0.0,4.0> a{f64{1.0}}; auto r = sqrt(a);
+      |                                              ^~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__math/roots.h:26:36: note: candidate function not viable: no known conversion from 'bounded_float<0., 4.>' to 'float' for 1st argument
+   26 | inline _LIBCPP_HIDE_FROM_ABI float sqrt(float __x) _NOEXCEPT { return __builtin_sqrtf(__x); }
+      |                                    ^    ~~~~~~~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__math/roots.h:29:30: note: candidate function not viable: no known conversion from 'bounded_float<0., 4.>' to 'double' for 1st argument
+   29 | _LIBCPP_HIDE_FROM_ABI double sqrt(double __x) _NOEXCEPT {
+      |                              ^    ~~~~~~~~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__math/roots.h:33:42: note: candidate function not viable: no known conversion from 'bounded_float<0., 4.>' to 'long double' for 1st argument
+   33 | inline _LIBCPP_HIDE_FROM_ABI long double sqrt(long double __x) _NOEXCEPT { return __builtin_sqrtl(__x); }
+      |                                          ^    ~~~~~~~~~~~~~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/math.h:467:15: note: candidate function not viable: no known conversion from 'bounded_float<0., 4.>' to 'double' for 1st argument
+  467 | extern double sqrt(double);
+      |               ^    ~~~~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__math/roots.h:36:37: note: candidate template ignored: requirement 'is_integral<boost::safe_numbers::bounded_float<0.000000e+00, 4.000000e+00>>::value' was not satisfied [with _A1 = bounded_float<0., 4.>]
+   36 | inline _LIBCPP_HIDE_FROM_ABI double sqrt(_A1 __x) _NOEXCEPT {
+      |                                     ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/cmath.hpp:82:39: note: candidate template ignored: constraints not satisfied [with T = bounded_float<0., 4.>]
+   82 | BOOST_SAFE_NUMBERS_DETAIL_FLOAT_UNARY(sqrt)
+      |                                       ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/cmath.hpp:82:1: note: because 'boost::safe_numbers::bounded_float<0.000000e+00, 4.000000e+00>' does not satisfy 'non_bounded_float_library_type'
+   82 | BOOST_SAFE_NUMBERS_DETAIL_FLOAT_UNARY(sqrt)
+      | ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/cmath.hpp:36:11: note: expanded from macro 'BOOST_SAFE_NUMBERS_DETAIL_FLOAT_UNARY'
+   36 | template <detail::non_bounded_float_library_type T>                                                     \
+      |           ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp:504:72: note: because '!is_bounded_type_v<boost::safe_numbers::bounded_float<0.000000e+00, 4.000000e+00>>' evaluated to false
+  504 | concept non_bounded_float_library_type = is_float_library_type_v<T> && !is_bounded_type_v<T>;
+      |                                                                        ^
+1 error generated.

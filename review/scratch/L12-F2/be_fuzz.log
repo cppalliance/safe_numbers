@@ -1,0 +1,18 @@
+image clion/ubuntu-x390x/cpp-env:1.0: s390x, g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0, float_ops, flags: -O0
+FUZZ: 633856 inputs, seed 1212, no violation
+exit 0
+image clion/ubuntu-x390x/cpp-env:1.0: s390x, g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0, float_ops, flags: -O2
+FUZZ: 910336 inputs, seed 1212, no violation
+exit 0
+image clion/ubuntu-x390x/cpp-env:1.0: s390x, g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0, int_ops, flags: -O0
+FUZZ: 478208 inputs, seed 1212, no violation
+exit 0
+image clion/ubuntu-ppc64le/cpp-env:1.0: ppc64le, g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0, float_ops, flags: -O0
+FUZZ: 878592 inputs, seed 1212, no violation
+exit 0
+image clion/ubuntu-ppc64le/cpp-env:1.0: ppc64le, g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0, float_ops, flags: -O2
+FUZZ: 1892352 inputs, seed 1212, no violation
+exit 0
+image clion/ubuntu-ppc64le/cpp-env:1.0: ppc64le, g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0, int_ops, flags: -O0
+FUZZ: 253952 inputs, seed 1212, no violation
+exit 0

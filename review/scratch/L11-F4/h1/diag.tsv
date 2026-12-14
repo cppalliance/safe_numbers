@@ -1,0 +1,392 @@
+1	u8 / 0
+2	u8 % 0
+3	u8 MAX + 1
+4	u8 0 - 1
+5	u8 MAX * 2
+6	u8 1 << N
+7	u8 1 << N-1
+8	u8 1 >> N
+9	div_ceil(u8 10, 0)
+10	next_multiple_of(u8 10, 0)
+11	x / u8 0
+12	x % u8 0
+13	x << u8 N
+14	x >> u8 N
+15	div_ceil(x, u8 0)
+16	next_multiple_of(x, u8 0)
+17	u8 v{MAX}; v += 1
+18	u8 v{10}; v /= 0
+19	u8 v{1}; v <<= N
+20	u8 const locals a / b(0)
+21	u8 x / constexpr global zero
+22	u8 x / zero() helper
+23	u16 / 0
+24	u16 % 0
+25	u16 MAX + 1
+26	u16 0 - 1
+27	u16 MAX * 2
+28	u16 1 << N
+29	u16 1 << N-1
+30	u16 1 >> N
+31	div_ceil(u16 10, 0)
+32	next_multiple_of(u16 10, 0)
+33	x / u16 0
+34	x % u16 0
+35	x << u16 N
+36	x >> u16 N
+37	div_ceil(x, u16 0)
+38	next_multiple_of(x, u16 0)
+39	u16 v{MAX}; v += 1
+40	u16 v{10}; v /= 0
+41	u16 v{1}; v <<= N
+42	u16 const locals a / b(0)
+43	u16 x / constexpr global zero
+44	u16 x / zero() helper
+45	u32 / 0
+46	u32 % 0
+47	u32 MAX + 1
+48	u32 0 - 1
+49	u32 MAX * 2
+50	u32 1 << N
+51	u32 1 << N-1
+52	u32 1 >> N
+53	div_ceil(u32 10, 0)
+54	next_multiple_of(u32 10, 0)
+55	x / u32 0
+56	x % u32 0
+57	x << u32 N
+58	x >> u32 N
+59	div_ceil(x, u32 0)
+60	next_multiple_of(x, u32 0)
+61	u32 v{MAX}; v += 1
+62	u32 v{10}; v /= 0
+63	u32 v{1}; v <<= N
+64	u32 const locals a / b(0)
+65	u32 x / constexpr global zero
+66	u32 x / zero() helper
+67	u64 / 0
+68	u64 % 0
+69	u64 MAX + 1
+70	u64 0 - 1
+71	u64 MAX * 2
+72	u64 1 << N
+73	u64 1 << N-1
+74	u64 1 >> N
+75	div_ceil(u64 10, 0)
+76	next_multiple_of(u64 10, 0)
+77	x / u64 0
+78	x % u64 0
+79	x << u64 N
+80	x >> u64 N
+81	div_ceil(x, u64 0)
+82	next_multiple_of(x, u64 0)
+83	u64 v{MAX}; v += 1
+84	u64 v{10}; v /= 0
+85	u64 v{1}; v <<= N
+86	u64 const locals a / b(0)
+87	u64 x / constexpr global zero
+88	u64 x / zero() helper
+89	i8 / 0
+90	i8 % 0
+91	i8 MIN / -1
+92	i8 MIN % -1
+93	i8 MAX + 1
+94	i8 MIN + -1
+95	i8 MIN - 1
+96	i8 MAX - -1
+97	i8 MAX * 2
+98	i8 MIN * -1
+99	x / i8 0
+100	x % i8 0
+101	i8 v{MAX}; v += 1
+102	i8 v{10}; v /= 0
+103	i8 v{MIN}; v /= -1
+104	i8 const locals MIN / -1
+105	i8 x / constexpr global zero
+106	i8 x / zero() helper
+107	i16 / 0
+108	i16 % 0
+109	i16 MIN / -1
+110	i16 MIN % -1
+111	i16 MAX + 1
+112	i16 MIN + -1
+113	i16 MIN - 1
+114	i16 MAX - -1
+115	i16 MAX * 2
+116	i16 MIN * -1
+117	x / i16 0
+118	x % i16 0
+119	i16 v{MAX}; v += 1
+120	i16 v{10}; v /= 0
+121	i16 v{MIN}; v /= -1
+122	i16 const locals MIN / -1
+123	i16 x / constexpr global zero
+124	i16 x / zero() helper
+125	i32 / 0
+126	i32 % 0
+127	i32 MIN / -1
+128	i32 MIN % -1
+129	i32 MAX + 1
+130	i32 MIN + -1
+131	i32 MIN - 1
+132	i32 MAX - -1
+133	i32 MAX * 2
+134	i32 MIN * -1
+135	x / i32 0
+136	x % i32 0
+137	i32 v{MAX}; v += 1
+138	i32 v{10}; v /= 0
+139	i32 v{MIN}; v /= -1
+140	i32 const locals MIN / -1
+141	i32 x / constexpr global zero
+142	i32 x / zero() helper
+143	i64 / 0
+144	i64 % 0
+145	i64 MIN / -1
+146	i64 MIN % -1
+147	i64 MAX + 1
+148	i64 MIN + -1
+149	i64 MIN - 1
+150	i64 MAX - -1
+151	i64 MAX * 2
+152	i64 MIN * -1
+153	x / i64 0
+154	x % i64 0
+155	i64 v{MAX}; v += 1
+156	i64 v{10}; v /= 0
+157	i64 v{MIN}; v /= -1
+158	i64 const locals MIN / -1
+159	i64 x / constexpr global zero
+160	i64 x / zero() helper
+161	strict_u8 / 0
+162	strict_u8 % 0
+163	strict_u8 MAX + 1
+164	strict_u8 0 - 1
+165	strict_u8 MAX * 2
+166	strict_u8 1 << N
+167	strict_u8 1 << N-1
+168	strict_u8 1 >> N
+169	div_ceil(strict_u8 10, 0)
+170	next_multiple_of(strict_u8 10, 0)
+171	x / strict_u8 0
+172	x % strict_u8 0
+173	x << strict_u8 N
+174	x >> strict_u8 N
+175	div_ceil(x, strict_u8 0)
+176	next_multiple_of(x, strict_u8 0)
+177	strict_u8 v{MAX}; v += 1
+178	strict_u8 v{10}; v /= 0
+179	strict_u8 v{1}; v <<= N
+180	strict_u8 const locals a / b(0)
+181	strict_u8 x / constexpr global zero
+182	strict_u8 x / zero() helper
+183	strict_u16 / 0
+184	strict_u16 % 0
+185	strict_u16 MAX + 1
+186	strict_u16 0 - 1
+187	strict_u16 MAX * 2
+188	strict_u16 1 << N
+189	strict_u16 1 << N-1
+190	strict_u16 1 >> N
+191	div_ceil(strict_u16 10, 0)
+192	next_multiple_of(strict_u16 10, 0)
+193	x / strict_u16 0
+194	x % strict_u16 0
+195	x << strict_u16 N
+196	x >> strict_u16 N
+197	div_ceil(x, strict_u16 0)
+198	next_multiple_of(x, strict_u16 0)
+199	strict_u16 v{MAX}; v += 1
+200	strict_u16 v{10}; v /= 0
+201	strict_u16 v{1}; v <<= N
+202	strict_u16 const locals a / b(0)
+203	strict_u16 x / constexpr global zero
+204	strict_u16 x / zero() helper
+205	strict_u32 / 0
+206	strict_u32 % 0
+207	strict_u32 MAX + 1
+208	strict_u32 0 - 1
+209	strict_u32 MAX * 2
+210	strict_u32 1 << N
+211	strict_u32 1 << N-1
+212	strict_u32 1 >> N
+213	div_ceil(strict_u32 10, 0)
+214	next_multiple_of(strict_u32 10, 0)
+215	x / strict_u32 0
+216	x % strict_u32 0
+217	x << strict_u32 N
+218	x >> strict_u32 N
+219	div_ceil(x, strict_u32 0)
+220	next_multiple_of(x, strict_u32 0)
+221	strict_u32 v{MAX}; v += 1
+222	strict_u32 v{10}; v /= 0
+223	strict_u32 v{1}; v <<= N
+224	strict_u32 const locals a / b(0)
+225	strict_u32 x / constexpr global zero
+226	strict_u32 x / zero() helper
+227	strict_u64 / 0
+228	strict_u64 % 0
+229	strict_u64 MAX + 1
+230	strict_u64 0 - 1
+231	strict_u64 MAX * 2
+232	strict_u64 1 << N
+233	strict_u64 1 << N-1
+234	strict_u64 1 >> N
+235	div_ceil(strict_u64 10, 0)
+236	next_multiple_of(strict_u64 10, 0)
+237	x / strict_u64 0
+238	x % strict_u64 0
+239	x << strict_u64 N
+240	x >> strict_u64 N
+241	div_ceil(x, strict_u64 0)
+242	next_multiple_of(x, strict_u64 0)
+243	strict_u64 v{MAX}; v += 1
+244	strict_u64 v{10}; v /= 0
+245	strict_u64 v{1}; v <<= N
+246	strict_u64 const locals a / b(0)
+247	strict_u64 x / constexpr global zero
+248	strict_u64 x / zero() helper
+249	strict_i8 / 0
+250	strict_i8 % 0
+251	strict_i8 MIN / -1
+252	strict_i8 MIN % -1
+253	strict_i8 MAX + 1
+254	strict_i8 MIN + -1
+255	strict_i8 MIN - 1
+256	strict_i8 MAX - -1
+257	strict_i8 MAX * 2
+258	strict_i8 MIN * -1
+259	x / strict_i8 0
+260	x % strict_i8 0
+261	strict_i8 v{MAX}; v += 1
+262	strict_i8 v{10}; v /= 0
+263	strict_i8 v{MIN}; v /= -1
+264	strict_i8 const locals MIN / -1
+265	strict_i8 x / constexpr global zero
+266	strict_i8 x / zero() helper
+267	strict_i16 / 0
+268	strict_i16 % 0
+269	strict_i16 MIN / -1
+270	strict_i16 MIN % -1
+271	strict_i16 MAX + 1
+272	strict_i16 MIN + -1
+273	strict_i16 MIN - 1
+274	strict_i16 MAX - -1
+275	strict_i16 MAX * 2
+276	strict_i16 MIN * -1
+277	x / strict_i16 0
+278	x % strict_i16 0
+279	strict_i16 v{MAX}; v += 1
+280	strict_i16 v{10}; v /= 0
+281	strict_i16 v{MIN}; v /= -1
+282	strict_i16 const locals MIN / -1
+283	strict_i16 x / constexpr global zero
+284	strict_i16 x / zero() helper
+285	strict_i32 / 0
+286	strict_i32 % 0
+287	strict_i32 MIN / -1
+288	strict_i32 MIN % -1
+289	strict_i32 MAX + 1
+290	strict_i32 MIN + -1
+291	strict_i32 MIN - 1
+292	strict_i32 MAX - -1
+293	strict_i32 MAX * 2
+294	strict_i32 MIN * -1
+295	x / strict_i32 0
+296	x % strict_i32 0
+297	strict_i32 v{MAX}; v += 1
+298	strict_i32 v{10}; v /= 0
+299	strict_i32 v{MIN}; v /= -1
+300	strict_i32 const locals MIN / -1
+301	strict_i32 x / constexpr global zero
+302	strict_i32 x / zero() helper
+303	strict_i64 / 0
+304	strict_i64 % 0
+305	strict_i64 MIN / -1
+306	strict_i64 MIN % -1
+307	strict_i64 MAX + 1
+308	strict_i64 MIN + -1
+309	strict_i64 MIN - 1
+310	strict_i64 MAX - -1
+311	strict_i64 MAX * 2
+312	strict_i64 MIN * -1
+313	x / strict_i64 0
+314	x % strict_i64 0
+315	strict_i64 v{MAX}; v += 1
+316	strict_i64 v{10}; v /= 0
+317	strict_i64 v{MIN}; v /= -1
+318	strict_i64 const locals MIN / -1
+319	strict_i64 x / constexpr global zero
+320	strict_i64 x / zero() helper
+321	sat_u8 / 0
+322	sat_u8 % 0
+323	x / sat_u8 0
+324	saturating_div(u8 10, 0)
+325	saturating_mod(u8 10, 0)
+326	overflowing_div(u8 10, 0)
+327	overflowing_mod(u8 10, 0)
+328	strict_div(u8 10, 0)
+329	strict_add(u8 MAX, 1)
+330	sat_u16 / 0
+331	sat_u16 % 0
+332	x / sat_u16 0
+333	saturating_div(u16 10, 0)
+334	saturating_mod(u16 10, 0)
+335	overflowing_div(u16 10, 0)
+336	overflowing_mod(u16 10, 0)
+337	strict_div(u16 10, 0)
+338	strict_add(u16 MAX, 1)
+339	sat_u32 / 0
+340	sat_u32 % 0
+341	x / sat_u32 0
+342	saturating_div(u32 10, 0)
+343	saturating_mod(u32 10, 0)
+344	overflowing_div(u32 10, 0)
+345	overflowing_mod(u32 10, 0)
+346	strict_div(u32 10, 0)
+347	strict_add(u32 MAX, 1)
+348	sat_u64 / 0
+349	sat_u64 % 0
+350	x / sat_u64 0
+351	saturating_div(u64 10, 0)
+352	saturating_mod(u64 10, 0)
+353	overflowing_div(u64 10, 0)
+354	overflowing_mod(u64 10, 0)
+355	strict_div(u64 10, 0)
+356	strict_add(u64 MAX, 1)
+357	sat_i8 / 0
+358	sat_i8 % 0
+359	x / sat_i8 0
+360	saturating_div(i8 10, 0)
+361	saturating_mod(i8 10, 0)
+362	overflowing_div(i8 10, 0)
+363	overflowing_mod(i8 10, 0)
+364	strict_div(i8 10, 0)
+365	strict_add(i8 MAX, 1)
+366	sat_i16 / 0
+367	sat_i16 % 0
+368	x / sat_i16 0
+369	saturating_div(i16 10, 0)
+370	saturating_mod(i16 10, 0)
+371	overflowing_div(i16 10, 0)
+372	overflowing_mod(i16 10, 0)
+373	strict_div(i16 10, 0)
+374	strict_add(i16 MAX, 1)
+375	sat_i32 / 0
+376	sat_i32 % 0
+377	x / sat_i32 0
+378	saturating_div(i32 10, 0)
+379	saturating_mod(i32 10, 0)
+380	overflowing_div(i32 10, 0)
+381	overflowing_mod(i32 10, 0)
+382	strict_div(i32 10, 0)
+383	strict_add(i32 MAX, 1)
+384	sat_i64 / 0
+385	sat_i64 % 0
+386	x / sat_i64 0
+387	saturating_div(i64 10, 0)
+388	saturating_mod(i64 10, 0)
+389	overflowing_div(i64 10, 0)
+390	overflowing_mod(i64 10, 0)
+391	strict_div(i64 10, 0)
+392	strict_add(i64 MAX, 1)

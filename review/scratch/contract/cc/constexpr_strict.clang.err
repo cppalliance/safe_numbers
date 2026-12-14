@@ -1,0 +1,19 @@
+constexpr_strict.cpp:8:21: error: constexpr variable 'x' must be initialized by a constant expression
+    8 | constexpr strict_u8 x {strict_u8{255} + strict_u8{1}};
+      |                     ^ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:631:21: note: subexpression not valid in a constant expression
+  631 |                     throw std::overflow_error("Overflow detected in u8 addition"); // LCOV_EXCL_LINE
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:724:13: note: in call to 'handle_overflow.operator()()'
+  724 |             handle_overflow();
+      |             ^~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:890:12: note: in call to 'apply<boost::safe_numbers::overflow_policy::strict>({255}, {1})'
+  890 |     return add_helper<ErrorPolicy, BasisType>::apply(lhs, rhs);
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:85:16: note: in call to 'binary_add<unsigned char, boost::safe_numbers::overflow_policy::strict>({255}, {1})'
+   85 |         return binary_add(lhs, rhs);
+      |                ^~~~~~~~~~~~~~~~~~~~
+constexpr_strict.cpp:8:24: note: in call to 'operator+({255}, {1})'
+    8 | constexpr strict_u8 x {strict_u8{255} + strict_u8{1}};
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 error generated.

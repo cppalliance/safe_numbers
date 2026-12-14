@@ -1,0 +1,83 @@
+In file included from include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:12,
+                 from include/boost/safe_numbers/unsigned_integers.hpp:9,
+                 from include/boost/safe_numbers.hpp:9,
+                 from review/scratch/L04-F1/diff.cpp:6:
+include/boost/safe_numbers/detail/signed_integer_basis.hpp: In function 'int main()':
+review/scratch/L04-F1/diff.cpp:775:5:   in 'constexpr' expansion of 'fill<kind_div, 21581>(in_bin, ((const unsigned char*)(& cls_div)))'
+  437 |         static constexpr auto tab {fill<NAME>(IN, CLS)};                                                               \
+      |                                    ~~~~~~~~~~^~~~~~~~~
+review/scratch/L04-F1/diff.cpp:203:33:   in 'constexpr' expansion of 'kind_div::apply(a, b)'
+  203 |         out[i] = encode(C::apply(a, b));
+      |                         ~~~~~~~~^~~~~~
+review/scratch/L04-F1/diff.cpp:530:1:   in 'constexpr' expansion of 'boost::safe_numbers::detail::operator/(a, b)'
+  530 | SN_COMBO(kind_div, t_kind, handler, div, 2, 0, false, a / b)
+      |                                                           ^
+include/boost/safe_numbers/detail/signed_integer_basis.hpp:103:26:   in 'constexpr' expansion of 'boost::safe_numbers::detail::binary_div<boost::int128::int128, kind_handler()>(lhs, rhs)'
+  103 |         return binary_div(lhs, rhs);
+      |                ~~~~~~~~~~^~~~~~~~~~
+include/boost/safe_numbers/detail/signed_integer_basis.hpp:2435:66:   in 'constexpr' expansion of 'boost::safe_numbers::detail::impl::signed_div_helper<kind_handler(), boost::int128::int128>::apply<kind_handler()>(lhs, rhs)'
+ 2435 |     return impl::signed_div_helper<ErrorPolicy, BasisType>::apply(lhs, rhs);
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~
+include/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to non-'constexpr' function 'void boost::safe_numbers::detail::impl::_compile_assert_fail_18()'
+  133 |                 fn(); \
+      |                   ^
+include/boost/safe_numbers/detail/compile_assert.hpp:138:5: note: in expansion of macro 'BOOST_SAFE_NUMBERS_CA_CONST_P_IMPL'
+  138 |     BOOST_SAFE_NUMBERS_CA_CONST_P_IMPL( \
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/detail/signed_integer_basis.hpp:2229:9: note: in expansion of macro 'BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P'
+ 2229 |         BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed division by zero", rhs_basis);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/detail/compile_assert.hpp:141:35: note: 'void boost::safe_numbers::detail::impl::_compile_assert_fail_18()' declared here
+  141 |         BOOST_SAFE_NUMBERS_CA_CAT(_compile_assert_fail_, __COUNTER__))
+      |                                   ^~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/detail/compile_assert.hpp:132:22: note: in definition of macro 'BOOST_SAFE_NUMBERS_CA_CONST_P_IMPL'
+  132 |                 void fn() __attribute__ ((error(message))); \
+      |                      ^~
+include/boost/safe_numbers/detail/compile_assert.hpp:77:41: note: in expansion of macro 'BOOST_SAFE_NUMBERS_CA_CAT2'
+   77 | #define BOOST_SAFE_NUMBERS_CA_CAT(a, b) BOOST_SAFE_NUMBERS_CA_CAT2(a, b)
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/detail/compile_assert.hpp:141:9: note: in expansion of macro 'BOOST_SAFE_NUMBERS_CA_CAT'
+  141 |         BOOST_SAFE_NUMBERS_CA_CAT(_compile_assert_fail_, __COUNTER__))
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/detail/signed_integer_basis.hpp:2229:9: note: in expansion of macro 'BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P'
+ 2229 |         BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed division by zero", rhs_basis);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+review/scratch/L04-F1/diff.cpp:776:5:   in 'constexpr' expansion of 'fill<kind_mod, 21581>(in_bin, ((const unsigned char*)(& cls_mod)))'
+  437 |         static constexpr auto tab {fill<NAME>(IN, CLS)};                                                               \
+      |                                    ~~~~~~~~~~^~~~~~~~~
+review/scratch/L04-F1/diff.cpp:203:33:   in 'constexpr' expansion of 'kind_mod::apply(a, b)'
+  203 |         out[i] = encode(C::apply(a, b));
+      |                         ~~~~~~~~^~~~~~
+review/scratch/L04-F1/diff.cpp:531:1:   in 'constexpr' expansion of 'boost::safe_numbers::detail::operator%(a, b)'
+  531 | SN_COMBO(kind_mod, t_kind, handler, mod, 2, 0, false, a % b)
+      |                                                           ^
+include/boost/safe_numbers/detail/signed_integer_basis.hpp:109:26:   in 'constexpr' expansion of 'boost::safe_numbers::detail::binary_mod<boost::int128::int128, kind_handler()>(lhs, rhs)'
+  109 |         return binary_mod(lhs, rhs);
+      |                ~~~~~~~~~~^~~~~~~~~~
+include/boost/safe_numbers/detail/signed_integer_basis.hpp:2734:66:   in 'constexpr' expansion of 'boost::safe_numbers::detail::impl::signed_mod_helper<kind_handler(), boost::int128::int128>::apply<kind_handler()>(lhs, rhs)'
+ 2734 |     return impl::signed_mod_helper<ErrorPolicy, BasisType>::apply(lhs, rhs);
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~
+include/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to non-'constexpr' function 'void boost::safe_numbers::detail::impl::_compile_assert_fail_21()'
+  133 |                 fn(); \
+      |                   ^
+include/boost/safe_numbers/detail/compile_assert.hpp:138:5: note: in expansion of macro 'BOOST_SAFE_NUMBERS_CA_CONST_P_IMPL'
+  138 |     BOOST_SAFE_NUMBERS_CA_CONST_P_IMPL( \
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/detail/signed_integer_basis.hpp:2524:9: note: in expansion of macro 'BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P'
+ 2524 |         BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed modulo by zero");
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/detail/compile_assert.hpp:141:35: note: 'void boost::safe_numbers::detail::impl::_compile_assert_fail_21()' declared here
+  141 |         BOOST_SAFE_NUMBERS_CA_CAT(_compile_assert_fail_, __COUNTER__))
+      |                                   ^~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/detail/compile_assert.hpp:132:22: note: in definition of macro 'BOOST_SAFE_NUMBERS_CA_CONST_P_IMPL'
+  132 |                 void fn() __attribute__ ((error(message))); \
+      |                      ^~
+include/boost/safe_numbers/detail/compile_assert.hpp:77:41: note: in expansion of macro 'BOOST_SAFE_NUMBERS_CA_CAT2'
+   77 | #define BOOST_SAFE_NUMBERS_CA_CAT(a, b) BOOST_SAFE_NUMBERS_CA_CAT2(a, b)
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/detail/compile_assert.hpp:141:9: note: in expansion of macro 'BOOST_SAFE_NUMBERS_CA_CAT'
+  141 |         BOOST_SAFE_NUMBERS_CA_CAT(_compile_assert_fail_, __COUNTER__))
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/detail/signed_integer_basis.hpp:2524:9: note: in expansion of macro 'BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P'
+ 2524 |         BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed modulo by zero");
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

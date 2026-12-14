@@ -1,0 +1,28 @@
+rotl_bounded.cpp:8:45: error: no matching function for call to 'rotl(boost::safe_numbers::bounded_uint<0, 10>&, int)'
+    8 | bounded_uint<0U,10U> a{u8{1}}; auto r = rotl(a, 1);
+      |                                         ~~~~^~~~~~
+  • there is 1 candidate
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:18,
+                 from rotl_bounded.cpp:1:
+    • candidate 1: 'template<class UnsignedInt>  requires  non_bounded_unsigned_library_type<UnsignedInt> constexpr UnsignedInt boost::safe_numbers::rotl(UnsignedInt, int)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bit.hpp:137:61:
+        137 | BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto rotl(const UnsignedInt x, const int s) noexcept -> UnsignedInt
+            |                                                             ^~~~
+      • template argument deduction/substitution failed:
+        • constraints not satisfied
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/unsigned_integers.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:9:
+          • /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp: In substitution of 'template<class UnsignedInt>  requires  non_bounded_unsigned_library_type<UnsignedInt> constexpr UnsignedInt boost::safe_numbers::rotl(UnsignedInt, int) [with UnsignedInt = boost::safe_numbers::bounded_uint<0, 10>]':
+          • required from here
+            rotl_bounded.cpp:8:45:   
+                8 | bounded_uint<0U,10U> a{u8{1}}; auto r = rotl(a, 1);
+                  |                                         ~~~~^~~~~~
+          • required for the satisfaction of 'non_bounded_unsigned_library_type<UnsignedInt>' [with UnsignedInt = boost::safe_numbers::bounded_uint<0, 10>]
+            /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp:495:9:   
+              495 | concept non_bounded_unsigned_library_type = is_unsigned_library_type_v<T> && !is_bounded_type_v<T>;
+                  |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          • the expression '!(is_bounded_type_v<T>) [with T = boost::safe_numbers::bounded_uint<0, 10>]' evaluated to 'false'
+            /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp:495:78:
+              495 | concept non_bounded_unsigned_library_type = is_unsigned_library_type_v<T> && !is_bounded_type_v<T>;
+                  |                                                                              ^~~~~~~~~~~~~~~~~~~~~

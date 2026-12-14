@@ -1,0 +1,1 @@
+/opt/homebrew/opt/llvm/bin/clang++ -g -fsanitize=address,undefined -fsanitize=fuzzer-no-link

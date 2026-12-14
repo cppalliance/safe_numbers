@@ -1,0 +1,28 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     'review/scratch/L07-F2/fe3_gcc-O0'
+relocations:
+  - { offset: 0x19, size: 0x8, addend: 0x0, symName: __ZNSt14numeric_limitsIdE9quiet_NaNEv, symObjAddr: 0x0, symBinAddr: 0x100000608, symSize: 0x10 }
+  - { offset: 0x5E32, size: 0x8, addend: 0x0, symName: __ZN5boost12safe_numbers6detail4impl15constexpr_isnanIdEEbT_, symObjAddr: 0xCA0, symBinAddr: 0x1000012A8, symSize: 0x24 }
+  - { offset: 0x5E63, size: 0x8, addend: 0x0, symName: __ZN5boost12safe_numbers11isunorderedINS0_6detail11float_basisIdLNS0_15overflow_policyE0EEEEEbT_S6_, symObjAddr: 0xC24, symBinAddr: 0x10000122C, symSize: 0x7C }
+  - { offset: 0x5ED6, size: 0x8, addend: 0x0, symName: __ZN5boost12safe_numbers6detail11float_basisIdLNS0_15overflow_policyE0EEC1Ed, symObjAddr: 0xC00, symBinAddr: 0x100001208, symSize: 0x24 }
+  - { offset: 0x5F26, size: 0x8, addend: 0x0, symName: __ZN2sn6opaqueIdEET_S1_, symObjAddr: 0xBE4, symBinAddr: 0x1000011EC, symSize: 0x1C }
+  - { offset: 0x5F56, size: 0x8, addend: 0x0, symName: __ZN5boost12safe_numbers13islessgreaterINS0_6detail11float_basisIdLNS0_15overflow_policyE0EEEEEbT_S6_, symObjAddr: 0xB44, symBinAddr: 0x10000114C, symSize: 0xA0 }
+  - { offset: 0x5FBF, size: 0x8, addend: 0x0, symName: __ZN5boost12safe_numbers11islessequalINS0_6detail11float_basisIdLNS0_15overflow_policyE0EEEEEbT_S6_, symObjAddr: 0xAB4, symBinAddr: 0x1000010BC, symSize: 0x90 }
+  - { offset: 0x600A, size: 0x8, addend: 0x0, symName: __ZN5boost12safe_numbers14isgreaterequalINS0_6detail11float_basisIdLNS0_15overflow_policyE0EEEEEbT_S6_, symObjAddr: 0xA24, symBinAddr: 0x10000102C, symSize: 0x90 }
+  - { offset: 0x6055, size: 0x8, addend: 0x0, symName: __ZN5boost12safe_numbers6islessINS0_6detail11float_basisIdLNS0_15overflow_policyE0EEEEEbT_S6_, symObjAddr: 0x994, symBinAddr: 0x100000F9C, symSize: 0x90 }
+  - { offset: 0x60A0, size: 0x8, addend: 0x0, symName: __ZN5boost12safe_numbers9isgreaterINS0_6detail11float_basisIdLNS0_15overflow_policyE0EEEEEbT_S6_, symObjAddr: 0x904, symBinAddr: 0x100000F0C, symSize: 0x90 }
+  - { offset: 0x60F2, size: 0x8, addend: 0x0, symName: _main, symObjAddr: 0x2C4, symBinAddr: 0x1000008CC, symSize: 0x640 }
+  - { offset: 0x63C8, size: 0x8, addend: 0x0, symName: __ZNK5boost12safe_numbers6detail11float_basisIdLNS0_15overflow_policyE0EEcvdEv, symObjAddr: 0x2A8, symBinAddr: 0x1000008B0, symSize: 0x1C }
+  - { offset: 0x63F7, size: 0x8, addend: 0x0, symName: __Z12lib_clampishN5boost12safe_numbers6detail11float_basisIdLNS0_15overflow_policyE0EEES4_, symObjAddr: 0x224, symBinAddr: 0x10000082C, symSize: 0x84 }
+  - { offset: 0x6438, size: 0x8, addend: 0x0, symName: __Z7lib_selN5boost12safe_numbers6detail11float_basisIdLNS0_15overflow_policyE0EEES4_, symObjAddr: 0x1C8, symBinAddr: 0x1000007D0, symSize: 0x5C }
+  - { offset: 0x6479, size: 0x8, addend: 0x0, symName: __Z8lib_gt_vN5boost12safe_numbers6detail11float_basisIdLNS0_15overflow_policyE0EEES4_, symObjAddr: 0x184, symBinAddr: 0x10000078C, symSize: 0x44 }
+  - { offset: 0x64BA, size: 0x8, addend: 0x0, symName: __Z6std_gtRKdS0_, symObjAddr: 0x150, symBinAddr: 0x100000758, symSize: 0x34 }
+  - { offset: 0x6501, size: 0x8, addend: 0x0, symName: __Z6lib_lgRKN5boost12safe_numbers6detail11float_basisIdLNS0_15overflow_policyE0EEES6_, symObjAddr: 0x11C, symBinAddr: 0x100000724, symSize: 0x34 }
+  - { offset: 0x6548, size: 0x8, addend: 0x0, symName: __Z6lib_leRKN5boost12safe_numbers6detail11float_basisIdLNS0_15overflow_policyE0EEES6_, symObjAddr: 0xE8, symBinAddr: 0x1000006F0, symSize: 0x34 }
+  - { offset: 0x6589, size: 0x8, addend: 0x0, symName: __Z6lib_geRKN5boost12safe_numbers6detail11float_basisIdLNS0_15overflow_policyE0EEES6_, symObjAddr: 0xB4, symBinAddr: 0x1000006BC, symSize: 0x34 }
+  - { offset: 0x65CA, size: 0x8, addend: 0x0, symName: __Z6lib_ltRKN5boost12safe_numbers6detail11float_basisIdLNS0_15overflow_policyE0EEES6_, symObjAddr: 0x80, symBinAddr: 0x100000688, symSize: 0x34 }
+  - { offset: 0x660B, size: 0x8, addend: 0x0, symName: __Z6lib_gtRKN5boost12safe_numbers6detail11float_basisIdLNS0_15overflow_policyE0EEES6_, symObjAddr: 0x4C, symBinAddr: 0x100000654, symSize: 0x34 }
+  - { offset: 0x6641, size: 0x8, addend: 0x0, symName: __ZSt9isgreaterdd, symObjAddr: 0x10, symBinAddr: 0x100000618, symSize: 0x3C }
+  - { offset: 0x6679, size: 0x8, addend: 0x0, symName: __ZNSt14numeric_limitsIdE9quiet_NaNEv, symObjAddr: 0x0, symBinAddr: 0x100000608, symSize: 0x10 }
+...

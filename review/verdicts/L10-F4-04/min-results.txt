@@ -1,0 +1,38 @@
+config       mode  build  run  lib-errs  other-errs first-lib-error
+gcc-O2       0     ok     rc=0 0         0          
+gcc-O2       1     ok     rc=0 0         0          
+gcc-O2       2     FAIL   -    157       0          include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:509:82: error: macro 'max' requires 2 arguments, but only 1 given
+gcc-O2       3     ok     rc=0 0         0          
+clang-O2     0     ok     rc=0 0         0          
+clang-O2     1     FAIL   -    134       0          include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:509:82: error: too few arguments provided to function-like macro invocation
+clang-O2     2     FAIL   -    134       0          include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:509:82: error: too few arguments provided to function-like macro invocation
+clang-O2     3     ok     rc=0 0         0          
+gcc-O0       0     ok     rc=0 0         0          
+gcc-O0       1     ok     rc=0 0         0          
+gcc-O0       2     FAIL   -    157       0          include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:509:82: error: macro 'max' requires 2 arguments, but only 1 given
+gcc-O0       3     ok     rc=0 0         0          
+clang-fuzz   0     ok     rc=0 0         0          
+clang-fuzz   1     FAIL   -    134       0          include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:509:82: error: too few arguments provided to function-like macro invocation
+clang-fuzz   2     FAIL   -    134       0          include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:509:82: error: too few arguments provided to function-like macro invocation
+clang-fuzz   3     ok     rc=0 0         0          
+
+# Further runs of min.cpp (build status only; "run rc" where it built)
+clang-O0     mode 1 build FAIL   mode 2 build FAIL
+clang-ubsan  mode 1 build FAIL   mode 2 build FAIL
+clang-asan   mode 1 build FAIL   mode 2 build FAIL
+gcc-ubsan    mode 1 build ok, run rc=0   mode 2 build FAIL
+gcc-ca       mode 1 build ok, run rc=0   mode 2 build FAIL
+simd-array   mode 1 build ok, run rc=0   mode 2 build FAIL
+
+# Macro-argument errors with the error limits lifted (min.cpp, mode 2)
+gcc-O2    116, all in include/boost/safe_numbers ("macro 'min'/'max' requires 2 arguments, but only 1 given")
+clang-O2  116, all in include/boost/safe_numbers ("too few arguments provided to function-like macro invocation")
+gcc-O2 -E (preprocess only) fails with the same 116 errors
+
+# Why mode 1 builds with GCC: libstdc++ removes the macros when its first header is read
+<libstdc++ 16>/aarch64-apple-darwin27/bits/c++config.h:798  #undef min
+<libstdc++ 16>/aarch64-apple-darwin27/bits/c++config.h:799  #undef max
+# libc++ undefines them inside each header and restores them afterwards (__undef_macros, push_macro/pop_macro),
+# so with Clang and libc++ the library is read with the macros defined.
+
+# Include order: <boost/safe_numbers.hpp> first, the macros afterwards, then use of u8: builds and runs (gcc-O2, clang-O2).

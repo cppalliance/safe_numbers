@@ -1,0 +1,377 @@
+ok-rejected	REF ref(u8) + ref(u16)	no-match	no match for 'operator+' (operand types are 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' and 'std::reference_wrapper<boost::safe_numbers::detail::unsig	c_1dc29df354.cpp
+ok-rejected	REF ref(u8) + u16	no-match	no match for 'operator+' (operand types are 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' and 'boost::safe_numbers::u16' {aka 'boost::safe_numbers::deta	c_877b8423c6.cpp
+ok-rejected	REF u8 + ref(u16)	no-match	no match for 'operator+' (operand types are 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'std::reference_wrapper<boost::safe_numbers::detail	c_43b03770fb.cpp
+ok-rejected	REF ref(u8) == ref(sat_u8)	no-match	no match for 'operator==' (operand types are 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' and 'std::reference_wrapper<boost::safe_numbers::detail::unsi	c_6d48d52a31.cpp
+ok-rejected	REF ref(u8) < ref(i8)	no-match	no match for 'operator<' (operand types are 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' and 'std::reference_wrapper<boost::safe_numbers::detail::signe	c_7f8f8c0ce4.cpp
+ok-rejected	REF ref(u8) + 1	no-match	no match for 'operator+' (operand types are 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' and 'int')	c_892282b208.cpp
+ok-rejected	REF 1 + ref(u8)	no-match	no match for 'operator+' (operand types are 'int' and 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >')	c_966ef1ba1d.cpp
+ok-rejected	REF ref(u8) == 1	no-match	no match for 'operator==' (operand types are 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' and 'int')	c_58e53e215c.cpp
+ok-rejected	REF ref(u8) + uint8_t	no-match	no match for 'operator+' (operand types are 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' and 'uint8_t' {aka 'unsigned char'})	c_a95b44dcf8.cpp
+ok-rejected	REF ref(bu10) + ref(bu20)	no-match	no match for 'operator+' (operand types are 'std::reference_wrapper<boost::safe_numbers::bounded_uint<0, 10> >' and 'std::reference_wrapper<boost::safe_numbers::bounded_uint<0, 20> >')	c_2a24b82b66.cpp
+ok-rejected	REF ref(bu10) + ref(u8)	no-match	no match for 'operator+' (operand types are 'std::reference_wrapper<boost::safe_numbers::bounded_uint<0, 10> >' and 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigned	c_ec3478b447.cpp
+ok-rejected	REF ref(bu10) == ref(u8)	no-match	no match for 'operator==' (operand types are 'std::reference_wrapper<boost::safe_numbers::bounded_uint<0, 10> >' and 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_basis<unsigne	c_5617f66010.cpp
+ok-rejected	REF ref(f32) + ref(f64)	no-match	no match for 'operator+' (operand types are 'std::reference_wrapper<boost::safe_numbers::detail::float_basis<float> >' and 'std::reference_wrapper<boost::safe_numbers::detail::float_basis<double> >')	c_0a5ca8e51b.cpp
+ok-rejected	REF ref(f32) + 1.0F	no-match	no match for 'operator+' (operand types are 'std::reference_wrapper<boost::safe_numbers::detail::float_basis<float> >' and 'float')	c_838568d0ad.cpp
+ok-rejected	REF ref(f32) < ref(f64)	no-match	no match for 'operator<' (operand types are 'std::reference_wrapper<boost::safe_numbers::detail::float_basis<float> >' and 'std::reference_wrapper<boost::safe_numbers::detail::float_basis<double> >')	c_947dd0f258.cpp
+ok-rejected	REF ref(i32) + ref(u8)	no-match	no match for 'operator+' (operand types are 'std::reference_wrapper<boost::safe_numbers::detail::signed_integer_basis<int> >' and 'std::reference_wrapper<boost::safe_numbers::detail::unsigned_integer_	c_6a4ec31a04.cpp
+ok-rejected	REF ref(bf1) + ref(f32)	no-match	no match for 'operator+' (operand types are 'std::reference_wrapper<boost::safe_numbers::bounded_float<0.0f, 1.0e+0f> >' and 'std::reference_wrapper<boost::safe_numbers::detail::float_basis<float> >')	c_e1bf61f2d7.cpp
+ok-rejected	REF u8 += ref(u16)	no-match	no match for 'operator+=' (operand types are 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'std::reference_wrapper<boost::safe_numbers::detai	c_d279148ef3.cpp
+ok-rejected	REF u8 &= ref(u16)	no-match	no match for 'operator&=' (operand types are 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'std::reference_wrapper<boost::safe_numbers::detai	c_9ace455aac.cpp
+ok-rejected	REF u8 <<= ref(u16)	no-match	no match for 'operator<<=' (operand types are 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'std::reference_wrapper<boost::safe_numbers::deta	c_a463500e2d.cpp
+ok-rejected	REF u8 &= ref(sat_u8)	no-match	no match for 'operator&=' (operand types are 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'std::reference_wrapper<boost::safe_numbers::detai	c_0254591ee7.cpp
+ok-rejected	REF u8 = ref(u16)	no-match	no match for 'operator=' (operand types are 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'std::reference_wrapper<boost::safe_numbers::detail	c_a3ccc73958.cpp
+ok-rejected	REF u8 = ref(uint8_t)	no-match	no match for 'operator=' (operand types are 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'std::reference_wrapper<unsigned char>')	c_914de496d2.cpp
+ok-rejected	REF u8 + ref(uint8_t)	no-match	no match for 'operator+' (operand types are 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'std::reference_wrapper<unsigned char>')	c_468e9bc673.cpp
+ok-rejected	REF u8 == ref(uint8_t)	no-match	no match for 'operator==' (operand types are 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'std::reference_wrapper<unsigned char>')	c_99dc4aef5e.cpp
+ok-rejected	REF u8 <<= ref(uint8_t)	no-match	no match for 'operator<<=' (operand types are 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'std::reference_wrapper<unsigned char>')	c_66228ca0fa.cpp
+ok-rejected	STD min(u8, u16)	no-match	no matching function for call to 'min(boost::safe_numbers::u8&, boost::safe_numbers::u16&)'	c_1681439a09.cpp
+ok-rejected	STD max<u16>(u8, u16)	no-match	no matching function for call to 'max<boost::safe_numbers::u16>(boost::safe_numbers::u8&, boost::safe_numbers::u16&)'	c_1c165e69d8.cpp
+ok-rejected	STD max<u8>(u8, sat_u8)	no-match	no matching function for call to 'max<boost::safe_numbers::u8>(boost::safe_numbers::u8&, boost::safe_numbers::sat_u8&)'	c_fa54fb9e6e.cpp
+ok-rejected	STD min(u8, 1)	no-match	no matching function for call to 'min(boost::safe_numbers::u8&, int)'	c_9fc5c2091c.cpp
+ok-rejected	STD min<u8>(u8, 1)	no-match	no matching function for call to 'min<boost::safe_numbers::u8>(boost::safe_numbers::u8&, int)'	c_abe2ed5243.cpp
+ok-rejected	STD clamp(u8, u16, u16)	no-match	no matching function for call to 'clamp(boost::safe_numbers::u8&, boost::safe_numbers::u16&, boost::safe_numbers::u16&)'	c_7c5998d1ce.cpp
+ok-rejected	STD clamp<u8>(u8, 0, 5)	no-match	no matching function for call to 'clamp<boost::safe_numbers::u8>(boost::safe_numbers::u8&, int, int)'	c_6f2e4e1fda.cpp
+ok-rejected	STD ternary u8 : u16	other	operands to '?:' have different types 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'boost::safe_numbers::u16' {aka 'boost::safe_numbers::det	c_403058400e.cpp
+ok-rejected	STD ternary u8 : sat_u8	other	operands to '?:' have different types 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'boost::safe_numbers::sat_u8' {aka 'boost::safe_numbers::	c_d4855d47f0.cpp
+ok-rejected	STD ternary u8 : 1	other	operands to '?:' have different types 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'int'	c_d627c52d32.cpp
+ok-rejected	STD ternary u8 : uint8_t	other	operands to '?:' have different types 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'uint8_t' {aka 'unsigned char'}	c_e01d12f732.cpp
+ok-rejected	STD ternary bu10 : u8	other	operands to '?:' have different types 'bu10' {aka 'boost::safe_numbers::bounded_uint<0, 10>'} and 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'}	c_3d25a7d6c1.cpp
+ok-rejected	STD ternary bu10 : bu20	other	operands to '?:' have different types 'bu10' {aka 'boost::safe_numbers::bounded_uint<0, 10>'} and 'bu20' {aka 'boost::safe_numbers::bounded_uint<0, 20>'}	c_6a7cba0140.cpp
+ok-rejected	STD ternary f32 : f64	other	operands to '?:' have different types 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} and 'boost::safe_numbers::f64' {aka 'boost::safe_numbers::detail::float_basis<d	c_cc909f5d6f.cpp
+ok-rejected	STD ternary f32 : 1.0F	other	operands to '?:' have different types 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} and 'float'	c_0abc29177e.cpp
+ok-rejected	STD common_type<u8, u16>	no-match	no type named 'type' in 'struct std::common_type<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char, boost::safe_numbers::overflow_policy::throw_exception>, boost::safe_numbers::detail:	c_f4ce512d93.cpp
+ok-rejected	STD common_type<u8, uint8_t>	no-match	no type named 'type' in 'struct std::common_type<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char, boost::safe_numbers::overflow_policy::throw_exception>, unsigned char>'	c_44d46d8e94.cpp
+ok-rejected	STD common_type<u8, sat_u8>	no-match	no type named 'type' in 'struct std::common_type<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char, boost::safe_numbers::overflow_policy::throw_exception>, boost::safe_numbers::detail:	c_49c328e878.cpp
+ok-rejected	STD common_type<f32, f64>	no-match	no type named 'type' in 'struct std::common_type<boost::safe_numbers::detail::float_basis<float, boost::safe_numbers::overflow_policy::throw_exception>, boost::safe_numbers::detail::float_basis<double	c_5d79b0e741.cpp
+ok-rejected	STD common_type<bu10, u8>	no-match	no type named 'type' in 'struct std::common_type<boost::safe_numbers::bounded_uint<0, 10>, boost::safe_numbers::detail::unsigned_integer_basis<unsigned char, boost::safe_numbers::overflow_policy::thro	c_53a2b051a1.cpp
+ok-rejected	STD plus<>(u8, u16)	static_assert	static assertion failed: Can not perform addition between u8 and u16	c_62d67a2e71.cpp
+ok-rejected	STD plus<u8>(u8, u16)	no-match	no match for call to '(std::plus<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >) (boost::safe_numbers::u8&, boost::safe_numbers::u16&)'	c_0f6fa28850.cpp
+ok-rejected	STD plus<>(u8, 1)	no-match	no match for call to '(std::plus<void>) (boost::safe_numbers::u8&, int)'	c_65b0f1c85b.cpp
+ok-rejected	STD plus<u8>(u8, 1)	no-match	no match for call to '(std::plus<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >) (boost::safe_numbers::u8&, int)'	c_c02039ab3d.cpp
+ok-rejected	STD less<>(u8, u16)	static_assert	static assertion failed: Can not perform comparison between u8 and u16	c_4842666815.cpp
+ok-rejected	STD less<u8>(u8, u16)	no-match	no match for call to '(std::less<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >) (boost::safe_numbers::u8&, boost::safe_numbers::u16&)'	c_8b58dfb81e.cpp
+ok-rejected	STD equal_to<>(u8, sat_u8)	static_assert	static assertion failed: Can not perform equality between same width types with different overflow policies (e.g. u8 and sat_u8): convert explicitly through basis_type first	c_5f3c6871e1.cpp
+ok-rejected	STD equal_to<>(u8, 1)	no-match	no match for call to '(std::equal_to<void>) (boost::safe_numbers::u8&, int)'	c_5b685ce5d3.cpp
+ok-rejected	STD ranges::less(u8, u16)	no-match	no match for call to '(std::ranges::less) (boost::safe_numbers::u8&, boost::safe_numbers::u16&)'	c_bcb16ae890.cpp
+ok-rejected	STD ranges::equal_to(u8, 1)	no-match	no match for call to '(std::ranges::equal_to) (boost::safe_numbers::u8&, int)'	c_8cf9fdd231.cpp
+ok-rejected	STD compare_three_way(u8, u16)	no-match	no match for call to '(std::compare_three_way) (boost::safe_numbers::u8&, boost::safe_numbers::u16&)'	c_64988e1e7d.cpp
+ok-rejected	STD accumulate(vec u8, 0)	no-match	no match for 'operator+' (operand types are 'std::remove_reference<int&>::type' {aka 'int'} and 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>')	c_2632dcc089.cpp
+ok-rejected	STD accumulate(vec u8, u16)	static_assert	static assertion failed: Can not perform addition between u16 and u8	c_aa2610da8f.cpp
+ok-rejected	STD accumulate(vec u8, uint8_t)	no-match	no match for 'operator+' (operand types are 'std::remove_reference<unsigned char&>::type' {aka 'unsigned char'} and 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>')	c_fdc3c16995.cpp
+ok-rejected	STD reduce(vec u8, 0)	static_assert	static assertion failed	c_558e4cdf23.cpp
+ok-rejected	STD inner_product(u8, u16)	static_assert	static assertion failed: Can not perform multiplication between u8 and u16	c_3577571b48.cpp
+ok-rejected	STD equal(vec u8, vec u16)	static_assert	static assertion failed: Can not perform equality between u8 and u16	c_24b798e078.cpp
+ok-rejected	STD ranges::equal(vec u8, vec u16)	no-match	no match for call to '(const std::ranges::__equal_fn) (std::vector<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >&, std::vector<boost::safe_numbers::detail::unsigned_integer_basi	c_31d025ef96.cpp
+ok-rejected	STD find(vec u8, 1)	no-match	no match for call to '(__gnu_cxx::__ops::_Comp_with_val<std::equal_to<void>, int, true>::_Fn) (boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>&, const int&)'	c_6f91ec1cc5.cpp
+ok-rejected	STD find(vec u8, u16)	static_assert	static assertion failed: Can not perform equality between u8 and u16	c_90a3763e58.cpp
+ok-rejected	STD ranges::find(vec u8, 1)	no-match	no match for call to '(const std::ranges::__find_fn) (std::vector<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >&, int)'	c_6f2c7560bb.cpp
+ok-rejected	STD count(vec u8, uint8_t)	no-match	no match for call to '(__gnu_cxx::__ops::_Comp_with_val<std::equal_to<void>, unsigned char, true>::_Fn) (boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>&, const unsigned char&)'	c_84d769df8d.cpp
+ok-rejected	STD fill(vec u8, 1)	no-match	no match for 'operator=' (operand types are 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>' and 'const int')	c_09defa97b1.cpp
+ok-rejected	STD iota(vec u8, 0)	no-match	no match for 'operator=' (operand types are 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>' and 'int')	c_098b2c8b5d.cpp
+ok-rejected	STD lower_bound(vec u8, 1)	no-match	no match for call to '(std::less<void>) (boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>&, const int&)'	c_457ad0a2be.cpp
+ok-rejected	STD lower_bound(vec u8, u16)	static_assert	static assertion failed: Can not perform comparison between u8 and u16	c_e780256bdc.cpp
+ok-rejected	STD binary_search(vec u8, uint8_t)	no-match	no match for 'operator<' (operand types are 'const unsigned char' and 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>')	c_b9bc9e9636.cpp
+ok-rejected	STD lexicographical_compare(u8, u16)	static_assert	static assertion failed: Can not perform comparison between u8 and u16	c_d15925ab1f.cpp
+ok-rejected	STD optional<u8> == u16	static_assert	static assertion failed: Can not perform equality between u8 and u16	c_2566c6af89.cpp
+ok-rejected	STD optional<u8> == 1	no-match	no match for 'operator==' (operand types are 'std::optional<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' and 'int')	c_d14904775d.cpp
+ok-rejected	STD optional<u8> == optional<u16>	static_assert	static assertion failed: Can not perform equality between u8 and u16	c_54ca39d203.cpp
+ok-rejected	STD optional<u8> < optional<sat_u8>	static_assert	static assertion failed: Can not perform comparison between same width types with different overflow policies (e.g. u8 and sat_u8): convert explicitly through basis_type first	c_4d06dff99b.cpp
+ok-rejected	STD optional<u8> = 1	no-match	no match for 'operator=' (operand types are 'std::optional<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' and 'int')	c_37b97634f5.cpp
+ok-rejected	STD optional<u8> copy-init 1	other	conversion from 'int' to non-scalar type 'std::optional<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' requested	c_9a8e84e58b.cpp
+ok-rejected	STD optional<u8>.value_or(1)	static_assert	static assertion failed	c_96fd10925a.cpp
+ok-rejected	STD optional<u16> from optional<u8>	no-match	no matching function for call to 'std::optional<boost::safe_numbers::detail::unsigned_integer_basis<short unsigned int> >::optional(<brace-enclosed initializer list>)'	c_d659864d9f.cpp
+ok-rejected	STD pair<u8,u8> == pair<u16,u16>	static_assert	static assertion failed: Can not perform equality between u8 and u16	c_f207f34749.cpp
+ok-rejected	STD pair<u8,u8> < pair<u16,u16>	static_assert	static assertion failed: Can not perform comparison between u8 and u16	c_ae928913e3.cpp
+ok-rejected	STD pair<u16,u16> from pair<u8,u8> implicit	other	conversion from 'pair<unsigned_integer_basis<unsigned char>,unsigned_integer_basis<unsigned char>>' to non-scalar type 'pair<unsigned_integer_basis<short unsigned int>,unsigned_integer_basis<short uns	c_08ff9783d9.cpp
+ok-rejected	STD pair<u8,u8> copy-init {1, 2}	other	converting to 'std::pair<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>, boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' from initializer list would use expli	c_d2266295f9.cpp
+ok-rejected	STD pair<u8,u8> = pair<int,int>	no-match	no match for 'operator=' (operand types are 'std::pair<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>, boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' and 'st	c_2e4145dd0d.cpp
+ok-rejected	STD tuple<u8> == tuple<u16>	static_assert	static assertion failed: Can not perform equality between u8 and u16	c_96a1842f3e.cpp
+ok-rejected	STD tuple<u8> == tuple<int>	no-match	no match for 'operator==' (operand types are 'std::tuple<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char, boost::safe_numbers::overflow_policy::throw_exception> >' and 'std::tuple<in	c_83f13cd7dd.cpp
+ok-rejected	STD tuple<u8> copy-init {1}	other	converting to 'std::tuple<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char, boost::safe_numbers::overflow_policy::throw_exception>, boost::safe_numbers::detail::unsigned_integer_basis	c_2c99709b11.cpp
+ok-rejected	STD variant<u8,u16> = 1	no-match	no match for 'operator=' (operand types are 'std::variant<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char, boost::safe_numbers::overflow_policy::throw_exception>, boost::safe_numbers	c_1885bd835a.cpp
+ok-rejected	STD variant<u8> copy-init 1	other	conversion from 'int' to non-scalar type 'std::variant<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char, boost::safe_numbers::overflow_policy::throw_exception> >' requested	c_901a2bc196.cpp
+ok-rejected	STD vector<u8> push_back(1)	no-match	no matching function for call to 'std::vector<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >::push_back(int)'	c_530bbbc4d1.cpp
+ok-rejected	STD vector<u8> insert(1)	no-match	no matching function for call to 'std::vector<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >::insert(std::vector<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char	c_90adae1b2e.cpp
+ok-rejected	STD vector<u8> assign(3, 1)	no-match	no matching function for call to 'std::vector<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >::assign(int, int)'	c_3bfcd3669e.cpp
+ok-rejected	STD vector<u8> {1, 2}	no-match	no matching function for call to 'std::vector<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >::vector(<brace-enclosed initializer list>)'	c_1184e6bef7.cpp
+ok-rejected	STD vector<u8> (3, 1)	no-match	no matching function for call to 'std::vector<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >::vector(int, int)'	c_a132344c27.cpp
+LEAD-ACCEPTED	STD vector<u8> from vector<int> range			c_86fbf17182.cpp
+ok-rejected	STD vector<u16> from vector<u8> range	no-match	no matching function for call to 'construct_at(boost::safe_numbers::detail::unsigned_integer_basis<short unsigned int>*&, boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>&)'	c_cad45f22e2.cpp
+ok-rejected	STD copy(vec u8 -> vec u16)	no-match	no match for 'operator=' (operand types are 'boost::safe_numbers::detail::unsigned_integer_basis<short unsigned int>' and 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>')	c_efbf43db41.cpp
+ok-rejected	STD copy(vec int -> vec u8)	no-match	no match for 'operator=' (operand types are 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>' and 'int')	c_0d886d95d9.cpp
+ok-rejected	STD copy(vec u8 -> vec int)	no-match	cannot convert 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>' to 'int' in assignment	c_fa8798c16f.cpp
+ok-rejected	STD array<u8,2> {1, 2}	no-match	could not convert '1' from 'int' to 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'	c_40cf3edf36.cpp
+ok-rejected	STD map<u8,int>[1]	no-match	no match for 'operator[]' (operand types are 'std::map<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>, int>' and 'int')	c_3c44fbdd2c.cpp
+ok-rejected	STD map<u8,int>.find(1)	no-match	no matching function for call to 'std::map<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>, int>::find(int)'	c_3b645a763e.cpp
+ok-rejected	STD map<u8,int,less<>>.find(1)	no-match	no match for call to '(const std::less<void>) (const int&, const boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>&)'	c_5fa7a6e58f.cpp
+ok-rejected	STD map<u8,int,less<>>.find(u16)	static_assert	static assertion failed: Can not perform comparison between u16 and u8	c_56acb35380.cpp
+ok-rejected	STD set<u8>.insert(1)	no-match	no matching function for call to 'std::set<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >::insert(int)'	c_6db5d5c173.cpp
+ok-rejected	STD set<u8>.count(uint8_t)	no-match	no matching function for call to 'std::set<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >::count(uint8_t)'	c_7869da16e8.cpp
+ok-rejected	STD unordered_set<u8>.count(1)	no-match	no matching function for call to 'std::unordered_set<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >::count(int)'	c_ecca6ae0f8.cpp
+ok-rejected	STD swap(u8, u16)	no-match	no matching function for call to 'swap(boost::safe_numbers::u8&, boost::safe_numbers::u16&)'	c_32b77b1d73.cpp
+ok-rejected	STD swap(u8, sat_u8)	no-match	no matching function for call to 'swap(boost::safe_numbers::u8&, boost::safe_numbers::sat_u8&)'	c_9c87db71a5.cpp
+ok-rejected	STD exchange(u8, 1)	no-match	no match for 'operator=' (operand types are 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>' and 'int')	c_7751dcd305.cpp
+ok-rejected	STD atomic<u8> = 1	no-match	no match for 'operator=' (operand types are 'std::atomic<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >' and 'int')	c_4ffbd4365f.cpp
+ok-rejected	STD atomic<u8> store(1)	no-match	no matching function for call to 'std::atomic<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char> >::store(int)'	c_0487f5cf7c.cpp
+ok-rejected	STD function<u8(u8)> returns int	no-match	no matching function for call to 'std::function<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>(boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>)>::function(<brace	c_b07cab8ea8.cpp
+ok-rejected	STD function<int(u8)> returns u8	no-match	no matching function for call to 'std::function<int(boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>)>::function(<brace-enclosed initializer list>)'	c_8b004a51e0.cpp
+ok-rejected	STD function<u8(u8)> called with int	no-match	no match for call to '(std::function<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>(boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>)>) (int)'	c_f77694980d.cpp
+ok-rejected	STD function<u16(u8)> returns u8	no-match	no matching function for call to 'std::function<boost::safe_numbers::detail::unsigned_integer_basis<short unsigned int>(boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>)>::function(<	c_07f449c9a8.cpp
+ok-rejected	STD invoke_r<u8>(returns int)	no-match	no matching function for call to 'std::function<boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>()>::function(<brace-enclosed initializer list>)'	c_7e04a16a06.cpp
+ok-rejected	STD lambda -> u8 return 1	no-match	could not convert '1' from 'int' to 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'}	c_029f6fbc0a.cpp
+ok-rejected	STD lambda -> u8 return u16	no-match	could not convert 'b' from 'unsigned_integer_basis<short unsigned int>' to 'unsigned_integer_basis<unsigned char>'	c_e055c0ccae.cpp
+ok-rejected	STD lambda -> int return u8	no-match	cannot convert 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} to 'int' in return	c_2dc2fdffec.cpp
+ok-rejected	STD lambda -> u8 return {1}	other	converting to 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} from initializer list would use explicit constructor 'constexpr boost::safe_numbers::	c_2840783602.cpp
+ok-rejected	STD structured arg f(u8) with 1	no-match	no match for call to '(test()::<lambda(boost::safe_numbers::u8)>) (int)'	c_72c75ab7fb.cpp
+ok-rejected	STD structured arg f(u16) with u8	no-match	no match for call to '(test()::<lambda(boost::safe_numbers::u16)>) (boost::safe_numbers::u8&)'	c_e5d0c5065d.cpp
+ok-rejected	STD structured arg f(int) with u8	no-match	no match for call to '(test()::<lambda(int)>) (boost::safe_numbers::u8&)'	c_cb09e5d672.cpp
+ok-rejected	STD structured arg f(double) with f32	no-match	no match for call to '(test()::<lambda(double)>) (boost::safe_numbers::f32&)'	c_9471869473.cpp
+ok-rejected	STD structured arg f(f64) with f32	no-match	no match for call to '(test()::<lambda(boost::safe_numbers::f64)>) (boost::safe_numbers::f32&)'	c_634a01b821.cpp
+ok-rejected	STD structured arg f(f32) with 1.0F	no-match	no match for call to '(test()::<lambda(boost::safe_numbers::f32)>) (float)'	c_5eda3d0903.cpp
+ok-accepted	STD arg f(u8) with {}			c_0e7e515e04.cpp
+ok-rejected	STD arg f(u8) with {1}	other	converting to 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} from initializer list would use explicit constructor 'constexpr boost::safe_numbers::	c_7c02e8807a.cpp
+ok-rejected	STD arg f(bu10) with u8	no-match	no match for call to '(test()::<lambda(bu10)>) (boost::safe_numbers::u8&)'	c_a0f0a21332.cpp
+ok-rejected	STD arg f(u8) with bu10	no-match	no match for call to '(test()::<lambda(boost::safe_numbers::u8)>) (bu10&)'	c_f80f1d8edf.cpp
+ok-rejected	STD arg f(bu20) with bu10	no-match	no match for call to '(test()::<lambda(bu20)>) (bu10&)'	c_858380ede6.cpp
+ok-rejected	STD u8 a3 = u16	other	conversion from 'unsigned_integer_basis<short unsigned int>' to non-scalar type 'unsigned_integer_basis<unsigned char>' requested	c_2ddefc36c7.cpp
+ok-rejected	STD u16 b3 = u8	other	conversion from 'unsigned_integer_basis<unsigned char>' to non-scalar type 'unsigned_integer_basis<short unsigned int>' requested	c_b6a51c9773.cpp
+ok-rejected	STD u8 a3 {u16}	no-match	no matching function for call to 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>::unsigned_integer_basis(<brace-enclosed initializer list>)'	c_7f5103a1c7.cpp
+ok-rejected	STD u8 a3 {sat_u8}	no-match	no matching function for call to 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>::unsigned_integer_basis(<brace-enclosed initializer list>)'	c_f68c266e0f.cpp
+ok-rejected	STD u8 a3 {i8}	no-match	no matching function for call to 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>::unsigned_integer_basis(<brace-enclosed initializer list>)'	c_14c9e846d0.cpp
+ok-rejected	STD bu10 x3 = u8	other	conversion from 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} to non-scalar type 'bu10' {aka 'boost::safe_numbers::bounded_uint<0, 10>'} requeste	c_9d6db52060.cpp
+ok-rejected	STD u8 a3 = bu10	other	conversion from 'bu10' {aka 'boost::safe_numbers::bounded_uint<0, 10>'} to non-scalar type 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} requeste	c_a16a80c74b.cpp
+ok-rejected	STD bu20 y3 = bu10	other	conversion from 'bounded_uint<[...],10>' to non-scalar type 'bounded_uint<[...],20>' requested	c_b30324176e.cpp
+ok-rejected	STD bu10 x3 = 1	other	conversion from 'int' to non-scalar type 'bu10' {aka 'boost::safe_numbers::bounded_uint<0, 10>'} requested	c_fec96a7ec5.cpp
+ok-rejected	STD bu10 x3 = {1}	other	converting to 'bu10' {aka 'boost::safe_numbers::bounded_uint<0, 10>'} from initializer list would use explicit constructor 'constexpr boost::safe_numbers::bounded_uint<Min, Max>::bounded_uint(underlyi	c_c9dffa3f9b.cpp
+ok-rejected	STD bu10 x3 {}	no-match	no matching function for call to 'boost::safe_numbers::bounded_uint<0, 10>::bounded_uint(<brace-enclosed initializer list>)'	c_f03232d349.cpp
+ok-rejected	STD uint8_t r = bu10	no-match	cannot convert 'bu10' {aka 'boost::safe_numbers::bounded_uint<0, 10>'} to 'uint8_t' {aka 'unsigned char'} in initialization	c_b164d075ad.cpp
+ok-rejected	STD bf1 w3 = 0.5F	other	conversion from 'float' to non-scalar type 'bf1' {aka 'boost::safe_numbers::bounded_float<0.0f, 1.0e+0f>'} requested	c_fa054e3079.cpp
+ok-rejected	STD bf1 w3 = f32	other	conversion from 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} to non-scalar type 'bf1' {aka 'boost::safe_numbers::bounded_float<0.0f, 1.0e+0f>'} requested	c_9bc3080182.cpp
+ok-rejected	STD f32 f3 = bf1	other	conversion from 'bf1' {aka 'boost::safe_numbers::bounded_float<0.0f, 1.0e+0f>'} to non-scalar type 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} requested	c_a98754dd64.cpp
+ok-rejected	STD float r = bf1	no-match	cannot convert 'bf1' {aka 'boost::safe_numbers::bounded_float<0.0f, 1.0e+0f>'} to 'float' in initialization	c_a8cd9bd117.cpp
+ok-rejected	STD float r = f32	no-match	cannot convert 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} to 'float' in initialization	c_98a591ce5c.cpp
+ok-rejected	STD double r = f32	no-match	cannot convert 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} to 'double' in initialization	c_f3d176284e.cpp
+ok-rejected	STD f32 f3 = f64	other	conversion from 'float_basis<double>' to non-scalar type 'float_basis<float>' requested	c_e4831dbccf.cpp
+ok-rejected	STD f64 g3 = f32	other	conversion from 'float_basis<float>' to non-scalar type 'float_basis<double>' requested	c_ddd955119f.cpp
+ok-rejected	STD f64 g3 {f32}	no-match	use of deleted function 'constexpr boost::safe_numbers::detail::float_basis<BasisType, ErrorPolicy>::float_basis(T) [with T = boost::safe_numbers::detail::float_basis<float>; BasisType = double; auto 	c_c3de15407a.cpp
+ok-rejected	STD i32 d3 {f32}	no-match	no matching function for call to 'boost::safe_numbers::detail::signed_integer_basis<int>::signed_integer_basis(<brace-enclosed initializer list>)'	c_563867a839.cpp
+ok-rejected	STD f32 f3 {i32}	no-match	use of deleted function 'constexpr boost::safe_numbers::detail::float_basis<BasisType, ErrorPolicy>::float_basis(T) [with T = boost::safe_numbers::detail::signed_integer_basis<int>; BasisType = float;	c_d7bfce126f.cpp
+ok-rejected	STD static_cast<f64>(f32)	no-match	use of deleted function 'constexpr boost::safe_numbers::detail::float_basis<BasisType, ErrorPolicy>::float_basis(T) [with T = boost::safe_numbers::detail::float_basis<float>; BasisType = double; auto 	c_4c466fd871.cpp
+ok-rejected	STD static_cast<f32>(i32)	no-match	use of deleted function 'constexpr boost::safe_numbers::detail::float_basis<BasisType, ErrorPolicy>::float_basis(T) [with T = boost::safe_numbers::detail::signed_integer_basis<int>; BasisType = float;	c_4c9b092ed0.cpp
+ok-rejected	STD static_cast<i32>(f32)	no-match	no matching function for call to 'boost::safe_numbers::detail::signed_integer_basis<int>::signed_integer_basis(boost::safe_numbers::f32&)'	c_663c7bc433.cpp
+ok-rejected	STD static_cast<int>(f32)	other	invalid 'static_cast' from type 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} to type 'int'	c_0434da89be.cpp
+ok-rejected	STD static_cast<double>(f32)	other	invalid 'static_cast' from type 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} to type 'double'	c_b881a5bc1c.cpp
+ok-rejected	STD static_cast<float>(f64)	other	invalid 'static_cast' from type 'boost::safe_numbers::f64' {aka 'boost::safe_numbers::detail::float_basis<double>'} to type 'float'	c_5825374e4b.cpp
+ok-rejected	STD static_cast<bool>(f32)	other	invalid 'static_cast' from type 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} to type 'bool'	c_674322f112.cpp
+ok-rejected	STD if (f32)	other	invalid user-defined conversion from 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} to 'bool' [-fpermissive]	c_79eef48d82.cpp
+ok-rejected	STD !f32	no-match	no match for 'operator!' (operand type is 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'})	c_471f4fc40d.cpp
+ok-rejected	STD if (bf1)	no-match	could not convert 'w' from 'bf1' {aka 'boost::safe_numbers::bounded_float<0.0f, 1.0e+0f>'} to 'bool'	c_e485eb93ef.cpp
+LEAD-ACCEPTED	STD static_cast<double>(bf1)			c_a8b4b7a230.cpp
+ok-rejected	STD static_cast<int>(bf1)	other	invalid 'static_cast' from type 'bf1' {aka 'boost::safe_numbers::bounded_float<0.0f, 1.0e+0f>'} to type 'int'	c_e3b0068d66.cpp
+ok-rejected	STD static_cast<u8>(bf1)	no-match	no matching function for call to 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>::unsigned_integer_basis(bf1&)'	c_7800bf49ce.cpp
+ok-rejected	STD static_cast<f64>(bf1)	no-match	use of deleted function 'constexpr boost::safe_numbers::detail::float_basis<BasisType, ErrorPolicy>::float_basis(T) [with T = boost::safe_numbers::bounded_float<0.0f, 1.0e+0f>; BasisType = double; aut	c_4d42496398.cpp
+ok-rejected	STD static_cast<bu10>(bi5)	no-match	no matching function for call to 'boost::safe_numbers::bounded_uint<0, 10>::bounded_uint(bi5&)'	c_863ebfeb5f.cpp
+ok-rejected	STD static_cast<bi5>(bu10)	no-match	no matching function for call to 'boost::safe_numbers::bounded_int<-5, 5>::bounded_int(bu10&)'	c_1279a6f858.cpp
+ok-rejected	STD static_cast<bf1>(bu10)	no-match	no matching function for call to 'boost::safe_numbers::bounded_float<0.0f, 1.0e+0f>::bounded_float(bu10&)'	c_20bd77e097.cpp
+ok-rejected	STD static_cast<bu10>(bf1)	no-match	no matching function for call to 'boost::safe_numbers::bounded_uint<0, 10>::bounded_uint(bf1&)'	c_730f4eabd3.cpp
+ok-rejected	STD static_cast<i8>(bu10)	no-match	no matching function for call to 'boost::safe_numbers::detail::signed_integer_basis<signed char>::signed_integer_basis(bu10&)'	c_4735712c24.cpp
+ok-rejected	STD static_cast<f32>(bu10)	no-match	use of deleted function 'constexpr boost::safe_numbers::detail::float_basis<BasisType, ErrorPolicy>::float_basis(T) [with T = boost::safe_numbers::bounded_uint<0, 10>; BasisType = float; auto ErrorPol	c_63b1865fd3.cpp
+ok-rejected	STD static_cast<float>(bu10)	other	invalid 'static_cast' from type 'bu10' {aka 'boost::safe_numbers::bounded_uint<0, 10>'} to type 'float'	c_c6ea0b331a.cpp
+ok-rejected	STD static_cast<int>(bu10)	other	invalid 'static_cast' from type 'bu10' {aka 'boost::safe_numbers::bounded_uint<0, 10>'} to type 'int'	c_2a5c79b4e9.cpp
+ok-accepted	OK u8 ref + ref			c_50085c708e.cpp
+ok-accepted	OK u8 cref * val			c_b00f8a535f.cpp
+ok-accepted	OK u8 val == ref			c_96851e0aa2.cpp
+ok-accepted	OK u8 ref < cref			c_c7b7eea75e.cpp
+ok-accepted	OK u8 ref <=> ref			c_9f89283127.cpp
+ok-accepted	OK u8 min/max/clamp			c_97f0226a19.cpp
+ok-accepted	OK u8 swap/exchange			c_074c82eb16.cpp
+ok-accepted	OK u8 sort/ranges::sort			c_aa6205cbeb.cpp
+ok-accepted	OK u8 find/count/binary_search			c_04bedf5e46.cpp
+ok-accepted	OK u8 accumulate/reduce			c_297bb6b0ba.cpp
+ok-accepted	OK u8 partial_sum/adjacent_difference			c_6c00cd291b.cpp
+ok-accepted	OK u8 set/map			c_cf50a9055b.cpp
+ok-accepted	OK u8 unordered			c_681874d735.cpp
+ok-accepted	OK u8 optional/variant/pair/tuple			c_4413b3318d.cpp
+ok-accepted	OK u8 atomic			c_6f442e4f6b.cpp
+ok-accepted	OK u8 function/plus/less			c_f6449f7900.cpp
+ok-accepted	OK u8 concepts			c_b66944b24d.cpp
+ok-accepted	OK u8 ternary same type			c_2859b1769f.cpp
+LEAD-REJECTED	OK u8 compound via ref +=	no-match	no match for 'operator+=' (operand types are 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'std::reference_wrapper<boost::safe_numbers::detai	c_3d6564bb42.cpp
+LEAD-REJECTED	OK u8 compound via ref -=	no-match	no match for 'operator-=' (operand types are 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'std::reference_wrapper<boost::safe_numbers::detai	c_922158af89.cpp
+LEAD-REJECTED	OK u8 compound via ref *=	no-match	no match for 'operator*=' (operand types are 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'std::reference_wrapper<boost::safe_numbers::detai	c_721837566f.cpp
+LEAD-REJECTED	OK u8 compound via ref /=	no-match	no match for 'operator/=' (operand types are 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'std::reference_wrapper<boost::safe_numbers::detai	c_d3de8d7caa.cpp
+ok-accepted	OK u8 assign from ref			c_7fe758462f.cpp
+ok-accepted	OK u8 init from ref			c_a80332db64.cpp
+LEAD-REJECTED	OK u8 compound via ref %=	no-match	no match for 'operator%=' (operand types are 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} and 'std::reference_wrapper<boost::safe_numbers::detai	c_8b3b70062f.cpp
+ok-accepted	OK u8 iota			c_2a906d5019.cpp
+ok-accepted	OK u8 ++/--			c_4a11640ffc.cpp
+ok-accepted	OK u8 compound via ref &=			c_e689303769.cpp
+ok-accepted	OK u8 compound via ref <<=			c_08f32cfa69.cpp
+ok-accepted	OK u8 bitwise via ref			c_7c0b5e84f5.cpp
+ok-accepted	OK u8 regular			c_b885ea6eb7.cpp
+ok-accepted	OK u8 vector(3)/array{}			c_61bc7802c1.cpp
+ok-accepted	OK i32 ref + ref			c_9cb4d9033e.cpp
+ok-accepted	OK i32 cref * val			c_7fb9b541da.cpp
+ok-accepted	OK i32 val == ref			c_20c3bcf6cc.cpp
+ok-accepted	OK i32 ref < cref			c_e8116bdc99.cpp
+ok-accepted	OK i32 ref <=> ref			c_231cbd8a43.cpp
+ok-accepted	OK i32 min/max/clamp			c_377130dfa0.cpp
+ok-accepted	OK i32 swap/exchange			c_ca51ada6a6.cpp
+ok-accepted	OK i32 sort/ranges::sort			c_77690714a4.cpp
+ok-accepted	OK i32 find/count/binary_search			c_074e94630b.cpp
+ok-accepted	OK i32 accumulate/reduce			c_fde054f5fa.cpp
+ok-accepted	OK i32 partial_sum/adjacent_difference			c_4ec15ea15e.cpp
+ok-accepted	OK i32 set/map			c_b11657bb8f.cpp
+ok-accepted	OK i32 unordered			c_0d76c1d063.cpp
+ok-accepted	OK i32 optional/variant/pair/tuple			c_56b4f0c02e.cpp
+ok-accepted	OK i32 atomic			c_7b2e297518.cpp
+ok-accepted	OK i32 function/plus/less			c_3495c7689a.cpp
+ok-accepted	OK i32 concepts			c_0479f12325.cpp
+ok-accepted	OK i32 ternary same type			c_69f86c2413.cpp
+LEAD-REJECTED	OK i32 compound via ref +=	no-match	no match for 'operator+=' (operand types are 'boost::safe_numbers::i32' {aka 'boost::safe_numbers::detail::signed_integer_basis<int>'} and 'std::reference_wrapper<boost::safe_numbers::detail::signed_i	c_2326ffa29f.cpp
+LEAD-REJECTED	OK i32 compound via ref -=	no-match	no match for 'operator-=' (operand types are 'boost::safe_numbers::i32' {aka 'boost::safe_numbers::detail::signed_integer_basis<int>'} and 'std::reference_wrapper<boost::safe_numbers::detail::signed_i	c_52bf3280b5.cpp
+LEAD-REJECTED	OK i32 compound via ref *=	no-match	no match for 'operator*=' (operand types are 'boost::safe_numbers::i32' {aka 'boost::safe_numbers::detail::signed_integer_basis<int>'} and 'std::reference_wrapper<boost::safe_numbers::detail::signed_i	c_0833eaf01f.cpp
+LEAD-REJECTED	OK i32 compound via ref /=	no-match	no match for 'operator/=' (operand types are 'boost::safe_numbers::i32' {aka 'boost::safe_numbers::detail::signed_integer_basis<int>'} and 'std::reference_wrapper<boost::safe_numbers::detail::signed_i	c_9e2a2fff8d.cpp
+ok-accepted	OK i32 assign from ref			c_b68707f6f2.cpp
+ok-accepted	OK i32 init from ref			c_5bca56283c.cpp
+LEAD-REJECTED	OK i32 compound via ref %=	no-match	no match for 'operator%=' (operand types are 'boost::safe_numbers::i32' {aka 'boost::safe_numbers::detail::signed_integer_basis<int>'} and 'std::reference_wrapper<boost::safe_numbers::detail::signed_i	c_b55cb3cbb8.cpp
+ok-accepted	OK i32 iota			c_b78ccb32a3.cpp
+ok-accepted	OK i32 ++/--			c_9e9a3096b9.cpp
+ok-accepted	OK i32 regular			c_78ee54d80f.cpp
+ok-accepted	OK i32 vector(3)/array{}			c_4df08f528f.cpp
+ok-accepted	OK f32 ref + ref			c_846d83c77e.cpp
+ok-accepted	OK f32 cref * val			c_16b1f05521.cpp
+ok-accepted	OK f32 val == ref			c_a2de9ad703.cpp
+ok-accepted	OK f32 ref < cref			c_7ceae4a31a.cpp
+ok-accepted	OK f32 ref <=> ref			c_1b6a31b02e.cpp
+ok-accepted	OK f32 min/max/clamp			c_bbaabdffe8.cpp
+ok-accepted	OK f32 swap/exchange			c_26c992a01b.cpp
+ok-accepted	OK f32 sort/ranges::sort			c_547b3cb3ea.cpp
+ok-accepted	OK f32 find/count/binary_search			c_4378b3ef5c.cpp
+ok-accepted	OK f32 accumulate/reduce			c_9263fb9cd8.cpp
+ok-accepted	OK f32 partial_sum/adjacent_difference			c_af8beeb8c7.cpp
+ok-accepted	OK f32 set/map			c_777fb8c5b1.cpp
+ok-accepted	OK f32 unordered			c_82e7079f62.cpp
+ok-accepted	OK f32 optional/variant/pair/tuple			c_2721c7429b.cpp
+ok-accepted	OK f32 atomic			c_8357481909.cpp
+ok-accepted	OK f32 function/plus/less			c_8f55f6bd6a.cpp
+ok-accepted	OK f32 concepts			c_01ae4c52dc.cpp
+ok-accepted	OK f32 ternary same type			c_a54ad02741.cpp
+LEAD-REJECTED	OK f32 compound via ref +=	no-match	no match for 'operator+=' (operand types are 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} and 'std::reference_wrapper<boost::safe_numbers::detail::float_basis<flo	c_06179252d4.cpp
+LEAD-REJECTED	OK f32 compound via ref -=	no-match	no match for 'operator-=' (operand types are 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} and 'std::reference_wrapper<boost::safe_numbers::detail::float_basis<flo	c_607685b84f.cpp
+LEAD-REJECTED	OK f32 compound via ref *=	no-match	no match for 'operator*=' (operand types are 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} and 'std::reference_wrapper<boost::safe_numbers::detail::float_basis<flo	c_ac765e9789.cpp
+LEAD-REJECTED	OK f32 compound via ref /=	no-match	no match for 'operator/=' (operand types are 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} and 'std::reference_wrapper<boost::safe_numbers::detail::float_basis<flo	c_1c163389d8.cpp
+ok-accepted	OK f32 assign from ref			c_f5f138aa66.cpp
+LEAD-REJECTED	OK f32 init from ref	no-match	use of deleted function 'constexpr boost::safe_numbers::detail::float_basis<BasisType, ErrorPolicy>::float_basis(T) [with T = std::reference_wrapper<boost::safe_numbers::detail::float_basis<float> >; 	c_47d7491a3c.cpp
+ok-accepted	OK f32 regular			c_9dbf4cabb0.cpp
+ok-accepted	OK f32 vector(3)/array{}			c_474b06489b.cpp
+ok-accepted	OK bu10 ref + ref			c_77e2fe252f.cpp
+ok-accepted	OK bu10 cref * val			c_3c1d606641.cpp
+ok-accepted	OK bu10 val == ref			c_7dfe4d7a6a.cpp
+ok-accepted	OK bu10 ref < cref			c_6bb713e27f.cpp
+ok-accepted	OK bu10 ref <=> ref			c_2080a2f6f9.cpp
+ok-accepted	OK bu10 min/max/clamp			c_55be1bd045.cpp
+ok-accepted	OK bu10 swap/exchange			c_1189bae44b.cpp
+ok-accepted	OK bu10 sort/ranges::sort			c_f78751ca3f.cpp
+ok-accepted	OK bu10 find/count/binary_search			c_b68bf8f2f1.cpp
+ok-accepted	OK bu10 accumulate/reduce			c_799c5a82fd.cpp
+ok-accepted	OK bu10 partial_sum/adjacent_difference			c_253ae2101e.cpp
+ok-accepted	OK bu10 set/map			c_c2214d3681.cpp
+ok-accepted	OK bu10 unordered			c_3b84da53e4.cpp
+ok-accepted	OK bu10 optional/variant/pair/tuple			c_707488a293.cpp
+ok-accepted	OK bu10 atomic			c_630ea6cdd9.cpp
+ok-accepted	OK bu10 function/plus/less			c_5dde44aec8.cpp
+ok-accepted	OK bu10 concepts			c_1e998c6d6a.cpp
+ok-accepted	OK bu10 ternary same type			c_88986bb446.cpp
+ok-accepted	OK bu10 compound via ref +=			c_2533e2b347.cpp
+ok-accepted	OK bu10 compound via ref -=			c_a49dd81e05.cpp
+ok-accepted	OK bu10 compound via ref *=			c_58c82c1e1a.cpp
+ok-accepted	OK bu10 compound via ref /=			c_5bb1aa2f6f.cpp
+ok-accepted	OK bu10 assign from ref			c_fdb0fe5de0.cpp
+ok-accepted	OK bu10 init from ref			c_87db3ca634.cpp
+LEAD-REJECTED	OK bu10 compound via ref %=	no-match	no match for 'operator%=' (operand types are 'bu10' {aka 'boost::safe_numbers::bounded_uint<0, 10>'} and 'std::reference_wrapper<boost::safe_numbers::bounded_uint<0, 10> >')	c_c72ca0d362.cpp
+ok-accepted	OK bu10 iota			c_fdf90caed5.cpp
+ok-accepted	OK bu10 ++/--			c_0336d033f3.cpp
+ok-accepted	OK bi5 ref + ref			c_44e9920527.cpp
+ok-accepted	OK bi5 cref * val			c_91dde6004b.cpp
+ok-accepted	OK bi5 val == ref			c_47676ec5b8.cpp
+ok-accepted	OK bi5 ref < cref			c_297b70b922.cpp
+ok-accepted	OK bi5 ref <=> ref			c_f8baf290de.cpp
+ok-accepted	OK bi5 min/max/clamp			c_3dd5f30326.cpp
+ok-accepted	OK bi5 swap/exchange			c_6b16a177f7.cpp
+ok-accepted	OK bi5 sort/ranges::sort			c_10f6d3501c.cpp
+ok-accepted	OK bi5 find/count/binary_search			c_d57ba79bef.cpp
+ok-accepted	OK bi5 accumulate/reduce			c_030278136a.cpp
+ok-accepted	OK bi5 partial_sum/adjacent_difference			c_c1e627feac.cpp
+ok-accepted	OK bi5 set/map			c_56e9b5f900.cpp
+ok-accepted	OK bi5 unordered			c_ccee1ff873.cpp
+ok-accepted	OK bi5 optional/variant/pair/tuple			c_6a11c1b231.cpp
+ok-accepted	OK bi5 atomic			c_f88e3bf40b.cpp
+ok-accepted	OK bi5 function/plus/less			c_53f312af67.cpp
+ok-accepted	OK bi5 concepts			c_f734319e48.cpp
+ok-accepted	OK bi5 ternary same type			c_6d052d7cde.cpp
+ok-accepted	OK bi5 compound via ref +=			c_f2e58a3d05.cpp
+ok-accepted	OK bi5 compound via ref -=			c_3d1e1742a0.cpp
+ok-accepted	OK bi5 compound via ref *=			c_75220dcd2e.cpp
+ok-accepted	OK bi5 compound via ref /=			c_0a78ec681a.cpp
+ok-accepted	OK bi5 assign from ref			c_5241963917.cpp
+ok-accepted	OK bi5 init from ref			c_498b286e88.cpp
+LEAD-REJECTED	OK bi5 compound via ref %=	no-match	no match for 'operator%=' (operand types are 'bi5' {aka 'boost::safe_numbers::bounded_int<-5, 5>'} and 'std::reference_wrapper<boost::safe_numbers::bounded_int<-5, 5> >')	c_f723207603.cpp
+ok-accepted	OK bi5 iota			c_35c861e26d.cpp
+ok-accepted	OK bi5 ++/--			c_438407d39b.cpp
+ok-accepted	OK bf1 ref + ref			c_d66397591c.cpp
+ok-accepted	OK bf1 cref * val			c_9c3b3968b9.cpp
+ok-accepted	OK bf1 val == ref			c_caf561ae08.cpp
+ok-accepted	OK bf1 ref < cref			c_4149615572.cpp
+ok-accepted	OK bf1 ref <=> ref			c_d5ed8864d0.cpp
+ok-accepted	OK bf1 min/max/clamp			c_ffe5b275f0.cpp
+ok-accepted	OK bf1 swap/exchange			c_a54b48effa.cpp
+ok-accepted	OK bf1 sort/ranges::sort			c_cac198e8af.cpp
+ok-accepted	OK bf1 find/count/binary_search			c_39a7e22a5d.cpp
+ok-accepted	OK bf1 accumulate/reduce			c_1df0fb92b5.cpp
+ok-accepted	OK bf1 partial_sum/adjacent_difference			c_314c5383c7.cpp
+ok-accepted	OK bf1 set/map			c_56b877bffc.cpp
+ok-accepted	OK bf1 unordered			c_2d9eb21f8e.cpp
+ok-accepted	OK bf1 optional/variant/pair/tuple			c_11a3821bcc.cpp
+ok-accepted	OK bf1 atomic			c_75d2ef281e.cpp
+ok-accepted	OK bf1 function/plus/less			c_49a132075b.cpp
+ok-accepted	OK bf1 concepts			c_bdfa9a9618.cpp
+ok-accepted	OK bf1 ternary same type			c_7408714ed0.cpp
+ok-accepted	OK bf1 compound via ref +=			c_c28e5f01fb.cpp
+ok-accepted	OK bf1 compound via ref -=			c_5070b8460a.cpp
+ok-accepted	OK bf1 compound via ref *=			c_efe5005a73.cpp
+ok-accepted	OK bf1 compound via ref /=			c_13ba68ff39.cpp
+ok-accepted	OK bf1 assign from ref			c_cfdace858f.cpp
+ok-accepted	OK bf1 init from ref			c_e74a98ef1e.cpp
+ok-accepted	OK u128 ref + ref			c_30aa2ee894.cpp
+ok-accepted	OK u128 cref * val			c_e7f601fa81.cpp
+ok-accepted	OK u128 val == ref			c_4d8557227d.cpp
+ok-accepted	OK u128 ref < cref			c_f95861ad2e.cpp
+ok-accepted	OK u128 ref <=> ref			c_7b322bfcd9.cpp
+ok-accepted	OK u128 min/max/clamp			c_f1d65a7905.cpp
+ok-accepted	OK u128 swap/exchange			c_c8c5d408ef.cpp
+ok-accepted	OK u128 sort/ranges::sort			c_d536155e2c.cpp
+ok-accepted	OK u128 find/count/binary_search			c_024956a32b.cpp
+ok-accepted	OK u128 accumulate/reduce			c_e81d7526ff.cpp
+ok-accepted	OK u128 partial_sum/adjacent_difference			c_f6a5cb02e5.cpp
+ok-accepted	OK u128 set/map			c_b411535104.cpp
+ok-accepted	OK u128 unordered			c_557a888825.cpp
+ok-accepted	OK u128 optional/variant/pair/tuple			c_5ab94f59a1.cpp
+ok-accepted	OK u128 atomic			c_5239d345a0.cpp
+ok-accepted	OK u128 function/plus/less			c_f9bac72239.cpp
+ok-accepted	OK u128 concepts			c_336c0d10f5.cpp
+ok-accepted	OK u128 ternary same type			c_52568960dc.cpp
+LEAD-REJECTED	OK u128 compound via ref +=	no-match	no match for 'operator+=' (operand types are 'boost::safe_numbers::u128' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<boost::int128::uint128>'} and 'std::reference_wrapper<boost::safe_num	c_cb7e5d6820.cpp
+LEAD-REJECTED	OK u128 compound via ref -=	no-match	no match for 'operator-=' (operand types are 'boost::safe_numbers::u128' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<boost::int128::uint128>'} and 'std::reference_wrapper<boost::safe_num	c_eebd9d6e8c.cpp
+LEAD-REJECTED	OK u128 compound via ref *=	no-match	no match for 'operator*=' (operand types are 'boost::safe_numbers::u128' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<boost::int128::uint128>'} and 'std::reference_wrapper<boost::safe_num	c_cf8b492a42.cpp
+LEAD-REJECTED	OK u128 compound via ref /=	no-match	no match for 'operator/=' (operand types are 'boost::safe_numbers::u128' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<boost::int128::uint128>'} and 'std::reference_wrapper<boost::safe_num	c_076a9040c7.cpp
+ok-accepted	OK u128 assign from ref			c_67ebd60a5b.cpp
+ok-accepted	OK u128 init from ref			c_bf031637b3.cpp
+LEAD-REJECTED	OK u128 compound via ref %=	no-match	no match for 'operator%=' (operand types are 'boost::safe_numbers::u128' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<boost::int128::uint128>'} and 'std::reference_wrapper<boost::safe_num	c_3a6c649fb1.cpp
+ok-accepted	OK u128 iota			c_8045318af1.cpp
+ok-accepted	OK u128 ++/--			c_24b4aa030f.cpp
+ok-accepted	OK u128 compound via ref &=			c_dc16af0b7d.cpp
+ok-accepted	OK u128 compound via ref <<=			c_b711761785.cpp
+ok-accepted	OK u128 bitwise via ref			c_a26f92eed4.cpp
+ok-accepted	OK u128 regular			c_facae94aad.cpp
+ok-accepted	OK u128 vector(3)/array{}			c_7282e0ac8a.cpp

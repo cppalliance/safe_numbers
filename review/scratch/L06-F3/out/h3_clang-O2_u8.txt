@@ -1,0 +1,6 @@
+bounded_uint<0U, 255U>                           values=256 mismatches=0
+bounded_uint<1U, 255U>                           values=255 mismatches=0
+bounded_uint<0U, 254U>                           values=255 mismatches=0
+bounded_uint<10U, 200U>                          values=191 mismatches=0
+bounded_uint<100U, 101U>                         values=2 mismatches=0
+cases=1162273 bad=0

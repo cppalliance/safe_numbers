@@ -1,0 +1,7 @@
+gcc-O2 rc=0 bits 8 signed 0 policy 0 lanes 3: cases 33235, mismatches 0, error probes 384, constant error probes 0
+gcc-O2 rc=0 bits 32 signed 1 policy 1 lanes 3: cases 33212, mismatches 0, error probes 192, constant error probes 0
+gcc-O2 rc=0 bits 16 signed 1 policy 0 lanes 1: cases 33212, mismatches 0, error probes 312, constant error probes 0
+gcc-O2 rc=0 bits 64 signed 0 policy 2 lanes 3: cases 32079, mismatches 0, error probes 168, constant error probes 0
+gcc-O2 rc=0 bits 64 signed 1 policy 0 lanes 5: cases 31407, mismatches 0, error probes 328, constant error probes 0
+gcc-O2 rc=0 bits 8 signed 1 policy 1 lanes 16: cases 32851, mismatches 0, error probes 184, constant error probes 0
+gcc-O2 rc=0 bits 32 signed 0 policy 0 lanes 16: cases 33524, mismatches 0, error probes 392, constant error probes 0

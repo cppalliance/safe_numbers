@@ -1,0 +1,31 @@
+image clion/alpine-i386/cpp-env:1.0: i686, g++ (Alpine 14.2.0) 14.2.0
+== g++ -O0 -msse2 -mfpmath=sse
+MISMATCH: vec<f64,2> op + lane 1: handler calls=1 kind=4; what="Operation with NAN detected in f64 addition"
+MISMATCH: vec<f64,5> op + lane 0: handler calls=1 kind=4; what="Operation with NAN detected in f64 addition"
+MISMATCH: vec<f64,5> op + lane 1: handler calls=1 kind=4; what="Operation with NAN detected in f64 addition"
+bad (56)
+== g++ -O1 -msse2 -mfpmath=sse
+FLT_EVAL_METHOD=0
+ok (0)
+== g++ -O2 -msse2 -mfpmath=sse
+FLT_EVAL_METHOD=0
+ok (0)
+== g++ -O3 -msse2 -mfpmath=sse
+FLT_EVAL_METHOD=0
+ok (0)
+== g++ -Os -msse2 -mfpmath=sse
+FLT_EVAL_METHOD=0
+ok (0)
+image clion/alpine-i386/cpp-env:1.0: i686, Alpine clang version 19.1.4
+== clang++ -O1 -msse2 -mfpmath=sse
+FLT_EVAL_METHOD=0
+ok (0)
+== clang++ -O2 -msse2 -mfpmath=sse
+FLT_EVAL_METHOD=0
+ok (0)
+== clang++ -O3 -msse2 -mfpmath=sse
+FLT_EVAL_METHOD=0
+ok (0)
+== clang++ -Os -msse2 -mfpmath=sse
+FLT_EVAL_METHOD=0
+ok (0)

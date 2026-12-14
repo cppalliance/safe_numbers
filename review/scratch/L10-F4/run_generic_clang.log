@@ -1,0 +1,26 @@
+cases_generic clang-O2: 377 cases screened, 26 need a whole-TU check
+cases_generic clang-O2: confirmed leads: 24
+LEAD-ACCEPTED	STD vector<u8> from vector<int> range		cf_33bd1e06e8.cpp
+LEAD-ACCEPTED	STD static_cast<double>(bf1)		cf_977390168e.cpp
+LEAD-REJECTED	OK u8 compound via ref +=	no viable overloaded '+='	cf_29cfec7d3d.cpp
+LEAD-REJECTED	OK u8 compound via ref -=	no viable overloaded '-='	cf_90735789f6.cpp
+LEAD-REJECTED	OK u8 compound via ref *=	no viable overloaded '*='	cf_f68b28494c.cpp
+LEAD-REJECTED	OK u8 compound via ref /=	no viable overloaded '/='	cf_ea68d31796.cpp
+LEAD-REJECTED	OK u8 compound via ref %=	no viable overloaded '%='	cf_910ac3bf03.cpp
+LEAD-REJECTED	OK i32 compound via ref +=	no viable overloaded '+='	cf_221c93a7ea.cpp
+LEAD-REJECTED	OK i32 compound via ref -=	no viable overloaded '-='	cf_13a64cfa96.cpp
+LEAD-REJECTED	OK i32 compound via ref *=	no viable overloaded '*='	cf_eb5997575c.cpp
+LEAD-REJECTED	OK i32 compound via ref /=	no viable overloaded '/='	cf_1111df9f99.cpp
+LEAD-REJECTED	OK i32 compound via ref %=	no viable overloaded '%='	cf_0cd6a8fdaf.cpp
+LEAD-REJECTED	OK f32 compound via ref +=	no viable overloaded '+='	cf_56addf5c8e.cpp
+LEAD-REJECTED	OK f32 compound via ref -=	no viable overloaded '-='	cf_8dd96b6627.cpp
+LEAD-REJECTED	OK f32 compound via ref *=	no viable overloaded '*='	cf_939de3ecbb.cpp
+LEAD-REJECTED	OK f32 compound via ref /=	no viable overloaded '/='	cf_6d925a495e.cpp
+LEAD-REJECTED	OK f32 init from ref	call to deleted constructor of 'f32' (aka 'float_basis<float>')	cf_80668e3b5f.cpp
+LEAD-REJECTED	OK bu10 compound via ref %=	no viable overloaded '%='	cf_70b6881fd5.cpp
+LEAD-REJECTED	OK bi5 compound via ref %=	no viable overloaded '%='	cf_2f1c42a698.cpp
+LEAD-REJECTED	OK u128 compound via ref +=	no viable overloaded '+='	cf_c2735fcbfe.cpp
+LEAD-REJECTED	OK u128 compound via ref -=	no viable overloaded '-='	cf_a5794d2f48.cpp
+LEAD-REJECTED	OK u128 compound via ref *=	no viable overloaded '*='	cf_d5343d1c63.cpp
+LEAD-REJECTED	OK u128 compound via ref /=	no viable overloaded '/='	cf_a488f63ec3.cpp
+LEAD-REJECTED	OK u128 compound via ref %=	no viable overloaded '%='	cf_cf3c2c03c3.cpp

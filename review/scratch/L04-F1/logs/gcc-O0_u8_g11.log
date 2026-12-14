@@ -1,0 +1,11 @@
+thr_shl                      cases=414 ct_skipped=342 mismatches=0
+thr_shr                      cases=414 ct_skipped=230 mismatches=0
+sat_shl                      cases=414 ct_skipped=0 mismatches=0
+sat_shr                      cases=414 ct_skipped=0 mismatches=0
+sty_shl                      cases=414 ct_skipped=342 mismatches=0
+sty_shr                      cases=414 ct_skipped=230 mismatches=0
+fb_shl                       cases=414 ct_skipped=0 mismatches=0
+fb_shr                       cases=414 ct_skipped=0 mismatches=0
+kind_shl                     cases=414 ct_skipped=0 mismatches=0
+kind_shr                     cases=414 ct_skipped=0 mismatches=0
+TOTAL cases=4140 mismatches=0

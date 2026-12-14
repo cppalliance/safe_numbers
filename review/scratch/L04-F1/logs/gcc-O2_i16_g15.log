@@ -1,0 +1,15 @@
+sat_div                      error_probes=127 constant=0
+sat_mod                      error_probes=127 constant=0
+fsat_div                     error_probes=127 constant=0
+fsat_mod                     error_probes=127 constant=0
+fovf_div                     error_probes=127 constant=0
+fovf_mod                     error_probes=127 constant=0
+thr_add                      error_probes=160 constant=0
+thr_sub                      error_probes=160 constant=0
+thr_mul                      error_probes=160 constant=0
+thr_div                      error_probes=128 constant=0
+thr_mod                      error_probes=128 constant=0
+gen_add                      error_probes=160 constant=0
+gen_sub                      error_probes=160 constant=0
+gen_mul                      error_probes=160 constant=0
+TOTAL cases=1978 mismatches=0

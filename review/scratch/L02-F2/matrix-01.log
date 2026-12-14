@@ -1,0 +1,13 @@
+config        result
+gcc-O0        pass  [14s]
+gcc-O2        VIOLATION  case 1: `u128 {U {10U}} / u128 {U {0U}}` built with the compile-time checks on; no "unsigned divisio  [28s]
+gcc-ubsan     VIOLATION  case 1: `u128 {U {10U}} / u128 {U {0U}}` built with the compile-time checks on; no "unsigned divisio  [33s]
+clang-O0      pass  [26s]
+clang-O2      VIOLATION  case 1: `u128 {U {10U}} / u128 {U {0U}}` built with the compile-time checks on; no "unsigned divisio  [52s]
+clang-ubsan   VIOLATION  case 1: `u128 {U {10U}} / u128 {U {0U}}` built with the compile-time checks on; no "unsigned divisio  [41s]
+clang-asan    VIOLATION  case 1: `u128 {U {10U}} / u128 {U {0U}}` built with the compile-time checks on; no "unsigned divisio  [35s]
+gcc-ca        VIOLATION  case 1: `u128 {U {10U}} / u128 {U {0U}}` built with the compile-time checks on; no "unsigned divisio  [24s]
+simd-array    VIOLATION  case 1: `u128 {U {10U}} / u128 {U {0U}}` built with the compile-time checks on; no "unsigned divisio  [24s]
+clang-fuzz    VIOLATION  case 1: `u128 {U {10U}} / u128 {U {0U}}` built with the compile-time checks on; no "unsigned divisio  [33s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.HPBjPY

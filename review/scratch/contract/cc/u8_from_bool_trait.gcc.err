@@ -1,0 +1,3 @@
+u8_from_bool_trait.cpp:8:15: error: static assertion failed
+    8 | static_assert(!std::is_constructible_v<u8, bool>);
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

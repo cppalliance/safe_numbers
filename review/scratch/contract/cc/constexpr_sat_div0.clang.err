@@ -1,0 +1,13 @@
+constexpr_sat_div0.cpp:8:18: error: constexpr variable 'x' must be initialized by a constant expression
+    8 | constexpr sat_u8 x {sat_u8{1} / sat_u8{0}};
+      |                  ^ ~~~~~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:1878:17: note: subexpression not valid in a constant expression
+ 1878 |                 throw std::domain_error("Unsigned division by zero"); // LCOV_EXCL_LINE
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:103:16: note: in call to 'binary_div<unsigned char, boost::safe_numbers::overflow_policy::saturate>({1}, {0})'
+  103 |         return binary_div(lhs, rhs);
+      |                ^~~~~~~~~~~~~~~~~~~~
+constexpr_sat_div0.cpp:8:21: note: in call to 'operator/({1}, {0})'
+    8 | constexpr sat_u8 x {sat_u8{1} / sat_u8{0}};
+      |                     ^~~~~~~~~~~~~~~~~~~~~
+1 error generated.

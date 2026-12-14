@@ -1,0 +1,6 @@
+fovf_add                     cases=32923 ct_skipped=0 mismatches=0
+fovf_sub                     cases=32923 ct_skipped=0 mismatches=0
+fovf_mul                     cases=32923 ct_skipped=0 mismatches=0
+fovf_div                     cases=32923 ct_skipped=136 mismatches=0
+fovf_mod                     cases=32923 ct_skipped=136 mismatches=0
+TOTAL cases=164615 mismatches=0

@@ -1,0 +1,76 @@
+MISMATCH plant_ct [1] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:ffffffffffffffff: constant evaluation differs from the oracle
+    expected engaged 0x0000000000000000:ffffffffffffffff flag=0 exc=0
+    constant nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+    runtime  engaged 0x0000000000000000:ffffffffffffffff flag=0 exc=0
+MISMATCH plant_ct [2] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:0000000000000001: constant evaluation differs from the oracle
+    expected engaged 0x0000000000000000:0000000000000001 flag=0 exc=0
+    constant nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+    runtime  engaged 0x0000000000000000:0000000000000001 flag=0 exc=0
+MISMATCH plant_ct [3] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:fffffffffffffffe: constant evaluation differs from the oracle
+    expected engaged 0x0000000000000000:fffffffffffffffe flag=0 exc=0
+    constant nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+    runtime  engaged 0x0000000000000000:fffffffffffffffe flag=0 exc=0
+MISMATCH plant_ct [4] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:0000000000000002: constant evaluation differs from the oracle
+    expected engaged 0x0000000000000000:0000000000000002 flag=0 exc=0
+    constant nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+    runtime  engaged 0x0000000000000000:0000000000000002 flag=0 exc=0
+MISMATCH plant_ct [5] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:fffffffffffffffd: constant evaluation differs from the oracle
+    expected engaged 0x0000000000000000:fffffffffffffffd flag=0 exc=0
+    constant nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+    runtime  engaged 0x0000000000000000:fffffffffffffffd flag=0 exc=0
+MISMATCH plant_ct [6] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:0000000000000003: constant evaluation differs from the oracle
+    expected engaged 0x0000000000000000:0000000000000003 flag=0 exc=0
+    constant nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+    runtime  engaged 0x0000000000000000:0000000000000003 flag=0 exc=0
+MISMATCH plant_ct [7] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:fffffffffffffffc: constant evaluation differs from the oracle
+    expected engaged 0x0000000000000000:fffffffffffffffc flag=0 exc=0
+    constant nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+    runtime  engaged 0x0000000000000000:fffffffffffffffc flag=0 exc=0
+MISMATCH plant_ct [8] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:00000000ffffffff: constant evaluation differs from the oracle
+    expected engaged 0x0000000000000000:00000000ffffffff flag=0 exc=0
+    constant nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+    runtime  engaged 0x0000000000000000:00000000ffffffff flag=0 exc=0
+plant_ct                     cases=9492 ct_skipped=0 mismatches=7990
+MISMATCH plant_rt [1] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:ffffffffffffffff: runtime differs from the oracle
+    expected engaged 0x0000000000000000:ffffffffffffffff flag=0 exc=0
+    constant engaged 0x0000000000000000:ffffffffffffffff flag=0 exc=0
+    runtime  nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+MISMATCH plant_rt [2] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:0000000000000001: runtime differs from the oracle
+    expected engaged 0x0000000000000000:0000000000000001 flag=0 exc=0
+    constant engaged 0x0000000000000000:0000000000000001 flag=0 exc=0
+    runtime  nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+MISMATCH plant_rt [3] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:fffffffffffffffe: runtime differs from the oracle
+    expected engaged 0x0000000000000000:fffffffffffffffe flag=0 exc=0
+    constant engaged 0x0000000000000000:fffffffffffffffe flag=0 exc=0
+    runtime  nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+MISMATCH plant_rt [4] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:0000000000000002: runtime differs from the oracle
+    expected engaged 0x0000000000000000:0000000000000002 flag=0 exc=0
+    constant engaged 0x0000000000000000:0000000000000002 flag=0 exc=0
+    runtime  nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+MISMATCH plant_rt [5] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:fffffffffffffffd: runtime differs from the oracle
+    expected engaged 0x0000000000000000:fffffffffffffffd flag=0 exc=0
+    constant engaged 0x0000000000000000:fffffffffffffffd flag=0 exc=0
+    runtime  nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+MISMATCH plant_rt [6] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:0000000000000003: runtime differs from the oracle
+    expected engaged 0x0000000000000000:0000000000000003 flag=0 exc=0
+    constant engaged 0x0000000000000000:0000000000000003 flag=0 exc=0
+    runtime  nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+MISMATCH plant_rt [7] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:fffffffffffffffc: runtime differs from the oracle
+    expected engaged 0x0000000000000000:fffffffffffffffc flag=0 exc=0
+    constant engaged 0x0000000000000000:fffffffffffffffc flag=0 exc=0
+    runtime  nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+MISMATCH plant_rt [8] a=0x0000000000000000:0000000000000000 b=0x0000000000000000:00000000ffffffff: runtime differs from the oracle
+    expected engaged 0x0000000000000000:00000000ffffffff flag=0 exc=0
+    constant engaged 0x0000000000000000:00000000ffffffff flag=0 exc=0
+    runtime  nullopt 0x0000000000000000:0000000000000000 flag=0 exc=0
+plant_rt                     cases=9492 ct_skipped=0 mismatches=7990
+MISMATCH plant_probe [73] a=0x0000000000000000:ffffffffffffffff b=0x0000000000000000:ffffffffffffffff: an error input is a constant expression
+MISMATCH plant_probe [91] a=0x0000000000000000:ffffffffffffffff b=0x0000000000000000:000000007fffffff: an error input is a constant expression
+MISMATCH plant_probe [109] a=0x0000000000000000:ffffffffffffffff b=0x0000000000000000:7fffffff00000000: an error input is a constant expression
+MISMATCH plant_probe [128] a=0x0000000000000000:ffffffffffffffff b=0x0000000000000000:80000001fffffffe: an error input is a constant expression
+MISMATCH plant_probe [219] a=0x0000000000000000:fffffffffffffffe b=0x0000000000000000:fffffffffffffffe: an error input is a constant expression
+MISMATCH plant_probe [237] a=0x0000000000000000:fffffffffffffffe b=0x0000000000000000:0000000080000001: an error input is a constant expression
+MISMATCH plant_probe [256] a=0x0000000000000000:fffffffffffffffe b=0x0000000000000000:7fffffff7fffffff: an error input is a constant expression
+MISMATCH plant_probe [274] a=0x0000000000000000:fffffffffffffffe b=0x0000000000000000:fffffffe00000000: an error input is a constant expression
+plant_probe                  error_probes=160 constant=160
+TOTAL cases=19144 mismatches=16140

@@ -1,0 +1,9 @@
+screened 2229, whole-TU checks 8, confirmed leads 0
+refuted	UNARYMINUS std::negate<>(u8)	expect=R	built=False	static assertion failed: Unary minus is deliberately disabled for unsigned safe integers	cf_289680f09d.cpp
+refuted	UNARYMINUS std::negate<>(u16)	expect=R	built=False	static assertion failed: Unary minus is deliberately disabled for unsigned safe integers	cf_7c1001b8ac.cpp
+refuted	UNARYMINUS std::negate<>(u32)	expect=R	built=False	static assertion failed: Unary minus is deliberately disabled for unsigned safe integers	cf_84b8f4fe10.cpp
+refuted	UNARYMINUS std::negate<>(u64)	expect=R	built=False	static assertion failed: Unary minus is deliberately disabled for unsigned safe integers	cf_7d856dc132.cpp
+refuted	UNARYMINUS std::negate<>(u128)	expect=R	built=False	static assertion failed: Unary minus is deliberately disabled for unsigned safe integers	cf_7c0d1495a1.cpp
+refuted	UNARYMINUS std::negate<>(sat_u8)	expect=R	built=False	static assertion failed: Unary minus is deliberately disabled for unsigned safe integers	cf_c1fefc2c9e.cpp
+refuted	UNARYMINUS std::negate<>(strict_u8)	expect=R	built=False	static assertion failed: Unary minus is deliberately disabled for unsigned safe integers	cf_dafaca5c2e.cpp
+refuted	UNARYMINUS std::negate<>(hu8)	expect=R	built=False	static assertion failed: Unary minus is deliberately disabled for unsigned safe integers	cf_dc746c20a7.cpp

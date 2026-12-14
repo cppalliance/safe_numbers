@@ -1,0 +1,37 @@
+image clion/alpine-arm32/cpp-env:1.0: armv7l, Alpine clang version 19.1.4
+== clang++ -O2 
+MISMATCH: vec<f32,16> lane 3: 00800000 + 807fffff: vector 00800000, scalar 00000001
+vec<f32,16>: 9408 lanes, 2768 mismatches
+vec<f32,3>: 1764 lanes, 0 mismatches
+bad (4844)
+== clang++ -O3 
+MISMATCH: vec<f32,16> lane 3: 00800000 + 807fffff: vector 00800000, scalar 00000001
+vec<f32,16>: 9408 lanes, 2768 mismatches
+vec<f32,3>: 1764 lanes, 0 mismatches
+bad (4844)
+== clang++ -O2 -mfpu=neon 
+MISMATCH: vec<f32,16> lane 3: 00800000 + 807fffff: vector 00800000, scalar 00000001
+vec<f32,16>: 9408 lanes, 2768 mismatches
+vec<f32,3>: 1764 lanes, 0 mismatches
+bad (4844)
+== clang++ -O3 -mfpu=neon 
+MISMATCH: vec<f32,16> lane 3: 00800000 + 807fffff: vector 00800000, scalar 00000001
+vec<f32,16>: 9408 lanes, 2768 mismatches
+vec<f32,3>: 1764 lanes, 0 mismatches
+bad (4844)
+image clion/alpine-arm32/cpp-env:1.0: armv7l, g++ (Alpine 14.2.0) 14.2.0
+== g++ -O2 
+vec<sat_f32,8>: 4704 lanes, 0 mismatches
+vec<f32,16>: 9408 lanes, 0 mismatches
+vec<f32,3>: 1764 lanes, 0 mismatches
+ok (0)
+== g++ -O3 -mfpu=neon 
+vec<sat_f32,8>: 4704 lanes, 0 mismatches
+vec<f32,16>: 9408 lanes, 0 mismatches
+vec<f32,3>: 1764 lanes, 0 mismatches
+ok (0)
+== g++ -O3 -mfpu=neon-vfpv4 
+vec<sat_f32,8>: 4704 lanes, 0 mismatches
+vec<f32,16>: 9408 lanes, 0 mismatches
+vec<f32,3>: 1764 lanes, 0 mismatches
+ok (0)

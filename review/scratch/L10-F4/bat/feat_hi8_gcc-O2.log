@@ -1,0 +1,49 @@
+In file included from include/boost/safe_numbers.hpp:18,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L10-F4/bat/feat_hi8.cpp:2:
+include/boost/safe_numbers/bit.hpp: In instantiation of 'constexpr Int boost::safe_numbers::bitswap(Int) [with Int = detail::signed_integer_basis<signed char, wh()>]':
+/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L10-F4/bat/feat_hi8.cpp:234:18:   required from here
+  234 |     (void)bitswap(v);
+      |           ~~~~~~~^~~
+include/boost/safe_numbers/bit.hpp:424:49: error: no matching function for call to 'bitswap_impl(signed char)'
+  424 |     return static_cast<Int>(detail::bitswap_impl(static_cast<underlying_type>(x)));
+      |                             ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  • there is 1 candidate
+    • candidate 1: 'template<class UnsignedInt>  requires  fundamental_unsigned_integral<UnsignedInt> constexpr UnsignedInt boost::safe_numbers::detail::bitswap_impl(UnsignedInt)'
+      include/boost/safe_numbers/bit.hpp:390:61:
+        390 | BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bitswap_impl(UnsignedInt x) noexcept -> UnsignedInt
+            |                                                             ^~~~~~~~~~~~
+      • template argument deduction/substitution failed:
+        • constraints not satisfied
+In file included from include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:9,
+                 from include/boost/safe_numbers/unsigned_integers.hpp:9,
+                 from include/boost/safe_numbers.hpp:9:
+          • include/boost/safe_numbers/detail/type_traits.hpp: In substitution of 'template<class UnsignedInt>  requires  fundamental_unsigned_integral<UnsignedInt> constexpr UnsignedInt boost::safe_numbers::detail::bitswap_impl(UnsignedInt) [with UnsignedInt = signed char]':
+          • required from 'constexpr Int boost::safe_numbers::bitswap(Int) [with Int = detail::signed_integer_basis<signed char, wh()>]'
+            include/boost/safe_numbers/bit.hpp:424:49:   
+              424 |     return static_cast<Int>(detail::bitswap_impl(static_cast<underlying_type>(x)));
+                  |                             ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          • required from here
+            /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L10-F4/bat/feat_hi8.cpp:234:18:   
+              234 |     (void)bitswap(v);
+                  |           ~~~~~~~^~~
+          • required for the satisfaction of 'fundamental_unsigned_integral<UnsignedInt>' [with UnsignedInt = signed char]
+            include/boost/safe_numbers/detail/type_traits.hpp:40:9:   
+               40 | concept fundamental_unsigned_integral = is_fundamental_unsigned_integral_v<T>;
+                  |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+          • the expression 'is_fundamental_unsigned_integral_v<T> [with T = signed char]' evaluated to 'false'
+            include/boost/safe_numbers/detail/type_traits.hpp:40:41:
+               40 | concept fundamental_unsigned_integral = is_fundamental_unsigned_integral_v<T>;
+                  |                                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from include/boost/safe_numbers/signed_integers.hpp:9,
+                 from include/boost/safe_numbers.hpp:10:
+include/boost/safe_numbers/detail/signed_integer_basis.hpp: In instantiation of 'constexpr boost::safe_numbers::detail::signed_integer_basis<signed char, wh()> boost::safe_numbers::detail::operator^(signed_integer_basis<signed char, wh()>, signed_integer_basis<signed char, wh()>)':
+include/boost/safe_numbers/integer_utilities.hpp:189:80:   required from 'constexpr T boost::safe_numbers::div_ceil(T, T) [with T = detail::signed_integer_basis<signed char, wh()>]'
+  189 |         return d + T{static_cast<underlying_type>(r != static_cast<T>(0) && (r ^ b) > static_cast<T>(0) ? 1 : 0)};
+      |                                                                             ~~~^~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L10-F4/bat/feat_hi8.cpp:138:19:   required from here
+  138 |     (void)div_ceil(v, v);
+      |           ~~~~~~~~^~~~~~
+include/boost/safe_numbers/detail/signed_integer_basis.hpp:132:23: error: static assertion failed: Bitwise XOR is deliberately disabled for signed safe integers (see Ada)
+  132 |         static_assert(dependent_false<BasisType>, "Bitwise XOR is deliberately disabled for signed safe integers (see Ada)");
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~
+  • 'boost::safe_numbers::detail::dependent_false<signed char>' evaluates to false

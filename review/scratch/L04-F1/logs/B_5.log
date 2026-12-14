@@ -1,0 +1,2 @@
+bounded_int<-128,127>                    cases=786432 ct_vs_rt=0 rt_vs_reference=0
+TOTAL cases=786432 ct_vs_rt=0 rt_vs_reference=0

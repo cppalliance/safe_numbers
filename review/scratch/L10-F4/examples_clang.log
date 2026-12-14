@@ -1,0 +1,79 @@
+basic_bounded_usage.cpp                       rc=0 examples.adoc: OUTPUT DIFFERS (2 diff lines)
+      -Error Detected: bounded_uint<0, 100> addition result out of range
+      +Error Detected: bounded_uint addition result out of range
+basic_usage.cpp                               rc=0 examples.adoc: OUTPUT DIFFERS (2 diff lines)
+      -Error Detected: Overflow detected in unsigned addition
+      +Error Detected: Overflow detected in u8 addition
+basic_usage_stacktrace.cpp                    skipped
+bit.cpp                                       rc=0 bit.adoc: output matches
+bit.cpp                                       rc=0 examples.adoc: OUTPUT DIFFERS (9 diff lines)
+      +bitswap(0x12345678)  = 0x1e6a2c48
+      +
+      +bounded has_single_bit(40) = 0
+      +bounded bit_ceil(40)       = 64
+      +bounded bit_floor(40)      = 32
+      +bounded bit_width(40)      = 6
+      +bounded popcount(40)       = 2
+      +bounded countl_zero(0x0F00) = 4
+      +bounded popcount(0x0F00)    = 4
+bitwise_ops.cpp                               rc=0 examples.adoc: OUTPUT DIFFERS (4 diff lines)
+      -Left shift error: Left shift past the end of the type width
+      -Right shift error: Right shift past the end of the type width
+      +Left shift error: Left shift past the end of u8 type width
+      +Right shift error: Right shift past the end of u8 type width
+bounded_limits.cpp                            rc=0 limits.adoc: output matches
+byte_conversions.cpp                          rc=0 examples.adoc: output matches (trailing space only)
+byte_conversions.cpp                          rc=0 byte_conversions.adoc: output matches (trailing space only)
+charconv.cpp                                  rc=0 examples.adoc: OUTPUT DIFFERS (5 diff lines)
+      +
+      +bounded to_chars (percent): 75
+      +bounded to_chars (port):    8080
+      +bounded from_chars (percent): 42
+      +bounded from_chars (port):    443
+charconv.cpp                                  rc=0 charconv.adoc: output matches
+checked_arithmetic.cpp                        rc=0 examples.adoc: OUTPUT DIFFERS (2 diff lines)
+      -Safe: 1000000000 * 5 = 5000000000
+      +Operation would overflow, using fallback
+cmath.cpp                                     rc=0 cmath.adoc: output matches
+cmath.cpp                                     rc=0 examples.adoc: output matches
+compile_fail_basic_bounded_usage_constexpr.cpp skipped
+compile_fail_basic_usage_constexpr.cpp        skipped
+construction_and_conversion.cpp               rc=0 examples.adoc: output matches
+debugger.cpp                                  rc=0 (not included by a page)
+floats.cpp                                    rc=0 examples.adoc: output matches
+fmt_format.cpp                                skipped
+functional.cpp                                rc=0 examples.adoc: output matches
+functional.cpp                                rc=0 functional.adoc: output matches
+generic_arithmetic.cpp                        rc=0 examples.adoc: output matches
+integer_utilities.cpp                         rc=0 examples.adoc: output matches
+integer_utilities.cpp                         rc=0 integer_utilities.adoc: output matches
+iostream.cpp                                  rc=0 iostream.adoc: output matches
+iostream.cpp                                  rc=0 examples.adoc: output matches
+literals.cpp                                  rc=0 examples.adoc: OUTPUT DIFFERS (7 diff lines)
+      +-42_i8  = -42
+      +max_i16 = 32767
+      +min+1_i32 = -2147483647
+      +max_i64 = 9223372036854775807
+      +min+1_i128 = -170141183460469231731687303715884105727
+      +pi_f32 = 3.14
+      +e_f64  = 2.71828
+literals.cpp                                  rc=0 literals.adoc: output matches
+numeric.cpp                                   rc=0 examples.adoc: output matches
+numeric.cpp                                   rc=0 numeric.adoc: output matches
+overflowing_arithmetic.cpp                    rc=0 examples.adoc: OUTPUT DIFFERS (2 diff lines)
+      -Safe multiplication: 1000000000 * 5 = 5000000000
+      +Multiplication would overflow!
+policy_types.cpp                              rc=0 examples.adoc: output matches
+random.cpp                                    rc=0 examples.adoc: output matches
+random.cpp                                    rc=0 random.adoc: output matches
+safe_numerics_comparison.cpp                  skipped
+safety_profile.cpp                            rc=0 (not included by a page)
+saturating_arithmetic.cpp                     rc=0 examples.adoc: output matches
+simd_float.cpp                                rc=0 (not included by a page)
+simd_signed.cpp                               rc=0 (not included by a page)
+simd_unsigned.cpp                             rc=0 (not included by a page)
+std_numeric_usage.cpp                         rc=0 examples.adoc: output matches (trailing space only)
+strict_arithmetic.cpp                         rc=0 examples.adoc: output matches
+sycl.cpp                                      skipped
+sycl_error_handling.cpp                       skipped
+user_defined_handler.cpp                      rc=0 examples.adoc: output matches

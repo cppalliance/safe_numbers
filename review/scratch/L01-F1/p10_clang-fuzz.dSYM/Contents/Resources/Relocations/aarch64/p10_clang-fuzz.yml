@@ -1,0 +1,5 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     'review/scratch/L01-F1/p10_clang-fuzz'
+relocations:     []
+...

@@ -1,0 +1,13 @@
+isqrt_signed.cpp:8:10: error: no matching function for call to 'isqrt'
+    8 | auto r = isqrt(i32{4});
+      |          ^~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/integer_utilities.hpp:19:61: note: candidate template ignored: constraints not satisfied [with T = i32]
+   19 | BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto isqrt(const T val) -> T
+      |                                                             ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/integer_utilities.hpp:18:11: note: because 'boost::safe_numbers::detail::signed_integer_basis<int>' does not satisfy 'non_bounded_unsigned_library_type'
+   18 | template <detail::non_bounded_unsigned_library_type T>
+      |           ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp:495:45: note: because 'is_unsigned_library_type_v<boost::safe_numbers::detail::signed_integer_basis<int>>' evaluated to false
+  495 | concept non_bounded_unsigned_library_type = is_unsigned_library_type_v<T> && !is_bounded_type_v<T>;
+      |                                             ^
+1 error generated.

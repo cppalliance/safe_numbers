@@ -1,0 +1,24 @@
+bounded_equal_bounds.cpp:8:20: error: template constraint failure for 'template<auto Min, auto Max>  requires (valid_bound<decltype(Min)>) && (valid_bound<decltype(Max)>) && boost::safe_numbers::detail::raw_value(Max) > boost::safe_numbers::detail::raw_value(Min) class boost::safe_numbers::bounded_uint'
+    8 | bounded_uint<5U, 5U> x {u8{5}};
+      |                    ^
+bounded_equal_bounds.cpp:8:20: note: constraints not satisfied
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/unsigned_integers.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:9,
+                 from bounded_equal_bounds.cpp:1:
+  • /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp: In substitution of 'template<auto Min, auto Max>  requires (valid_bound<decltype(Min)>) && (valid_bound<decltype(Max)>) && boost::safe_numbers::detail::raw_value(Max) > boost::safe_numbers::detail::raw_value(Min) class boost::safe_numbers::bounded_uint [with auto Min = 5; auto Max = 5]':
+  • required from here
+    bounded_equal_bounds.cpp:8:20:   
+  • required by the constraints of 'template<auto Min, auto Max>  requires (valid_bound<decltype(Min)>) && (valid_bound<decltype(Max)>) && boost::safe_numbers::detail::raw_value(Max) > boost::safe_numbers::detail::raw_value(Min) class boost::safe_numbers::bounded_uint'
+    /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp:350:7:   
+      350 | class bounded_uint;
+          |       ^~~~~~~~~~~~
+  • the expression 'boost::safe_numbers::detail::raw_value(Max) > boost::safe_numbers::detail::raw_value(Min) [with Max = 5; Min = 5]' evaluated to 'false'
+    /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp:349:38:
+      349 |               detail::raw_value(Max) > detail::raw_value(Min))
+          |               ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~
+bounded_equal_bounds.cpp:8:25: error: cannot convert 'boost::safe_numbers::u8' {aka 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>'} to 'int' in initialization
+    8 | bounded_uint<5U, 5U> x {u8{5}};
+      |                         ^~~~~
+      |                         |
+      |                         boost::safe_numbers::u8 {aka boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>}

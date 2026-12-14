@@ -1,0 +1,19 @@
+xthr_on_sat_add              cases=9492 ct_skipped=2939 mismatches=0
+xthr_on_sat_mul              cases=9492 ct_skipped=7475 mismatches=0
+xthr_on_fb_sub               cases=9492 ct_skipped=3883 mismatches=0
+xsat_on_fb_add               cases=9492 ct_skipped=0 mismatches=0
+xsat_on_fb_mul               cases=9492 ct_skipped=0 mismatches=0
+xsat_on_strict_sub           cases=9492 ct_skipped=0 mismatches=0
+xovf_on_sat_add              cases=9492 ct_skipped=0 mismatches=0
+xovf_on_sat_mul              cases=9492 ct_skipped=0 mismatches=0
+xovf_on_fb_sub               cases=9492 ct_skipped=0 mismatches=0
+xchk_on_sat_mul              cases=9492 ct_skipped=0 mismatches=0
+xchk_on_fb_div               cases=9492 ct_skipped=0 mismatches=0
+xchk_on_strict_mod           cases=9492 ct_skipped=0 mismatches=0
+xstr_on_sat_add              cases=9492 ct_skipped=2939 mismatches=0
+xsat_on_fb_div               cases=9492 ct_skipped=81 mismatches=0
+xthr_on_sat_add              error_probes=160 constant=0
+xthr_on_sat_mul              error_probes=160 constant=0
+xthr_on_fb_sub               error_probes=160 constant=0
+xstr_on_sat_add              error_probes=160 constant=0
+TOTAL cases=133528 mismatches=0

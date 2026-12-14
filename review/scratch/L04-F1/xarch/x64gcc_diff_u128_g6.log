@@ -1,0 +1,6 @@
+kind_add                     cases=11472 ct_skipped=0 mismatches=0
+kind_sub                     cases=11472 ct_skipped=0 mismatches=0
+kind_mul                     cases=11472 ct_skipped=0 mismatches=0
+kind_div                     cases=11472 ct_skipped=0 mismatches=0
+kind_mod                     cases=11472 ct_skipped=0 mismatches=0
+TOTAL cases=57360 mismatches=0

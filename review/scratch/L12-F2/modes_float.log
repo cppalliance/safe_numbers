@@ -1,0 +1,24 @@
+gcc-O2 -O3: FUZZ: 3031040 inputs, seed 1212, no violation 
+gcc-O2 -O1: FUZZ: 2702336 inputs, seed 1212, no violation 
+gcc-O2 -Os: BUILD FAILED: collect2: error: ld returned 1 exit status
+gcc-O2 -Og: FUZZ: 2428928 inputs, seed 1212, no violation 
+gcc-O2 -fno-inline: FUZZ: 2543616 inputs, seed 1212, no violation 
+gcc-O2 -flto: FUZZ: 3043328 inputs, seed 1212, no violation 
+gcc-O2 -fsignaling-nans: FUZZ: 3025920 inputs, seed 1212, no violation 
+gcc-O2 -frounding-math: FUZZ: 2847744 inputs, seed 1212, no violation 
+gcc-O2 -fno-trapping-math: FUZZ: 1584128 inputs, seed 1212, no violation 
+gcc-O2 -O3 -mcpu=native -funroll-loops: FUZZ: 1532928 inputs, seed 1212, no violation 
+gcc-O2 -std=c++23: FUZZ: 1624064 inputs, seed 1212, no violation 
+gcc-O2 -std=c++26: FUZZ: 1913856 inputs, seed 1212, no violation 
+gcc-O2 -fnon-call-exceptions: FUZZ: 1874944 inputs, seed 1212, no violation 
+clang-O2 -O3: FUZZ: 1699840 inputs, seed 1212, no violation 
+clang-O2 -O1: FUZZ: 1778688 inputs, seed 1212, no violation 
+clang-O2 -Os: FUZZ: 1600512 inputs, seed 1212, no violation 
+clang-O2 -Oz: FUZZ: 1971200 inputs, seed 1212, no violation 
+clang-O2 -flto: FUZZ: 1929216 inputs, seed 1212, no violation 
+clang-O2 -fno-inline: FUZZ: 1732608 inputs, seed 1212, no violation 
+clang-O2 -ffp-model=strict: FUZZ: 2142208 inputs, seed 1212, no violation 
+clang-O2 -ffp-exception-behavior=maytrap: FUZZ: 2053120 inputs, seed 1212, no violation 
+clang-O2 -frounding-math: FUZZ: 2049024 inputs, seed 1212, no violation 
+clang-O2 -std=c++23: FUZZ: 2058240 inputs, seed 1212, no violation 
+clang-O2 -mcpu=native: FUZZ: 2571264 inputs, seed 1212, no violation 

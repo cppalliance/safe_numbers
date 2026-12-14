@@ -1,0 +1,31 @@
+sat_shl_signed.cpp:8:24: error: no matching function for call to 'saturating_shl(boost::safe_numbers::i8, boost::safe_numbers::i8)'
+    8 | auto r = saturating_shl(i8{1}, i8{1});
+      |          ~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+  • there are 2 candidates
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/unsigned_integers.hpp:9,
+                 from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:9,
+                 from sat_shl_signed.cpp:1:
+    • candidate 1: 'template<class BasisType, auto ErrorPolicy>  requires  fundamental_unsigned_integral<BasisType> constexpr boost::safe_numbers::detail::unsigned_integer_basis<T, ErrorPolicy> boost::safe_numbers::saturating_shl(detail::unsigned_integer_basis<T, ErrorPolicy>, detail::unsigned_integer_basis<T, ErrorPolicy>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2735:30:
+       2735 | [[nodiscard]] constexpr auto saturating_shl(const detail::unsigned_integer_basis<BasisType, ErrorPolicy> lhs,
+            |                              ^~~~~~~~~~~~~~
+      • template argument deduction/substitution failed:
+        •   'boost::safe_numbers::detail::signed_integer_basis<signed char>' is not derived from 'boost::safe_numbers::detail::unsigned_integer_basis<T, ErrorPolicy>'
+          sat_shl_signed.cpp:8:24:
+              8 | auto r = saturating_shl(i8{1}, i8{1});
+                |          ~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+    • candidate 2: 'template<class LHSBasis, auto LHSPolicy, class RHSBasis, auto RHSPolicy>  requires (fundamental_unsigned_integral<LHSBasis>) && (fundamental_unsigned_integral<RHSBasis>) && (!(is_same_v<LHSBasis, RHSBasis>) || (policies_differ<LHSPolicy, RHSPolicy>)()) constexpr auto boost::safe_numbers::saturating_shl(detail::unsigned_integer_basis<T, ErrorPolicy>, detail::unsigned_integer_basis<RHSBasis, RHSPolicy>)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:2742:78:
+       2742 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP("saturating left shift", saturating_shl)
+            |                                                                              ^~~~~~~~~~~~~~
+    • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP'
+        900 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::unsigned_integer_basis<LHSBasis, LHSPolicy>,                                                       \
+            |                ^~~~~~~~~
+      • template argument deduction/substitution failed:
+      • in definition of macro 'BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP'
+          900 | constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::unsigned_integer_basis<LHSBasis, LHSPolicy>,                                                       \
+              |                ^~~~~~~~~
+        •   'boost::safe_numbers::detail::signed_integer_basis<signed char>' is not derived from 'boost::safe_numbers::detail::unsigned_integer_basis<T, ErrorPolicy>'
+          sat_shl_signed.cpp:8:24:
+              8 | auto r = saturating_shl(i8{1}, i8{1});
+                |          ~~~~~~~~~~~~~~^~~~~~~~~~~~~~

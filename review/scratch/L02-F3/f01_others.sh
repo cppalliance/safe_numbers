@@ -1,0 +1,7 @@
+#!/bin/sh
+{
+docker run --rm --network none -v "/Users/mattborland/Documents/boost":"/Users/mattborland/Documents/boost":ro clion/ubuntu-ppc64le/cpp-env:1.0 bash -lc "cd /Users/mattborland/Documents/boost/libs/safe_numbers && for cxx in clang++ g++; do echo \"== ppc64le \$cxx -O2\"; \$cxx -std=c++20 -O2 -I include -I /Users/mattborland/Documents/boost review/findings/L02-F3-01/repro.cpp -o /tmp/r 2>&1 | grep -E 'error|undefined|Unsupported' | cut -c1-200; [ -x /tmp/r ] && /tmp/r; rm -f /tmp/r; done"
+docker run --rm --network none -v "/Users/mattborland/Documents/boost":"/Users/mattborland/Documents/boost":ro clion/ubuntu-x64/cpp-env:1.2 bash -lc "cd /Users/mattborland/Documents/boost/libs/safe_numbers && for o in -O0 -O2; do echo \"== x64 clang++ \$o\"; clang++ -std=c++20 \$o -I include -I /Users/mattborland/Documents/boost review/findings/L02-F3-01/repro.cpp -o /tmp/r 2>&1 | grep -E 'error|undefined|Unsupported' | cut -c1-200; [ -x /tmp/r ] && /tmp/r; rm -f /tmp/r; done"
+docker run --rm --network none -v "/Users/mattborland/Documents/boost":"/Users/mattborland/Documents/boost":ro clion/ubuntu-x390x/cpp-env:1.0 bash -lc "cd /Users/mattborland/Documents/boost/libs/safe_numbers && for f in '' -DSN_CONTROL_U128; do echo \"== s390x clang++ -O0 \$f\"; clang++ -std=c++20 -O0 \$f -I include -I /Users/mattborland/Documents/boost review/findings/L02-F3-01/repro.cpp -o /tmp/r 2>&1 | grep -E 'error|undefined|Unsupported' | cut -c1-200; [ -x /tmp/r ] && /tmp/r; rm -f /tmp/r; done"
+echo DONE
+} > review/scratch/L02-F3/f01_others.out 2>&1

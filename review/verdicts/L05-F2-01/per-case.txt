@@ -1,0 +1,58 @@
+== gcc-O2
+VIOLATION: runtime operands, build stopped by the compile-time check: i32 num / den inside if (den == i32{0}) (declared with attribute error: signed division by zero)
+VIOLATION: runtime operands, build stopped by the compile-time check: u32 num % den inside if (den == u32{0U}) (declared with attribute error: unsigned modulo by zero)
+VIOLATION: runtime operands, build stopped by the compile-time check: u32 x - u32{1U} inside if (x == u32{0U}) (declared with attribute error: unsigned subtraction underflow)
+VIOLATION: runtime operands, build stopped by the compile-time check: i32 a / b inside if (a == MIN && b == i32{-1}) (declared with attribute error: signed division overflow (min / -1))
+VIOLATION: runtime operands, build stopped by the compile-time check: u32{1U} << count inside if (count == u32{32U}) (declared with attribute error: unsigned left shift past type width)
+VIOLATION: runtime operands, build stopped by the compile-time check: i32 num % d after while (d != i32{0}) (declared with attribute error: signed modulo by zero)
+rc=1
+== clang-O2
+VIOLATION: runtime operands, build stopped by the compile-time check: i32 num / den inside if (den == i32{0}) (link error: undefined _compile_assert_fail_18)
+VIOLATION: runtime operands, build stopped by the compile-time check: u32 num % den inside if (den == u32{0U}) (link error: undefined _compile_assert_fail_8)
+VIOLATION: runtime operands, build stopped by the compile-time check: u32 x - u32{1U} inside if (x == u32{0U}) (link error: undefined _compile_assert_fail_2)
+VIOLATION: runtime operands, build stopped by the compile-time check: u32{1U} << count inside if (count == u32{32U}) (link error: undefined _compile_assert_fail_10)
+VIOLATION: runtime operands, build stopped by the compile-time check: i32 num % d after while (d != i32{0}) (link error: undefined _compile_assert_fail_21)
+rc=1
+== clang-ubsan
+VIOLATION: runtime operands, build stopped by the compile-time check: u32 num % den inside if (den == u32{0U}) (link error: undefined _compile_assert_fail_8)
+VIOLATION: runtime operands, build stopped by the compile-time check: u32 x - u32{1U} inside if (x == u32{0U}) (link error: undefined _compile_assert_fail_2)
+VIOLATION: runtime operands, build stopped by the compile-time check: u32{1U} << count inside if (count == u32{32U}) (link error: undefined _compile_assert_fail_10)
+rc=1
+== clang-asan
+VIOLATION: runtime operands, build stopped by the compile-time check: u32 num % den inside if (den == u32{0U}) (link error: undefined _compile_assert_fail_8)
+VIOLATION: runtime operands, build stopped by the compile-time check: u32 x - u32{1U} inside if (x == u32{0U}) (link error: undefined _compile_assert_fail_2)
+VIOLATION: runtime operands, build stopped by the compile-time check: u32{1U} << count inside if (count == u32{32U}) (link error: undefined _compile_assert_fail_10)
+VIOLATION: runtime operands, build stopped by the compile-time check: i32 num % d after while (d != i32{0}) (link error: undefined _compile_assert_fail_21)
+rc=1
+== clang-fuzz
+VIOLATION: runtime operands, build stopped by the compile-time check: u32 num % den inside if (den == u32{0U}) (link error: undefined _compile_assert_fail_8)
+VIOLATION: runtime operands, build stopped by the compile-time check: u32 x - u32{1U} inside if (x == u32{0U}) (link error: undefined _compile_assert_fail_2)
+rc=1
+== gcc-ubsan
+i32 num / den inside if (den == i32{0}) (declared with attribute error: signed division by zero)
+u32 num % den inside if (den == u32{0U}) (declared with attribute error: unsigned modulo by zero)
+u32 x - u32{1U} inside if (x == u32{0U}) (declared with attribute error: unsigned subtraction underflow)
+i32 a / b inside if (a == MIN && b == i32{-1}) (declared with attribute error: signed division overflow (min / -1))
+u32{1U} << count inside if (count == u32{32U}) (declared with attribute error: unsigned left shift past type width)
+i32 num % d after while (d != i32{0}) (declared with attribute error: signed modulo by zero)
+rc=0
+== gcc-ca
+i32 num / den inside if (den == i32{0}) (declared with attribute error: signed division by zero)
+u32 num % den inside if (den == u32{0U}) (declared with attribute error: unsigned modulo by zero)
+u32 x - u32{1U} inside if (x == u32{0U}) (declared with attribute error: unsigned subtraction underflow)
+i32 a / b inside if (a == MIN && b == i32{-1}) (declared with attribute error: signed division overflow (min / -1))
+u32{1U} << count inside if (count == u32{32U}) (declared with attribute error: unsigned left shift past type width)
+i32 num % d after while (d != i32{0}) (declared with attribute error: signed modulo by zero)
+rc=0
+== simd-array
+i32 num / den inside if (den == i32{0}) (declared with attribute error: signed division by zero)
+u32 num % den inside if (den == u32{0U}) (declared with attribute error: unsigned modulo by zero)
+u32 x - u32{1U} inside if (x == u32{0U}) (declared with attribute error: unsigned subtraction underflow)
+i32 a / b inside if (a == MIN && b == i32{-1}) (declared with attribute error: signed division overflow (min / -1))
+u32{1U} << count inside if (count == u32{32U}) (declared with attribute error: unsigned left shift past type width)
+i32 num % d after while (d != i32{0}) (declared with attribute error: signed modulo by zero)
+rc=0
+== gcc-O0
+rc=0
+== clang-O0
+rc=0

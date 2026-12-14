@@ -1,0 +1,48 @@
+env: Linux aarch64; g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0; Ubuntu clang version 18.1.3 (1ubuntu1)
+=== direct builds (no harness): <compiler> -std=c++20 <opt> -w -I include -I BOOST_ROOT min.cpp
+linux-aarch64 clang++ -O0 default: BUILD FAILED: undefined reference to `__muloti4'
+linux-aarch64 clang++ -O0 -DMIN_U128: build ok, run rc=0 (ok)
+linux-aarch64 clang++ -O0 -DMIN_I64: build ok, run rc=0 (ok)
+linux-aarch64 clang++ -O2 default: BUILD FAILED: undefined reference to `__muloti4'
+linux-aarch64 clang++ -O2 -DMIN_U128: build ok, run rc=0 (ok)
+linux-aarch64 clang++ -O2 -DMIN_I64: build ok, run rc=0 (ok)
+linux-aarch64 g++ -O0 default: build ok, run rc=0 (ok)
+linux-aarch64 g++ -O0 -DMIN_U128: build ok, run rc=0 (ok)
+linux-aarch64 g++ -O0 -DMIN_I64: build ok, run rc=0 (ok)
+linux-aarch64 g++ -O2 default: build ok, run rc=0 (ok)
+linux-aarch64 g++ -O2 -DMIN_U128: build ok, run rc=0 (ok)
+linux-aarch64 g++ -O2 -DMIN_I64: build ok, run rc=0 (ok)
+--- full diagnostic, clang++ -O0 default
+/usr/bin/ld: /tmp/min-01ad82.o: in function `boost::safe_numbers::detail::impl::signed_intrin_mul(boost::int128::int128, boost::int128::int128, boost::int128::int128&)':
+min.cpp:(.text._ZN5boost12safe_numbers6detail4impl17signed_intrin_mulENS_6int1286int128ES4_RS4_[_ZN5boost12safe_numbers6detail4impl17signed_intrin_mulENS_6int1286int128ES4_RS4_]+0x54): undefined reference to `__muloti4'
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+--- full diagnostic, clang++ -O2 default
+/usr/bin/ld: /tmp/min-6fad6a.o: in function `main':
+min.cpp:(.text+0x60): undefined reference to `__muloti4'
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+--- controls, clang++ -O2, default program
+clang++ -O2 -rtlib=compiler-rt: build ok, run rc=0 (ok)
+clang++ -O2 -DBOOST_INT128_NO_BUILTIN_INT128: build ok, run rc=0 (ok)
+=== through the harness (sn-setup, then sn-cxx <config> min.cpp)
+configs.txt: gcc-O0 ok
+configs.txt: gcc-O2 ok
+configs.txt: gcc-ubsan ok
+configs.txt: clang-O0 ok
+configs.txt: clang-O2 ok
+configs.txt: clang-ubsan ok
+configs.txt: clang-asan ok
+configs.txt: gcc-ca ok
+configs.txt: gcc-noexcept limited library operators do not compile with -fno-exceptions (raw throw in constant
+configs.txt: simd-array ok
+configs.txt: gcc-m32 n/a no working '/usr/bin/g++-13 -m32' (no 32-bit multilib on linux-aarch64)
+configs.txt: gcc-x87 n/a no working '/usr/bin/g++-13 -m32' (no 32-bit multilib on linux-aarch64)
+configs.txt: gcc16-cxx26 n/a needs GCC >= 16 (found 'gcc13')
+configs.txt: clang-fuzz ok
+linux-aarch64 sn-cxx gcc-O0: build ok, run rc=0 (ok)
+linux-aarch64 sn-cxx gcc-O2: build ok, run rc=0 (ok)
+linux-aarch64 sn-cxx gcc-ubsan: build ok, run rc=0 (ok)
+linux-aarch64 sn-cxx clang-O0: BUILD FAILED: undefined reference to `__muloti4'
+linux-aarch64 sn-cxx clang-O2: BUILD FAILED: undefined reference to `__muloti4'
+linux-aarch64 sn-cxx clang-ubsan: BUILD FAILED: undefined reference to `__muloti4'
+linux-aarch64 sn-cxx clang-asan: BUILD FAILED: undefined reference to `__muloti4'
+linux-aarch64 sn-cxx clang-fuzz: BUILD FAILED: undefined reference to `__muloti4'

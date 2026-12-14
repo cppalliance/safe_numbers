@@ -1,0 +1,5 @@
+x-gcc-O2: u core: cases=1861339 violations=0
+x-gcc-O2: u mul: cases=5221032 violations=0
+x-gcc-O2: u div: cases=8302684 violations=0
+x-gcc-O2: u add: cases=2458076 violations=0
+x-gcc-O2: u shift: cases=10584743 violations=0

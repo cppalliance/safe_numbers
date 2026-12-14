@@ -1,0 +1,4 @@
+signed_bitand_requires.cpp:8:81: error: static assertion failed due to requirement '!andable<boost::safe_numbers::detail::signed_integer_basis<int, boost::safe_numbers::overflow_policy::throw_exception>>'
+    8 | template <typename A> concept andable = requires(A a) { a & a; }; static_assert(!andable<i32>);
+      |                                                                                 ^~~~~~~~~~~~~
+1 error generated.

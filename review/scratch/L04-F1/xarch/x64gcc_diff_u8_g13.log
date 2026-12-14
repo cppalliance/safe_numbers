@@ -1,0 +1,15 @@
+thr_inc                      error_probes=1 constant=0
+thr_dec                      error_probes=1 constant=0
+thr_pinc                     error_probes=1 constant=0
+thr_pdec                     error_probes=1 constant=0
+gen_div                      error_probes=160 constant=0
+gen_mod                      error_probes=160 constant=0
+sty_inc                      error_probes=1 constant=0
+sty_dec                      error_probes=1 constant=0
+thr_shl                      error_probes=160 constant=0
+thr_shr                      error_probes=160 constant=0
+sty_shl                      error_probes=160 constant=0
+sty_shr                      error_probes=160 constant=0
+fstr_shl                     error_probes=160 constant=0
+fstr_shr                     error_probes=160 constant=0
+TOTAL cases=1286 mismatches=0

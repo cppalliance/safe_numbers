@@ -1,0 +1,4 @@
+clang-O2: i core: cases=3198389 violations=0
+clang-O2: i mul: cases=41009706 violations=0
+clang-O2: i div: cases=118605195 violations=0
+clang-O2: i add: cases=2168851 violations=0

@@ -1,0 +1,14 @@
+config        result
+gcc-O0        VIOLATION  u8{0} / u8{0}: runtime what() is "Unsigned u8 division by zero"; the constant-evaluation diagnostic   [13s]
+gcc-O2        VIOLATION  u8{0} / u8{0}: runtime what() is "Unsigned u8 division by zero"; the constant-evaluation diagnostic   [14s]
+gcc-ubsan     VIOLATION  u8{0} / u8{0}: runtime what() is "Unsigned u8 division by zero"; the constant-evaluation diagnostic   [16s]
+clang-O0      VIOLATION  u8{0} / u8{0}: runtime what() is "Unsigned u8 division by zero"; the constant-evaluation diagnostic   [24s]
+clang-O2      VIOLATION  u8{0} / u8{0}: runtime what() is "Unsigned u8 division by zero"; the constant-evaluation diagnostic   [23s]
+clang-ubsan   VIOLATION  u8{0} / u8{0}: runtime what() is "Unsigned u8 division by zero"; the constant-evaluation diagnostic   [23s]
+clang-asan    VIOLATION  u8{0} / u8{0}: runtime what() is "Unsigned u8 division by zero"; the constant-evaluation diagnostic   [24s]
+gcc-ca        VIOLATION  u8{0} / u8{0}: runtime what() is "Unsigned u8 division by zero"; the constant-evaluation diagnostic   [12s]
+simd-array    VIOLATION  u8{0} / u8{0}: runtime what() is "Unsigned u8 division by zero"; the constant-evaluation diagnostic   [14s]
+clang-fuzz    VIOLATION  u8{0} / u8{0}: runtime what() is "Unsigned u8 division by zero"; the constant-evaluation diagnostic   [28s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.CQwE8l
+rc=1

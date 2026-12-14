@@ -1,0 +1,5 @@
+nb-clang-ubsan: u core: cases=1162292 violations=0
+nb-clang-ubsan: u mul: cases=10267581 violations=0
+nb-clang-ubsan: u div: cases=30650370 violations=0
+nb-clang-ubsan: u add: cases=1411049 violations=0
+nb-clang-ubsan: u shift: cases=5933399 violations=0

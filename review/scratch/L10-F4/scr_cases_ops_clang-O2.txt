@@ -1,0 +1,9 @@
+screened 2229, whole-TU checks 8, confirmed leads 0
+refuted	UNARYMINUS std::negate<>(u8)	expect=R	built=False	static assertion failed due to requirement 'dependent_false<unsigned char>': Unary minus is deliberately disabled for unsigned safe integers	cf_f1bbe51326.cpp
+refuted	UNARYMINUS std::negate<>(u16)	expect=R	built=False	static assertion failed due to requirement 'dependent_false<unsigned short>': Unary minus is deliberately disabled for unsigned safe integers	cf_a4f73404df.cpp
+refuted	UNARYMINUS std::negate<>(u32)	expect=R	built=False	static assertion failed due to requirement 'dependent_false<unsigned int>': Unary minus is deliberately disabled for unsigned safe integers	cf_02f7ea0bde.cpp
+refuted	UNARYMINUS std::negate<>(u64)	expect=R	built=False	static assertion failed due to requirement 'dependent_false<unsigned long long>': Unary minus is deliberately disabled for unsigned safe integers	cf_47c2b37377.cpp
+refuted	UNARYMINUS std::negate<>(u128)	expect=R	built=False	static assertion failed due to requirement 'dependent_false<boost::int128::uint128>': Unary minus is deliberately disabled for unsigned safe integers	cf_efc8e6955c.cpp
+refuted	UNARYMINUS std::negate<>(sat_u8)	expect=R	built=False	static assertion failed due to requirement 'dependent_false<unsigned char>': Unary minus is deliberately disabled for unsigned safe integers	cf_e57454cefd.cpp
+refuted	UNARYMINUS std::negate<>(strict_u8)	expect=R	built=False	static assertion failed due to requirement 'dependent_false<unsigned char>': Unary minus is deliberately disabled for unsigned safe integers	cf_5f43fc6940.cpp
+refuted	UNARYMINUS std::negate<>(hu8)	expect=R	built=False	static assertion failed due to requirement 'dependent_false<unsigned char>': Unary minus is deliberately disabled for unsigned safe integers	cf_18f7997880.cpp

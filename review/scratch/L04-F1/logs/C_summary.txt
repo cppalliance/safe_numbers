@@ -1,0 +1,21 @@
+C gcc-O2 u16 rc=0 build=4s run=0s TOTAL cases=104904 mismatches=0 roundtrip_bad=0
+C gcc-O2 i16 rc=0 build=5s run=0s TOTAL cases=161364 mismatches=0 roundtrip_bad=0
+C gcc-O2 u32 rc=0 build=5s run=0s TOTAL cases=125844 mismatches=0 roundtrip_bad=0
+C gcc-O2 u64 rc=0 build=6s run=0s TOTAL cases=115584 mismatches=0 roundtrip_bad=0
+C gcc-O2 i32 rc=0 build=6s run=1s TOTAL cases=223848 mismatches=0 roundtrip_bad=0
+C gcc-O2 i64 rc=0 build=7s run=1s TOTAL cases=191832 mismatches=0 roundtrip_bad=0
+C gcc-O2 u8 rc=0 build=11s run=0s TOTAL cases=787404 mismatches=0 roundtrip_bad=0
+C gcc-O2 i8 rc=0 build=11s run=0s TOTAL cases=787608 mismatches=0 roundtrip_bad=0
+C gcc-O2 u128 rc=0 build=24s run=1s TOTAL cases=140136 mismatches=0 roundtrip_bad=0
+C gcc-O2 i128 rc=0 build=33s run=1s TOTAL cases=263184 mismatches=0 roundtrip_bad=0
+BUILD-FAIL C clang-O2 u16 (16s) see review/scratch/L04-F1/logs/C_clang-O2_u16.log
+BUILD-FAIL C clang-O2 i16 (22s) see review/scratch/L04-F1/logs/C_clang-O2_i16.log
+BUILD-FAIL C clang-O2 u32 (22s) see review/scratch/L04-F1/logs/C_clang-O2_u32.log
+BUILD-FAIL C clang-O2 u64 (27s) see review/scratch/L04-F1/logs/C_clang-O2_u64.log
+BUILD-FAIL C clang-O2 i32 (33s) see review/scratch/L04-F1/logs/C_clang-O2_i32.log
+BUILD-FAIL C clang-O2 i64 (39s) see review/scratch/L04-F1/logs/C_clang-O2_i64.log
+BUILD-FAIL C clang-O2 u8 (81s) see review/scratch/L04-F1/logs/C_clang-O2_u8.log
+BUILD-FAIL C clang-O2 i8 (81s) see review/scratch/L04-F1/logs/C_clang-O2_i8.log
+BUILD-FAIL C clang-O2 u128 (406s) see review/scratch/L04-F1/logs/C_clang-O2_u128.log
+BUILD-FAIL C clang-O2 i128 (621s) see review/scratch/L04-F1/logs/C_clang-O2_i128.log
+charconv2 done

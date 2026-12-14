@@ -1,0 +1,27 @@
+screened 377, whole-TU checks 26, confirmed leads 24
+refuted	STD find(vec u8, u16)	expect=R	built=False	static assertion failed due to requirement 'boost::safe_numbers::detail::dependent_false<unsigned char, unsigned short>': Can not perform equality between u8 and u16	cf_5df2371a8d.cpp
+refuted	STD tuple<u8> == tuple<u16>	expect=R	built=False	static assertion failed due to requirement 'boost::safe_numbers::detail::dependent_false<unsigned char, unsigned short>': Can not perform equality between u8 and u16	cf_141c6ab136.cpp
+LEAD	STD vector<u8> from vector<int> range	expect=R	built=True		cf_33bd1e06e8.cpp
+LEAD	STD static_cast<double>(bf1)	expect=R	built=True		cf_977390168e.cpp
+LEAD	OK u8 compound via ref +=	expect=A	built=False	no viable overloaded '+='	cf_29cfec7d3d.cpp
+LEAD	OK u8 compound via ref -=	expect=A	built=False	no viable overloaded '-='	cf_90735789f6.cpp
+LEAD	OK u8 compound via ref *=	expect=A	built=False	no viable overloaded '*='	cf_f68b28494c.cpp
+LEAD	OK u8 compound via ref /=	expect=A	built=False	no viable overloaded '/='	cf_ea68d31796.cpp
+LEAD	OK u8 compound via ref %=	expect=A	built=False	no viable overloaded '%='	cf_910ac3bf03.cpp
+LEAD	OK i32 compound via ref +=	expect=A	built=False	no viable overloaded '+='	cf_221c93a7ea.cpp
+LEAD	OK i32 compound via ref -=	expect=A	built=False	no viable overloaded '-='	cf_13a64cfa96.cpp
+LEAD	OK i32 compound via ref *=	expect=A	built=False	no viable overloaded '*='	cf_eb5997575c.cpp
+LEAD	OK i32 compound via ref /=	expect=A	built=False	no viable overloaded '/='	cf_1111df9f99.cpp
+LEAD	OK i32 compound via ref %=	expect=A	built=False	no viable overloaded '%='	cf_0cd6a8fdaf.cpp
+LEAD	OK f32 compound via ref +=	expect=A	built=False	no viable overloaded '+='	cf_56addf5c8e.cpp
+LEAD	OK f32 compound via ref -=	expect=A	built=False	no viable overloaded '-='	cf_8dd96b6627.cpp
+LEAD	OK f32 compound via ref *=	expect=A	built=False	no viable overloaded '*='	cf_939de3ecbb.cpp
+LEAD	OK f32 compound via ref /=	expect=A	built=False	no viable overloaded '/='	cf_6d925a495e.cpp
+LEAD	OK f32 init from ref	expect=A	built=False	call to deleted constructor of 'f32' (aka 'float_basis<float>')	cf_80668e3b5f.cpp
+LEAD	OK bu10 compound via ref %=	expect=A	built=False	no viable overloaded '%='	cf_70b6881fd5.cpp
+LEAD	OK bi5 compound via ref %=	expect=A	built=False	no viable overloaded '%='	cf_2f1c42a698.cpp
+LEAD	OK u128 compound via ref +=	expect=A	built=False	no viable overloaded '+='	cf_c2735fcbfe.cpp
+LEAD	OK u128 compound via ref -=	expect=A	built=False	no viable overloaded '-='	cf_a5794d2f48.cpp
+LEAD	OK u128 compound via ref *=	expect=A	built=False	no viable overloaded '*='	cf_d5343d1c63.cpp
+LEAD	OK u128 compound via ref /=	expect=A	built=False	no viable overloaded '/='	cf_a488f63ec3.cpp
+LEAD	OK u128 compound via ref %=	expect=A	built=False	no viable overloaded '%='	cf_cf3c2c03c3.cpp

@@ -1,0 +1,52 @@
+gcc-O2       case 1  COMPILES rc=1  VIOLATION: case 1 compiles; object holds 1 (builtin conversion gives 1)
+gcc-O2       case 2  COMPILES rc=1  VIOLATION: case 2 compiles; object holds 1 (builtin conversion gives 1)
+gcc-O2       case 3  COMPILES rc=1  VIOLATION: case 3 compiles; object holds 1 (builtin conversion gives 1)
+gcc-O2       case 4  COMPILES rc=1  VIOLATION: case 4 compiles; object holds 0 (builtin conversion gives 0)
+gcc-O2       case 5  COMPILES rc=1  VIOLATION: case 5 compiles; object holds 1 (builtin conversion gives 1)
+gcc-O2       case 6  COMPILES rc=1  VIOLATION: case 6 compiles; object holds 1 (builtin conversion gives 1)
+gcc-O2       case 7  COMPILES rc=1  VIOLATION: case 7 compiles; object holds 1 (builtin conversion gives 1)
+gcc-O2       case 8  COMPILES rc=1  VIOLATION: case 8 compiles; object holds 1 (builtin conversion gives 1)
+gcc-O2       case 20 rejected  static assertion failed: Construction from bool is not allowed
+gcc-O2       case 21 rejected  static assertion failed: Construction from bool is not allowed
+gcc-O2       case 22 rejected  static assertion failed: Construction from bool is not allowed
+gcc-O2       case 23 rejected  static assertion failed: Construction from bool is not allowed
+gcc-O2       case 24 rejected  template constraint failure for 'template<auto Min, auto Max>  requires (valid_bound<declt
+clang-O2     case 1  COMPILES rc=1  VIOLATION: case 1 compiles; object holds 1 (builtin conversion gives 1)
+clang-O2     case 2  COMPILES rc=1  VIOLATION: case 2 compiles; object holds 1 (builtin conversion gives 1)
+clang-O2     case 3  COMPILES rc=1  VIOLATION: case 3 compiles; object holds 1 (builtin conversion gives 1)
+clang-O2     case 4  COMPILES rc=1  VIOLATION: case 4 compiles; object holds 0 (builtin conversion gives 0)
+clang-O2     case 5  COMPILES rc=1  VIOLATION: case 5 compiles; object holds 1 (builtin conversion gives 1)
+clang-O2     case 6  COMPILES rc=1  VIOLATION: case 6 compiles; object holds 1 (builtin conversion gives 1)
+clang-O2     case 7  COMPILES rc=1  VIOLATION: case 7 compiles; object holds 1 (builtin conversion gives 1)
+clang-O2     case 8  COMPILES rc=1  VIOLATION: case 8 compiles; object holds 1 (builtin conversion gives 1)
+clang-O2     case 20 rejected  static assertion failed due to requirement 'dependent_false<bool>': Construction from bool
+clang-O2     case 21 rejected  static assertion failed due to requirement 'dependent_false<bool>': Construction from bool
+clang-O2     case 22 rejected  static assertion failed due to requirement 'dependent_false<bool>': Construction from bool
+clang-O2     case 23 rejected  static assertion failed due to requirement 'dependent_false<bool>': Construction from bool
+clang-O2     case 24 rejected  constraints not satisfied for class template 'bounded_uint' [with Min = false, Max = true]
+gcc-O0       case 1  COMPILES rc=1  VIOLATION: case 1 compiles; object holds 1 (builtin conversion gives 1)
+gcc-O0       case 2  COMPILES rc=1  VIOLATION: case 2 compiles; object holds 1 (builtin conversion gives 1)
+gcc-O0       case 3  COMPILES rc=1  VIOLATION: case 3 compiles; object holds 1 (builtin conversion gives 1)
+gcc-O0       case 4  COMPILES rc=1  VIOLATION: case 4 compiles; object holds 0 (builtin conversion gives 0)
+gcc-O0       case 5  COMPILES rc=1  VIOLATION: case 5 compiles; object holds 1 (builtin conversion gives 1)
+gcc-O0       case 6  COMPILES rc=1  VIOLATION: case 6 compiles; object holds 1 (builtin conversion gives 1)
+gcc-O0       case 7  COMPILES rc=1  VIOLATION: case 7 compiles; object holds 1 (builtin conversion gives 1)
+gcc-O0       case 8  COMPILES rc=1  VIOLATION: case 8 compiles; object holds 1 (builtin conversion gives 1)
+gcc-O0       case 20 rejected  static assertion failed: Construction from bool is not allowed
+gcc-O0       case 21 rejected  static assertion failed: Construction from bool is not allowed
+gcc-O0       case 22 rejected  static assertion failed: Construction from bool is not allowed
+gcc-O0       case 23 rejected  static assertion failed: Construction from bool is not allowed
+gcc-O0       case 24 rejected  template constraint failure for 'template<auto Min, auto Max>  requires (valid_bound<declt
+gcc-ubsan    case 1  COMPILES rc=1  VIOLATION: case 1 compiles; object holds 1 (builtin conversion gives 1)
+gcc-ubsan    case 2  COMPILES rc=1  VIOLATION: case 2 compiles; object holds 1 (builtin conversion gives 1)
+gcc-ubsan    case 3  COMPILES rc=1  VIOLATION: case 3 compiles; object holds 1 (builtin conversion gives 1)
+gcc-ubsan    case 4  COMPILES rc=1  VIOLATION: case 4 compiles; object holds 0 (builtin conversion gives 0)
+gcc-ubsan    case 5  COMPILES rc=1  VIOLATION: case 5 compiles; object holds 1 (builtin conversion gives 1)
+gcc-ubsan    case 6  COMPILES rc=1  VIOLATION: case 6 compiles; object holds 1 (builtin conversion gives 1)
+gcc-ubsan    case 7  COMPILES rc=1  VIOLATION: case 7 compiles; object holds 1 (builtin conversion gives 1)
+gcc-ubsan    case 8  COMPILES rc=1  VIOLATION: case 8 compiles; object holds 1 (builtin conversion gives 1)
+gcc-ubsan    case 20 rejected  static assertion failed: Construction from bool is not allowed
+gcc-ubsan    case 21 rejected  static assertion failed: Construction from bool is not allowed
+gcc-ubsan    case 22 rejected  static assertion failed: Construction from bool is not allowed
+gcc-ubsan    case 23 rejected  static assertion failed: Construction from bool is not allowed
+gcc-ubsan    case 24 rejected  template constraint failure for 'template<auto Min, auto Max>  requires (valid_bound<declt

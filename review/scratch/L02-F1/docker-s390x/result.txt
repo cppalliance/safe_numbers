@@ -1,0 +1,14 @@
+WARNING: The requested image's platform (linux/s390x) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+built
+u core: cases=1162292 violations=0
+u mul: cases=3429489 violations=0
+u div: cases=6312150 violations=0
+u add: cases=1411049 violations=0
+u shift: cases=5933399 violations=0
+u rand: cases=1772265 violations=0
+i core: cases=3198389 violations=0
+i mul: cases=13688686 violations=0
+i div: cases=24460815 violations=0
+i add: cases=2168851 violations=0
+i rand: cases=1828651 violations=0
+exit=0

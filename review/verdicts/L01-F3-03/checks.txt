@@ -1,0 +1,33 @@
+# upstream.cpp: wrapper (f64) against bare boost::charconv::to_chars(double); fmt 1 = scientific, 2 = fixed; ec 84 = value_too_large
+== gcc-O2
+fmt=1 prec=2147483647 wrapper: ec=84 len=2147487744  bare double: ec=84 len=2147487744
+fmt=1 prec=2147483642 wrapper: ec=84 len=2147487744  bare double: ec=84 len=2147487744
+fmt=2 prec=2147483647 wrapper: ec=84 len=2147487744  bare double: ec=84 len=2147487744
+fmt=2 prec=2147483642 wrapper: ec=0 len=2147483644  bare double: ec=0 len=2147483644
+differ=0
+== clang-O2
+fmt=1 prec=2147483647 wrapper: ec=0 len=7  bare double: ec=0 len=7
+fmt=1 prec=2147483642 wrapper: ec=0 len=2147483648  bare double: ec=0 len=2147483648
+fmt=2 prec=2147483647 wrapper: ec=0 len=2147483649  bare double: ec=0 len=2147483649
+fmt=2 prec=2147483642 wrapper: ec=0 len=2147483644  bare double: ec=0 len=2147483644
+differ=0
+
+# sweep.cpp: scientific and fixed, precision INT_MAX - k (k = 0..400), 15 values, f64 and f32, 26 exact-size heap buffers of 1..4096 bytes
+# every call must return value_too_large with ptr == last
+== gcc-O0: calls=563004 bad=0
+== gcc-O2: calls=563004 bad=0
+== clang-O0: calls=563004 bad=0
+== clang-O2: calls=563004 bad=0
+== clang-asan: calls=563004 bad=0
+== clang-fuzz: calls=563004 bad=0; distinct UBSan sites:
+  floff.hpp:1530:42: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+  floff.hpp:1538:59: runtime error: signed integer overflow: 2147483647 + 4 cannot be represented in type 'int'
+  floff.hpp:1538:83: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+  floff.hpp:1556:46: runtime error: signed integer overflow: 2147483647 + 22 cannot be represented in type 'int'
+  floff.hpp:1556:76: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+  floff.hpp:1560:63: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+  floff.hpp:1623:88: runtime error: signed integer overflow: 2147483647 + 2 cannot be represented in type 'int'
+
+# hexgen.cpp: hex and general, precision INT_MAX - k (k = 0..40), buffers 1..1024
+== gcc-O2: calls=2952 hex_bad=0 general_bad=0
+== clang-fuzz: 0 sanitizer reports; calls=2952 hex_bad=0 general_bad=0

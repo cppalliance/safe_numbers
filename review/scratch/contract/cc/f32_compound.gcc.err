@@ -1,0 +1,4 @@
+f32_compound.cpp: In function 'void f()':
+f32_compound.cpp:8:26: error: no match for 'operator+=' (operand types are 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'} and 'boost::safe_numbers::f32' {aka 'boost::safe_numbers::detail::float_basis<float>'})
+    8 | f32 a{1.0f}; void f(){ a += f32{1.0f}; }
+      |                        ~~^~~~~~~~~~~~

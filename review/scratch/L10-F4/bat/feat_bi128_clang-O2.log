@@ -1,0 +1,15 @@
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L10-F4/bat/feat_bi128.cpp:2:
+In file included from include/boost/safe_numbers.hpp:11:
+include/boost/safe_numbers/bounded_integers.hpp:1435:1: error: static assertion failed due to requirement 'boost::safe_numbers::detail::dependent_false<boost::safe_numbers::bounded_int<boost::int128::int128{0, 18446744073709551615}, boost::int128::int128{0, 1}>>': Can not perform xor between bounded_int types as the results would be non-sensical
+ 1435 | BOOST_SAFE_NUMBERS_DEFINE_BOUNDED_INT_BITWISE_OP("xor", operator^)
+      | ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/bounded_integers.hpp:1424:19: note: expanded from macro 'BOOST_SAFE_NUMBERS_DEFINE_BOUNDED_INT_BITWISE_OP'
+ 1424 |     static_assert(boost::safe_numbers::detail::dependent_false<boost::safe_numbers::bounded_int<Min, Max>>,                    \
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+include/boost/safe_numbers/integer_utilities.hpp:189:80: note: in instantiation of function template specialization 'boost::safe_numbers::operator^<boost::int128::int128{0, 18446744073709551615}, boost::int128::int128{0, 1}>' requested here
+  189 |         return d + T{static_cast<underlying_type>(r != static_cast<T>(0) && (r ^ b) > static_cast<T>(0) ? 1 : 0)};
+      |                                                                                ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/review/scratch/L10-F4/bat/feat_bi128.cpp:138:11: note: in instantiation of function template specialization 'boost::safe_numbers::div_ceil<boost::safe_numbers::bounded_int<boost::int128::int128{0, 18446744073709551615}, boost::int128::int128{0, 1}>>' requested here
+  138 |     (void)div_ceil(v, v);
+      |           ^
+1 error generated.

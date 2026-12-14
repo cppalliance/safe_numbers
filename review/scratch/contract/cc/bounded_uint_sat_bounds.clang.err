@@ -1,0 +1,10 @@
+bounded_uint_sat_bounds.cpp:8:14: error: type 'sat_u8' (aka 'unsigned_integer_basis<unsigned char, overflow_policy::saturate>') of non-type template parameter is not a structural type
+    8 | bounded_uint<sat_u8{1}, sat_u8{9}> x {u8{5}};
+      |              ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:57:15: note: 'sat_u8' (aka 'unsigned_integer_basis<unsigned char, overflow_policy::saturate>') is not a structural type because it has a non-static data member that is not public
+   57 |     BasisType basis_ {0U};
+      |               ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:69:16: note: template parameter is declared here
+   69 | template <auto Min, auto Max>
+      |                ^
+1 error generated.

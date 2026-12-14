@@ -1,0 +1,21 @@
+image clion/alpine-i386/cpp-env:1.0: i686, Alpine clang version 19.1.4
+== clang++ -O2 -mno-sse -fsanitize=unreachable -fsanitize-trap=unreachable
+error: the 'sse' unit is not supported with this instruction set
+== clang++ -O1 -mno-sse -fsanitize=unreachable -fsanitize-trap=unreachable
+error: the 'sse' unit is not supported with this instruction set
+== clang++ -O3 -mno-sse -fsanitize=unreachable -fsanitize-trap=unreachable
+error: the 'sse' unit is not supported with this instruction set
+== clang++ -O2 -mno-sse -fno-inline -fsanitize=unreachable -fsanitize-trap=unreachable
+error: the 'sse' unit is not supported with this instruction set
+== clang++ -O0 -mno-sse -fsanitize=unreachable -fsanitize-trap=unreachable
+error: the 'sse' unit is not supported with this instruction set
+image clion/alpine-i386/cpp-env:1.0: i686, g++ (Alpine 14.2.0) 14.2.0
+== g++ -O2 -mfpmath=387 -std=gnu++20 -fsanitize=unreachable -fsanitize-undefined-trap-on-error
+OTHER: f64 op 0 a=0x1.fffffffffffffp+1023 b=0x1.4be1ca957d6adp+968 calls=1 kind=0 finite=0
+OTHER: f64 op 1 a=-0x1.fffffffffffffp+1023 b=0x1.ae40da21b6acdp+969 calls=1 kind=1 finite=0
+OTHER: f64 op 2 a=0x1.78720a3b3356ap+0 b=0x1.5c2ee84dc1223p+1023 calls=1 kind=0 finite=0
+f64: band cases 234370: no error and finite 0; error reported with a finite value (documented x87 effect) 0; non-finite without error 0; other 234370
+== g++ -O2 -mfpmath=387 -fsanitize=unreachable -fsanitize-undefined-trap-on-error
+FLT_EVAL_METHOD=2
+f32: band cases 234624: no error and finite 234624; error reported with a finite value (documented x87 effect) 0; non-finite without error 0; other 0
+f64: band cases 234370: no error and finite 234370; error reported with a finite value (documented x87 effect) 0; non-finite without error 0; other 0

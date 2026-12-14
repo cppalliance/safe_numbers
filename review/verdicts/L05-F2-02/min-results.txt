@@ -1,0 +1,42 @@
+=== gcc-O2
+CASE 0  build error: error: unsigned division by zero
+CASE 10 build error: error: signed division overflow (min / -1)
+CASE 11 build error: error: unsigned addition overflow
+CASE 1  builds     : VIOLATION: CASE 1 built; at runtime it throws "Unsigned u128 division by zero"
+CASE 2  builds     : VIOLATION: CASE 2 built; at runtime it throws "Unsigned u128 modulo by zero"
+CASE 3  builds     : VIOLATION: CASE 3 built; at runtime it throws "Division by zero in i128 division"
+CASE 4  builds     : VIOLATION: CASE 4 built; at runtime it throws "Division by zero in i128 modulo"
+CASE 5  builds     : VIOLATION: CASE 5 built; at runtime it throws "Overflow detected in i128 division"
+CASE 6  builds     : VIOLATION: CASE 6 built; at runtime it throws "Overflow detected in i128 modulo"
+CASE 7  builds     : VIOLATION: CASE 7 built; at runtime it throws "Overflow detected in u128 addition"
+CASE 8  builds     : VIOLATION: CASE 8 built; at runtime it throws "Unsigned u128 division by zero"
+CASE 20 build error: error: unsigned subtraction underflow
+CASE 21 build error: error: signed addition overflow
+=== gcc-ca
+CASE 0  build error: error: unsigned division by zero
+CASE 10 build error: error: signed division overflow (min / -1)
+CASE 11 build error: error: unsigned addition overflow
+CASE 1  builds     : VIOLATION: CASE 1 built; at runtime it throws "Unsigned u128 division by zero"
+CASE 2  builds     : VIOLATION: CASE 2 built; at runtime it throws "Unsigned u128 modulo by zero"
+CASE 3  builds     : VIOLATION: CASE 3 built; at runtime it throws "Division by zero in i128 division"
+CASE 4  builds     : VIOLATION: CASE 4 built; at runtime it throws "Division by zero in i128 modulo"
+CASE 5  builds     : VIOLATION: CASE 5 built; at runtime it throws "Overflow detected in i128 division"
+CASE 6  builds     : VIOLATION: CASE 6 built; at runtime it throws "Overflow detected in i128 modulo"
+CASE 7  builds     : VIOLATION: CASE 7 built; at runtime it throws "Overflow detected in u128 addition"
+CASE 8  builds     : VIOLATION: CASE 8 built; at runtime it throws "Unsigned u128 division by zero"
+CASE 20 build error: error: unsigned subtraction underflow
+CASE 21 build error: error: signed addition overflow
+=== clang-O2
+CASE 0  build error: include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:1749:13: error: call to 'boost::safe_numbers::detail::_compile_assert_fail_6()' declared with 'erro
+CASE 10 builds     : VIOLATION: CASE 10 built; at runtime it throws "Overflow detected in i64 division"
+CASE 11 build error: include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:696:21: error: call to 'boost::safe_numbers::detail::_compile_assert_fail_0()' declared with 'error
+CASE 1  builds     : VIOLATION: CASE 1 built; at runtime it throws "Unsigned u128 division by zero"
+CASE 2  builds     : VIOLATION: CASE 2 built; at runtime it throws "Unsigned u128 modulo by zero"
+CASE 3  builds     : VIOLATION: CASE 3 built; at runtime it throws "Division by zero in i128 division"
+CASE 4  builds     : VIOLATION: CASE 4 built; at runtime it throws "Division by zero in i128 modulo"
+CASE 5  builds     : VIOLATION: CASE 5 built; at runtime it throws "Overflow detected in i128 division"
+CASE 6  builds     : VIOLATION: CASE 6 built; at runtime it throws "Overflow detected in i128 modulo"
+CASE 7  builds     : VIOLATION: CASE 7 built; at runtime it throws "Overflow detected in u128 addition"
+CASE 8  builds     : VIOLATION: CASE 8 built; at runtime it throws "Unsigned u128 division by zero"
+CASE 20 build error: include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:1245:13: error: call to 'boost::safe_numbers::detail::_compile_assert_fail_3()' declared with 'erro
+CASE 21 build error: include/boost/safe_numbers/detail/signed_integer_basis.hpp:760:13: error: call to 'boost::safe_numbers::detail::impl::_compile_assert_fail_13()' declared with '

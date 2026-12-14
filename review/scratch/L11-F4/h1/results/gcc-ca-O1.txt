@@ -1,0 +1,392 @@
+1 diag attribute error: unsigned division by zero
+2 diag attribute error: unsigned modulo by zero
+3 diag attribute error: unsigned addition overflow
+4 diag attribute error: unsigned subtraction underflow
+5 diag attribute error: unsigned multiplication overflow
+6 diag attribute error: unsigned left shift past type width
+7 diag attribute error: unsigned left shift past type width
+8 diag attribute error: unsigned right shift past type width
+9 diag attribute error: div_ceil divisor is zero
+10 diag attribute error: div_ceil divisor is zero
+11 diag attribute error: unsigned division by zero
+12 diag attribute error: unsigned modulo by zero
+13 diag attribute error: unsigned left shift past type width
+14 diag attribute error: unsigned right shift past type width
+15 diag attribute error: div_ceil divisor is zero
+16 diag attribute error: div_ceil divisor is zero
+17 diag attribute error: unsigned addition overflow
+18 diag attribute error: unsigned division by zero
+19 diag attribute error: unsigned left shift past type width
+20 diag attribute error: unsigned division by zero
+21 diag attribute error: unsigned division by zero
+22 diag attribute error: unsigned division by zero
+23 diag attribute error: unsigned division by zero
+24 diag attribute error: unsigned modulo by zero
+25 diag attribute error: unsigned addition overflow
+26 diag attribute error: unsigned subtraction underflow
+27 diag attribute error: unsigned multiplication overflow
+28 diag attribute error: unsigned left shift past type width
+29 diag attribute error: unsigned left shift past type width
+30 diag attribute error: unsigned right shift past type width
+31 diag attribute error: div_ceil divisor is zero
+32 diag attribute error: div_ceil divisor is zero
+33 diag attribute error: unsigned division by zero
+34 diag attribute error: unsigned modulo by zero
+35 diag attribute error: unsigned left shift past type width
+36 diag attribute error: unsigned right shift past type width
+37 diag attribute error: div_ceil divisor is zero
+38 diag attribute error: div_ceil divisor is zero
+39 diag attribute error: unsigned addition overflow
+40 diag attribute error: unsigned division by zero
+41 diag attribute error: unsigned left shift past type width
+42 diag attribute error: unsigned division by zero
+43 diag attribute error: unsigned division by zero
+44 diag attribute error: unsigned division by zero
+45 diag attribute error: unsigned division by zero
+46 diag attribute error: unsigned modulo by zero
+47 diag attribute error: unsigned addition overflow
+48 diag attribute error: unsigned subtraction underflow
+49 diag attribute error: unsigned multiplication overflow
+50 diag attribute error: unsigned left shift past type width
+51 diag attribute error: unsigned left shift past type width
+52 diag attribute error: unsigned right shift past type width
+53 diag attribute error: div_ceil divisor is zero
+54 diag attribute error: div_ceil divisor is zero
+55 diag attribute error: unsigned division by zero
+56 diag attribute error: unsigned modulo by zero
+57 diag attribute error: unsigned left shift past type width
+58 diag attribute error: unsigned right shift past type width
+59 diag attribute error: div_ceil divisor is zero
+60 diag attribute error: div_ceil divisor is zero
+61 diag attribute error: unsigned addition overflow
+62 diag attribute error: unsigned division by zero
+63 diag attribute error: unsigned left shift past type width
+64 diag attribute error: unsigned division by zero
+65 diag attribute error: unsigned division by zero
+66 diag attribute error: unsigned division by zero
+67 diag attribute error: unsigned division by zero
+68 diag attribute error: unsigned modulo by zero
+69 diag attribute error: unsigned addition overflow
+70 diag attribute error: unsigned subtraction underflow
+71 diag attribute error: unsigned multiplication overflow
+72 diag attribute error: unsigned left shift past type width
+73 diag attribute error: unsigned left shift past type width
+74 diag attribute error: unsigned right shift past type width
+75 diag attribute error: div_ceil divisor is zero
+76 diag attribute error: div_ceil divisor is zero
+77 diag attribute error: unsigned division by zero
+78 diag attribute error: unsigned modulo by zero
+79 diag attribute error: unsigned left shift past type width
+80 diag attribute error: unsigned right shift past type width
+81 diag attribute error: div_ceil divisor is zero
+82 diag attribute error: div_ceil divisor is zero
+83 diag attribute error: unsigned addition overflow
+84 diag attribute error: unsigned division by zero
+85 diag attribute error: unsigned left shift past type width
+86 diag attribute error: unsigned division by zero
+87 diag attribute error: unsigned division by zero
+88 diag attribute error: unsigned division by zero
+89 diag attribute error: signed division by zero
+90 diag attribute error: signed modulo by zero
+91 diag attribute error: signed division overflow (min / -1)
+92 diag attribute error: signed modulo overflow (min % -1)
+93 diag attribute error: signed addition overflow
+94 diag attribute error: signed addition overflow
+95 diag attribute error: signed subtraction overflow
+96 diag attribute error: signed subtraction overflow
+97 diag attribute error: signed multiplication overflow
+98 diag attribute error: signed multiplication overflow
+99 diag attribute error: signed division by zero
+100 diag attribute error: signed modulo by zero
+101 diag attribute error: signed addition overflow
+102 diag attribute error: signed division by zero
+103 diag attribute error: signed division overflow (min / -1)
+104 diag attribute error: signed division overflow (min / -1)
+105 diag attribute error: signed division by zero
+106 diag attribute error: signed division by zero
+107 diag attribute error: signed division by zero
+108 diag attribute error: signed modulo by zero
+109 diag attribute error: signed division overflow (min / -1)
+110 diag attribute error: signed modulo overflow (min % -1)
+111 diag attribute error: signed addition overflow
+112 diag attribute error: signed addition overflow
+113 diag attribute error: signed subtraction overflow
+114 diag attribute error: signed subtraction overflow
+115 diag attribute error: signed multiplication overflow
+116 diag attribute error: signed multiplication overflow
+117 diag attribute error: signed division by zero
+118 diag attribute error: signed modulo by zero
+119 diag attribute error: signed addition overflow
+120 diag attribute error: signed division by zero
+121 diag attribute error: signed division overflow (min / -1)
+122 diag attribute error: signed division overflow (min / -1)
+123 diag attribute error: signed division by zero
+124 diag attribute error: signed division by zero
+125 diag attribute error: signed division by zero
+126 diag attribute error: signed modulo by zero
+127 diag attribute error: signed division overflow (min / -1)
+128 diag attribute error: signed modulo overflow (min % -1)
+129 diag attribute error: signed addition overflow
+130 diag attribute error: signed addition overflow
+131 diag attribute error: signed subtraction overflow
+132 diag attribute error: signed subtraction overflow
+133 diag attribute error: signed multiplication overflow
+134 diag attribute error: signed multiplication overflow
+135 diag attribute error: signed division by zero
+136 diag attribute error: signed modulo by zero
+137 diag attribute error: signed addition overflow
+138 diag attribute error: signed division by zero
+139 diag attribute error: signed division overflow (min / -1)
+140 diag attribute error: signed division overflow (min / -1)
+141 diag attribute error: signed division by zero
+142 diag attribute error: signed division by zero
+143 diag attribute error: signed division by zero
+144 diag attribute error: signed modulo by zero
+145 diag attribute error: signed division overflow (min / -1)
+146 diag attribute error: signed modulo overflow (min % -1)
+147 diag attribute error: signed addition overflow
+148 diag attribute error: signed addition overflow
+149 diag attribute error: signed subtraction overflow
+150 diag attribute error: signed subtraction overflow
+151 diag attribute error: signed multiplication overflow
+152 diag attribute error: signed multiplication overflow
+153 diag attribute error: signed division by zero
+154 diag attribute error: signed modulo by zero
+155 diag attribute error: signed addition overflow
+156 diag attribute error: signed division by zero
+157 diag attribute error: signed division overflow (min / -1)
+158 diag attribute error: signed division overflow (min / -1)
+159 diag attribute error: signed division by zero
+160 diag attribute error: signed division by zero
+161 diag attribute error: unsigned division by zero
+162 diag attribute error: unsigned modulo by zero
+163 diag attribute error: unsigned addition overflow
+164 diag attribute error: unsigned subtraction underflow
+165 diag attribute error: unsigned multiplication overflow
+166 diag attribute error: unsigned left shift past type width
+167 diag attribute error: unsigned left shift past type width
+168 diag attribute error: unsigned right shift past type width
+169 diag attribute error: div_ceil divisor is zero
+170 diag attribute error: div_ceil divisor is zero
+171 diag attribute error: unsigned division by zero
+172 diag attribute error: unsigned modulo by zero
+173 diag attribute error: unsigned left shift past type width
+174 diag attribute error: unsigned right shift past type width
+175 diag attribute error: div_ceil divisor is zero
+176 diag attribute error: div_ceil divisor is zero
+177 diag attribute error: unsigned addition overflow
+178 diag attribute error: unsigned division by zero
+179 diag attribute error: unsigned left shift past type width
+180 diag attribute error: unsigned division by zero
+181 diag attribute error: unsigned division by zero
+182 diag attribute error: unsigned division by zero
+183 diag attribute error: unsigned division by zero
+184 diag attribute error: unsigned modulo by zero
+185 diag attribute error: unsigned addition overflow
+186 diag attribute error: unsigned subtraction underflow
+187 diag attribute error: unsigned multiplication overflow
+188 diag attribute error: unsigned left shift past type width
+189 diag attribute error: unsigned left shift past type width
+190 diag attribute error: unsigned right shift past type width
+191 diag attribute error: div_ceil divisor is zero
+192 diag attribute error: div_ceil divisor is zero
+193 diag attribute error: unsigned division by zero
+194 diag attribute error: unsigned modulo by zero
+195 diag attribute error: unsigned left shift past type width
+196 diag attribute error: unsigned right shift past type width
+197 diag attribute error: div_ceil divisor is zero
+198 diag attribute error: div_ceil divisor is zero
+199 diag attribute error: unsigned addition overflow
+200 diag attribute error: unsigned division by zero
+201 diag attribute error: unsigned left shift past type width
+202 diag attribute error: unsigned division by zero
+203 diag attribute error: unsigned division by zero
+204 diag attribute error: unsigned division by zero
+205 diag attribute error: unsigned division by zero
+206 diag attribute error: unsigned modulo by zero
+207 diag attribute error: unsigned addition overflow
+208 diag attribute error: unsigned subtraction underflow
+209 diag attribute error: unsigned multiplication overflow
+210 diag attribute error: unsigned left shift past type width
+211 diag attribute error: unsigned left shift past type width
+212 diag attribute error: unsigned right shift past type width
+213 diag attribute error: div_ceil divisor is zero
+214 diag attribute error: div_ceil divisor is zero
+215 diag attribute error: unsigned division by zero
+216 diag attribute error: unsigned modulo by zero
+217 diag attribute error: unsigned left shift past type width
+218 diag attribute error: unsigned right shift past type width
+219 diag attribute error: div_ceil divisor is zero
+220 diag attribute error: div_ceil divisor is zero
+221 diag attribute error: unsigned addition overflow
+222 diag attribute error: unsigned division by zero
+223 diag attribute error: unsigned left shift past type width
+224 diag attribute error: unsigned division by zero
+225 diag attribute error: unsigned division by zero
+226 diag attribute error: unsigned division by zero
+227 diag attribute error: unsigned division by zero
+228 diag attribute error: unsigned modulo by zero
+229 diag attribute error: unsigned addition overflow
+230 diag attribute error: unsigned subtraction underflow
+231 diag attribute error: unsigned multiplication overflow
+232 diag attribute error: unsigned left shift past type width
+233 diag attribute error: unsigned left shift past type width
+234 diag attribute error: unsigned right shift past type width
+235 diag attribute error: div_ceil divisor is zero
+236 diag attribute error: div_ceil divisor is zero
+237 diag attribute error: unsigned division by zero
+238 diag attribute error: unsigned modulo by zero
+239 diag attribute error: unsigned left shift past type width
+240 diag attribute error: unsigned right shift past type width
+241 diag attribute error: div_ceil divisor is zero
+242 diag attribute error: div_ceil divisor is zero
+243 diag attribute error: unsigned addition overflow
+244 diag attribute error: unsigned division by zero
+245 diag attribute error: unsigned left shift past type width
+246 diag attribute error: unsigned division by zero
+247 diag attribute error: unsigned division by zero
+248 diag attribute error: unsigned division by zero
+249 diag attribute error: signed division by zero
+250 diag attribute error: signed modulo by zero
+251 diag attribute error: signed division overflow (min / -1)
+252 diag attribute error: signed modulo overflow (min % -1)
+253 diag attribute error: signed addition overflow
+254 diag attribute error: signed addition overflow
+255 diag attribute error: signed subtraction overflow
+256 diag attribute error: signed subtraction overflow
+257 diag attribute error: signed multiplication overflow
+258 diag attribute error: signed multiplication overflow
+259 diag attribute error: signed division by zero
+260 diag attribute error: signed modulo by zero
+261 diag attribute error: signed addition overflow
+262 diag attribute error: signed division by zero
+263 diag attribute error: signed division overflow (min / -1)
+264 diag attribute error: signed division overflow (min / -1)
+265 diag attribute error: signed division by zero
+266 diag attribute error: signed division by zero
+267 diag attribute error: signed division by zero
+268 diag attribute error: signed modulo by zero
+269 diag attribute error: signed division overflow (min / -1)
+270 diag attribute error: signed modulo overflow (min % -1)
+271 diag attribute error: signed addition overflow
+272 diag attribute error: signed addition overflow
+273 diag attribute error: signed subtraction overflow
+274 diag attribute error: signed subtraction overflow
+275 diag attribute error: signed multiplication overflow
+276 diag attribute error: signed multiplication overflow
+277 diag attribute error: signed division by zero
+278 diag attribute error: signed modulo by zero
+279 diag attribute error: signed addition overflow
+280 diag attribute error: signed division by zero
+281 diag attribute error: signed division overflow (min / -1)
+282 diag attribute error: signed division overflow (min / -1)
+283 diag attribute error: signed division by zero
+284 diag attribute error: signed division by zero
+285 diag attribute error: signed division by zero
+286 diag attribute error: signed modulo by zero
+287 diag attribute error: signed division overflow (min / -1)
+288 diag attribute error: signed modulo overflow (min % -1)
+289 diag attribute error: signed addition overflow
+290 diag attribute error: signed addition overflow
+291 diag attribute error: signed subtraction overflow
+292 diag attribute error: signed subtraction overflow
+293 diag attribute error: signed multiplication overflow
+294 diag attribute error: signed multiplication overflow
+295 diag attribute error: signed division by zero
+296 diag attribute error: signed modulo by zero
+297 diag attribute error: signed addition overflow
+298 diag attribute error: signed division by zero
+299 diag attribute error: signed division overflow (min / -1)
+300 diag attribute error: signed division overflow (min / -1)
+301 diag attribute error: signed division by zero
+302 diag attribute error: signed division by zero
+303 diag attribute error: signed division by zero
+304 diag attribute error: signed modulo by zero
+305 diag attribute error: signed division overflow (min / -1)
+306 diag attribute error: signed modulo overflow (min % -1)
+307 diag attribute error: signed addition overflow
+308 diag attribute error: signed addition overflow
+309 diag attribute error: signed subtraction overflow
+310 diag attribute error: signed subtraction overflow
+311 diag attribute error: signed multiplication overflow
+312 diag attribute error: signed multiplication overflow
+313 diag attribute error: signed division by zero
+314 diag attribute error: signed modulo by zero
+315 diag attribute error: signed addition overflow
+316 diag attribute error: signed division by zero
+317 diag attribute error: signed division overflow (min / -1)
+318 diag attribute error: signed division overflow (min / -1)
+319 diag attribute error: signed division by zero
+320 diag attribute error: signed division by zero
+321 diag attribute error: unsigned division by zero
+322 diag attribute error: unsigned modulo by zero
+323 diag attribute error: unsigned division by zero
+324 diag attribute error: unsigned division by zero
+325 diag attribute error: unsigned modulo by zero
+326 diag attribute error: unsigned division by zero
+327 diag attribute error: unsigned modulo by zero
+328 diag attribute error: unsigned division by zero
+329 diag attribute error: unsigned addition overflow
+330 diag attribute error: unsigned division by zero
+331 diag attribute error: unsigned modulo by zero
+332 diag attribute error: unsigned division by zero
+333 diag attribute error: unsigned division by zero
+334 diag attribute error: unsigned modulo by zero
+335 diag attribute error: unsigned division by zero
+336 diag attribute error: unsigned modulo by zero
+337 diag attribute error: unsigned division by zero
+338 diag attribute error: unsigned addition overflow
+339 diag attribute error: unsigned division by zero
+340 diag attribute error: unsigned modulo by zero
+341 diag attribute error: unsigned division by zero
+342 diag attribute error: unsigned division by zero
+343 diag attribute error: unsigned modulo by zero
+344 diag attribute error: unsigned division by zero
+345 diag attribute error: unsigned modulo by zero
+346 diag attribute error: unsigned division by zero
+347 diag attribute error: unsigned addition overflow
+348 diag attribute error: unsigned division by zero
+349 diag attribute error: unsigned modulo by zero
+350 diag attribute error: unsigned division by zero
+351 diag attribute error: unsigned division by zero
+352 diag attribute error: unsigned modulo by zero
+353 diag attribute error: unsigned division by zero
+354 diag attribute error: unsigned modulo by zero
+355 diag attribute error: unsigned division by zero
+356 diag attribute error: unsigned addition overflow
+357 diag attribute error: signed division by zero
+358 diag attribute error: signed modulo by zero
+359 diag attribute error: signed division by zero
+360 diag attribute error: signed division by zero
+361 diag attribute error: signed modulo by zero
+362 diag attribute error: signed division by zero
+363 diag attribute error: signed modulo by zero
+364 diag attribute error: signed division by zero
+365 diag attribute error: signed addition overflow
+366 diag attribute error: signed division by zero
+367 diag attribute error: signed modulo by zero
+368 diag attribute error: signed division by zero
+369 diag attribute error: signed division by zero
+370 diag attribute error: signed modulo by zero
+371 diag attribute error: signed division by zero
+372 diag attribute error: signed modulo by zero
+373 diag attribute error: signed division by zero
+374 diag attribute error: signed addition overflow
+375 diag attribute error: signed division by zero
+376 diag attribute error: signed modulo by zero
+377 diag attribute error: signed division by zero
+378 diag attribute error: signed division by zero
+379 diag attribute error: signed modulo by zero
+380 diag attribute error: signed division by zero
+381 diag attribute error: signed modulo by zero
+382 diag attribute error: signed division by zero
+383 diag attribute error: signed addition overflow
+384 diag attribute error: signed division by zero
+385 diag attribute error: signed modulo by zero
+386 diag attribute error: signed division by zero
+387 diag attribute error: signed division by zero
+388 diag attribute error: signed modulo by zero
+389 diag attribute error: signed division by zero
+390 diag attribute error: signed modulo by zero
+391 diag attribute error: signed division by zero
+392 diag attribute error: signed addition overflow

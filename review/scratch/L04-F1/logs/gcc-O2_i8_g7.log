@@ -1,0 +1,6 @@
+fsat_add                     cases=65536 ct_skipped=0 mismatches=0
+fsat_sub                     cases=65536 ct_skipped=0 mismatches=0
+fsat_mul                     cases=65536 ct_skipped=0 mismatches=0
+fsat_div                     cases=65536 ct_skipped=256 mismatches=0
+fsat_mod                     cases=65536 ct_skipped=256 mismatches=0
+TOTAL cases=327680 mismatches=0

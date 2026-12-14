@@ -1,0 +1,6 @@
+fb_add                       cases=54522 ct_skipped=0 mismatches=0
+fb_sub                       cases=54522 ct_skipped=0 mismatches=0
+fb_mul                       cases=54522 ct_skipped=0 mismatches=0
+fb_div                       cases=54522 ct_skipped=0 mismatches=0
+fb_mod                       cases=54522 ct_skipped=0 mismatches=0
+TOTAL cases=272610 mismatches=0

@@ -1,0 +1,13 @@
+rotl_bounded.cpp:8:41: error: no matching function for call to 'rotl'
+    8 | bounded_uint<0U,10U> a{u8{1}}; auto r = rotl(a, 1);
+      |                                         ^~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bit.hpp:137:61: note: candidate template ignored: constraints not satisfied [with UnsignedInt = bounded_uint<0U, 10U>]
+  137 | BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto rotl(const UnsignedInt x, const int s) noexcept -> UnsignedInt
+      |                                                             ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bit.hpp:136:37: note: because 'boost::safe_numbers::bounded_uint<0U, 10U>' does not satisfy 'non_bounded_unsigned_library_type'
+  136 | BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_unsigned_library_type UnsignedInt>
+      |                                     ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/type_traits.hpp:495:78: note: because '!is_bounded_type_v<boost::safe_numbers::bounded_uint<0U, 10U>>' evaluated to false
+  495 | concept non_bounded_unsigned_library_type = is_unsigned_library_type_v<T> && !is_bounded_type_v<T>;
+      |                                                                              ^
+1 error generated.

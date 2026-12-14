@@ -1,0 +1,5 @@
+f_midpoint             cases=21581 skipped=0 ct_errors=0 mismatches=0
+f_gcd                  cases=21581 skipped=177 ct_errors=0 mismatches=0
+f_lcm                  cases=21581 skipped=16297 ct_errors=0 mismatches=0
+f_abs_diff             cases=21581 skipped=9181 ct_errors=0 mismatches=0
+TOTAL cases=86324 mismatches=0

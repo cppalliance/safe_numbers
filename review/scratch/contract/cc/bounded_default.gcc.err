@@ -1,0 +1,23 @@
+bounded_default.cpp:8:23: error: no matching function for call to 'boost::safe_numbers::bounded_uint<1, 10>::bounded_uint()'
+    8 | bounded_uint<1U, 10U> x;
+      |                       ^
+  • there are 4 candidates
+In file included from /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers.hpp:11,
+                 from bounded_default.cpp:1:
+    • candidate 1: 'constexpr boost::safe_numbers::bounded_uint<Min, Max>::bounded_uint(underlying_type) [with auto Min = 1; auto Max = 10; underlying_type = unsigned char]'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:157:55:
+        157 |     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const underlying_type val) : bounded_uint{basis_type{val}} {}
+            |                                                       ^~~~~~~~~~~~
+      • candidate expects 1 argument, 0 provided
+    • candidate 2: 'constexpr boost::safe_numbers::bounded_uint<Min, Max>::bounded_uint(basis_type) [with auto Min = 1; auto Max = 10; basis_type = boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>]'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:133:55:
+        133 |     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const basis_type val)
+            |                                                       ^~~~~~~~~~~~
+      • candidate expects 1 argument, 0 provided
+    • candidate 3: 'constexpr boost::safe_numbers::bounded_uint<1, 10>::bounded_uint(const boost::safe_numbers::bounded_uint<1, 10>&)'
+      /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:73:7:
+         73 | class bounded_uint
+            |       ^~~~~~~~~~~~
+      • candidate expects 1 argument, 0 provided
+    • candidate 4: 'constexpr boost::safe_numbers::bounded_uint<1, 10>::bounded_uint(boost::safe_numbers::bounded_uint<1, 10>&&)'
+      • candidate expects 1 argument, 0 provided

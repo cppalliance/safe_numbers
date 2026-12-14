@@ -1,0 +1,18 @@
+== gcc-O0 SN_REPRO_FLAGS=-DSN_BARE_ONLY
+i386 step: i686, g++ (Alpine 14.2.0) 14.2.0, flags: -std=c++20 -O0 -g -msse2 -mfpmath=sse -ffp-contract=off -w -DSN_BARE_ONLY
+BARE: FLT_EVAL_METHOD 0
+BARE: float 0x7f800001 returned by value from a function that is not inlined: 0x7fc00001
+BARE: float 0x7f800001 passed by value to a function that is not inlined: 0x7f800001
+BARE: double 0x7ff0000000000001 returned by value from a function that is not inlined: 0x7ff8000000000001
+== gcc-O2 SN_REPRO_FLAGS=-DSN_BARE_ONLY
+i386 step: i686, g++ (Alpine 14.2.0) 14.2.0, flags: -std=c++20 -O2 -msse2 -mfpmath=sse -ffp-contract=off -w -DSN_BARE_ONLY
+BARE: FLT_EVAL_METHOD 0
+BARE: float 0x7f800001 returned by value from a function that is not inlined: 0x7fc00001
+BARE: float 0x7f800001 passed by value to a function that is not inlined: 0x7f800001
+BARE: double 0x7ff0000000000001 returned by value from a function that is not inlined: 0x7ff8000000000001
+== clang-O2 SN_REPRO_FLAGS=-DSN_BARE_ONLY
+i386 step: i686, Alpine clang version 19.1.4, flags: -std=c++20 -O2 -msse2 -mfpmath=sse -ffp-contract=off -w -DSN_BARE_ONLY
+BARE: FLT_EVAL_METHOD 0
+BARE: float 0x7f800001 returned by value from a function that is not inlined: 0x7fc00001
+BARE: float 0x7f800001 passed by value to a function that is not inlined: 0x7f800001
+BARE: double 0x7ff0000000000001 returned by value from a function that is not inlined: 0x7ff8000000000001

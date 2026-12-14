@@ -1,0 +1,7 @@
+clang-O2 LEAD-ACCEPTED 2
+clang-O2 ok-accepted 12
+clang-O2 ok-rejected/other 1
+clang-O2 ok-rejected/static_assert 89
+ok-rejected	TYPE basic_u8<u8>	other	type 'boost::safe_numbers::detail::unsigned_integer_basis<unsigned char>' of non-type template parameter is not a structural type	c_c615bbfc60.cpp
+LEAD-ACCEPTED	TYPE basic_u8<overflow_policy>			c_06e35d88ec.cpp
+LEAD-ACCEPTED	HANDLER basic_i32<ret_int> (returns int)			c_92ef56d297.cpp

@@ -1,0 +1,13 @@
+config        result
+gcc-O0        pass  [5s]
+gcc-O2        VIOLATION  U{10} / U{0} with constant operands: u64/i64 form is a build error, u128/i128 form builds; runtime:   [4s]
+gcc-ubsan     VIOLATION  U{10} / U{0} with constant operands: u64/i64 form is a build error, u128/i128 form builds; runtime:   [7s]
+clang-O0      pass  [8s]
+clang-O2      VIOLATION  U{10} / U{0} with constant operands: u64/i64 form is a build error, u128/i128 form builds; runtime:   [8s]
+clang-ubsan   VIOLATION  U{10} / U{0} with constant operands: u64/i64 form is a build error, u128/i128 form builds; runtime:   [8s]
+clang-asan    VIOLATION  U{10} / U{0} with constant operands: u64/i64 form is a build error, u128/i128 form builds; runtime:   [9s]
+gcc-ca        VIOLATION  U{10} / U{0} with constant operands: u64/i64 form is a build error, u128/i128 form builds; runtime:   [4s]
+simd-array    VIOLATION  U{10} / U{0} with constant operands: u64/i64 form is a build error, u128/i128 form builds; runtime:   [5s]
+clang-fuzz    VIOLATION  U{10} / U{0} with constant operands: u64/i64 form is a build error, u128/i128 form builds; runtime:   [6s]
+gcc-noexcept  skipped: name it to run it (limited: library operators do not compile with -fno-exceptions (raw throw in constant-evaluated bra)
+logs: /var/folders/40/p5gc6jb94wq07fysq_nf24bc0000gn/T//sn-matrix.QzkzXM

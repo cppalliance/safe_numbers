@@ -1,0 +1,53 @@
+L03-F1-03 validator results (host darwin-arm64: GCC 16, Apple Clang 21, Clang 23)
+
+1. review/verdicts/L03-F1-03/min.cpp, default build (runtime), via review/harness/bin/sn-cxx <config>
+
+config        exit  output
+gcc-O0        0     static_cast<float>(i64{5}) returned 5
+gcc-O2        0     static_cast<float>(i64{5}) returned 5
+gcc-ubsan     0     static_cast<float>(i64{5}) returned 5
+clang-O0      0     static_cast<float>(i64{5}) returned 5
+clang-O2      1     VIOLATION: static_cast<float>(i64{5}) threw: Overflow in signed integer conversion
+clang-asan    133   (no output; 133 = 128 + SIGTRAP)
+clang-ubsan   134   signed_integer_basis.hpp:423:45: runtime error: 3.40282e+38 is outside the range of
+                    representable values of type 'long long'
+clang-fuzz    134   same UBSan report as clang-ubsan
+
+2. min.cpp constant-evaluation variants
+
+config    define      build  diagnostic
+gcc-O2    MIN_CTRL    ok     (int32_t and double targets are constant expressions)
+gcc-O2    MIN_CT      fails  signed_integer_basis.hpp:423:22: error: '(long long int)3.40282347e+38f' is not a
+                             constant expression
+gcc-O2    MIN_CORE    fails  min.cpp:24:26: error: '(int64_t)3.40282347e+38f' is not a constant expression
+clang-O2  MIN_CTRL    ok
+clang-O2  MIN_CT      fails  signed_integer_basis.hpp:423:45: note: value 3.4028235E+38 is outside the range of
+                             representable values of type 'long long'
+                             (in call to 'i64{std::int64_t{5}}.operator float<float>()')
+clang-O2  MIN_CORE    fails  min.cpp:24:52: note: value 3.4028235E+38 is outside the range of representable
+                             values of type 'std::int64_t'
+
+3. Scope probe (temporary TU, own constexpr probe, value 5 unless noted)
+
+constant expression on gcc-O2, clang-O0, clang-O2:
+  i16->float yes, i32->float yes, i64->double yes, i64->long double yes (8 bytes on this host),
+  i128->float yes, i128->double yes
+  i64->float NO, sat_i64->float NO, strict_i64->float NO
+runtime at clang-O2: i64, sat_i64 and strict_i64 to float throw std::domain_error
+  "Overflow in signed integer conversion" for 5, 0 and -5; i32->float and i64->double return 5.
+
+4. Supplementary, outside the harness configs: emulated x86_64 Linux
+   (local image clion/ubuntu-x64/cpp-env:1.2, docker run --network none, repo mounted read-only)
+   min.cpp default build, -std=c++20
+
+compiler      opt  result
+g++-15        -O0  VIOLATION: static_cast<float>(i64{5}) threw: Overflow in signed integer conversion
+g++-15        -O1  same
+g++-15        -O2  same
+clang++-20    -O0  same
+clang++-20    -O1  exit 139 (SIGSEGV), no output
+clang++-20    -O2  VIOLATION: static_cast<float>(i64{5}) threw: Overflow in signed integer conversion
+
+On x86_64 the out-of-range cvttss2si yields INT64_MIN, so the "basis_ > limit" test is true for the
+value 5 with both compilers at every optimization level. On aarch64 fcvtzs saturates to INT64_MAX,
+which is why GCC and clang -O0 return 5 on the review host.

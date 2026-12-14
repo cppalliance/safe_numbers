@@ -1,0 +1,9 @@
+image clion/alpine-arm32/cpp-env:1.0: armv7l, Alpine clang version 19.1.4, float_ops, flags: -O2
+FUZZ: 2536448 inputs, seed 1212, no violation
+exit 0
+image clion/alpine-arm32/cpp-env:1.0: armv7l, Alpine clang version 19.1.4, float_ops, flags: -Os
+FUZZ: 2334720 inputs, seed 1212, no violation
+exit 0
+image clion/alpine-arm32/cpp-env:1.0: armv7l, Alpine clang version 19.1.4, float_ops, flags: -O3
+FUZZ: 2483200 inputs, seed 1212, no violation
+exit 0

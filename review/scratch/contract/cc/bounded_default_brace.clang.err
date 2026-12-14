@@ -1,0 +1,16 @@
+bounded_default_brace.cpp:8:23: error: no matching constructor for initialization of 'bounded_uint<1U, 10U>'
+    8 | bounded_uint<1U, 10U> x {};
+      |                       ^ ~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:133:55: note: candidate constructor not viable: requires single argument 'val', but no arguments were provided
+  133 |     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const basis_type val)
+      |                                                       ^            ~~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:157:55: note: candidate constructor not viable: requires single argument 'val', but no arguments were provided
+  157 |     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const underlying_type val) : bounded_uint{basis_type{val}} {}
+      |                                                       ^            ~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:73:7: note: candidate constructor (the implicit copy constructor) not viable: requires 1 argument, but 0 were provided
+   73 | class bounded_uint
+      |       ^~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:73:7: note: candidate constructor (the implicit move constructor) not viable: requires 1 argument, but 0 were provided
+   73 | class bounded_uint
+      |       ^~~~~~~~~~~~
+1 error generated.

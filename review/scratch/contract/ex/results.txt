@@ -1,0 +1,37 @@
+basic_bounded_usage: OK
+basic_usage: OK
+basic_usage_stacktrace: OK
+bit: OK
+bitwise_ops: OK
+bounded_limits: OK
+byte_conversions: OK
+charconv: OK
+checked_arithmetic: OK
+cmath: OK
+compile_fail_basic_bounded_usage_constexpr: FAIL: /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:285:13: error: expression '<throw-expression>' is not a con
+compile_fail_basic_usage_constexpr: FAIL: /Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:864:21: error: expression '<throw-expression>'
+construction_and_conversion: OK
+debugger: OK
+floats: OK
+fmt_format: OK
+functional: OK
+generic_arithmetic: OK
+integer_utilities: OK
+iostream: OK
+literals: OK
+numeric: OK
+overflowing_arithmetic: OK
+policy_types: OK
+random: OK
+safe_numerics_comparison: OK
+safety_profile: OK
+saturating_arithmetic: OK
+simd_float: OK
+simd_signed: OK
+simd_unsigned: OK
+std_numeric_usage: OK
+strict_arithmetic: OK
+sycl: FAIL: /Users/mattborland/Documents/boost/libs/safe_numbers/examples/sycl.cpp:11:10: fatal error: sycl/sycl.hpp: No such file or directory
+sycl_error_handling: FAIL: /Users/mattborland/Documents/boost/libs/safe_numbers/examples/sycl_error_handling.cpp:11:10: fatal error: sycl/sycl.hpp: No such file or directory
+user_defined_handler: OK
+examples done

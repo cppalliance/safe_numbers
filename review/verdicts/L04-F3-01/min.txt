@@ -1,0 +1,149 @@
+=== gcc-O0
+CE control gcd(i32{MIN + 1}, i32{6}) == 1: builds
+CE gcd(i32{MIN}, i32{6}) == 2: DOES NOT BUILD:
+    /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/numeric:133:38: error: overflow in constant expression [-fpermissive]
+    review/verdicts/L04-F3-01/min.cpp:26:17: error: non-constant condition for static assertion
+case 1: rc=134  /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/numeric:131: constexpr _Res std::__detail::__abs_r(_Tp) [with _Res = int; _Tp = int]: Assertion '__val != __gnu_cxx::__int_traits<_Res>::__min' failed.
+case 2: rc=134  /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/numeric:131: constexpr _Res std::__detail::__abs_r(_Tp) [with _Res = signed char; _Tp = signed char]: Assertion '__val != __gnu_cxx::__int_traits<_Res>::__min' failed.
+case 3: rc=134  /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/numeric:213: constexpr std::common_type_t<_Tp1, _Tp2> std::lcm(_Mn, _Nn) [with _Mn = unsigned int; _Nn = unsigned int; common_type_t<_Tp1, _Tp2> = unsigned int]: Assertion '!__overflo
+case 4: rc=134  /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/numeric:131: constexpr _Res std::__detail::__abs_r(_Tp) [with _Res = int; _Tp = int]: Assertion '__val != __gnu_cxx::__int_traits<_Res>::__min' failed.
+case 5: rc=134  /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/numeric:131: constexpr _Res std::__detail::__abs_r(_Tp) [with _Res = int; _Tp = int]: Assertion '__val != __gnu_cxx::__int_traits<_Res>::__min' failed.
+code of gcd_min_six():
+    0000000100000828	stp	x29, x30, [sp, #-0x30]!
+    000000010000082c	mov	x29, sp
+    0000000100000830	mov	w0, #-0x80000000
+    0000000100000834	str	w0, [x29, #0x20]
+=== gcc-O2
+CE control gcd(i32{MIN + 1}, i32{6}) == 1: builds
+CE gcd(i32{MIN}, i32{6}) == 2: DOES NOT BUILD:
+    /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/numeric:133:38: error: overflow in constant expression [-fpermissive]
+    review/verdicts/L04-F3-01/min.cpp:26:17: error: non-constant condition for static assertion
+case 1: rc=0  gcd(i32{MIN}, i32{6}) returned 2, expected 2
+case 2: rc=0  gcd(i8{-128}, i8{6}) returned 2, expected 2
+case 3: rc=1  VIOLATION: lcm(u32{65536}, u32{65537}) returned 65536 with no error; exact result 4295032832 does not fit
+case 4: rc=1  VIOLATION: gcd(i32{MIN}, i32{0}) returned -2147483648 with no error; exact result 2147483648 does not fit
+case 5: rc=0  gcd(i32{MIN}, i32{6}) with literal operands returned 2, expected 2
+code of gcd_min_six():
+    00000001000007e0	mov	w1, #0x3
+    00000001000007e4	mov	w0, #0x1
+    00000001000007e8	b	0x100000800
+    00000001000007ec	sub	w2, w0, w1
+=== gcc-ubsan
+CE control gcd(i32{MIN + 1}, i32{6}) == 1: builds
+CE gcd(i32{MIN}, i32{6}) == 2: DOES NOT BUILD:
+    /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/numeric:133:38: error: '--2147483648' is not a constant expression
+    review/verdicts/L04-F3-01/min.cpp:26:17: error: non-constant condition for static assertion
+case 1: rc=134  /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/numeric:133:38: runtime error: negation of -2147483648 cannot be represented in type 'int'; cast to an unsigned type to negate this value to itself
+case 2: rc=0  gcd(i8{-128}, i8{6}) returned 2, expected 2
+case 3: rc=1  VIOLATION: lcm(u32{65536}, u32{65537}) returned 65536 with no error; exact result 4295032832 does not fit
+case 4: rc=134  /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/numeric:133:38: runtime error: negation of -2147483648 cannot be represented in type 'int'; cast to an unsigned type to negate this value to itself
+case 5: rc=134  /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/numeric:133:38: runtime error: negation of -2147483648 cannot be represented in type 'int'; cast to an unsigned type to negate this value to itself
+code of gcd_min_six():
+    0000000100000840	stp	x29, x30, [sp, #-0x20]!
+    0000000100000844	mov	w0, #-0x80000000
+    0000000100000848	mov	x29, sp
+    000000010000084c	mov	x1, #-0x80000000
+=== gcc-ca
+CE control gcd(i32{MIN + 1}, i32{6}) == 1: builds
+CE gcd(i32{MIN}, i32{6}) == 2: DOES NOT BUILD:
+    /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/numeric:133:38: error: overflow in constant expression [-fpermissive]
+    review/verdicts/L04-F3-01/min.cpp:26:17: error: non-constant condition for static assertion
+case 1: rc=0  gcd(i32{MIN}, i32{6}) returned 2, expected 2
+case 2: rc=0  gcd(i8{-128}, i8{6}) returned 2, expected 2
+case 3: rc=1  VIOLATION: lcm(u32{65536}, u32{65537}) returned 65536 with no error; exact result 4295032832 does not fit
+case 4: rc=1  VIOLATION: gcd(i32{MIN}, i32{0}) returned -2147483648 with no error; exact result 2147483648 does not fit
+case 5: rc=0  gcd(i32{MIN}, i32{6}) with literal operands returned 2, expected 2
+code of gcd_min_six():
+    00000001000007e0	mov	w1, #0x3
+    00000001000007e4	mov	w0, #0x1
+    00000001000007e8	b	0x100000800
+    00000001000007ec	sub	w2, w0, w1
+=== simd-array
+CE control gcd(i32{MIN + 1}, i32{6}) == 1: builds
+CE gcd(i32{MIN}, i32{6}) == 2: DOES NOT BUILD:
+    /opt/homebrew/Cellar/gcc/16.2.0/include/c++/16/numeric:133:38: error: overflow in constant expression [-fpermissive]
+    review/verdicts/L04-F3-01/min.cpp:26:17: error: non-constant condition for static assertion
+case 1: rc=0  gcd(i32{MIN}, i32{6}) returned 2, expected 2
+case 2: rc=0  gcd(i8{-128}, i8{6}) returned 2, expected 2
+case 3: rc=1  VIOLATION: lcm(u32{65536}, u32{65537}) returned 65536 with no error; exact result 4295032832 does not fit
+case 4: rc=1  VIOLATION: gcd(i32{MIN}, i32{0}) returned -2147483648 with no error; exact result 2147483648 does not fit
+case 5: rc=0  gcd(i32{MIN}, i32{6}) with literal operands returned 2, expected 2
+code of gcd_min_six():
+    00000001000007e0	mov	w1, #0x3
+    00000001000007e4	mov	w0, #0x1
+    00000001000007e8	b	0x100000800
+    00000001000007ec	sub	w2, w0, w1
+=== clang-O0
+CE control gcd(i32{MIN + 1}, i32{6}) == 1: builds
+CE gcd(i32{MIN}, i32{6}) == 2: DOES NOT BUILD:
+    review/verdicts/L04-F3-01/min.cpp:25:16: error: constexpr variable 'r' must be initialized by a constant expression
+    /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__numeric/gcd_lcm.h:42:14: note: value 2147483648 is outside the range of representable values of type 'int'
+    review/verdicts/L04-F3-01/min.cpp:26:15: error: static assertion expression is not an integral constant expression
+case 1: rc=0  gcd(i32{MIN}, i32{6}) returned 2, expected 2
+case 2: rc=0  gcd(i8{-128}, i8{6}) returned 2, expected 2
+case 3: rc=1  VIOLATION: lcm(u32{65536}, u32{65537}) returned 65536 with no error; exact result 4295032832 does not fit
+case 4: rc=1  VIOLATION: gcd(i32{MIN}, i32{0}) returned -2147483648 with no error; exact result 2147483648 does not fit
+case 5: rc=0  gcd(i32{MIN}, i32{6}) with literal operands returned 2, expected 2
+code of gcd_min_six():
+    00000001000005d0	sub	sp, sp, #0x30
+    00000001000005d4	stp	x29, x30, [sp, #0x20]
+    00000001000005d8	add	x29, sp, #0x20
+    00000001000005dc	bl	__ZNSt3__114numeric_limitsIiE3minB9nqe220106Ev
+=== clang-O2
+CE control gcd(i32{MIN + 1}, i32{6}) == 1: builds
+CE gcd(i32{MIN}, i32{6}) == 2: DOES NOT BUILD:
+    review/verdicts/L04-F3-01/min.cpp:25:16: error: constexpr variable 'r' must be initialized by a constant expression
+    /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__numeric/gcd_lcm.h:42:14: note: value 2147483648 is outside the range of representable values of type 'int'
+    review/verdicts/L04-F3-01/min.cpp:26:15: error: static assertion expression is not an integral constant expression
+case 1: rc=0  gcd(i32{MIN}, i32{6}) returned 2, expected 2
+case 2: rc=0  gcd(i8{-128}, i8{6}) returned 2, expected 2
+case 3: rc=1  VIOLATION: lcm(u32{65536}, u32{65537}) returned 65536 with no error; exact result 4295032832 does not fit
+case 4: rc=1  VIOLATION: gcd(i32{MIN}, i32{0}) returned -2147483648 with no error; exact result 2147483648 does not fit
+case 5: rc=1  VIOLATION: gcd(i32{MIN}, i32{6}) with literal operands returned 5 with no error; exact result 2
+code of gcd_min_six():
+    0000000100000580	ret
+=== clang-ubsan
+CE control gcd(i32{MIN + 1}, i32{6}) == 1: builds
+CE gcd(i32{MIN}, i32{6}) == 2: DOES NOT BUILD:
+    review/verdicts/L04-F3-01/min.cpp:25:16: error: constexpr variable 'r' must be initialized by a constant expression
+    /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__numeric/gcd_lcm.h:42:14: note: value 2147483648 is outside the range of representable values of type 'int'
+    review/verdicts/L04-F3-01/min.cpp:26:15: error: static assertion expression is not an integral constant expression
+case 1: rc=134  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__numeric/gcd_lcm.h:42:14: runtime error: negation of -2147483648 cannot be represented in type 'int'; cast to an unsigned type to negate this value to itself
+case 2: rc=0  gcd(i8{-128}, i8{6}) returned 2, expected 2
+case 3: rc=1  VIOLATION: lcm(u32{65536}, u32{65537}) returned 65536 with no error; exact result 4295032832 does not fit
+case 4: rc=134  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__numeric/gcd_lcm.h:42:14: runtime error: negation of -2147483648 cannot be represented in type 'int'; cast to an unsigned type to negate this value to itself
+case 5: rc=134  /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__numeric/gcd_lcm.h:42:14: runtime error: negation of -2147483648 cannot be represented in type 'int'; cast to an unsigned type to negate this value to itself
+code of gcd_min_six():
+    0000000100000688	stp	x29, x30, [sp, #-0x10]!
+    000000010000068c	mov	x29, sp
+    0000000100000690	adrp	x0, 8 ; 0x100008000
+    0000000100000694	add	x0, x0, #0x50
+=== clang-asan
+CE control gcd(i32{MIN + 1}, i32{6}) == 1: builds
+CE gcd(i32{MIN}, i32{6}) == 2: DOES NOT BUILD:
+    review/verdicts/L04-F3-01/min.cpp:25:16: error: constexpr variable 'r' must be initialized by a constant expression
+    /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/c++/v1/__numeric/gcd_lcm.h:42:14: note: value 2147483648 is outside the range of representable values of type 'int'
+    review/verdicts/L04-F3-01/min.cpp:26:15: error: static assertion expression is not an integral constant expression
+case 1: rc=0  gcd(i32{MIN}, i32{6}) returned 2, expected 2
+case 2: rc=0  gcd(i8{-128}, i8{6}) returned 2, expected 2
+case 3: rc=1  VIOLATION: lcm(u32{65536}, u32{65537}) returned 65536 with no error; exact result 4295032832 does not fit
+case 4: rc=1  VIOLATION: gcd(i32{MIN}, i32{0}) returned -2147483648 with no error; exact result 2147483648 does not fit
+case 5: rc=2  usage: min <1..5>
+code of gcd_min_six():
+    0000000100000868	brk	#0x1
+=== clang-fuzz
+CE control gcd(i32{MIN + 1}, i32{6}) == 1: builds
+CE gcd(i32{MIN}, i32{6}) == 2: DOES NOT BUILD:
+    review/verdicts/L04-F3-01/min.cpp:25:16: error: constexpr variable 'r' must be initialized by a constant expression
+    /opt/homebrew/Cellar/llvm/23.1.7/bin/../include/c++/v1/__numeric/gcd_lcm.h:42:14: note: value 2147483648 is outside the range of representable values of type 'int'
+    review/verdicts/L04-F3-01/min.cpp:26:15: error: static assertion expression is not an integral constant expression
+case 1: rc=134  /opt/homebrew/Cellar/llvm/23.1.7/bin/../include/c++/v1/__numeric/gcd_lcm.h:42:14: runtime error: negation of -2147483648 cannot be represented in type 'int'; cast to an unsigned type to negate this value to itself
+case 2: rc=0  gcd(i8{-128}, i8{6}) returned 2, expected 2
+case 3: rc=1  VIOLATION: lcm(u32{65536}, u32{65537}) returned 65536 with no error; exact result 4295032832 does not fit
+case 4: rc=134  /opt/homebrew/Cellar/llvm/23.1.7/bin/../include/c++/v1/__numeric/gcd_lcm.h:42:14: runtime error: negation of -2147483648 cannot be represented in type 'int'; cast to an unsigned type to negate this value to itself
+case 5: rc=134  /opt/homebrew/Cellar/llvm/23.1.7/bin/../include/c++/v1/__numeric/gcd_lcm.h:42:14: runtime error: negation of -2147483648 cannot be represented in type 'int'; cast to an unsigned type to negate this value to itself
+code of gcd_min_six():
+    00000001000008e0	stp	x29, x30, [sp, #-0x10]!
+    00000001000008e4	mov	x29, sp
+    00000001000008e8	adrp	x0, 8 ; 0x100008000
+    00000001000008ec	add	x0, x0, #0xf0

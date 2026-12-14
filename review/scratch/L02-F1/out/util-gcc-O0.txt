@@ -1,0 +1,2 @@
+gcc-O0: edge values: 1793
+gcc-O0: util: cases=7236993 violations=0

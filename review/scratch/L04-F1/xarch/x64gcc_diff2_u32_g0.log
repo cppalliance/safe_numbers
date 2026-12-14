@@ -1,0 +1,47 @@
+f_byteswap             cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_byteswap            (swapped) cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_bitswap              cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_bitswap             (swapped) cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_midpoint             cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_gcd                  cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_lcm                  cases=10313 skipped=8514 ct_errors=0 mismatches=0
+f_abs_diff             cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_has_single_bit       cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_has_single_bit      (swapped) cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_bit_ceil             cases=10313 skipped=3176 ct_errors=0 mismatches=0
+f_bit_ceil            (swapped) cases=10313 skipped=3118 ct_errors=0 mismatches=0
+f_bit_floor            cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_bit_floor           (swapped) cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_bit_width            cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_bit_width           (swapped) cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_rotl                 cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_rotl                (swapped) cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_rotr                 cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_rotr                (swapped) cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_countl_zero          cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_countl_zero         (swapped) cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_countl_one           cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_countl_one          (swapped) cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_countr_zero          cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_countr_zero         (swapped) cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_countr_one           cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_countr_one          (swapped) cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_popcount             cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_popcount            (swapped) cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_isqrt                cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_isqrt               (swapped) cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_rtz                  cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_rtz                 (swapped) cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_is_power_10          cases=10313 skipped=95 ct_errors=0 mismatches=0
+f_is_power_10         (swapped) cases=10313 skipped=108 ct_errors=0 mismatches=0
+f_is_power_2           cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_is_power_2          (swapped) cases=10313 skipped=0 ct_errors=0 mismatches=0
+f_ilog2                cases=10313 skipped=95 ct_errors=0 mismatches=0
+f_ilog2               (swapped) cases=10313 skipped=108 ct_errors=0 mismatches=0
+f_ilog10               cases=10313 skipped=95 ct_errors=0 mismatches=0
+f_ilog10              (swapped) cases=10313 skipped=108 ct_errors=0 mismatches=0
+f_ilog                 cases=10313 skipped=292 ct_errors=0 mismatches=0
+f_ipow                 cases=10313 skipped=10001 ct_errors=0 mismatches=0
+f_div_ceil             cases=10313 skipped=108 ct_errors=0 mismatches=0
+f_next_multiple        cases=10313 skipped=1175 ct_errors=0 mismatches=0
+TOTAL cases=474398 mismatches=0

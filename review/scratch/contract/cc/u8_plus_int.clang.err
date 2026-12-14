@@ -1,0 +1,28 @@
+u8_plus_int.cpp:8:16: error: invalid operands to binary expression ('u8' (aka 'unsigned_integer_basis<unsigned char>') and 'int')
+    8 | auto r = u8{1} + 1;
+      |          ~~~~~ ^ ~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:82:72: note: candidate function not viable: no known conversion from 'int' to 'unsigned_integer_basis<unsigned char>' for 2nd argument
+   82 |     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(unsigned_integer_basis lhs, unsigned_integer_basis rhs)
+      |                                                                        ^                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:1037:65: note: candidate template ignored: could not match 'boost::safe_numbers::detail::unsigned_integer_basis<RHSBasis, RHSPolicy>' against 'int'
+ 1037 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_UNSIGNED_INTEGER_OP("addition", operator+)
+      |                                                                 ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/signed_integer_basis.hpp:1068:63: note: candidate template ignored: could not match 'boost::safe_numbers::detail::signed_integer_basis' against 'unsigned_integer_basis'
+ 1068 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("addition", operator+)
+      |                                                               ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:1407:60: note: candidate template ignored: could not match 'boost::safe_numbers::bounded_int' against 'unsigned_integer_basis'
+ 1407 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("addition", operator+)
+      |                                                            ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_integers.hpp:1463:61: note: candidate template ignored: could not match 'boost::safe_numbers::bounded_uint' against 'unsigned_integer_basis'
+ 1463 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("addition", operator+)
+      |                                                             ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/float_basis.hpp:1988:54: note: candidate template ignored: could not match 'boost::safe_numbers::detail::float_basis' against 'unsigned_integer_basis'
+ 1988 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("addition", operator+)
+      |                                                      ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/bounded_floats.hpp:268:62: note: candidate template ignored: could not match 'boost::safe_numbers::bounded_float' against 'unsigned_integer_basis'
+  268 | BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_FLOAT_OP("addition", operator+)
+      |                                                              ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:191:51: note: candidate function not viable: requires 0 arguments, but 2 were provided
+  191 |     BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto operator+() const noexcept -> unsigned_integer_basis { return *this; }
+      |                                                   ^
+1 error generated.

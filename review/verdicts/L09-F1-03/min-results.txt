@@ -1,0 +1,55 @@
+gcc-O2 macro=off probe=0: builds, exit 0 | runtime zero: div_ceil(10, 0) = 11, next_multiple_of(10, 0) = 0, on_error calls 2 then 4, divide_by_zero calls 4
+gcc-O2 macro=off probe=1: builds, exit 0 | probe 1: div_ceil(10, 0) builds, = 11
+gcc-O2 macro=off probe=2: builds, exit 0 | probe 2: next_multiple_of(10, 0) builds, = 0
+gcc-O2 macro=off probe=3: builds, exit 0 | probe 3: constexpr 10 / 0 = 10, constexpr div_ceil(10, 0) = 11
+gcc-O2 macro=off probe=4: builds (not run)
+gcc-O2 macro=on probe=0: builds, exit 0 | runtime zero: div_ceil(10, 0) = 11, next_multiple_of(10, 0) = 0, on_error calls 2 then 4, divide_by_zero calls 4
+gcc-O2 macro=on probe=1: BUILD FAILS | include/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to 'boost::safe_numbers::_compile_assert_fail_12' declared with attribute error: div_ceil divisor is zero
+gcc-O2 macro=on probe=2: BUILD FAILS | include/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to 'boost::safe_numbers::_compile_assert_fail_12' declared with attribute error: div_ceil divisor is zero
+gcc-O2 macro=on probe=3: BUILD FAILS | include/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to non-'constexpr' function 'void boost::safe_numbers::_compile_assert_fail_12()'
+gcc-O2 macro=on probe=4: BUILD FAILS | include/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to 'boost::safe_numbers::detail::_compile_assert_fail_6' declared with attribute error: unsigned division by zero
+
+clang-O2 macro=off probe=0: builds, exit 0 | runtime zero: div_ceil(10, 0) = 11, next_multiple_of(10, 0) = 0, on_error calls 2 then 4, divide_by_zero calls 4
+clang-O2 macro=off probe=1: builds, exit 0 | probe 1: div_ceil(10, 0) builds, = 11
+clang-O2 macro=off probe=2: builds, exit 0 | probe 2: next_multiple_of(10, 0) builds, = 0
+clang-O2 macro=off probe=3: builds, exit 0 | probe 3: constexpr 10 / 0 = 10, constexpr div_ceil(10, 0) = 11
+clang-O2 macro=off probe=4: builds (not run)
+clang-O2 macro=on probe=0: builds, exit 0 | runtime zero: div_ceil(10, 0) = 11, next_multiple_of(10, 0) = 0, on_error calls 2 then 4, divide_by_zero calls 4
+clang-O2 macro=on probe=1: BUILD FAILS | Undefined symbols for architecture arm64:
+clang-O2 macro=on probe=2: BUILD FAILS | Undefined symbols for architecture arm64:
+clang-O2 macro=on probe=3: BUILD FAILS | review/verdicts/L09-F1-03/min.cpp:117:20: error: constexpr variable 'cd' must be initialized by a constant expression
+clang-O2 macro=on probe=4: BUILD FAILS | include/boost/safe_numbers/detail/unsigned_integer_basis.hpp:1749:13: error: call to 'boost::safe_numbers::detail::_compile_assert_fail_6()' declared with 'error' attribute: unsigned division by zero
+
+gcc-O0 macro=off probe=0: builds, exit 0 | runtime zero: div_ceil(10, 0) = 11, next_multiple_of(10, 0) = 0, on_error calls 2 then 4, divide_by_zero calls 4
+gcc-O0 macro=off probe=1: builds, exit 0 | probe 1: div_ceil(10, 0) builds, = 11
+gcc-O0 macro=off probe=2: builds, exit 0 | probe 2: next_multiple_of(10, 0) builds, = 0
+gcc-O0 macro=off probe=3: builds, exit 0 | probe 3: constexpr 10 / 0 = 10, constexpr div_ceil(10, 0) = 11
+gcc-O0 macro=off probe=4: builds (not run)
+gcc-O0 macro=on probe=0: builds, exit 0 | runtime zero: div_ceil(10, 0) = 11, next_multiple_of(10, 0) = 0, on_error calls 2 then 4, divide_by_zero calls 4
+gcc-O0 macro=on probe=1: builds, exit 0 | probe 1: div_ceil(10, 0) builds, = 11
+gcc-O0 macro=on probe=2: builds, exit 0 | probe 2: next_multiple_of(10, 0) builds, = 0
+gcc-O0 macro=on probe=3: builds, exit 0 | probe 3: constexpr 10 / 0 = 10, constexpr div_ceil(10, 0) = 11
+gcc-O0 macro=on probe=4: builds (not run)
+
+gcc-ca macro=off probe=0: builds, exit 0 | runtime zero: div_ceil(10, 0) = 11, next_multiple_of(10, 0) = 0, on_error calls 2 then 4, divide_by_zero calls 4
+gcc-ca macro=off probe=1: builds, exit 0 | probe 1: div_ceil(10, 0) builds, = 11
+gcc-ca macro=off probe=2: builds, exit 0 | probe 2: next_multiple_of(10, 0) builds, = 0
+gcc-ca macro=off probe=3: builds, exit 0 | probe 3: constexpr 10 / 0 = 10, constexpr div_ceil(10, 0) = 11
+gcc-ca macro=off probe=4: builds (not run)
+gcc-ca macro=on probe=0: builds, exit 0 | runtime zero: div_ceil(10, 0) = 11, next_multiple_of(10, 0) = 0, on_error calls 2 then 4, divide_by_zero calls 4
+gcc-ca macro=on probe=1: BUILD FAILS | include/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to 'boost::safe_numbers::_compile_assert_fail_12' declared with attribute error: div_ceil divisor is zero
+gcc-ca macro=on probe=2: BUILD FAILS | include/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to 'boost::safe_numbers::_compile_assert_fail_12' declared with attribute error: div_ceil divisor is zero
+gcc-ca macro=on probe=3: BUILD FAILS | include/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to non-'constexpr' function 'void boost::safe_numbers::_compile_assert_fail_12()'
+gcc-ca macro=on probe=4: BUILD FAILS | include/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to 'boost::safe_numbers::detail::_compile_assert_fail_6' declared with attribute error: unsigned division by zero
+
+gcc-ubsan macro=off probe=0: builds, exit 0 | runtime zero: div_ceil(10, 0) = 11, next_multiple_of(10, 0) = 0, on_error calls 2 then 4, divide_by_zero calls 4
+gcc-ubsan macro=off probe=1: builds, exit 0 | probe 1: div_ceil(10, 0) builds, = 11
+gcc-ubsan macro=off probe=2: builds, exit 0 | probe 2: next_multiple_of(10, 0) builds, = 0
+gcc-ubsan macro=off probe=3: builds, exit 0 | probe 3: constexpr 10 / 0 = 10, constexpr div_ceil(10, 0) = 11
+gcc-ubsan macro=off probe=4: builds (not run)
+gcc-ubsan macro=on probe=0: builds, exit 0 | runtime zero: div_ceil(10, 0) = 11, next_multiple_of(10, 0) = 0, on_error calls 2 then 4, divide_by_zero calls 4
+gcc-ubsan macro=on probe=1: builds, exit 0 | probe 1: div_ceil(10, 0) builds, = 11
+gcc-ubsan macro=on probe=2: builds, exit 0 | probe 2: next_multiple_of(10, 0) builds, = 0
+gcc-ubsan macro=on probe=3: BUILD FAILS | include/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to non-'constexpr' function 'void boost::safe_numbers::_compile_assert_fail_12()'
+gcc-ubsan macro=on probe=4: BUILD FAILS | include/boost/safe_numbers/detail/compile_assert.hpp:133:19: error: call to 'boost::safe_numbers::detail::_compile_assert_fail_6' declared with attribute error: unsigned division by zero
+

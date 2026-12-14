@@ -1,0 +1,42 @@
+u32                          empty stream           threw=0 fail=1 bytes=AAAAAAAA
+i32                          empty stream           threw=0 fail=1 bytes=AAAAAAAA
+bounded_uint<0, 20>          empty stream           threw=1 fail=1 bytes=0C
+u32                          only whitespace        threw=0 fail=1 bytes=AAAAAAAA
+i32                          only whitespace        threw=0 fail=1 bytes=AAAAAAAA
+bounded_uint<0, 20>          only whitespace        threw=1 fail=1 bytes=0C
+u32                          after the last number  threw=0 fail=1 bytes=AAAAAAAA
+i32                          after the last number  threw=0 fail=1 bytes=AAAAAAAA
+bounded_uint<0, 20>          after the last number  threw=1 fail=1 bytes=0C
+u32                          fail bit already set   threw=0 fail=1 bytes=AAAAAAAA
+i32                          fail bit already set   threw=0 fail=1 bytes=AAAAAAAA
+bounded_uint<0, 20>          fail bit already set   threw=1 fail=1 bytes=0C
+u8                           empty stream           threw=0 fail=1 bytes=AA
+u16                          empty stream           threw=0 fail=1 bytes=AAAA
+u64                          empty stream           threw=0 fail=1 bytes=AAAAAAAAAAAAAAAA
+u128                         empty stream           threw=0 fail=1 bytes=00000000000000000000000000000000
+i8                           empty stream           threw=0 fail=1 bytes=AA
+i16                          empty stream           threw=0 fail=1 bytes=AAAA
+i64                          empty stream           threw=0 fail=1 bytes=AAAAAAAAAAAAAAAA
+i128                         empty stream           threw=0 fail=1 bytes=00000000000000000000000000000000
+f32                          empty stream           threw=0 fail=1 bytes=FFFFFFFF
+f64                          empty stream           threw=0 fail=1 bytes=FFFFFFFFFFFFFFFF
+sat_u32                      empty stream           threw=0 fail=1 bytes=AAAAAAAA
+bounded_int<-5, 5>           empty stream           threw=1 fail=1 bytes=03
+bounded_uint<1000, 5000>     empty stream           threw=1 fail=1 bytes=05DC
+bounded_float<0.0, 1.0>      empty stream           threw=1 fail=1 bytes=3FE0000000000000
+in-domain     bounded_uint<0, 20> after empty stream
+in-domain     bounded_uint<10, 20> after empty stream
+in-domain     bounded_int<-5, 5> after empty stream
+in-domain     bounded_float<0.0, 1.0> after empty stream
+in-domain     bounded_uint<0, 20> after only whitespace
+in-domain     bounded_uint<10, 20> after only whitespace
+in-domain     bounded_int<-5, 5> after only whitespace
+in-domain     bounded_float<0.0, 1.0> after only whitespace
+in-domain     bounded_uint<0, 20> after after the last number
+in-domain     bounded_uint<10, 20> after after the last number
+in-domain     bounded_int<-5, 5> after after the last number
+in-domain     bounded_float<0.0, 1.0> after after the last number
+in-domain     bounded_uint<0, 20> after fail bit already set
+in-domain     bounded_uint<10, 20> after fail bit already set
+in-domain     bounded_int<-5, 5> after fail bit already set
+in-domain     bounded_float<0.0, 1.0> after fail bit already set

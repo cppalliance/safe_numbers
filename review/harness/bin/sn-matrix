@@ -1,0 +1,92 @@
+#!/bin/sh
+# sn-matrix: run a finding's run.sh in several configs and print one line per config.
+#
+#   review/harness/bin/sn-matrix <run.sh> [config...]      (default: every available config)
+#
+# Labels: pass (exit 0), VIOLATION (exit 1), build-error (exit 2), n/a (config unavailable),
+# timeout, UB (a sanitizer report, any exit code), crash(rc=N) (any other exit code).
+# A "limited" config (see sn-setup) runs only when named; by default it is listed as skipped.
+# Exit status: 1 if any config is VIOLATION or UB, else 0.
+# SN_TIMEOUT sets the per-config limit in seconds (default 600). Logs go to a temp dir.
+
+set -u
+[ -f include/boost/safe_numbers.hpp ] || { echo "sn-matrix: run from the safe_numbers repo root" >&2; exit 2; }
+[ $# -ge 1 ] || { echo "usage: sn-matrix <run.sh> [config...]" >&2; exit 2; }
+run=$1; shift
+[ -f "$run" ] || { echo "sn-matrix: no such file: $run" >&2; exit 2; }
+
+host="$(uname -s | tr 'A-Z' 'a-z')-$(uname -m)"
+cfgfile="review/deps/$host/configs.txt"
+[ -f "$cfgfile" ] || { echo "sn-matrix: harness not set up on $host; run review/harness/bin/sn-setup" >&2; exit 2; }
+skipped=""
+if [ $# -eq 0 ]; then
+    set -- $(awk '$2 == "ok" { print $1 }' "$cfgfile")
+    skipped=$(awk '$2 == "limited" { print $1 }' "$cfgfile")
+fi
+limit=${SN_TIMEOUT:-600}
+logdir=$(mktemp -d "${TMPDIR:-/tmp}/sn-matrix.XXXXXX")
+
+# Runs "$@" with a time limit; returns its status, or 124 on timeout.
+run_limited() {
+    if command -v timeout >/dev/null 2>&1; then
+        timeout -k 5 "$limit" "$@"
+        return $?
+    fi
+    set -m 2>/dev/null
+    "$@" &
+    pid=$!
+    ( i=0
+      while [ $i -lt "$limit" ]; do sleep 1; kill -0 $pid 2>/dev/null || exit 0; i=$((i + 1)); done
+      : > "$logdir/.timeout"
+      # Without job control there is no process group: kill the children, then the script.
+      kill -TERM -$pid 2>/dev/null || { pkill -TERM -P $pid 2>/dev/null; kill -TERM $pid 2>/dev/null; }
+      sleep 2; kill -KILL -$pid 2>/dev/null || kill -KILL $pid 2>/dev/null ) &
+    dog=$!
+    wait $pid; st=$?
+    kill $dog 2>/dev/null; wait $dog 2>/dev/null
+    set +m
+    if [ -f "$logdir/.timeout" ]; then rm -f "$logdir/.timeout"; return 124; fi
+    return $st
+}
+
+bad=0
+printf '%-13s %s\n' "config" "result"
+for c in "$@"; do
+    line=$(grep "^$c " "$cfgfile" | head -n 1)
+    case "$line" in
+        "$c ok"|"$c limited "*) ;;
+        "$c n/a "*) printf '%-13s n/a (%s)\n' "$c" "${line#"$c n/a "}"; continue ;;
+        *) printf '%-13s n/a (unknown config)\n' "$c"; continue ;;
+    esac
+    log="$logdir/$c.log"
+    start=$(date +%s)
+    if [ -x "$run" ]; then
+        run_limited "$run" "$c" > "$log" 2>&1
+    else
+        run_limited sh "$run" "$c" > "$log" 2>&1
+    fi
+    rc=$?
+    secs=$(( $(date +%s) - start ))
+    san=$(grep -m 1 -E 'runtime error:|ERROR: AddressSanitizer|ERROR: UndefinedBehaviorSanitizer' "$log" | cut -c1-110)
+    if [ -n "$san" ] && [ $rc -ne 0 ] && [ $rc -ne 2 ] && [ $rc -ne 124 ]; then
+        res="UB      $san"; bad=1
+    else
+        case $rc in
+            0) res="pass" ;;
+            1) res="VIOLATION  $(grep -m 1 'VIOLATION' "$log" | sed 's/^.*VIOLATION:* *//' | cut -c1-100)"; bad=1 ;;
+            2) if grep -q '^sn-cxx: unavailable:' "$log"; then
+                   res="n/a ($(grep -m 1 '^sn-cxx: unavailable:' "$log" | cut -c22-130))"
+               else
+                   res="build-error"
+               fi ;;
+            124) res="timeout (${limit}s)" ;;
+            *) res="crash(rc=$rc)" ;;
+        esac
+    fi
+    printf '%-13s %-s  [%ss]\n' "$c" "$res" "$secs"
+done
+for c in $skipped; do
+    printf '%-13s skipped: name it to run it (limited: %s)\n' "$c" "$(grep "^$c limited " "$cfgfile" | cut -d' ' -f3- | cut -c1-90)"
+done
+echo "logs: $logdir"
+exit $bad

@@ -1,0 +1,19 @@
+constexpr_sqrt.cpp:8:16: error: constexpr variable 'r' must be initialized by a constant expression
+    8 | constexpr auto r = sqrt(f64{4.0});
+      |                ^   ~~~~~~~~~~~~~~
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/cmath.hpp:82:1: note: non-constexpr function 'sqrt' cannot be used in a constant expression
+   82 | BOOST_SAFE_NUMBERS_DETAIL_FLOAT_UNARY(sqrt)
+      | ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/cmath.hpp:41:9: note: expanded from macro 'BOOST_SAFE_NUMBERS_DETAIL_FLOAT_UNARY'
+   41 |         BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::fn(static_cast<underlying_type>(x)), #fn)};                  \
+      |         ^
+/Users/mattborland/Documents/boost/libs/safe_numbers/include/boost/safe_numbers/cmath.hpp:30:46: note: expanded from macro 'BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS'
+   30 | #  define BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS std
+      |                                              ^
+constexpr_sqrt.cpp:8:20: note: in call to 'sqrt<boost::safe_numbers::detail::float_basis<double>>({4.000000e+00})'
+    8 | constexpr auto r = sqrt(f64{4.0});
+      |                    ^~~~~~~~~~~~~~
+/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include/math.h:467:15: note: declared here
+  467 | extern double sqrt(double);
+      |               ^
+1 error generated.

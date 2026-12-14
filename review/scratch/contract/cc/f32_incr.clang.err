@@ -1,0 +1,4 @@
+f32_incr.cpp:8:24: error: cannot increment value of type 'f32' (aka 'float_basis<float>')
+    8 | f32 a{1.0f}; void f(){ ++a; }
+      |                        ^ ~
+1 error generated.

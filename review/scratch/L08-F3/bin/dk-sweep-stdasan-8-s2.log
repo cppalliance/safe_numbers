@@ -1,0 +1,12 @@
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+In file included from /usr/local/include/c++/16.2.0/bits/simd_mask.h:35,
+                 from /usr/local/include/c++/16.2.0/bits/simd_vec.h:34,
+                 from /usr/local/include/c++/16.2.0/simd:41,
+                 from /boost/libs/safe_numbers/include/boost/safe_numbers/detail/simd/config.hpp:34,
+                 from /boost/libs/safe_numbers/include/boost/safe_numbers/simd.hpp:12,
+                 from /boost/libs/safe_numbers/review/scratch/L08-F3/sweep.cpp:6:
+/usr/local/include/c++/16.2.0/bits/vec_ops.h: In function 'constexpr _UV std::simd::__vec_mask_cast(_TV) [with _UV = __vector(4) int; _TV = __vector(4) long long int]':
+/usr/local/include/c++/16.2.0/bits/vec_ops.h:385:5: note: the ABI for passing parameters with 32-byte alignment has changed in GCC 4.6
+  385 |     __vec_mask_cast(_TV __k)
+      |     ^~~~~~~~~~~~~~~
+N=8 cases=1311315 bad=0
