@@ -46,3 +46,90 @@ and baselines).
   and Apple clang: 0 regressions, 0 changes; only the new tests added (pass). Both branches
   `committed`.
 - Process outcome: no change needed to the plan beyond the test naming rule above.
+
+## 2026-12-15 Session 1 Wave 1 (Charconv)
+
+Committed Wave 0 as `1cbcd8ec`. Spawned three `snfix-impl`: A K-15 then K-27 (A creates the
+stacked `charconv-k27` worktree from the K-15 tip), B K-16 (plus the plan-named `roundtrip.cpp` hex
+edit; G4 s390x and i386), C K-28, K-52, K-51 (G4: K-28 s390x and i386, K-51 i386; K-51 huge-buffer
+check opt-in in b2 and CMake). Implementers run host G3 per branch with `jam-suite.sh --jobs 5`.
+- Implementers' results: K-28 (c8cd817, af6ace1), K-52 (3f9cb12, a847182, 62cb1e4: third commit
+  trims constexpr steps), K-51 (a24ff14, e3ca550), K-15 (6832f9f, af21ab9), K-27 (e0f1b22, fb1fc45,
+  7fafbd2: third commit fixes a duplicate specialization on ppc64le ieeelongdouble), K-16 (cb6a39b,
+  087f5a7). Host G3 0 regressions on every branch except K-16, whose fix breaks
+  `from_chars_float.cpp` `simple_hex_scientific_test` (it pinned the decimal misreading). Orchestrator
+  ruling: correct the two expected values (`ldexp(80427, -26)`, `ldexp(4660, -22)`) as K-16 commit
+  031b2e5; host G3 then 0 regressions. Flagged for Matt (ledger section 4).
+- Charconv -O3 CI floor baselines recorded with new `bin/ci-floor.sh` (10 configurations, 0 fail).
+- G5 part 1 (K-28, K-52, K-51): K-52 clean. K-51 confirmed defects: the hex path still overflowed
+  int (`total_buffer_length` in `to_chars_hex`, crash with a buffer of exactly INT_MAX bytes) and the
+  fix added four long long to int narrowings in floff.hpp branches only MSVC C++14 compiles (C4244
+  /WX). K-28 concern: the long double test checks only sign symmetry. Resolution: K-51 b2efd57
+  (local long long length in `to_chars_hex`, opt-in hex cases red on base and green, four casts,
+  all-cache instantiation probe 0 warnings, output hash unchanged, host G3 0 regressions); K-28
+  d63de8c (test comment states what it checks). Four pre-existing leads recorded, the worst a heap
+  overflow in long double fixed with precision INT_MAX (ryu_generic_128.hpp).
+- An implementer's broad `pkill` to restart its own runs was denied by the permission classifier;
+  no other agent's run was affected (it reran at --jobs 5).
+- G5 part 2 (K-15, K-27): K-15 clean. K-27 confirmed: the new test did not compile where long double
+  is unsupported (ppc64le IBM128); negative signaling NaN of __float128/128-bit long double now
+  copied an uninitialized byte (pre-existing sign double count, newly exposed); concern: 5.1 KB
+  frame on every long double call. Resolved in 2f7331f and 0dd2dab (host G3 0 regressions; x64,
+  arm64 containers green; frames back to base size on the direct path).
+- G5 part 3 (K-16): confirmed: C4127 in the new test (MSVC CI), out-of-bounds read for last < first
+  (regression vs base), 16-bit round trip coverage removed beyond need; concerns: 16-bit doc
+  wording, Allman. Resolved in f00d3b1, 9937a92, 73766c2 (host G3 0 regressions; i386, s390x).
+
+## 2026-12-15 Session 1 Wave 2 (Charconv CI floor)
+
+- Scratch branch `sn-remediation-all` in `charconv-all` (no upstream, never pushed): no-ff merges
+  of k27 (contains k15), k16, k28, k52, k51; only conflicts were `test/Jamfile` appends.
+- `ci-floor.sh` at -O3 (g++ 9.4 x64, g++ 13.3 arm64, g++ 14.2 i386, g++-16, Apple clang; c++11
+  and c++20, gnu2a for g++ 9.4): 0 regressions in all 10. One new-test failure:
+  `to_chars_float_exact_fit` on g++ 9.4 gnu2a with quadmath (g++ 9's libstdc++ does not specialize
+  `numeric_limits<__float128>`, so `infinity()` is 0 and the K-27 test's unconditional infinity
+  case fails). Sent back to A as a K-27 test fix.
+- safe_numbers review tests against the merged tree (g++-16 c++20): K-15, K-16, K-27, K-28 pass;
+  K-52 compiles on Apple clang; K-51 review test and the opt-in huge test pass.
+- K-27 31ad724 (test: infinity gated on `has_infinity`) merged into `sn-remediation-all`; g++ 9.4
+  gnu2a -O3 rerun: 0 regressions, all 6 new tests pass.
+- Wave 2 G5 (follow-ups and merged tree): no open defect (the infinity test defect was already fixed
+  by 31ad724). Merged `to_chars_float_impl.hpp` = K-27 + K-28 hunk + K-51 hunk, each check present
+  once; MSVC /W4 clean on src for 19.30 x86 and latest x64 (CE); x64 g++ 14 gnu++23 -O3 with
+  quadmath runs all 7 new/changed tests green (the CI floor has no C++23 or g++ 14 quadmath
+  configuration). Concerns sent to A as one last K-27 commit: new -Wsign-conversion at
+  `char temp[Size]`, explicit __float128 non-finite values for GCC < 14, tighter NaN text check.
+  2f7331f also fixes a pre-existing explicit-precision defect: PR text (ledger).
+- K-27 f70fd67 (size_t Size; explicit __float128 non-finite values for GCC < 14; sign and exact sNaN
+  text checks) merged; full CI floor rerun at 6692966: 10 configurations, 0 regressions, 0 fail, all
+  6 new tests pass. Host G3 on k27 tip: 0 regressions (c++11, c++20, both compilers).
+
+## 2026-12-15 Session 1 close
+
+All 8 Session 1 upstream branches are `committed` (ledger section 1): Random K-18, Core K-09,
+Charconv K-15, K-27 (stacked on K-15), K-16, K-28, K-52, K-51. Nothing pushed (`ls-remote` shows no
+`sn-*` head on charconv origin, random origin, core origin or core mborland). Random and Core
+in-flight checkouts unchanged.
+
+Needs Matt:
+1. Charconv in-flight checkout moved from `overflow` (aa2bcaf) to `develop` (e869922) at 22:07:39 by
+   a `checkout -B develop <sha>` (reflog "branch: Reset to e869922..."). Not attributable to any agent
+   report; `overflow` is intact and merged into develop, tree clean. Left as is.
+2. Commit counts above the plan's two: K-52 (3: test trim for MSVC constexpr steps), K-27 (7 on top of
+   K-15: duplicate specialization fix, G5 and CI-floor follow-ups), K-16 (6: expectation correction,
+   G5 follow-ups), K-28 (3: test comment), K-51 (3: G5 hex overflow and casts). Squash before PRs if
+   wanted; every follow-up is listed in the ledger.
+3. Existing test edits: Charconv `from_chars_float.cpp` expectations corrected (orchestrator ruling,
+   not named by the plan) and the plan-named `roundtrip.cpp` hex edit (ledger section 4).
+4. PR texts: K-18 changes seeded output of full-width signed ranges from narrower engines; K-27's
+   2f7331f also fixes a pre-existing explicit-precision sNaN defect; K-16 edge behavior changes
+   (`0x1p3`, `.` and `-` alone, malformed exponent) match std::from_chars.
+5. Random test name `github_issue_uniform_int_lower_bound.cpp` has no issue number.
+6. Not verified locally: MSVC runs (CE compile checks only for parts of K-09, K-16, K-27, K-51),
+   K-52's constexpr step count on MSVC and clang-win.
+7. Pre-existing Charconv defects found (ledger section 5), most severe first: heap overflow in long
+   double `fixed` with precision INT_MAX (ryu_generic_128.hpp); printf fallback `format[14]` overflow
+   and ptr past last; inf/NaN in `fixed` without precision print garbage digits for float/double
+   (reachable from safe_numbers f32/f64); ryu general format truncates fractions for long double,
+   __float128 and 16-bit types; binary128 hex subnormals wrong; long double/__float128
+   explicit-precision overruns. Each needs its own upstream branch if Matt wants them fixed.

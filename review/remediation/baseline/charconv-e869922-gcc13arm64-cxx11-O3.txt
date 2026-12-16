@@ -1,0 +1,71 @@
+# jam-suite results
+# lib-root: /Users/mattborland/Documents/sn-remediation/charconv-base
+# lib-rev: unknown
+# jamfile: test/Jamfile
+# compiler: g++ (g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0)
+# toolset: gcc target-os: linux
+# flags: -std=c++11 -O3 -pthread  
+# timeouts: run 1800 s, compile 3600 s
+# libut: ok
+# entries: 48
+# note: image: clion/ubuntu-arm64/cpp-env:1.0
+# note: host lib-rev: e869922
+# note: dep: config 115e718e modified-files=0
+# note: dep: core 172dba2 modified-files=0
+# note: dep: assert af15ced modified-files=0
+# note: dep: throw_exception 0924b53 modified-files=0
+# note: dep: type_traits e6275cc modified-files=0
+# note: dep: test e461b3ab modified-files=0
+# note: dep: charconv aa2bcaf modified-files=0
+# note: dep: random 2bed229 modified-files=0
+# note: dep: int128 9a890da modified-files=0
+# note: dep: math 7159f8756 modified-files=0
+# note: dep: multiprecision 35c176d0 modified-files=0
+run P2497 pass
+run from_chars pass
+run from_chars_STL_comp skipped:requires-cxx17_hdr_charconv
+run from_chars_float pass
+run from_chars_float2 pass
+run from_chars_int128_bounds pass
+run from_chars_string_view pass
+run github_issue_110 pass
+run github_issue_122 pass
+run github_issue_152 pass
+run github_issue_152_float128 pass
+run github_issue_154 pass
+run github_issue_158 pass
+run github_issue_166 pass
+run github_issue_166_float128 pass
+run github_issue_186 pass
+run github_issue_212 pass
+run github_issue_266 pass
+run github_issue_267 pass
+run github_issue_280 pass
+run github_issue_282 pass
+run github_issue_296 pass
+run github_issue_int128_320 pass
+run limits pass
+run limits_link_1 pass
+run quick pass
+run roundtrip pass
+run test_128bit_emulation pass
+run test_128bit_native pass
+run test_boost_json_values pass
+run test_compute_float32 pass
+run test_compute_float64 pass
+run test_compute_float80 pass
+run test_float128 pass
+run test_num_digits pass
+run test_parser pass
+run to_chars pass
+run to_chars_float pass
+run to_chars_float_128_buffer pass
+run to_chars_float_STL_comp skipped:requires-cxx17_hdr_charconv
+run to_chars_float_fixed_round_up pass
+run to_chars_float_precision pass
+run to_chars_float_round_half_even pass
+run to_chars_float_subnormal pass
+run to_chars_int128_negative pass
+run to_chars_integer_STL_comp skipped:requires-cxx17_hdr_charconv
+run to_chars_sprintf pass
+run-fail STL_benchmark skipped:requires-cxx17_hdr_charconv
