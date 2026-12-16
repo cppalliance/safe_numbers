@@ -115,8 +115,8 @@ Needs Matt:
 1. Charconv in-flight checkout moved from `overflow` (aa2bcaf) to `develop` (e869922) at 22:07:39 by
    a `checkout -B develop <sha>` (reflog "branch: Reset to e869922..."). Not attributable to any agent
    report; `overflow` is intact and merged into develop, tree clean. Left as is.
-2. Commit counts above the plan's two: K-52 (3: test trim for MSVC constexpr steps), K-27 (7 on top of
-   K-15: duplicate specialization fix, G5 and CI-floor follow-ups), K-16 (6: expectation correction,
+2. Commit counts above the plan's two: K-52 (3: test trim for MSVC constexpr steps), K-27 (8 on top of
+   K-15's 2: duplicate specialization fix, G5, CI-floor and C++23 follow-ups), K-16 (6: expectation correction,
    G5 follow-ups), K-28 (3: test comment), K-51 (3: G5 hex overflow and casts). Squash before PRs if
    wanted; every follow-up is listed in the ledger.
 3. Existing test edits: Charconv `from_chars_float.cpp` expectations corrected (orchestrator ruling,
@@ -133,6 +133,13 @@ Needs Matt:
    (reachable from safe_numbers f32/f64); ryu general format truncates fractions for long double,
    __float128 and 16-bit types; binary128 hex subnormals wrong; long double/__float128
    explicit-precision overruns. Each needs its own upstream branch if Matt wants them fixed.
+8. Attribution trailers: K-16's first two commits (cb6a39b reproducer, 087f5a7 fix) have no
+   `Co-Authored-By` or `Claude-Session` trailers; every other Session 1 commit on the 8 branches has
+   both. No one amends, so adding them is Matt's call (or at squash time).
+9. Every Charconv branch appends its test at the same place in `test/Jamfile`, so each PR after the
+   first has a trivial Jamfile conflict.
+10. The 11 upstream-dependent safe_numbers tests are not in `SN/test` yet; the Session 3
+    orchestrator copies them (plan 2.3).
 
 Close-out checks (after the advisor pass):
 - Charconv checkout move: no agent transcript of this session contains `checkout -B`, `switch -C`,
@@ -166,3 +173,15 @@ added (Core: `bit_rotate_int_min_test` run and `_cx` compile; Random:
 `github_issue_uniform_int_lower_bound`). Core skips 12 entries in every configuration (4 need
 boost_serialization, 8 need shared or local libs). K-18 and K-09 rows now read "G3 host, G3 CI
 floor". Baselines in ledger section 6.
+
+Close-out checks (2026-12-16):
+- Tracking: every `sn-k*` branch tracks its own same-named branch (`origin/sn-k*` in charconv and
+  random, `mborland/sn-k09-rotl-int-min` in core); `sn-remediation-all` has no upstream. Worktree
+  tips match the ledger (random-k18 d15a79d, core-k09 b006a14, k15 af21ab9, k27 9352b22, k16
+  73766c2, k28 d63de8c, k52 62cb1e4, k51 b2efd57, all c03ab93), all clean.
+- Commit counts from each base: K-18 2, K-09 2, K-15 2, K-27 8 on top of af21ab9, K-16 6, K-28 3,
+  K-52 3, K-51 3.
+- Core older floor: Core CI runs back to gcc-4.4 c++98. Ran core-base vs core-k09 at -O3 on g++ 9.4
+  c++03 and g++ 5.5 armv7 (`gcc:5` image) c++03 and c++11: 0 regressions, only the two new tests
+  added. g++ 5.5 fails 22/24 run entries on both sides, all `GLIBCXX_3.4.21 not found` (the image's
+  loader picks the system libstdc++); identical fail sets on base and branch. gcc 4.x not run.
