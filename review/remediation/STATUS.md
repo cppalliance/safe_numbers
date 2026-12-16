@@ -133,3 +133,36 @@ Needs Matt:
    (reachable from safe_numbers f32/f64); ryu general format truncates fractions for long double,
    __float128 and 16-bit types; binary128 hex subnormals wrong; long double/__float128
    explicit-precision overruns. Each needs its own upstream branch if Matt wants them fixed.
+
+Close-out checks (after the advisor pass):
+- Charconv checkout move: no agent transcript of this session contains `checkout -B`, `switch -C`,
+  `branch -f develop` or `update-ref`, and none ran a mutating git command on `libs/charconv`; the
+  move came from outside this session's agents. Session 2 briefs keep the explicit rule.
+- safe_numbers' existing Charconv and Random users (test_float_charconv, test_{un,}signed_charconv,
+  test_{un,}signed_bounded_charconv, test_{un,}signed_random, test_bit, examples/charconv,
+  examples/random) built with the Jamfile warning flags as errors at c++20 -O2 on g++-16 and Apple
+  clang against `charconv-base`+`random-base` and against `charconv-all`+`random-k18`: all pass on
+  both; example and test_float_charconv output byte-identical.
+- The 11 upstream-dependent safe_numbers tests (plan 2.3) are not copied to `SN/test` yet: the
+  Session 3 orchestrator does it with its first `test/Jamfile` edit (commented lines naming the
+  upstream branch); Session 5 Wave 1 C builds them against their worktrees.
+- For Matt: every Charconv branch appends its test at the same place in `test/Jamfile`, so each PR
+  after the first has a trivial Jamfile conflict.
+- Scoped review of f70fd67: clean (MSVC 19.30/latest x86/x64 and clang-cl /W4 /WX 0 warnings; the
+  ternary does not trip C4127, an `if` would on 19.30). Blocking finding outside f70fd67: the K-27
+  test's 16-bit sweeps failed at random at C++23 on x86-64 GCC (printf fallback passes `_Float16`
+  through varargs; pre-existing, lead recorded). K-27 9352b22 drops the 16-bit finite sweeps (keeps
+  16-bit non-finite). Merged tree at c03ab93, new C++23 configurations (host g++-16, x64 g++ 14):
+  0 regressions vs new c++23 baselines. Test-only change compiled only at C++23, so the c++11/c++20
+  CI floor results at 6692966 stand.
+
+## 2026-12-16 Core and Random CI floor
+
+`bin/ci-floor.sh` generalized (CI_STDS, CI_GCC9_GNU, CI_TESTLIB, CI_TIMEOUT); Boost.Test built for
+the three containers in `_deps/boost_test`. Core base 172dba2 vs `core-k09` (c++11, c++20) and Random
+base 2c337ba vs `random-k18` (c++14, c++20) at -O3 on g++ 9.4 (c++2a), g++ 13.3 arm64, g++ 14.2
+i386, g++-16 and Apple clang 21: 20 diffs, 0 regressions, 0 fail on either side; only the new tests
+added (Core: `bit_rotate_int_min_test` run and `_cx` compile; Random:
+`github_issue_uniform_int_lower_bound`). Core skips 12 entries in every configuration (4 need
+boost_serialization, 8 need shared or local libs). K-18 and K-09 rows now read "G3 host, G3 CI
+floor". Baselines in ledger section 6.
