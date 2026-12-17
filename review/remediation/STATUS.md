@@ -375,3 +375,12 @@ Decimal K-50, octal-zero, K-49; Decimal K-17 and K-29 together); release_notes.a
 PRs; behavior-change notes for K-29 and K-49 PR texts; {fmt} path untested in upstream CI (libfmt
 8.1/9.1/10.1, no fmt/base.h); not verified locally: MSVC older than 19.29, clang-cl, import std/CMake
 module jobs, clang 5/6, GCC 15 module; clang4 leftovers ~/snr and three images.
+- Close-out checks: every branch tip (16) is an ancestor of its `sn-remediation-all`, so the floor ran
+  final code. Decimal middle PR state (K-50 + octal-zero, both from develop): headers auto-merge,
+  `test/Jamfile` conflicts (both add lines at the same spot; union resolves it); with the union, the
+  octal and both width-overflow tests pass on g++-16 and Apple clang at C++14 and C++20 (throwaway
+  worktree, removed). Orchestrator doc commits int128-k49 9a8b7ca, int256-k49 115244a: quote the padded
+  `c` results (`"A    "`) as the page does elsewhere (trailing spaces in a bare backtick span do not
+  render as monospace). Docs not built (no Antora). The last K-49 commits (6decf1c, d59bc3f, 502d213d,
+  9a8b7ca, 115244a) and the octal branch were checked by orchestrator diff, not by a reviewer pass;
+  after them only B's host format tests and the floor ran (no MSVC CE, gcc:8+fmt or per-branch G3 rerun).
