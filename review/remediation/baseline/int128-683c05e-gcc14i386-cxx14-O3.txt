@@ -1,0 +1,142 @@
+# jam-suite results
+# lib-root: /Users/mattborland/Documents/sn-remediation/int128-base
+# lib-rev: 683c05e
+# jamfile: test/Jamfile
+# compiler: g++ (g++ (Alpine 14.2.0) 14.2.0)
+# toolset: gcc target-os: linux
+# flags: -std=c++14 -O3 -pthread  
+# timeouts: run 1800 s, compile 3600 s
+# libut: none
+# entries: 108
+# dep: config 115e718e modified-files=0
+# dep: core 172dba2 modified-files=0
+# dep: assert af15ced modified-files=0
+# dep: throw_exception 0924b53 modified-files=0
+# dep: type_traits e6275cc modified-files=0
+# dep: test e461b3ab modified-files=0
+# dep: charconv e869922 modified-files=0
+# dep: random 2bed229 modified-files=0
+# dep: int128 9a890da modified-files=0
+# dep: math 7159f8756 modified-files=0
+# dep: multiprecision 35c176d0 modified-files=0
+# note: image: clion/alpine-i386/cpp-env:1.0
+# note: host lib-rev: 683c05e
+# note: dep: config 115e718e modified-files=0
+# note: dep: core 172dba2 modified-files=0
+# note: dep: assert af15ced modified-files=0
+# note: dep: throw_exception 0924b53 modified-files=0
+# note: dep: type_traits e6275cc modified-files=0
+# note: dep: test e461b3ab modified-files=0
+# note: dep: charconv e869922 modified-files=0
+# note: dep: random 2bed229 modified-files=0
+# note: dep: int128 9a890da modified-files=0
+# note: dep: math 7159f8756 modified-files=0
+# note: dep: multiprecision 35c176d0 modified-files=0
+compile bit_compile pass
+compile builtin128_operators_compile pass
+compile byte_conversions_compile pass
+compile charconv_compile pass
+compile climits_compile pass
+compile cstdlib_compile pass
+compile fmt_format_compile pass
+compile format_compile pass
+compile github_issue_477 pass
+compile github_issue_480 pass
+compile hash_compile pass
+compile int128_compile pass
+compile int128_master_header_compile pass
+compile iostream_compile pass
+compile limits_compile pass
+compile literals_compile pass
+compile numeric_compile pass
+compile random_compile pass
+compile string_compile pass
+compile utilities_compile pass
+compile-fail byte_conversions_extent_fail pass
+compile-fail byte_conversions_target_fail pass
+compile-fail literals_base_prefix_fail pass
+compile-fail literals_invalid_fail pass
+compile-fail literals_overflow_fail pass
+compile-fail utilities_comparison_fail pass
+run basic_arithmetic pass
+run bit pass
+run byte_conversions pass
+run charconv pass
+run checked_arithmetic pass
+run construction pass
+run container_hash pass
+run cstdlib pass
+run decimal_github_issue_1260 pass
+run fmt_format pass
+run format pass
+run github_issue_207 pass
+run github_issue_210 pass
+run github_issue_221 pass
+run github_issue_272 pass
+run github_issue_377 pass
+run github_issue_432 pass
+run github_issue_479 pass
+run hello_world pass
+run integer_comparison pass
+run integer_division pass
+run limits_link_1 pass
+run math_and_random pass
+run mixed_float_arithmetic pass
+run mixed_type_arithmetic pass
+run numeric_algorithms pass
+run quick pass
+run rollover pass
+run saturating_arithmetic pass
+run stream pass
+run test_bit pass
+run test_boundaries pass
+run test_builtin_parity pass
+run test_byte_conversions pass
+run test_charconv_from_chars pass
+run test_charconv_from_chars_no_builtin pass
+run test_ckd pass
+run test_climits pass
+run test_comparison_words pass
+run test_consteval_funcs pass
+run test_constexpr_boundaries pass
+run test_container_hash pass
+run test_cross_type_assign pass
+run test_div pass
+run test_div_primitives pass
+run test_float_conversion pass
+run test_float_mixed_ops pass
+run test_fmt_format pass
+run test_format pass
+run test_from_chars_bases pass
+run test_gcd_lcm pass
+run test_hash pass
+run test_i128 pass
+run test_i128_no_sign_conv pass
+run test_inc_dec_words pass
+run test_int_div pass
+run test_integer_comparison pass
+run test_integer_mixed_ops pass
+run test_ipow pass
+run test_isqrt pass
+run test_layout pass
+run test_limits_i128 pass
+run test_limits_u128 pass
+run test_literals pass
+run test_midpoint pass
+run test_mixed_type_sign_compare pass
+run test_mixed_type_sign_conversion pass
+run test_num_digits pass
+run test_powm pass
+run test_saturating_arith pass
+run test_shift_words pass
+run test_sign_compare pass
+run test_spaceship_operator pass
+run test_stdfloat pass
+run test_stream pass
+run test_to_string pass
+run test_u128 pass
+run test_u128_no_sign_conv pass
+run test_x64_msvc_div pass
+run to_string pass
+run-fail benchmark_i128 skipped:unresolved-check-target-builds-../config//has_absl_support
+run-fail benchmark_u128 skipped:unresolved-check-target-builds-../config//has_absl_support

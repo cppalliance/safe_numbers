@@ -185,3 +185,193 @@ Close-out checks (2026-12-16):
   c++03 and g++ 5.5 armv7 (`gcc:5` image) c++03 and c++11: 0 regressions, only the two new tests
   added. g++ 5.5 fails 22/24 run entries on both sides, all `GLIBCXX_3.4.21 not found` (the image's
   loader picks the system libstdc++); identical fail sets on base and branch. gcc 4.x not run.
+
+## 2026-12-16 Session 2 preflight
+
+- Fetched `origin` in int128, int256, decimal: `origin/develop` unchanged since Session 1 (int128
+  683c05e, int256 3a8be89, decimal a9b0e77c). All 15 defects re-confirmed by symbol on each
+  `origin/develop`: `static_cast<unsigned>(-s)` in `bit.hpp` rotl/rotr, `static_cast<char>(*t_first++)`
+  and the `putback` loop in `iostream.hpp`, `padding_digits * 10` in `format.hpp` and
+  `fmt_format.hpp` (Decimal: the vendored copy under `detail/int128/`).
+- In-flight checkouts at start: int128 `554` (9a890da), int256 `vector` (8b9b0ad, upstream gone),
+  decimal `develop` (a9b0e77c; the plan named `master`). Not touched.
+- Base worktrees (detached, never edited): `int128-base` 683c05e, `int256-base` 3a8be89,
+  `decimal-base` a9b0e77c. `bin/record-baselines.sh` now takes int128, int256, decimal (C++14 and
+  C++20); host baselines recording in the background.
+- Plans: int128 108 entries (2 abseil benchmarks skipped, `has_absl_support`), int256 119, decimal 298.
+  Decimal's PCH block (`feature.feature`, `if`, `cpp-pch`) is not translated: tests build without
+  the force-included `pch.hpp` on base and branch alike (check the baseline for a fail-build block).
+- CI floors for Wave 3: int128 and int256 drone go back to GCC 5 (ubuntu 16.04) and clang 5;
+  decimal to GCC 8 and clang 6. Local old images: `gcc:5`, `gcc:6` (arm32), `gcc:7`, `gcc:8` (arm64).
+- Wave 1 worktrees: `int128-k17`, `int128-k50`, `int128-k09` (`--no-track`, branch remote origin,
+  merge `refs/heads/<same>`). Stacked `int128-k29` and `int128-k49` are created by their
+  implementers from the K-17 and K-50 tips.
+
+## 2026-12-16 Session 2 Wave 1 (Int128)
+
+Spawned three `snfix-impl`: A K-17 then K-29 (`iostream.hpp`; K-29 semantics table against
+`num_get` on libstdc++ and libc++, stop on any existing test that pins putback), B K-50 then K-49
+(`format.hpp`, `fmt_format.hpp`, `format.adoc`; real `L` grouping with a custom numpunct case,
+dynamic width bound, `c` range, C++2c, fmt 11.0 and 12.2), C K-09 then behavioral probes of the five
+defects against `int128-base`, `int256-base`, `decimal-base` (Decimal reachability).
+- Baselines done (ledger section 6): int128 106 pass / 2 skipped, int256 119 pass, decimal 289 pass
+  with 4 harness or base failures on every config (3 need compiled Charconv, `statistics`) and a
+  flaky `test_cmath` on g++-16 c++14. No fail-timeout. The untranslated PCH costs nothing (no
+  fail-build block).
+- C, K-09 Int128: be8f052 (tests `test_bit_rotate_int_min.cpp` run, `_cx` compile), c419a88 (fix).
+  G1 red: `_cx` rejected on both compilers at C++14/20, clang UBSan negation; g++-16 UBSan does
+  not instrument this negation. G3 host: 0 regressions, 4 configs. Probes: all five defects present
+  in Int256 and in Decimal's copy (ledger section 2). Decimal's copy of `format.hpp` and
+  `fmt_format.hpp` is not included anywhere (K-49, K-50 unreachable there); `bit.hpp` and
+  `iostream.hpp` reach users through public `boost/decimal/uint128_t.hpp`.
+- C resumed early on Wave 2 C (K-09 into `int256-k09` and `decimal-k09`), since A and B are still on
+  Wave 1.
+- A, K-17 (ae952fe, 7d46962) and K-29 (182a184, b27b978, stacked on K-17): G1 red/green on g++-16
+  and Apple clang at C++14/20, G2, G3 host 0 regressions, MSVC 19.50 on CE. K-29 semantics table
+  against num_get (identical on libstdc++ and libc++) in the A report, summarized in the ledger row.
+  No existing test edited. Both fix commits also touch `release_notes.adoc` (as will other branches:
+  trivial PR conflicts for Matt).
+- G5 for K-09, K-17, K-29 started before B finishes, so the Wave 2 ports start from a reviewed design.
+- G5 part 1 (K-09, K-17, K-29): K-09 and K-17 clean. K-29 confirmed: (1) the `catch (...)` around
+  the extraction swallows glibc's `abi::__forced_unwind` (pthread_cancel of a thread blocked in
+  `>>` aborts: exit 134; builtins and K-17 tip cancel cleanly); (2) on GCC 5 the inner
+  `catch (const std::ios_base::failure&)` misses the old-ABI type, so with `exceptions(badbit)` the
+  failure escapes instead of the streambuf's exception. Concern: no throwing-streambuf test. Leads
+  recorded: base selection vs num_get, GCC 16 module TU-local `mini_to_chars_buffer_size`, overflow
+  stores 0. Verified by the reviewer: 44 narrow and 16 wide inputs against num_get on both
+  libraries, gcc 5/6/7 and g++ 9.4 stream tests at C++14, sanitizers, clang 23 module consumer.
+- A resumed: K-29 follow-up commit (forced_unwind under `__GLIBCXX__` with `<cxxabi.h>` in the GMF,
+  inner `catch (...)`, throwing-streambuf test, narrowed stream.adoc wording), then Wave 2 A: K-17
+  and K-29 ports into `int256-k17`/`decimal-k17` and stacked `int256-k29`/`decimal-k29`.
+- C, Wave 2 C done: Int256 K-09 (584efda, 21d0e06) and Decimal K-09 (da25f34a, 5922e5c3), each a
+  two-line fix identical in form to Int128's, run + `_cx` compile tests, G1 red/green both
+  compilers C++14/20, G3 host 0 regressions on 4 configs each. C idle.
+- B, K-50 (77cd477, 26ae870) and K-49 (f5d19e3, f7651dd, stacked on K-50): G1 red/green g++-16 and
+  Apple clang C++20/2c (UBSan for K-50), G2, G3 host 0 regressions (K-49 also with {fmt} on the
+  include path), arm64/i386 containers, MSVC 19.50 on CE, fmt 11.0.0/11.0.2/12.2.1, clang 23
+  module consumer. Choices for Matt: `c` with sign/`#`/`0` rejected (libc++) where libstdc++
+  accepts; degenerate numpunct groupings follow libstdc++ (libc++ hangs). f7651dd corrects two
+  assertions of its own reproducer commit. CI's libfmt (8.1 to 10.1) never reaches the {fmt} path.
+- G5 part 2 started: K-50, K-49 (Int128) and the K-09 ports (Int256, Decimal).
+- A, Task 1: Int128 K-29 follow-up be5a9fd (forced_unwind, GCC 5 inner catch, throwing-streambuf
+  test, narrowed docs); probes red before, green after; G3 0 regressions.
+- A, Wave 2 A: Int256 K-17 (a3b20f7, f31dc2c), Decimal K-17 (2f83f6da, 65ce1a4d), Decimal K-29
+  (cbc88d11, 54afc7d9): G1/G2/G3 clean. Int256 K-29 stopped at its reproducer 04b222e: two
+  assertions of Int256's own `test_stream.cpp` pin overflowing digits left unread. Orchestrator
+  ruling (flagged for Matt, ledger section 4): change them to consumed, as num_get and Int128 K-29;
+  A resumed to commit the fix with that edit.
+- Container note from A: bind mounts of `$B`/`$WT` at their own paths failed for the subagent;
+  mounting `/Users/mattborland/Documents` as `/docs` worked. Check before Wave 3.
+- A: Int256 K-29 fix 9204706 (with the two ruled assertions), G1/G2/G3 clean, containers and probes green.
+- G5 part 2: K-50 Int128, K-09 Int256 and K-09 Decimal clean. K-49 confirmed: (1) builtin-only rows
+  in `test_format_specs.cpp` (e.g. bool width -> format_error) fail on MSVC 19.29 (VS2019 STL accepts
+  it; Drone runs msvc-14.2): drop rows that test the standard library; (2) the two compile-fail entries
+  fail vacuously below C++20 (no `<format>`): add `[ requires cxx20_hdr_format ]`; (3) docs and
+  comments claim builtin parity that does not hold. Concern: width argument type not checked at
+  compile time (`check_dynamic_spec_integral` on g++-16 C++2c, `check_dynamic_spec` in {fmt}).
+  Owner decision asked: `c` with sign/`#`/`0` (standard letter and libstdc++/{fmt} accept; libc++ and
+  MSVC reject). B resumed on Wave 2 B part 1 (K-50 into Int256, Decimal) meanwhile.
+- Matt (2026-12-16): `c` with sign, `#` or `0` is accepted and ignored (standard wording, libstdc++),
+  in the std and {fmt} headers, for Int128, Int256 and Decimal. B queued: Int128 K-49 follow-up
+  (decision, drop builtin-only rows, `requires cxx20_hdr_format` on the compile-fail line, compile-time
+  width-type check, docs parity wording, examples.adoc), then the K-49 ports (stacked on the K-50 ports).
+- G5 part 3 (be5a9fd, Int256 K-17/K-29, Decimal K-17/K-29): be5a9fd fixes both part-1 defects;
+  ports byte-identical to Int128 on 63 narrow, 21 wide and 252 bounds inputs. Confirmed: (1) Int256
+  9204706's `peek` local `wide` shadows `test/oracle.hpp`'s `using wide`, `-Werror=shadow` in
+  `test_stream.cpp` on GCC 8 to 12 (CI break; latent in Int128 and Decimal); (2) decimal-k17's new
+  wide test instantiates the old memcpy branch, `-Werror=array-bounds` on GCC 8 C++14. Concerns:
+  Decimal K-17 alone leaves the stream good on wide letters (merge with K-29), two still-valid
+  assertions dropped from Decimal's own K-17 test, stale Int256 comment. A resumed for follow-ups;
+  decimal-k29 gets the decimal-k17 follow-up by a `merge --no-ff` (no rebase).
+- A follow-ups: int128-k29 7f80d97, int256-k29 c77b830 (rename `wide` -> `as_char`; Int256 stale
+  comment), decimal-k17 86c7ce04 (element-by-element narrowing), decimal-k29 3ff90124 (merge of
+  decimal-k17) + fd0833c3 (rename, two restored assertions). Stream tests pass in gcc:5/7/8/11/12;
+  G3 host 0 regressions on every branch. Orchestrator check: char extraction through the Decimal copy
+  compiles with Decimal's gcc flags (`-Wuseless-cast`) on k17 and k29. Decimal stash list and
+  in-flight checkout unchanged. To check in Wave 3: CLAUDE.md in-function comment length (some new
+  comments run 4 to 6 lines, e.g. decimal-k17 86c7ce04).
+- B, Wave 2 B: K-50 ports (Int256 45f5f83, 6f6ae6c; Decimal 48b54316, 94ba0299), Int128 K-49
+  follow-up 08a386c (owner decision on `c`, G5 part 2 items), K-49 ports (Int256 79cc8ee, 12546f0;
+  Decimal d8f49332, 8a3b9fec). G1/G2/G3 host 0 regressions everywhere, fmt 11.0.0/11.0.2/12.2.1,
+  MSVC 19.29 and 19.50 on CE. Decimal K-49 makes the copy's two format headers the macro transform
+  of the final Int128 ones, which also brings the upstream `{:#o}` zero fix (PR text). Decimal {fmt}
+  runs need fmt as `-isystem` (fmt 12.2.1 trips Decimal's `-Wuseless-cast`).
+- G5 part 4 started (K-50 ports, 08a386c, K-49 ports); Wave 3 merged scratch branches started in
+  parallel.
+- Matt (2026-12-16): the Decimal `{:#o}` zero fix goes on its own branch. Created `decimal-octal`
+  (`sn-int128-format-octal-zero`, origin/develop); B ports Int128 997b8f2 there (reproducer, fix),
+  then merges it into decimal-k49 (K-49 stacked on it; no rewrite). Reviewer told. `decimal-all`
+  must re-merge decimal-k49 before the Decimal CI floor starts.
+- Wave 3: merged scratch branches `sn-remediation-all` (no upstream) in `int128-all`, `int256-all`,
+  `decimal-all` (k09, k29, k49 tips, no conflicts). CI floor driver running: base (recorded as
+  baseline) then all, int128, int256, decimal; CI_STDS="14 20", CI_GCC9_GNU=0, -O3.
+- G5 part 4 (int128 08a386c; int256-k50/k49; decimal-k50/k49): no functional defect. Ports match final
+  Int128 on the full spec grid (0 differing lines), MSVC 19.29/19.44 pass on CE, compile-time width
+  check holds on g++-16 and fmt 11.0.0/11.0.2/12.2.1, Decimal tip headers equal the transform of 08a386c.
+  Findings for one follow-up round (B): style on lines the branches added (int256-k49 restored to its
+  braced/Allman base; int128-k49 lines from f7651dd; fmt tests `=` init in all three); docs (fmt `c`
+  zero-pad and sign difference, bool/char width under fmt is a run-time error, examples.adoc wording);
+  parity claims in test comments, Int256 stale "128-bit" comments; restore `{:c}` char_max/char_min and
+  format_error rows with literal expectations. int256-k50 and decimal-k50: clean, reviewed.
+- Octal branch: decimal-octal f118034a (reproducer), dafb6e6d (fix = Int128 997b8f2 hunks); merged into
+  decimal-k49 as 8b08d129, which adds only the octal test and its Jamfile line over 8a3b9fec.
+  decimal-all re-merged (5a5b3e27) before the Decimal floor phase.
+- CI floor images (ubuntu-x64-2004, ubuntu-arm64, alpine-i386) have no {fmt}: every {fmt} test there
+  passes vacuously. The {fmt} path is exercised only on the host (homebrew fmt) and in explicit gcc:8,
+  gcc:11, gcc:12 runs with fmt 11.0.2/12.2.1.
+- int128 floor `all` run (08a386c tips) green on every config; it predates the G5 part 4 follow-ups, so
+  all three `*-all` runs are provisional: after the follow-ups, re-merge and run an all-only pass.
+- G5 part 4 follow-ups (B): int128-k49 5fe3724, int256-k49 a7d9386, decimal-k49 343e181b. Style restored
+  on branch-added lines, fmt tests braced, test comments no longer claim parity, `{:c}` value rows and
+  the uint128{1234567} format_error row restored with literal expectations, docs: fmt `c` bullet and
+  bool/char width under fmt, examples.adoc wording. G3 0 regressions on all three; gcc:8 C++14 with fmt
+  11.0.2 builds and runs the fmt tests. decimal-all re-merged (0b272625) before its floor phase.
+  G5 part 5 (af1cdbfe, resumed): scope check, old vs new tip sweep, MSVC 19.29 CE, transform identity, docs.
+- G5 part 5: follow-ups clean, behavior unchanged (0 differing lines 08a386c vs 5fe3724, 12546f0 vs
+  a7d9386, 8b08d129 vs 343e181b; the three libs still match), MSVC 19.29/19.44 12/12, gcc:8 + fmt
+  11.0.2/12.2.1 44/44, Decimal headers = transform of 5fe3724. One defect: the new format.adoc {fmt} `c`
+  bullet claims {fmt} rejects a sign or `#` with `c`; fmt 11/12 accept and ignore them for signed
+  (orchestrator confirmed on fmt 12.2.1: `{:+c}`, `{: c}`, `{:#c}` of 65 give `A`); only zero-pad
+  differs. Plus: brace `const auto end = mini_to_chars(...)` (f7651dd line) in Int128 and the Decimal
+  transform; qualify the {fmt} compile-time sentence. Sent to B as a final small commit per branch.
+- G5 part 5 follow-ups: int128-k49 6decf1c (doc bullet, compile-time qualifier, braced `end`),
+  int256-k49 d59bc3f (docs), decimal-k49 502d213d (re-transform). Orchestrator checked the diffs. All 15
+  K branches plus the octal branch are now `reviewed`. Final tips merged into int128-all 72ef9cf,
+  int256-all 3c0ee30, decimal-all dba24b20 (Decimal floor phase not started yet, so it runs final code).
+  Provisional int256-all floor: 129-130 pass, 0 fail on every config (base 119). floor2.sh queued: all-only
+  rerun of int128-all and int256-all (prefix `-allf`) after floor.sh ends.
+- Provisional floor (pre-follow-up tips): int128-all and int256-all 0 regressions vs base on all 10
+  configs each (g++ 9.4, 13.3 arm64, 14.2 i386, g++-16, Apple clang; C++14 and C++20; -O3).
+- Queued: floor2.sh (int128/int256 all-only rerun on final tips, prefix `-allf`), then floor3.sh
+  (oldest CI compilers, -O3 C++14: gcc:5 armv7 for int128/int256 base and all; gcc:8 for decimal base
+  and all), matching the drone floors (int128/int256 GCC 5, decimal GCC 8).
+- Matt (2026-12-16), this session only: no testing on 192.168.1.167; clang4 is the only remote host. Not a standing rule.
+- Floor moved in part to clang4 (Matt: only if faster; this session only). Emulated i386 on the Mac took
+  ~3.6 h per Decimal pass. clang4 copies (no .git, `lib-rev` reads unknown/clang4-copy): int128-base
+  683c05e, int128-all 72ef9cf, int256-base 3a8be89, int256-all 3c0ee30, decimal-base a9b0e77c,
+  decimal-all dba24b20; Boost headers + libs/config/checks + runner under ~/snr; images
+  clion/ubuntu-x64-2004 (amd64) and clion/alpine-i386 (386, g++ 14.2) loaded from the Mac; gcc:5 is
+  amd64 5.5.0. Smoke: int128-base gcc9 C++14 on clang4 matches the Mac file entry for entry (108/108).
+  clang4 runs i386 (base and all, C++14/20, all three libs) and gcc:5 (int128/int256, C++14), stems
+  `*-c4*`, each diffed only against its own clang4 base. Containers `snr-<stem>`, --cpus 20, 3 chains.
+  The local Decimal-all i386 run was stopped (subshell 94370, container b3c422d3f688); the Mac keeps
+  g++ 9.4, arm64, g++-16, Apple clang and Decimal gcc:8 (floor4.sh).
+- Wave 3 CI floor complete, final tips (int128-all 72ef9cf, int256-all 3c0ee30, decimal-all dba24b20),
+  -O3: 0 regressions in every configuration. Mac: g++ 9.4 x64 (decimal), g++ 13.3 arm64, g++-16,
+  Apple clang 21, c++14/c++20. clang4: g++ 14.2 i386 (all three, c++14/c++20), g++ 9.4 x64 (int128,
+  int256), gcc 5.5 (int128, int256, c++14), gcc 8.5 (decimal, c++14). Decimal fail sets equal base.
+  {fmt} is absent from every floor image (tests vacuous there); {fmt} was exercised on host and gcc:8/11/12.
+  clang4 leftovers (not deleted): ~/snr (sources, runner, results), images clion/ubuntu-x64-2004,
+  clion/alpine-i386, gcc:8 (pulled).
+
+## 2026-12-16 Session 2 end
+
+All 15 K branches plus `sn-int128-format-octal-zero` are committed locally and reviewed; none pushed;
+every branch tracks origin/<same-name> for a PR into develop. In-flight checkouts unchanged (int128
+`554`, int256 `vector`, decimal `develop` with stash@{0} cppcon). No extra/single_include edits.
+For Matt: Int256 `test_stream.cpp` ruling (ledger 4); commit counts above two on several branches
+(follow-ups, merges: squash at will); PR order and pairing (K-17 before K-29; K-50 before K-49;
+Decimal K-50, octal-zero, K-49; Decimal K-17 and K-29 together); release_notes.adoc conflicts between
+PRs; behavior-change notes for K-29 and K-49 PR texts; {fmt} path untested in upstream CI (libfmt
+8.1/9.1/10.1, no fmt/base.h); not verified locally: MSVC older than 19.29, clang-cl, import std/CMake
+module jobs, clang 5/6, GCC 15 module; clang4 leftovers ~/snr and three images.

@@ -1,6 +1,7 @@
 #!/bin/sh
 # record-baselines.sh: record the origin/develop baselines on the host compilers.
-# usage: record-baselines.sh [random|core|charconv ...]   (default: all three)
+# usage: record-baselines.sh [random|core|charconv|int128|int256|decimal ...]
+#   (default: random core charconv)
 # Result files go to review/remediation/baseline/, logs to $WT/_runs/<stem>/.
 set -u
 BOOST=/Users/mattborland/Documents/boost
@@ -26,6 +27,9 @@ for lib in $LIBS; do
         random) rev=2c337ba; stds="11 14 20";;
         core) rev=172dba2; stds="03 11 20";;
         charconv) rev=e869922; stds="11 20";;
+        int128) rev=683c05e; stds="14 20";;
+        int256) rev=3a8be89; stds="14 20";;
+        decimal) rev=a9b0e77c; stds="14 20";;
         *) echo "unknown lib $lib"; exit 2;;
     esac
     for std in $stds; do

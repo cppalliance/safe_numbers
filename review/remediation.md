@@ -108,7 +108,7 @@ Before each session (Matt):
   listed in the ledger and shown to the reviewer.
 - Do not assume a failure is pre-existing. Compare against the recorded baseline.
 - Never push. Never touch: the in-flight checkouts in `BOOST/libs` (charconv `overflow`, random
-  `overflow`, int128 `554`, int256 `vector`, core `develop`, decimal `master`), the `avr`
+  `overflow`, int128 `554`, int256 `vector`, core `develop`, decimal `develop`), the `avr`
   worktrees, any `extra/single_include/` file (CI regenerates them), the multiprecision
   submodule, and `SN/review/` outside `review/remediation/`.
 - No new top-level namespace outside `boost::`. Helpers go in the library's detail namespace.
@@ -148,7 +148,10 @@ git -C $WT/$lib-$k config branch.$branch.merge refs/heads/$branch
 git -C $WT/$lib-$k config --get-regexp "^branch\.$branch\."   # must show the two lines above
 ```
 
-The branch must never track `origin/develop`. Before creating a worktree, confirm the defect is
+Every branch is cut from `origin/develop` (or stacked on such a branch) and is opened by Matt as a
+PR against `develop`. No branch targets or is based on `master` in any repo, and no branch tracks
+`origin/develop`: a plain `git push` must create `origin/<branch>` (core: `mborland/<branch>`),
+never update `develop`. Before creating a worktree, confirm the defect is
 still on `origin/develop` by symbol (`git show origin/develop:<path> | grep <symbol>`); if a fix
 already landed, record `not affected` and skip.
 
