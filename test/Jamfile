@@ -224,8 +224,10 @@ run test_review_K-24_daz_subnormal_divisor.cpp : : : <pch>off ;
 # Exercises the fix only on 32-bit x86 with SSE2 math at -O0 (variant=debug address-model=32
 # cxxflags="-msse2 -mfpmath=sse" on an x86 host); passes on 64-bit targets either way
 run test_review_K-25_snan_operand_i686.cpp ;
-# latest, not 23: msvc.jam maps only 14, 17, 20 and latest, and Clang 13 to 16 reject -std=c++23
-compile compile_review_K-34_limits_has_denorm_cxx23.cpp : <cxxstd>latest <pch>off ;
+# C++23 or later. msvc.jam has no 23 mapping, so MSVC builds the second entry at latest; Clang 13 to 16
+# reject -std=c++23 and do not build it
+compile compile_review_K-34_limits_has_denorm_cxx23.cpp : <cxxstd>23 <toolset>msvc:<build>no <toolset>clang-13:<build>no <toolset>clang-14:<build>no <toolset>clang-15:<build>no <toolset>clang-16:<build>no <pch>off ;
+compile compile_review_K-34_limits_has_denorm_cxx23.cpp : <cxxstd>latest <toolset>gcc:<build>no <toolset>clang:<build>no <toolset>intel:<build>no <pch>off : compile_review_K-34_limits_has_denorm_msvc ;
 # Exercises the fix only where Core has no 128-bit byteswap (no __int128: MSVC, 32-bit targets)
 compile compile_review_K-35_i128_byteswap.cpp ;
 compile compile_review_K-36_signed_bitswap.cpp ;
