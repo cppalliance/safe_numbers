@@ -187,6 +187,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bitswap(Int x) noexc
 
 Reverses all bits of `x`.
 This performs a full bit-reversal: for an N-bit integer, bit 0 becomes bit N-1, bit 1 becomes bit N-2, and so on.
+Signed types, including `i128` and the policy forms, are reversed as the unsigned type of the same width, so the result is the bit reversal of the two's-complement representation (`bitswap(i8{-2})` is `127`).
 Implemented using a lookup-table approach that reverses each byte individually and then reverses the byte order.
 
 NOTE: `bitswap` is not available for `bounded_uint` types. Bit reversal can produce values outside the valid bounded range, making the operation semantically meaningless for bounded integers.

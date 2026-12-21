@@ -483,7 +483,11 @@ BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_integral_library_type In
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bitswap(Int x) noexcept -> Int
 {
     using underlying_type = detail::underlying_type_t<Int>;
-    return static_cast<Int>(detail::bitswap_impl(static_cast<underlying_type>(x)));
+
+    // Signed types, int128 included, are reversed as the unsigned type of the same width
+    using swap_type = detail::bit_unsigned_t<underlying_type>;
+    const auto raw {static_cast<swap_type>(static_cast<underlying_type>(x))};
+    return static_cast<Int>(static_cast<underlying_type>(detail::bitswap_impl(raw)));
 }
 
 } // namespace boost::safe_numbers
