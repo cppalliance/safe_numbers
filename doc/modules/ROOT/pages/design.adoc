@@ -51,6 +51,10 @@ We also do not allow any mixed-width operation between safe types (e.g., `u32 + 
 This includes both arithmetic operations and comparisons.
 Again, the programmer must be explicit in their intent.
 
+Between two safe types that differ only in width, policy, or bounds, the comparison and binary arithmetic operators exist only to report this error.
+A `requires` expression therefore does not detect that they are rejected: it is satisfied by a comparison, and testing an arithmetic operator that way is itself a compile error.
+`std::equality_comparable_with` and `std::totally_ordered_with` are `false` for such a pair.
+
 === Fail as Early as Possible
 
 When an operation produces an incorrect result, (e.g., overflow, underflow, division by zero) the library makes this visible rather than silently continuing with a wrong value.

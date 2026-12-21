@@ -176,7 +176,7 @@ Safe multiplication: 1000000000 * 5 = 5000000000
 [#examples_checked]
 == Checked Arithmetic
 
-Checked arithmetic returns `std::optional` - containing the result on success, or `std::nullopt` on overflow.
+Checked arithmetic returns `std::optional`, containing the result on success, or `std::nullopt` on overflow.
 This provides exception-free error handling with a clean, idiomatic interface.
 
 .This https://github.com/boostorg/safe_numbers/blob/develop/examples/checked_arithmetic.cpp[example] demonstrates checked arithmetic operations.
