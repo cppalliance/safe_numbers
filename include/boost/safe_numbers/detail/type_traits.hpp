@@ -28,7 +28,7 @@ namespace boost::safe_numbers::detail {
 namespace impl {
 
 template <typename T, typename... Types>
-inline constexpr bool is_any_of_v = (std::is_same_v<T, Types> || ...);
+inline constexpr bool is_any_of_v {(std::is_same_v<T, Types> || ...)};
 
 // Listed by type: std::is_unsigned and std::is_signed would also admit bool, the character
 // types, the floating types, and _BitInt
@@ -680,7 +680,7 @@ namespace impl {
 
 // Only Clang has _BitInt in C++, and std::is_arithmetic does not cover it everywhere
 template <typename T>
-inline constexpr bool is_bit_int_v = false;
+inline constexpr bool is_bit_int_v {false};
 
 #if defined(__clang__) && defined(__BITINT_MAXWIDTH__)
 
@@ -693,10 +693,10 @@ inline constexpr bool is_bit_int_v = false;
 #endif
 
 template <int N>
-inline constexpr bool is_bit_int_v<_BitInt(N)> = true;
+inline constexpr bool is_bit_int_v<_BitInt(N)> {true};
 
 template <int N>
-inline constexpr bool is_bit_int_v<unsigned _BitInt(N)> = true;
+inline constexpr bool is_bit_int_v<unsigned _BitInt(N)> {true};
 
 #ifdef BOOST_SAFE_NUMBERS_POP_BIT_INT_WARNING
 #  pragma clang diagnostic pop
@@ -742,11 +742,11 @@ struct implicit_arithmetic<T>
 
 // GCC ranks the conversion of an enumeration with underlying type bool to int above bool
 template <typename T>
-inline constexpr bool is_bool_enum_v = false;
+inline constexpr bool is_bool_enum_v {false};
 
 template <typename T>
     requires std::is_enum_v<T>
-inline constexpr bool is_bool_enum_v<T> = std::is_same_v<std::underlying_type_t<T>, bool>;
+inline constexpr bool is_bool_enum_v<T> {std::is_same_v<std::underlying_type_t<T>, bool>};
 
 } // namespace impl
 
