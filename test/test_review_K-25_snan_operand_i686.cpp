@@ -16,6 +16,7 @@
 #include <bit>
 #include <cfloat>
 #include <cstdint>
+#include <cstring>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -54,9 +55,18 @@ int main()
         return boost::report_errors();
     }
 
-    // Signaling NaNs: exponent all ones, quiet bit clear, payload 1; built in constant evaluation
-    constexpr f32 snan32 {std::bit_cast<float>(UINT32_C(0x7f800001))};
-    constexpr f64 snan64 {std::bit_cast<double>(UINT64_C(0x7ff0000000000001))};
+    // Signaling NaNs: exponent all ones, quiet bit clear, payload 1; built at run time because
+    // MSVC x86 quiets a constant float signaling NaN when it emits the constant
+    volatile std::uint32_t bits32 {UINT32_C(0x7f800001)};
+    volatile std::uint64_t bits64 {UINT64_C(0x7ff0000000000001)};
+    const auto b32 {bits32};
+    const auto b64 {bits64};
+    float raw32 {};
+    double raw64 {};
+    std::memcpy(&raw32, &b32, sizeof(raw32));
+    std::memcpy(&raw64, &b64, sizeof(raw64));
+    const f32 snan32 {raw32};
+    const f64 snan64 {raw64};
 
     BOOST_TEST_EQ(domain_error_text([&] { return snan32 + f32{1.0F}; }),
                   std::string{"Invalid operation (IEEE 754-2008 section 7.2) detected in f32 addition"});
