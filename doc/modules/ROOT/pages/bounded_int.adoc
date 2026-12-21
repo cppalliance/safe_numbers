@@ -107,6 +107,18 @@ public:
 | Decrement result below Min | `std::domain_error`
 |===
 
+== Conversion to Other Bounded Types
+
+[source,c++]
+----
+template <auto Min2, auto Max2>
+explicit constexpr operator bounded_int<Min2, Max2>() const;
+----
+
+Conversion to a `bounded_int` with different bounds is explicit.
+The value is checked against `[Min2, Max2]` before it is narrowed to the `basis_type` of the target.
+A value inside the range is preserved, and a value outside it throws `std::domain_error` (a compile error during constant evaluation).
+
 == Domain Assumptions on Conversion
 
 As for xref:bounded_uint.adoc[`bounded_uint`], every conversion out of a `bounded_int` (to a basis type, to an underlying type, or to another `bounded_int`) hands the declared domain to the optimizer as an assumption, so checks on the receiving type that the domain makes impossible are deleted.

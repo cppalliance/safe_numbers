@@ -193,8 +193,30 @@ public:
     {
         assume_domain();
         using target_basis = typename bounded_uint<Min2, Max2>::basis_type;
-        const auto raw {static_cast<detail::underlying_type_t<basis_type>>(basis_)};
-        return bounded_uint<Min2, Max2>{static_cast<target_basis>(raw)};
+        using target_underlying = detail::underlying_type_t<target_basis>;
+        using source_underlying = detail::underlying_type_t<basis_type>;
+
+        // The range is tested in the wider of the two types, before any narrowing
+        using wide_type = std::conditional_t<(sizeof(source_underlying) >= sizeof(target_underlying)), source_underlying, target_underlying>;
+        constexpr auto min_raw {static_cast<wide_type>(static_cast<target_underlying>(detail::raw_value(Min2)))};
+        constexpr auto max_raw {static_cast<wide_type>(static_cast<target_underlying>(detail::raw_value(Max2)))};
+        const auto raw {static_cast<wide_type>(static_cast<source_underlying>(basis_))};
+
+        if (detail::out_of_bounds(raw, min_raw, max_raw))
+        {
+            #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
+            if (std::is_constant_evaluated())
+            {
+                throw std::domain_error("bounded_uint value out of range"); // LCOV_EXCL_LINE
+            }
+            else
+            #endif
+            {
+                BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "bounded_uint value out of range");
+            }
+        }
+
+        return bounded_uint<Min2, Max2>{target_basis{static_cast<target_underlying>(raw)}};
     }
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] explicit constexpr operator basis_type() const noexcept { assume_domain(); return basis_; }
@@ -785,7 +807,28 @@ public:
         assume_domain();
         using target_basis = typename bounded_int<Min2, Max2>::basis_type;
         using target_underlying = detail::underlying_type_t<target_basis>;
-        const auto raw {static_cast<detail::underlying_type_t<basis_type>>(basis_)};
+        using source_underlying = detail::underlying_type_t<basis_type>;
+
+        // The range is tested in the wider of the two types, before any narrowing
+        using wide_type = std::conditional_t<(sizeof(source_underlying) >= sizeof(target_underlying)), source_underlying, target_underlying>;
+        constexpr auto min_raw {static_cast<wide_type>(static_cast<target_underlying>(detail::signed_raw_value(Min2)))};
+        constexpr auto max_raw {static_cast<wide_type>(static_cast<target_underlying>(detail::signed_raw_value(Max2)))};
+        const auto raw {static_cast<wide_type>(static_cast<source_underlying>(basis_))};
+
+        if (detail::out_of_bounds(raw, min_raw, max_raw))
+        {
+            #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
+            if (std::is_constant_evaluated())
+            {
+                throw std::domain_error("bounded_int value out of range"); // LCOV_EXCL_LINE
+            }
+            else
+            #endif
+            {
+                BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "bounded_int value out of range");
+            }
+        }
+
         return bounded_int<Min2, Max2>{target_basis{static_cast<target_underlying>(raw)}};
     }
 
