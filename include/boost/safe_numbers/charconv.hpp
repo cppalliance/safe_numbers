@@ -41,7 +41,10 @@ struct charconv_domain<bounded_uint<Min, Max>>
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE static constexpr auto contains(const value_type v) noexcept -> bool
     {
-        return within_bounds(v, static_cast<value_type>(raw_value(Min)), static_cast<value_type>(raw_value(Max)));
+        constexpr auto lo {static_cast<value_type>(raw_value(Min))};
+        constexpr auto hi {static_cast<value_type>(raw_value(Max))};
+
+        return within_bounds(v, lo, hi);
     }
 };
 
@@ -52,7 +55,10 @@ struct charconv_domain<bounded_int<Min, Max>>
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE static constexpr auto contains(const value_type v) noexcept -> bool
     {
-        return within_bounds(v, static_cast<value_type>(signed_raw_value(Min)), static_cast<value_type>(signed_raw_value(Max)));
+        constexpr auto lo {static_cast<value_type>(signed_raw_value(Min))};
+        constexpr auto hi {static_cast<value_type>(signed_raw_value(Max))};
+
+        return within_bounds(v, lo, hi);
     }
 };
 
