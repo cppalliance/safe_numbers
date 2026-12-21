@@ -103,7 +103,8 @@ class float_basis;
 An operator on a policy-carrying type behaves exactly like the corresponding named free function: `sat_u8 + sat_u8` is `saturating_add`, `strict_i32 / strict_i32` is `strict_div`, and so on.
 This includes the edge cases: division and modulo by zero still throw `std::domain_error` under `saturate`, and `sat_i8{-128} / sat_i8{-1}` clamps to `127`.
 Increment, decrement, compound assignment, and (for signed types) unary minus follow the policy as well.
-Conversions and stream extraction always throw regardless of the policy.
+Conversions always throw regardless of the policy.
+Stream extraction ignores the policy too: a number outside the range of a non-bounded type sets the stream's fail bit, and a leading `-` on an unsigned type throws (see xref:iostream.adoc[Stream I/O]).
 
 Only policies whose result is the operand type can live in the type.
 `overflow_tuple`, `checked`, and `widen` change the result type of every operation, so requesting them as a type-level policy is a compile error that points you at the `overflowing_*`, `checked_*`, and `widening_*` free functions.
