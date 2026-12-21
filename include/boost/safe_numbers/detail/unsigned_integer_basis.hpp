@@ -3084,7 +3084,15 @@ template <overflow_policy Policy, detail::fundamental_unsigned_integral BasisTyp
                                  const detail::unsigned_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(Policy != overflow_policy::throw_exception)
 {
-    return detail::shr_impl<Policy>(lhs, rhs);
+    // A right shift can not grow, so there is nothing for widen to do
+    if constexpr (Policy == overflow_policy::widen)
+    {
+        static_assert(detail::dependent_false<BasisType>, "Policy is not supported for right shift");
+    }
+    else
+    {
+        return detail::shr_impl<Policy>(lhs, rhs);
+    }
 }
 
 // ------------------------------
