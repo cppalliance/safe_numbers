@@ -1954,13 +1954,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 // clear diagnostic, mirroring the unsigned integer mixed-type guard. Defined
 // outside the namespace so the generated operators are plain free functions.
 
-#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP(OP_NAME, OP_SYMBOL)                                                                                      \
+// The static_assert is the error. The result type of a comparison is declared, so that a
+// rewritten operator does not fail on it first, and its value is usable where the call is
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP_RETURNING(OP_NAME, OP_SYMBOL, RESULT, ...)                                                               \
 template <boost::safe_numbers::detail::compatible_float_type LHSBasis, auto LHSPolicy,                                                                                    \
           boost::safe_numbers::detail::compatible_float_type RHSBasis, auto RHSPolicy>                                                                                    \
     requires (!std::is_same_v<LHSBasis, RHSBasis> || boost::safe_numbers::detail::policies_differ<LHSPolicy, RHSPolicy>())                                                                                                        \
 BOOST_SAFE_NUMBERS_HOST_DEVICE                                                                                                                            \
-constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::float_basis<LHSBasis, LHSPolicy>,                                                                        \
-                         const boost::safe_numbers::detail::float_basis<RHSBasis, RHSPolicy>)                                                                        \
+constexpr RESULT OP_SYMBOL(const boost::safe_numbers::detail::float_basis<LHSBasis, LHSPolicy>,                                                                      \
+                           const boost::safe_numbers::detail::float_basis<RHSBasis, RHSPolicy>)                                                                      \
 {                                                                                                                                                         \
     if constexpr (std::is_same_v<LHSBasis, RHSBasis>)                                                                                                     \
     {                                                                                                                                                     \
@@ -1995,13 +1997,17 @@ constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::float_basis<LHSBasis
         static_assert(boost::safe_numbers::detail::dependent_false<LHSBasis, RHSBasis>, "Can not perform " OP_NAME " on mixed floating point types");     \
     }                                                                                                                                                     \
                                                                                                                                                           \
-    return boost::safe_numbers::detail::float_basis<LHSBasis, LHSPolicy>{LHSBasis{0}};                                                                               \
+    return __VA_ARGS__;                                                                                                                                   \
 }
+
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP(OP_NAME, OP_SYMBOL)                                                                                      \
+    BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP_RETURNING(OP_NAME, OP_SYMBOL, auto,                                                                          \
+        boost::safe_numbers::detail::float_basis<LHSBasis, LHSPolicy>{LHSBasis{0}})
 
 namespace boost::safe_numbers::detail {
 
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("comparison", operator<=>)
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("equality", operator==)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP_RETURNING("comparison", operator<=>, std::partial_ordering, std::partial_ordering::equivalent)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP_RETURNING("equality", operator==, bool, false)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("addition", operator+)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("subtraction", operator-)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("multiplication", operator*)
@@ -2091,5 +2097,6 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("overflowing division", overflowing_div
 } // namespace boost::safe_numbers
 
 #undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP
+#undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP_RETURNING
 
 #endif // BOOST_SAFE_NUMBERS_DETAIL_FLOAT_BASIS_HPP
