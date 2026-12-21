@@ -22,11 +22,26 @@ namespace boost::safe_numbers::detail {
 
 namespace impl {
 
+template <typename T, typename... Types>
+inline constexpr bool is_any_of_v = (std::is_same_v<T, Types> || ...);
+
+// Listed by type: std::is_unsigned and std::is_signed would also admit bool, the character
+// types, the floating types, and _BitInt
 template <typename T>
-struct is_fundamental_unsigned_integral : std::bool_constant<std::is_unsigned_v<T> || std::is_same_v<std::remove_cv_t<T>, int128::uint128>> {};
+struct is_fundamental_unsigned_integral : std::bool_constant<is_any_of_v<std::remove_cv_t<T>,
+    unsigned char, unsigned short, unsigned int, unsigned long, unsigned long long,
+    #ifdef BOOST_INT128_HAS_INT128
+    int128::detail::builtin_u128,
+    #endif
+    int128::uint128>> {};
 
 template <typename T>
-struct is_fundamental_signed_integral : std::bool_constant<std::is_signed_v<T> || std::is_same_v<std::remove_cv_t<T>, int128::int128>> {};
+struct is_fundamental_signed_integral : std::bool_constant<is_any_of_v<std::remove_cv_t<T>,
+    signed char, short, int, long, long long,
+    #ifdef BOOST_INT128_HAS_INT128
+    int128::detail::builtin_i128,
+    #endif
+    int128::int128>> {};
 
 template <typename T>
 struct is_compatible_float_type : std::bool_constant<std::is_same_v<float, std::remove_cv_t<T>> || std::is_same_v<double, std::remove_cv_t<T>>> {};
