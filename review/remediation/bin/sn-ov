@@ -1,0 +1,54 @@
+#!/bin/sh
+# sn-ov: compile one TU with only the listed live headers, everything else from a frozen worktree,
+# so parallel implementers never see each other's half-edited headers.
+#
+#   sn-ov <headers> <gcc|clang> <src.cpp> -o <out> [extra flags...]
+#
+# <headers> is a comma separated list relative to include/boost/safe_numbers/ (for example
+# "detail/type_traits.hpp,literals.hpp"), "none" for all frozen, or "live" for the working tree.
+# Environment: SN_FROZEN (frozen worktree, default $WT/sn-frozen), SN_WARN=1 (the test/Jamfile
+# warning set with -Werror), SN_STD (default c++20), SN_CXX (another compiler of that family).
+# -O2 unless an -O flag is passed. Links the unfixed Charconv archive, like review/harness/bin/sn-cxx.
+set -u
+B=/Users/mattborland/Documents/boost
+SN=$B/libs/safe_numbers
+WT=/Users/mattborland/Documents/sn-remediation
+frozen=${SN_FROZEN:-$WT/sn-frozen}
+[ $# -ge 3 ] || { sed -n '2,13p' "$0" >&2; exit 2; }
+hdrs=$1; fam=$2; shift 2
+
+case "$fam" in
+    gcc)   cxx=${SN_CXX:-/opt/homebrew/bin/g++-16}; id=gcc16 ;;
+    clang) cxx=${SN_CXX:-/usr/bin/clang++}; id=appleclang21 ;;
+    *) echo "sn-ov: family is gcc or clang" >&2; exit 2 ;;
+esac
+
+common="-Wall -Wextra -Werror -Wsign-conversion -Wconversion -Wundef -Wold-style-cast -Wfloat-equal -Wshadow -Wcast-qual -Wcast-align -Wdouble-promotion -Wformat=2"
+warn="-w"
+if [ -n "${SN_WARN:-}" ]; then
+    case "$fam" in
+        gcc)   warn="$common -Wlogical-op -Wstack-protector" ;;
+        clang) warn="$common -Wnull-dereference -Wthread-safety -Wunused-lambda-capture -Wassign-enum" ;;
+    esac
+fi
+
+opt="-O2"
+for a in "$@"; do case "$a" in -O*) opt="" ;; esac; done
+
+case "$hdrs" in
+    live) incs="-I $SN/include" ;;
+    none) incs="-I $frozen/include" ;;
+    *)
+        key=$(printf '%s' "$hdrs" | /usr/bin/tr '/,' '_+')
+        ov=$WT/_overlay/$key
+        for h in $(printf '%s' "$hdrs" | /usr/bin/tr ',' ' '); do
+            [ -f "$SN/include/boost/safe_numbers/$h" ] || { echo "sn-ov: no header $h" >&2; exit 2; }
+            /bin/mkdir -p "$ov/boost/safe_numbers/$(/usr/bin/dirname "$h")"
+            /bin/ln -sfn "$SN/include/boost/safe_numbers/$h" "$ov/boost/safe_numbers/$h"
+        done
+        incs="-I $ov -I $frozen/include" ;;
+esac
+
+# shellcheck disable=SC2086
+exec "$cxx" -std=${SN_STD:-c++20} $opt $warn $incs -I "$SN/review/harness" -I "$B" -pthread "$@" \
+    "$SN/review/deps/darwin-arm64-$id/libboost_charconv.a"

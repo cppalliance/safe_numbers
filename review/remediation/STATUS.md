@@ -532,3 +532,29 @@ in test_literals.cpp and compile_fail_ca_div_ceil_zero.cpp, module GMF `<bit>`/`
    built, plus an MSVC-only `<cxxstd>latest` entry; verified on g++-16 and Apple clang (first entry
    cxxstd-23 passes, MSVC entry not built). If CI cannot handle it, remove the test from CI.
 The three code follow-ups are Session 4 Wave 0 (remediation.md, Session 4).
+
+## 2026-12-21 Session 4 Wave 0 (Session 3 follow-ups)
+
+- New tools: `bin/sn-ov` (builds one TU with the implementer's own headers live and every other header
+  from the frozen worktree `$WT/sn-frozen`, so parallel edits never mix), `bin/sn-g3.sh STEM BASE_GCC
+  BASE_CLANG` (both b2 toolsets in parallel plus the compile-fail diagnostics, about 1.5 minutes),
+  `bin/cf-diag.py` (error text of every compile-fail entry). `$WT/sn-frozen` was at 8a12c1a6.
+- cf-diag at 8a12c1a6: all 73 compile-fail entries fail on both compilers and none only through the
+  brace narrowing rule, so U-01 does not make one compile. `compile_fail_from_{be,le}_bytes_extent`
+  fail because `u32` is undeclared (known lead).
+- A: K-06 f73eb84b, a933e93c: floating and malformed tokens on the eight template suffixes are a
+  static_assert. Seven run-time rows became seven compile-fail TUs (one construct each). No malformed
+  non-floating token passes both lexers. Lead: `0o7_u8` (Clang extension) is a compile error on Clang.
+- B: K-19 22ee348a: NaN into a bounded_float is invalid_argument. K-23 CONFIRMED on real cl.exe (19.51
+  and 19.44, x64 and x86, /Od and /O2: 3 errors): the four `result = 0;` exits of the int64_t branch of
+  `signed_intrin_mul`; there is no _mul128 there. Script `$WT/_tools/ce-msvc-safe-numbers.py`. Its early
+  runs sent the comments of the K-23 test and min.cpp to Compiler Explorer (repo-relative review paths and
+  the words "adversarial review"; no names or home paths); the script now blanks comments.
+- C: K-03/K-04 255f56a1: bounded integers up to 64 bits are read through 64 bits. 255780-row grid before
+  and after: no difference in the classic locale without exceptions(failbit), none for non-bounded or
+  64-bit bounded types; under a grouping locale libstdc++ leaves a different unread remainder for
+  overlong numbers (612 rows).
+- G3 at 255f56a1 plus the K-06 Jamfile lines: g++-16 457 pass, Apple clang 448 pass (9 GCC-only and the
+  MSVC-only K-34 entry not built), 0 regressions. `baseline/safe_numbers-255f56a1-*`.
+- Agents' commits carry `Co-Authored-By: Claude Sonnet 5.6` (their own model).
+- GCC 11 and 12 give a const type for `decltype` of a class NTTP (input for K-31).
