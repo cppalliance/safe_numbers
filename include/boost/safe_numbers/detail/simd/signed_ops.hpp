@@ -58,6 +58,13 @@ constexpr auto mask_cast(const M& m) noexcept -> To
 #  define BOOST_SAFE_NUMBERS_SIMD_SIGNED_NOINLINE
 #endif
 
+// The scalar kernels build array backend lanes and masks, which std::simd does not have
+#if BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR && defined(BOOST_SAFE_NUMBERS_HAS_STD_SIMD)
+#  error "BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR requires the array backend (define BOOST_SAFE_NUMBERS_SIMD_FORCE_ARRAY_BACKEND)"
+#endif
+
+#if BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
+
 // Packs scalar lane flags into the all-zeros / all-ones mask lanes the vector form uses.
 template <typename B, int N>
 constexpr auto scalar_signed_result(const storage_t<B, N>& value, const std::array<bool, static_cast<std::size_t>(N)>& error,
@@ -77,6 +84,8 @@ constexpr auto scalar_signed_result(const storage_t<B, N>& value, const std::arr
 
     return signed_kernel_result{value, mask_type{raw_lanes, error_lanes}, mask_type{raw_lanes, toward_min_lanes}};
 }
+
+#endif // BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
 
 template <typename B, int N>
 BOOST_SAFE_NUMBERS_SIMD_SIGNED_NOINLINE
