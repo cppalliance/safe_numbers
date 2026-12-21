@@ -18,11 +18,11 @@ The underlying storage type (`basis_type`) is automatically selected as the smal
 |===
 | Max Value Range | Selected `basis_type`
 
-| 0 -- 255                     | `u8`
-| 256 -- 65,535                | `u16`
-| 65,536 -- 4,294,967,295     | `u32`
-| 4,294,967,296 -- 2^64 - 1   | `u64`
-| 2^64 -- 2^128 - 1           | `u128`
+| 0 to 255                       | `u8`
+| 256 to 65,535                | `u16`
+| 65,536 to 4,294,967,295     | `u32`
+| 4,294,967,296 to 2^64 - 1   | `u64`
+| 2^64 to 2^128 - 1           | `u128`
 |===
 
 The template parameters `Min` and `Max` can be of any unsigned integer type, including the library's own safe unsigned types (`u8`, `u16`, etc.) or built-in unsigned types (`std::uint8_t`, `unsigned int`, etc.).
