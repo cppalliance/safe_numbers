@@ -316,6 +316,21 @@ struct integral_template
     constexpr operator T() const { return T{1}; }
 };
 
+// A conversion function to exactly the underlying type is used, whatever else the class has
+struct json_like
+{
+    long long value;
+
+    template <typename T>
+        requires std::is_arithmetic_v<T>
+    constexpr operator T() const { return static_cast<T>(value); }
+};
+struct int_or_u32
+{
+    constexpr operator int() const { return -1; }
+    constexpr operator std::uint32_t() const { return 150000U; }
+};
+
 // The exact underlying type path also converts once
 struct counting_byte
 {
@@ -411,6 +426,47 @@ void test_bit_field_arguments()
     check_bit_fields(const_inside, const_outside);
 }
 
+using large_target = bounded_uint<0U, 200000U>;
+
+void test_exact_conversions()
+{
+    BOOST_TEST((large_target{json_like{150000}} == large_target{150000U}));
+    BOOST_TEST((large_target(json_like{200000}) == large_target{200000U}));
+    BOOST_TEST_THROWS(static_cast<void>(large_target{json_like{200001}}), std::domain_error);
+    BOOST_TEST((byte_target{json_like{100}} == byte_target{100}));
+    BOOST_TEST_THROWS(static_cast<void>(byte_target(json_like{101})), std::domain_error);
+    BOOST_TEST((signed_target{json_like{-100}} == signed_target{-100}));
+    BOOST_TEST_THROWS(static_cast<void>(static_cast<signed_target>(json_like{-101})), std::domain_error);
+    BOOST_TEST((large_target{int_or_u32{}} == large_target{150000U}));
+    BOOST_TEST((byte_target{byte_and_int{}} == byte_target{1}));
+    BOOST_TEST((byte_target{integral_template{}} == byte_target{1}));
+    BOOST_TEST((signed_target{integral_template{}} == signed_target{1}));
+    BOOST_TEST((bounded_int<-100000, 100000>{two_integers{}} == bounded_int<-100000, 100000>{1}));
+}
+
+// Members that cannot bind to a reference: an enumeration argument is taken by value
+#pragma pack(push, 1)
+struct packed_fields
+{
+    char padding;
+    plain_enum member;
+};
+#pragma pack(pop)
+
+struct class_constant
+{
+    static const plain_enum value = plain_small;
+};
+
+void test_unbindable_members()
+{
+    const packed_fields packed {'x', plain_small};
+    BOOST_TEST((byte_target{packed.member} == byte_target{50}));
+    BOOST_TEST((signed_target(packed.member) == signed_target{50}));
+    BOOST_TEST((byte_target{class_constant::value} == byte_target{50}));
+    BOOST_TEST((signed_target(class_constant::value) == signed_target{50}));
+}
+
 // Constant evaluation: inside the domain it converts, outside it is not a constant expression
 template <typename Bounded, auto Value>
 struct construction_probe
@@ -443,6 +499,8 @@ static_assert(!constant_evaluable<byte_target, plain_large>);
 static_assert(constant_evaluable<byte_target, std::integral_constant<int, 7>{}>);
 static_assert(!constant_evaluable<byte_target, to_int{-1}>);
 static_assert(byte_target{100U} == byte_target{std::uint8_t{100}});
+static_assert(constant_evaluable<byte_target, json_like{100}>);
+static_assert(!constant_evaluable<byte_target, json_like{101}>);
 
 // Explicit only, and never noexcept when the value has to be checked
 template <typename Target, typename Argument>
@@ -460,6 +518,7 @@ static_assert(explicit_only<signed_target, unsigned>);
 static_assert(explicit_only<signed_target, byte_enum>);
 static_assert(explicit_only<wide_target, int>);
 static_assert(explicit_only<wide_target, to_int>);
+static_assert(explicit_only<large_target, json_like>);
 
 // Rejected arguments
 template <typename Argument>
@@ -483,8 +542,14 @@ static_assert(rejected<to_float>);
 static_assert(rejected<int_and_bool>);
 static_assert(rejected<explicit_int>);
 static_assert(rejected<two_integers>);
-static_assert(rejected<byte_and_int>);
-static_assert(rejected<integral_template>);
+// Accepted only where one of the conversion functions returns the underlying type itself
+static_assert(std::is_constructible_v<byte_target, byte_and_int>);
+static_assert(!std::is_constructible_v<signed_target, byte_and_int>);
+static_assert(!std::is_constructible_v<wide_target, byte_and_int>);
+static_assert(std::is_constructible_v<byte_target, integral_template>);
+static_assert(std::is_constructible_v<signed_target, integral_template>);
+static_assert(!std::is_constructible_v<wide_target, integral_template>);
+static_assert(!std::is_constructible_v<wide_target, json_like>);
 static_assert(rejected<std::reference_wrapper<float>>);
 static_assert(rejected<scoped_enum>);
 static_assert(rejected<bool_enum>);
@@ -535,6 +600,8 @@ int main()
     test_conversion_to_wider_types();
     test_indirect_arguments();
     test_bit_field_arguments();
+    test_exact_conversions();
+    test_unbindable_members();
 
     BOOST_TEST_EQ(failures, 0);
 

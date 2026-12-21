@@ -185,6 +185,12 @@ public:
         basis_ = basis_type{static_cast<underlying_type>(val)};
     }
 
+    // A class with a conversion function to exactly underlying_type uses it, see converts_exactly_to
+    template <typename T>
+        requires detail::converts_exactly_to<T&&, underlying_type>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(T&& val)
+        : bounded_uint{static_cast<T&&>(val).operator underlying_type()} {}
+
     // An enumeration or class type converts once, then its value is checked as that integer type.
     // An enumeration is taken by value, so that a bit-field can be an argument
     template <typename T>
@@ -193,7 +199,8 @@ public:
         : bounded_uint{detail::implicit_value<detail::implicit_arithmetic_t<T>>(val)} {}
 
     template <typename T>
-        requires (!std::is_enum_v<std::remove_cvref_t<T>> && detail::indirect_integer<T&&>)
+        requires (!std::is_enum_v<std::remove_cvref_t<T>> && !detail::converts_exactly_to<T&&, underlying_type> &&
+                  detail::indirect_integer<T&&>)
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(T&& val)
         : bounded_uint{detail::implicit_value<detail::implicit_arithmetic_t<T&&>>(std::forward<T>(val))} {}
 
@@ -849,6 +856,12 @@ public:
         basis_ = basis_type{static_cast<underlying_type>(val)};
     }
 
+    // A class with a conversion function to exactly underlying_type uses it, see converts_exactly_to
+    template <typename T>
+        requires detail::converts_exactly_to<T&&, underlying_type>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(T&& val)
+        : bounded_int{static_cast<T&&>(val).operator underlying_type()} {}
+
     // An enumeration or class type converts once, then its value is checked as that integer type.
     // An enumeration is taken by value, so that a bit-field can be an argument
     template <typename T>
@@ -857,7 +870,8 @@ public:
         : bounded_int{detail::implicit_value<detail::implicit_arithmetic_t<T>>(val)} {}
 
     template <typename T>
-        requires (!std::is_enum_v<std::remove_cvref_t<T>> && detail::indirect_integer<T&&>)
+        requires (!std::is_enum_v<std::remove_cvref_t<T>> && !detail::converts_exactly_to<T&&, underlying_type> &&
+                  detail::indirect_integer<T&&>)
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(T&& val)
         : bounded_int{detail::implicit_value<detail::implicit_arithmetic_t<T&&>>(std::forward<T>(val))} {}
 

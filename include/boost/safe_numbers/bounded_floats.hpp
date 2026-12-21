@@ -161,10 +161,17 @@ public:
         requires std::is_same_v<T, underlying_type>
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(const T val) : bounded_float{basis_type{val}} {}
 
-    // A class or union is accepted only when its implicit conversion picks exactly underlying_type
+    // A class with a conversion function to exactly underlying_type uses it, see converts_exactly_to
+    template <typename T>
+        requires detail::converts_exactly_to<T&&, underlying_type>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(T&& val)
+        : bounded_float{static_cast<T&&>(val).operator underlying_type()} {}
+
+    // Any other class or union is accepted only when its implicit conversion picks exactly underlying_type
     template <typename T>
         requires ((std::is_class_v<std::remove_cvref_t<T>> || std::is_union_v<std::remove_cvref_t<T>>) &&
                   !detail::is_library_type_v<std::remove_cvref_t<T>> &&
+                  !detail::converts_exactly_to<T&&, underlying_type> &&
                   std::is_same_v<detail::implicit_arithmetic_t<T&&>, underlying_type>)
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(T&& val)
         : bounded_float{implicit_underlying(std::forward<T>(val))} {}
