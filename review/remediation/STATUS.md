@@ -384,3 +384,39 @@ module jobs, clang 5/6, GCC 15 module; clang4 leftovers ~/snr and three images.
   render as monospace). Docs not built (no Antora). The last K-49 commits (6decf1c, d59bc3f, 502d213d,
   9a8b7ca, 115244a) and the octal branch were checked by orchestrator diff, not by a reviewer pass;
   after them only B's host format tests and the floor ran (no MSVC CE, gcc:8+fmt or per-branch G3 rerun).
+
+## 2026-12-21 Session 3 preflight
+
+- safe_numbers `mythos_review` at 98ef0a72, working tree clean, `include/` and `test/` identical to
+  `bf074d6`. Superproject b2 works (header staging no longer aborts), so G3 uses b2, not jam-suite:
+  jam-plan.py cannot parse this Jamfile's `if` block, which swallows the whole `project` statement
+  (every warning flag lost), and it treats `<library>/boost/charconv//boost_charconv` as header-only.
+- G3 baseline: `./b2 libs/safe_numbers/test toolset={clang,gcc-16} cxxstd=20 -j8
+  --build-dir=$WT/_b2/sn-base-{clang,gcc16}` (debug variant, pch on as in CI), logs
+  `$WT/_runs/sn-base-{appleclang21,gcc16}-cxx20.b2log`; per-target results by the new
+  `bin/b2-results.py LOG --expect PLAN` (plan from `jam-suite.sh --plan-only`; a planned target the
+  log never mentions is `missing`, which is how b2 shows `<build>no`). Files
+  `baseline/safe_numbers-98ef0a72-{appleclang21,gcc16}-cxx20-b2.txt`: Apple clang 419 pass, 8
+  missing (the 8 GCC-only compile-assert entries); g++-16 427 pass. Compare with `jam-diff.py`.
+  Dependency checkouts at the baseline: `baseline/safe_numbers-98ef0a72-deps.txt` (int128 `554`
+  9a890da, charconv `develop` e869922, core `develop` 172dba2, random `overflow` 2bed229).
+- Implementers never run b2 (shared `bin.v2`); they use `sn-cxx` or the compilers directly with the
+  Jamfile warning set and `-Werror`. The orchestrator runs b2 with its own `--build-dir` and runs each
+  wave's new targets through b2 right after wiring (pch force-include, `-O0 -fno-inline`).
+- `gcc:16` is a local amd64 image (`docker run --pull never --platform linux/amd64 gcc:16 uname -m`
+  gives x86_64, GCC 16.2.0), so K-39 has a G1 configuration.
+
+## 2026-12-21 Session 3 Wave 1
+
+- A (iostream): K-03/K-04/K-05 831f8197. B (utilities, numeric): K-20/K-21/K-37 92802a2f, K-08 f2cd178d.
+  C (float_basis): K-24 690ce7e1, K-14 faac1e52, K-25 78f8dd3b. No existing test edited.
+- G1/G2 green on g++-16 and Apple clang with the Jamfile warning sets; G4: K-24 host FIZ and x64
+  (Rosetta honors MXCSR.DAZ: set/read back 0x1fc0, denorm_min/2*2 = 0), K-14 icpx red (-O0 precise
+  segfault, -O2 strict underflow) then green, and red on the host once K-24 landed; K-25 i386 -O0
+  red then green.
+- Orchestrator wired 10 lines after the compile_assert block (K-14 comment reworded: red on any
+  DAZ-only host once K-24 is in); b2 on the new targets, both toolsets, own build dirs: 10/10 pass,
+  the two DAZ tests print "DAZ-only mode active" under b2 too.
+- For G5: 8-bit basis bounded out-of-basis value throws domain_error while a wider basis sets failbit
+  (A's lead); `volatile` in is_true_zero at run time (cost on fpclassify/isnormal callers); B kept T's
+  operators on non-bounded paths and a raw path for bounded.

@@ -74,29 +74,29 @@ commented out until the named upstream branch lands.
 |---|---|---|---|---|---|---|---|
 | K-01 | 4 | `inc/bounded_integers.hpp` | todo | | | | |
 | K-02 | 4 | basis headers, `type_traits.hpp` | todo | | | | G4: i386, s390x |
-| K-03 | 3 | `inc/iostream.hpp` | todo | | | | |
-| K-04 | 3 | `inc/iostream.hpp` | todo | | | | |
-| K-05 | 3 | `inc/iostream.hpp` | todo | | | | |
+| K-03 | 3 | `inc/iostream.hpp` | committed | G1, G2, b2 new-target (both) | 831f8197 | `run test_review_K-03_extraction_failure_assigns.cpp ;` | one commit with K-04, K-05; G5 pending |
+| K-04 | 3 | `inc/iostream.hpp` | committed | G1, G2, b2 new-target (both) | 831f8197 | `run test_review_K-04_extraction_8bit_range.cpp ;` | 8-bit out of range: failbit, unmodified; bounded 8-bit basis throws domain_error; G5 pending |
+| K-05 | 3 | `inc/iostream.hpp` | committed | G1, G2, b2 new-target (both) | 831f8197 | `run test_review_K-05_extraction_negative_after_whitespace.cpp ;` | sentry skips whitespace before the guard; G5 pending |
 | K-06 | 3 | `inc/literals.hpp` | todo | | | | |
 | K-07 | 4 | basis headers | todo | | | | |
-| K-08 | 3 | `inc/numeric.hpp` | todo | | | | |
+| K-08 | 3 | `inc/numeric.hpp` | committed | G1, G2, ubsan, b2 new-target (both) | f2cd178d | `run test_review_K-08_gcd_lcm_preconditions.cpp ;` | magnitudes; overflow_error on every policy; u128 gcd relies on in-flight int128 `int128::gcd`; G5 pending |
 | K-09 | 3 | `inc/bit.hpp` (safe side) | todo | | | | upstream rows in sections 1 and 2. Core branch committed (Session 1); review test minus its u128 lines compiles against `core-k09` |
 | K-10 | 3 | `inc/bit.hpp` | todo | | | | |
 | K-11 | 3 | `inc/bounded_floats.hpp` | todo | | | | |
 | K-12 | 3 | `inc/cmath.hpp` | todo | | | | G4: host, ubuntu-x64 |
 | K-13 | 3 | `inc/detail/simd/vec.hpp` | todo | | | | |
-| K-14 | 3 | `inc/detail/float_basis.hpp` | todo | | | | G4: icpx |
+| K-14 | 3 | `inc/detail/float_basis.hpp` | committed | G1 (host FIZ after K-24; icpx -O0 precise segfault, -O2 strict), G2, G4 icpx, b2 new-target (both) | faac1e52 | `run test_review_K-14_daz_zero_over_subnormal.cpp : : : <pch>off ;` | G4: icpx; mul/div classifier returns invalid_op instead of UNREACHABLE; G5 pending |
 | K-15 | 5 | upstream test | todo | | | commented | waits for charconv `sn-k15-to-chars-short-buffer`; review test passes against `charconv-all` (Session 1) |
 | K-16 | 5 | upstream test | todo | | | commented | waits for charconv `sn-k16-hex-from-chars`; review test passes against `charconv-all` (Session 1) |
 | K-17 | 5 | upstream test | todo | | | commented | waits for int128 `sn-k17-wide-extraction` |
 | K-18 | 5 | upstream test | todo | | | commented | waits for random `sn-k18-uniform-int-lower-bound`; review test passes against `random-k18` (Session 1) |
 | K-19 | 3 | `inc/charconv.hpp` | todo | | | | edits `test_unsigned_bounded_charconv.cpp`, `test_signed_bounded_charconv.cpp` |
-| K-20 | 3 | `inc/integer_utilities.hpp` | todo | | | | |
-| K-21 | 3 | `inc/integer_utilities.hpp` | todo | | | | |
+| K-20 | 3 | `inc/integer_utilities.hpp` | committed | G1, G2, ubsan, b2 new-target (both) | 92802a2f | `run test_review_K-20_utilities_noexcept.cpp ;` | noexcept dropped; one commit with K-21, K-37; G5 pending |
+| K-21 | 3 | `inc/integer_utilities.hpp` | committed | G1, G2, gcc-ca neighbors, b2 new-target (both) | 92802a2f | `compile compile_review_K-21_bounded_div_ceil.cpp ;` | bounded path on raw values; G5 pending |
 | K-22 | 3 | `inc/literals.hpp` | todo | | | | |
 | K-23 | 4 | basis headers | todo | | | | needs MSVC CI confirmation |
-| K-24 | 3 | `inc/detail/float_basis.hpp` | todo | | | | G4: host, ubuntu-x64 |
-| K-25 | 3 | `inc/detail/float_basis.hpp` | todo | | | | G4: alpine-i386 |
+| K-24 | 3 | `inc/detail/float_basis.hpp` | committed | G1 (host FIZ, both), G2, G4 host + x64 Rosetta (MXCSR.DAZ honored), b2 new-target (both) | 690ce7e1 | `run test_review_K-24_daz_subnormal_divisor.cpp : : : <pch>off ;` | G4: host, ubuntu-x64; bit test through a local volatile at run time (Clang folds a plain bit test into fcmp); G5 pending |
+| K-25 | 3 | `inc/detail/float_basis.hpp` | committed | G1 (i386 -O0 sse), G2, G4 i386, b2 new-target (both) | 78f8dd3b | `run test_review_K-25_snan_operand_i686.cpp ;` | G4: alpine-i386; friend accessor `float_basis_access::get`; G5 pending |
 | K-26 | 5 | `inc/detail/compile_assert.hpp` | todo | | | | |
 | K-27 | 5 | upstream test | todo | | | commented | waits for charconv `sn-k27-to-chars-exact-fit`; review test passes against `charconv-all` (Session 1) |
 | K-28 | 5 | upstream test | todo | | | commented | waits for charconv `sn-k28-hex-negative-subnormal`; review test passes against `charconv-all` (Session 1) |
@@ -108,7 +108,7 @@ commented out until the named upstream branch lands.
 | K-34 | 3 | `inc/limits.hpp` | todo | | | | |
 | K-35 | 3 | `inc/bit.hpp` | todo | | | | |
 | K-36 | 3 | `inc/bit.hpp` | todo | | | | |
-| K-37 | 3 | `inc/integer_utilities.hpp` | todo | | | | |
+| K-37 | 3 | `inc/integer_utilities.hpp` | committed | G1, G2, b2 new-target (both) | 92802a2f | `compile compile_review_K-37_signed_div_ceil.cpp ;` | sign compare on raw values; G5 pending |
 | K-38 | 4 | basis headers | todo | | | | |
 | K-39 | 3 | SIMD backends | todo | | | | G4: gcc:16 amd64 |
 | K-40 | 5 | `CONST_P` call sites | todo | | | | |

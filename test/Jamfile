@@ -198,6 +198,23 @@ compile-fail compile_fail_ca_div_ceil_zero.cpp : $(ca-req) $(ca-gcc-only) $(ca-n
 compile compile_ca_saturating_add.cpp : $(ca-req) $(ca-gcc-only) ;
 compile compile_ca_checked_div_by_zero.cpp : $(ca-req) $(ca-gcc-only) ;
 
+# ---------------------------------------------------------------------------
+# Regression tests from the adversarial review (review/triage/CLUSTERS.md), named by cluster
+run test_review_K-03_extraction_failure_assigns.cpp ;
+run test_review_K-04_extraction_8bit_range.cpp ;
+run test_review_K-05_extraction_negative_after_whitespace.cpp ;
+run test_review_K-08_gcd_lcm_preconditions.cpp ;
+# Needs a DAZ-only mode (x86 MXCSR.DAZ, aarch64 FPCR.FIZ) to exercise the fix; skips elsewhere
+run test_review_K-14_daz_zero_over_subnormal.cpp : : : <pch>off ;
+run test_review_K-20_utilities_noexcept.cpp ;
+compile compile_review_K-21_bounded_div_ceil.cpp ;
+# Needs a DAZ-only mode (x86 MXCSR.DAZ, aarch64 FPCR.FIZ) to exercise the fix; skips elsewhere
+run test_review_K-24_daz_subnormal_divisor.cpp : : : <pch>off ;
+# Exercises the fix only on 32-bit x86 with SSE2 math at -O0 (variant=debug address-model=32
+# cxxflags="-msse2 -mfpmath=sse" on an x86 host); passes on 64-bit targets either way
+run test_review_K-25_snan_operand_i686.cpp ;
+compile compile_review_K-37_signed_div_ceil.cpp ;
+
 run test_unsigned_saturating_addition.cpp ;
 run test_unsigned_comparisons.cpp ;
 run test_unsigned_saturating_subtraction.cpp ;
