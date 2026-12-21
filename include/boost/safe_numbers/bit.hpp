@@ -333,8 +333,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto popcount(const Unsig
     #endif
 }
 
-// NVCC 12 does not have byteswap builtin, only 13+
-#if (defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__))
+// NVCC 12 does not have byteswap builtin, only 13+. SYCL devices use the same portable forms.
+#if (defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__)) || defined(BOOST_SAFE_NUMBERS_ENABLE_SYCL)
 
 namespace detail {
 
