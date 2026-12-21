@@ -457,35 +457,27 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto constexpr_issignalin
     }
 }
 
-// Bit-pattern test for true zero, used in IEEE 754 error classification where
-// a subnormal must not be confused with zero, such as with optimized builds on the Intel Compiler.
-// Defined before its users so they can avoid an unguarded -Wfloat-equal comparison.
-#ifdef __clang__
-#  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wfloat-equal"
-#elif defined(__GNUC__)
-#  pragma GCC diagnostic push
-#  pragma GCC diagnostic ignored "-Wfloat-equal"
-#endif
-
+// Bit-pattern test for true zero, used in IEEE 754 error classification. It reads the
+// stored bits, so a subnormal is never mistaken for zero whatever the DAZ/FTZ state is.
+// At run time the bits pass through a volatile: LLVM otherwise folds the integer test back
+// into a float compare against 0.0, which DAZ hardware evaluates with subnormals as zero.
 template <compatible_float_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto is_true_zero(const T val) noexcept -> bool
 {
-#if defined(__INTEL_COMPILER) || defined(__INTEL_LLVM_COMPILER)
     using bit_type = std::conditional_t<std::is_same_v<T, float>, std::uint32_t, std::uint64_t>;
     constexpr bit_type sign_mask {bit_type{1} << (std::numeric_limits<bit_type>::digits - 1)};
-    const auto bits {std::bit_cast<bit_type>(val)};
-    return static_cast<bit_type>(bits & ~sign_mask) == bit_type{0};
-#else
-    return val == T{};
-#endif
-}
 
-#ifdef __clang__
-#  pragma clang diagnostic pop
-#elif defined(__GNUC__)
-#  pragma GCC diagnostic pop
-#endif
+    #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
+    if (!std::is_constant_evaluated())
+    {
+        volatile bit_type stored {std::bit_cast<bit_type>(val)};
+        const bit_type bits {stored};
+        return static_cast<bit_type>(bits & ~sign_mask) == bit_type{0};
+    }
+    #endif
+
+    return static_cast<bit_type>(std::bit_cast<bit_type>(val) & ~sign_mask) == bit_type{0};
+}
 
 template <compatible_float_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto constexpr_isnormal(const T val) noexcept -> bool
