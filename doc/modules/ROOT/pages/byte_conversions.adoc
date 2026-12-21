@@ -11,14 +11,15 @@ https://www.boost.org/LICENSE_1_0.txt
 == Description
 
 The library provides functions for converting safe integer types to and from big-endian or little-endian byte order.
-These operate on the non-bounded unsigned types (`u8`, `u16`, `u32`, `u64`, `u128`).
+These operate on the non-bounded integer types: the unsigned types (`u8`, `u16`, `u32`, `u64`, `u128`), the signed types (`i8`, `i16`, `i32`, `i64`, `i128`), and their forms with another error policy.
+A signed value is converted as the bytes of its two's-complement representation.
 
 For big-endian conversions (`to_be`/`from_be`): on big-endian platforms these are no-ops; on little-endian platforms they delegate to `byteswap`.
 
 For little-endian conversions (`to_le`/`from_le`): on little-endian platforms these are no-ops; on big-endian platforms they delegate to `byteswap`.
 
 This header declares the conversion functions but not the integer types.
-Include the header of the types that you use as well:
+Include the header of the types that you use as well, `unsigned_integers.hpp` or `signed_integers.hpp`:
 
 [source,c++]
 ----
@@ -38,7 +39,7 @@ template <non_bounded_integral_library_type T>
 
 === Parameters
 
-* `value` -- The value to convert.
+* `value`: The value to convert.
 
 === Return Value
 
@@ -64,7 +65,7 @@ template <non_bounded_integral_library_type T>
 
 === Parameters
 
-* `value` -- The big-endian value to convert to native byte order.
+* `value`: The big-endian value to convert to native byte order.
 
 === Return Value
 
@@ -87,7 +88,7 @@ template <non_bounded_integral_library_type T>
 
 === Parameters
 
-* `value` -- The value to convert.
+* `value`: The value to convert.
 
 === Return Value
 
@@ -113,7 +114,7 @@ template <non_bounded_integral_library_type T>
 
 === Parameters
 
-* `value` -- The little-endian value to convert to native byte order.
+* `value`: The little-endian value to convert to native byte order.
 
 === Return Value
 
@@ -137,7 +138,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto to_be_bytes(const T 
 
 === Parameters
 
-* `value` -- The value to convert.
+* `value`: The value to convert.
 
 === Return Value
 
@@ -160,7 +161,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto from_be_bytes(const 
 
 === Parameters
 
-* `bytes` -- A span of bytes in big-endian order. May have a fixed extent or `std::dynamic_extent`.
+* `bytes`: A span of bytes in big-endian order. May have a fixed extent or `std::dynamic_extent`.
 
 === Return Value
 
@@ -191,7 +192,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto to_le_bytes(const T 
 
 === Parameters
 
-* `value` -- The value to convert.
+* `value`: The value to convert.
 
 === Return Value
 
@@ -214,7 +215,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto from_le_bytes(const 
 
 === Parameters
 
-* `bytes` -- A span of bytes in little-endian order. May have a fixed extent or `std::dynamic_extent`.
+* `bytes`: A span of bytes in little-endian order. May have a fixed extent or `std::dynamic_extent`.
 
 === Return Value
 
@@ -237,7 +238,7 @@ O(1).
 Converts a safe integer value to a native-endian byte array.
 Delegates to `to_le_bytes` on little-endian platforms and `to_be_bytes` on big-endian platforms.
 
-The result is equivalent to `std::bit_cast<std::array<std::byte, sizeof(T)>>(value)` -- i.e., the raw in-memory representation.
+The result is equivalent to `std::bit_cast<std::array<std::byte, sizeof(T)>>(value)`, that is, the raw in-memory representation.
 
 [source,c++]
 ----
@@ -247,7 +248,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto to_ne_bytes(const T 
 
 === Parameters
 
-* `value` -- The value to convert.
+* `value`: The value to convert.
 
 === Return Value
 
@@ -270,7 +271,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto from_ne_bytes(const 
 
 === Parameters
 
-* `bytes` -- A span of bytes in native byte order. May have a fixed extent or `std::dynamic_extent`.
+* `bytes`: A span of bytes in native byte order. May have a fixed extent or `std::dynamic_extent`.
 
 === Return Value
 
