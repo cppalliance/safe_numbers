@@ -162,10 +162,26 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto integer_fits(const From value) noe
         }                                                                                                              \
     }
 
+// The fixed width type of the same size and signedness, which names long, long long and the
+// built-in 128-bit types
+template <fundamental_integer T>
+using message_type_t = std::conditional_t<fundamental_signed_integral<T>,
+    std::conditional_t<sizeof(T) == sizeof(std::int8_t), std::int8_t,
+        std::conditional_t<sizeof(T) == sizeof(std::int16_t), std::int16_t,
+            std::conditional_t<sizeof(T) == sizeof(std::int32_t), std::int32_t,
+                std::conditional_t<sizeof(T) == sizeof(std::int64_t), std::int64_t, int128::int128>>>>,
+    std::conditional_t<sizeof(T) == sizeof(std::uint8_t), std::uint8_t,
+        std::conditional_t<sizeof(T) == sizeof(std::uint16_t), std::uint16_t,
+            std::conditional_t<sizeof(T) == sizeof(std::uint32_t), std::uint32_t,
+                std::conditional_t<sizeof(T) == sizeof(std::uint64_t), std::uint64_t, int128::uint128>>>>>;
+
 // Message of a failed range check: overflow for a value above the destination, underflow below
-template <typename From, typename To>
+template <fundamental_integer Source, fundamental_integer Destination>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto conversion_msg(const bool overflow) noexcept -> const char*
 {
+    using From = message_type_t<Source>;
+    using To = message_type_t<Destination>;
+
     BOOST_SAFE_NUMBERS_CONVERSION_MSGS(std::uint8_t, "u8")
     else BOOST_SAFE_NUMBERS_CONVERSION_MSGS(std::uint16_t, "u16")
     else BOOST_SAFE_NUMBERS_CONVERSION_MSGS(std::uint32_t, "u32")

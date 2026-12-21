@@ -12,6 +12,7 @@
 #include <boost/core/lightweight_test.hpp>
 #include <array>
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <stdexcept>
@@ -370,12 +371,51 @@ void check_indirect()
     static_assert(!std::is_convertible_v<std::integral_constant<int, 5>, u8>);
 }
 
+// ------------------------------
+// Messages: a type that is not a fixed width alias uses the name of that size
+// ------------------------------
+
+template <typename Target, typename Argument>
+void check_message(const Argument argument, const char* const message)
+{
+    try
+    {
+        static_cast<void>(Target{argument});
+        BOOST_TEST(false);
+    }
+    catch (const std::domain_error& e)
+    {
+        BOOST_TEST_CSTR_EQ(e.what(), message);
+    }
+}
+
+void check_messages()
+{
+    constexpr auto long_is_wide {sizeof(long) == 8U};
+    constexpr auto size_is_wide {sizeof(std::size_t) == 8U};
+
+    check_message<u8>(300L, long_is_wide ? "Overflow in i64 to u8 conversion" : "Overflow in i32 to u8 conversion");
+    check_message<u8>(300UL, long_is_wide ? "Overflow in u64 to u8 conversion" : "Overflow in u32 to u8 conversion");
+    check_message<u8>(300LL, "Overflow in i64 to u8 conversion");
+    check_message<u8>(300ULL, "Overflow in u64 to u8 conversion");
+    check_message<u8>(std::size_t{300U}, size_is_wide ? "Overflow in u64 to u8 conversion" : "Overflow in u32 to u8 conversion");
+    check_message<u32>(-1LL, "Underflow in i64 to u32 conversion");
+    check_message<i8>(std::ptrdiff_t{-300}, size_is_wide ? "Underflow in i64 to i8 conversion" : "Underflow in i32 to i8 conversion");
+    check_message<u8>(int128::uint128{300U}, "Overflow in u128 to u8 conversion");
+
+    #ifdef BOOST_INT128_HAS_INT128
+    check_message<u8>(static_cast<int128::detail::builtin_i128>(300), "Overflow in i128 to u8 conversion");
+    check_message<u64>(static_cast<int128::detail::builtin_u128>(1) << 64, "Overflow in u128 to u64 conversion");
+    #endif
+}
+
 int main()
 {
     check_all(plain_types{}, argument_types{});
     check_basis_forms();
     check_policies();
     check_indirect();
+    check_messages();
 
     return boost::report_errors();
 }
