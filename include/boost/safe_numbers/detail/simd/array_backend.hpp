@@ -381,6 +381,13 @@ public:
         return wrap_op(lhs, rhs, [](const wrap_type x, const wrap_type y) { return static_cast<wrap_type>(x * y); });
     }
 
+    // Integer callers send a zero divisor lane to the cold path first, and float lanes
+    // divide by zero by design. MSVC can not see either and warns C4723 on the lane division.
+    #ifdef _MSC_VER
+    #  pragma warning(push)
+    #  pragma warning(disable: 4723)
+    #endif
+
     // Precondition: no zero lane in rhs
     friend constexpr auto operator/(const array_vec& lhs, const array_vec& rhs) noexcept -> array_vec
     {
@@ -392,6 +399,10 @@ public:
     {
         return plain_op(lhs, rhs, [](const B x, const B y) { return x % y; });
     }
+
+    #ifdef _MSC_VER
+    #  pragma warning(pop)
+    #endif
 
     friend constexpr auto operator&(const array_vec& lhs, const array_vec& rhs) noexcept -> array_vec
     {
