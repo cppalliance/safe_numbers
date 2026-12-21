@@ -274,12 +274,14 @@ int main()
     test_to_le_matches_byteswap<u16>();
     test_to_le_matches_byteswap<u32>();
     test_to_le_matches_byteswap<u64>();
+    test_to_le_matches_byteswap<u128>();
 
     // from_le == to_le (self-inverse property)
     test_from_le_equals_to_le<u8>();
     test_from_le_equals_to_le<u16>();
     test_from_le_equals_to_le<u32>();
     test_from_le_equals_to_le<u64>();
+    test_from_le_equals_to_le<u128>();
 
     // Double application is identity
     test_double_to_le_is_identity<u8>();
@@ -296,6 +298,7 @@ int main()
     test_le_be_relationship<u16>();
     test_le_be_relationship<u32>();
     test_le_be_relationship<u64>();
+    test_le_be_relationship<u128>();
 
     return boost::report_errors();
 }

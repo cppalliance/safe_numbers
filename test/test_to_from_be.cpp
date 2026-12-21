@@ -227,12 +227,14 @@ int main()
     test_to_be_matches_byteswap<u16>();
     test_to_be_matches_byteswap<u32>();
     test_to_be_matches_byteswap<u64>();
+    test_to_be_matches_byteswap<u128>();
 
     // from_be == to_be (self-inverse property)
     test_from_be_equals_to_be<u8>();
     test_from_be_equals_to_be<u16>();
     test_from_be_equals_to_be<u32>();
     test_from_be_equals_to_be<u64>();
+    test_from_be_equals_to_be<u128>();
 
     // Double application is identity
     test_double_to_be_is_identity<u8>();
