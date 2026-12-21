@@ -65,7 +65,11 @@ public:
 
     constexpr float_basis() noexcept = default;
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr float_basis(const BasisType val) noexcept : basis_{val} {}
+    // Only a deduced BasisType, so that nothing converts to it on the way in. A default
+    // template argument would let a braced list such as f32({value}) do that
+    template <typename T>
+        requires std::is_same_v<T, BasisType>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr float_basis(const T val) noexcept : basis_{val} {}
 
     // Reject construction from any non-basis type
     // This eliminates any potential narrowing
