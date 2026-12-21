@@ -7,6 +7,7 @@
 
 #include <boost/safe_numbers/detail/config.hpp>
 #include <boost/safe_numbers/detail/type_traits.hpp>
+#include <boost/safe_numbers/detail/float_basis.hpp>
 #include <boost/int128/charconv.hpp>
 
 #ifndef BOOST_SAFE_NUMBERS_BUILD_MODULE
@@ -127,7 +128,9 @@ auto from_chars(const char* first, const char* last, T& value, chars_format fmt 
     {
         if (!safe_numbers::detail::charconv_domain<T>::contains(result))
         {
-            r.ec = std::errc::result_out_of_range;
+            // Only a bounded target gets here. A NaN is not a number, so it is invalid input.
+            r.ec = safe_numbers::detail::impl::constexpr_isnan(result) ? std::errc::invalid_argument
+                                                                       : std::errc::result_out_of_range;
         }
         else
         {

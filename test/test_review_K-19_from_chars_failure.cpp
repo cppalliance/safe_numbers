@@ -7,7 +7,8 @@
 // review/verdicts/L01-F1-06/min.cpp, review/verdicts/L01-F2-01/min.cpp.
 // Contract C.CHARCONV.FROM.3 (Q-06): on failure the value is left unmodified, as with
 // std::from_chars; C.CHARCONV.FROM.4: a bounded target reports invalid_argument or
-// result_out_of_range through ec and does not throw.
+// result_out_of_range through ec and does not throw. A NaN into a bounded float is
+// invalid_argument (it is not a number), while an infinity is result_out_of_range.
 // Note: test/test_unsigned_bounded_charconv.cpp and test/test_signed_bounded_charconv.cpp
 // asserted the throw before the fix and now expect result_out_of_range.
 
@@ -15,6 +16,7 @@
 #include <boost/safe_numbers/charconv.hpp>
 #include <boost/core/lightweight_test.hpp>
 #include <bit>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <stdexcept>
@@ -37,6 +39,65 @@ auto parse_threw(const char* text, T& v, std::errc& ec, const Args... args) -> b
 
     return false;
 }
+
+#if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
+
+// A NaN is invalid input for a bounded float: no throw, value unmodified, ptr as Charconv returns it
+template <typename Raw, typename Bits, typename T>
+void check_bounded_nan(const char* text, const boost::charconv::chars_format fmt, T v)
+{
+    const auto before {std::bit_cast<Bits>(v)};
+
+    Raw raw {};
+    const auto expected {boost::charconv::from_chars(text, text + std::strlen(text), raw, fmt)};
+
+    try
+    {
+        const auto r {boost::charconv::from_chars(text, text + std::strlen(text), v, fmt)};
+        BOOST_TEST(r.ec == std::errc::invalid_argument);
+        BOOST_TEST(r.ptr == expected.ptr);
+    }
+    catch (const std::domain_error&)
+    {
+        BOOST_ERROR("from_chars threw on a NaN");
+    }
+
+    BOOST_TEST_EQ(std::bit_cast<Bits>(v), before);
+}
+
+template <typename Raw, typename Bits, typename T>
+void check_bounded_nan_spellings(const T v)
+{
+    using boost::charconv::chars_format;
+
+    for (const char* text : {"nan", "-nan", "NaN", "nan(ind)", "-nan(snan)", "+nan"})
+    {
+        check_bounded_nan<Raw, Bits>(text, chars_format::general, v);
+    }
+
+    // The hex parser is a different one in Charconv
+    for (const char* text : {"nan", "-nan", "nan(snan)"})
+    {
+        check_bounded_nan<Raw, Bits>(text, chars_format::hex, v);
+    }
+}
+
+// An infinity is a number outside the domain
+template <typename Bits, typename T>
+void check_bounded_inf(T v)
+{
+    const auto before {std::bit_cast<Bits>(v)};
+
+    for (const char* text : {"inf", "-inf"})
+    {
+        auto ec {std::errc{}};
+        BOOST_TEST(!parse_threw(text, v, ec, boost::charconv::chars_format::general));
+        BOOST_TEST(ec == std::errc::result_out_of_range);
+        BOOST_TEST_EQ(std::bit_cast<Bits>(v), before);
+    }
+}
+
+#endif // BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
 
 int main()
 {
@@ -145,19 +206,33 @@ int main()
         BOOST_TEST_EQ(v, u128{boost::int128::uint128{42U}});
     }
 
+    // Unbounded floats still accept a NaN
+    for (const char* text : {"nan", "-nan", "nan(ind)"})
+    {
+        f32 v {7.5F};
+        auto ec {std::errc{}};
+        BOOST_TEST(!parse_threw(text, v, ec, boost::charconv::chars_format::general));
+        BOOST_TEST(ec == std::errc{});
+        BOOST_TEST(std::isnan(static_cast<float>(v)));
+
+        f64 w {7.5};
+        BOOST_TEST(!parse_threw(text, w, ec, boost::charconv::chars_format::general));
+        BOOST_TEST(ec == std::errc{});
+        BOOST_TEST(std::isnan(static_cast<double>(w)));
+    }
+
 #if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
-    // Bounded float: out of domain and NaN report result_out_of_range, no throw, value unmodified
+    // Bounded float: a NaN reports invalid_argument, an infinity result_out_of_range
+    check_bounded_nan_spellings<float, std::uint32_t>(bounded_float<0.0F, 10.0F>{2.5F});
+    check_bounded_nan_spellings<double, std::uint64_t>(bounded_float<0.0, 10.0>{2.5});
+    check_bounded_inf<std::uint32_t>(bounded_float<0.0F, 10.0F>{2.5F});
+    check_bounded_inf<std::uint64_t>(bounded_float<0.0, 10.0>{2.5});
+
+    // Bounded float: out of domain reports result_out_of_range, no throw, value unmodified
     {
         bounded_float<0.0, 10.0> v {2.5};
         auto ec {std::errc{}};
         BOOST_TEST(!parse_threw("11.5", v, ec, boost::charconv::chars_format::general));
-        BOOST_TEST(ec == std::errc::result_out_of_range);
-        BOOST_TEST_EQ(std::bit_cast<std::uint64_t>(static_cast<double>(v)), std::bit_cast<std::uint64_t>(2.5));
-    }
-    {
-        bounded_float<0.0, 10.0> v {2.5};
-        auto ec {std::errc{}};
-        BOOST_TEST(!parse_threw("nan", v, ec, boost::charconv::chars_format::general));
         BOOST_TEST(ec == std::errc::result_out_of_range);
         BOOST_TEST_EQ(std::bit_cast<std::uint64_t>(static_cast<double>(v)), std::bit_cast<std::uint64_t>(2.5));
     }
