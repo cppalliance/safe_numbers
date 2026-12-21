@@ -39,6 +39,25 @@ static_assert(std::is_constructible_v<wide, f64>);
 static_assert(std::is_constructible_v<wide, wide>);
 static_assert(std::is_constructible_v<wide, narrow>);
 
+// The int128 types convert implicitly to the floating types
+static_assert(constructible_from_none<narrow, boost::int128::int128, boost::int128::uint128>());
+static_assert(constructible_from_none<wide, boost::int128::int128, boost::int128::uint128>());
+static_assert(constructible_from_none<narrow, boost::int128::uint128&, std::reference_wrapper<boost::int128::uint128>>());
+
+// A union converts as a class does
+union float_union
+{
+    float value;
+    constexpr operator float() const { return value; }
+};
+
+static_assert(std::is_constructible_v<narrow, float_union>);
+static_assert(!std::is_constructible_v<wide, float_union>);
+
+// Only the basis itself, not what converts to it
+static_assert(!std::is_constructible_v<narrow, std::reference_wrapper<f32>>);
+static_assert(!std::is_constructible_v<wide, std::reference_wrapper<f64>>);
+
 static_assert(constructible_from_none<narrow, bool, char, signed char, unsigned char, wchar_t, char8_t, char16_t,
                                       char32_t, short, unsigned short, int, unsigned, long, unsigned long, long long,
                                       unsigned long long, double, long double, unscoped, f64>());

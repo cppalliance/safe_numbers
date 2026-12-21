@@ -21,6 +21,7 @@
 #include <limits>
 #include <stdexcept>
 #include <type_traits>
+#include <utility>
 
 #endif // BOOST_SAFE_NUMBERS_BUILD_MODULE
 
@@ -105,9 +106,19 @@ private:
     using underlying_type = detail::underlying_type_t<basis_type>;
     basis_type basis_ {};
 
+    // Performs the implicit conversion of a class type once
+    BOOST_SAFE_NUMBERS_HOST_DEVICE static constexpr auto implicit_underlying(const underlying_type val) noexcept -> underlying_type
+    {
+        return val;
+    }
+
 public:
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(const basis_type val)
+    // Only basis_type itself, not what converts to it. The default template argument keeps
+    // forms such as ({}) working
+    template <typename T = basis_type>
+        requires std::is_same_v<T, basis_type>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(const T val)
     {
         const auto raw {static_cast<underlying_type>(val)};
 
@@ -146,11 +157,25 @@ public:
         basis_ = val;
     }
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(const underlying_type val) : bounded_float{basis_type{val}} {}
-
-    // Every other arithmetic or enumeration type would convert to underlying_type, so reject it
+    // Only underlying_type itself. Without a default template argument nested braces can not
+    // convert to it either
     template <typename T>
-        requires (!std::is_same_v<T, underlying_type> && !std::is_class_v<T> && std::is_convertible_v<T, underlying_type>)
+        requires std::is_same_v<T, underlying_type>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(const T val) : bounded_float{basis_type{val}} {}
+
+    // A class or union is accepted only when its implicit conversion picks exactly underlying_type
+    template <typename T>
+        requires ((std::is_class_v<std::remove_cvref_t<T>> || std::is_union_v<std::remove_cvref_t<T>>) &&
+                  !detail::is_library_type_v<std::remove_cvref_t<T>> &&
+                  std::is_same_v<detail::implicit_arithmetic_t<T&&>, underlying_type>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(T&& val)
+        : bounded_float{implicit_underlying(std::forward<T>(val))} {}
+
+    // Every integer, other arithmetic or enumeration type would convert to underlying_type, so reject it
+    template <typename T>
+        requires (detail::fundamental_integer<T> ||
+                  (!std::is_same_v<T, underlying_type> && !std::is_class_v<T> && !std::is_union_v<T> &&
+                   std::is_convertible_v<T, underlying_type>))
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(T) = delete;
 
     // A finite value that narrows to infinity throws std::overflow_error, as for builtin targets
