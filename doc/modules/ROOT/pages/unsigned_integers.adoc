@@ -351,6 +351,7 @@ const u8 c {300};                  // Throws std::domain_error
 ----
 
 Floating point, character, and `_BitInt` arguments do not compile, and neither does `bool`.
+Nested braces do not compile either: write `u8{x}` instead of `pass:c[u8{{x}}]`, and `u128{boost::int128::uint128{hi, lo}}` instead of `pass:c[u128{{hi, lo}}]`.
 
 An enumeration or class type with an implicit conversion to one integer type is converted once, and the result is checked like that integer.
 A scoped enumeration, a class whose conversion is `explicit`, a class that converts to two different integer types, and a proxy of `bool` such as `std::vector<bool>::reference` do not compile.

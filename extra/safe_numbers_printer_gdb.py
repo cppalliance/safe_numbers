@@ -83,14 +83,117 @@ def _template_name(gdbtype, keyword):
 
     return str(resolved)
 
-def _int_bound(text):
+def _split_list(text, closer=""):
     """
-    Return an integer-literal bound, or '?' when the spelling is not a plain
-    literal. A bound that needs more than 64 bits is a 128-bit non-type template
-    argument, which the debugger renders as a type name rather than a number.
+    Split text at its top level commas. With closer, stop at that unmatched
+    bracket and return None when it is missing.
+    """
+    depth = 0
+    items = []
+    current = ""
+    for ch in text:
+        if ch in "<({[":
+            depth += 1
+        elif ch in ">)}]":
+            if depth == 0:
+                if ch != closer:
+                    return None
+                items.append(current.strip())
+                return items
+            depth -= 1
+        elif ch == "," and depth == 0:
+            items.append(current.strip())
+            current = ""
+            continue
+        current += ch
+
+    if closer:
+        return None
+
+    items.append(current.strip())
+    return items
+
+# A prefix of this form names a 128-bit type, whose braced value is a list of two 64-bit words
+_WIDE_TYPE = re.compile(r"(?:^|::)(?:u?int128|(?:sat_|strict_)?[ui]128)$|_integer_basis<(?:boost::int128::)?u?int128\b")
+
+def _bound_value(text, big_endian, wide=False):
+    """
+    The value of an integer bound as spelled by a debugger or a demangler, or None.
+    Examples: 100, 100U, (unsigned char)100, u8{100}, unsigned_integer_basis<...>{},
+    uint128{5ull, 1ull} with the words in memory order.
     """
     s = text.strip()
-    return s if re.fullmatch(r'[+-]?[0-9]+', s) else "?"
+
+    if not s.endswith("}"):
+        literal = re.fullmatch(r"(?:\([^()]*\))?\s*(-?[0-9]+)[uUlL]*", s)
+        return int(literal.group(1)) if literal else None
+
+    depth = 0
+    for pos in range(len(s) - 1, -1, -1):
+        depth += {"}": 1, "{": -1}.get(s[pos], 0)
+        if depth == 0:
+            break
+    else:
+        return None
+
+    wide = wide or _WIDE_TYPE.search(s[:pos].strip()) is not None
+    inner = s[pos + 1:-1].strip()
+    if not inner:
+        return 0
+
+    items = _split_list(inner)
+    if items is None:
+        return None
+    if len(items) == 1 and items[0].endswith("}"):
+        return _bound_value(items[0], big_endian, wide)
+
+    words = [_bound_value(item, big_endian) for item in items]
+    if None in words or len(words) > (2 if wide else 1):
+        return None
+    if not wide:
+        return words[0]
+
+    words += [0] * (2 - len(words))
+    high, low = words if big_endian else words[::-1]
+    mask = 0xFFFFFFFFFFFFFFFF
+    return ((high & mask) << 64) | (low & mask)
+
+def _bounds(name, keyword, signed, big_endian, basis_size):
+    """
+    (Min, Max) of a bounded integer type from a spelling of its name, or None when
+    the name does not give both values. Bounds that do not fit the storage of the
+    type are rejected, so that a misread name never shows wrong bounds.
+    """
+    start = name.find(keyword)
+    if start < 0:
+        return None
+
+    args = _split_list(name[start + len(keyword):], ">")
+    if args is None or len(args) != 2:
+        return None
+
+    values = [_bound_value(arg, big_endian) for arg in args]
+    if None in values:
+        return None
+    if signed:
+        values = [v - (1 << 128) if v >= (1 << 127) else v for v in values]
+    low, high = values
+
+    # The basis type is the narrowest one that holds the bounds
+    for size in (1, 2, 4, 8, 16):
+        bits = 8 * size
+        smallest = -(1 << (bits - 1)) if signed else 0
+        largest = (1 << (bits - 1)) - 1 if signed else (1 << bits) - 1
+        if smallest <= low and high <= largest:
+            return (low, high) if low < high and size == basis_size else None
+
+    return None
+
+def _bounded_text(bounds, current):
+    """[Min, Max] Current, or only the value when the bounds are not known."""
+    if bounds is None:
+        return f"{current:,}"
+    return f"[{bounds[0]}, {bounds[1]}] {current:,}"
 
 class U8Printer:
     """Pretty printer for u8 type"""
@@ -198,17 +301,6 @@ class BoundedUintPrinter:
 
     def to_string(self):
         try:
-            type_name = _template_name(self.val.type, "bounded_uint<")
-
-            # Extract Min and Max from template parameters
-            match = re.search(r'bounded_uint<([^,]+),\s*([^>]+)>', type_name)
-            if match:
-                min_str = _int_bound(match.group(1))
-                max_str = _int_bound(match.group(2))
-            else:
-                min_str = "?"
-                max_str = "?"
-
             # basis_ is a safe number type (u8/u16/u32/u64/u128),
             # which itself has a basis_ member with the raw value
             basis = self.val["basis_"]
@@ -224,7 +316,11 @@ class BoundedUintPrinter:
                 mask = (1 << (byte_size * 8)) - 1
                 current = int(inner) & mask
 
-            return f"[{min_str}, {max_str}] {current:,}"
+            big_endian = "big endian" in gdb.execute("show endian", to_string=True)
+            type_name = _template_name(self.val.type, "bounded_uint<")
+            bounds = _bounds(type_name, "bounded_uint<", False, big_endian, inner.type.sizeof)
+
+            return _bounded_text(bounds, current)
         except Exception as e:
             return f"<invalid bounded_uint: {e}>"
 
@@ -374,17 +470,6 @@ class BoundedIntPrinter:
 
     def to_string(self):
         try:
-            type_name = _template_name(self.val.type, "bounded_int<")
-
-            # Extract Min and Max from template parameters
-            match = re.search(r'bounded_int<([^,]+),\s*([^>]+)>', type_name)
-            if match:
-                min_str = _int_bound(match.group(1))
-                max_str = _int_bound(match.group(2))
-            else:
-                min_str = "?"
-                max_str = "?"
-
             # basis_ is a safe number type (i8/i16/i32/i64/i128),
             # which itself has a basis_ member with the raw value
             basis = self.val["basis_"]
@@ -400,7 +485,11 @@ class BoundedIntPrinter:
             except gdb.error:
                 current = int(inner)
 
-            return f"[{min_str}, {max_str}] {current:,}"
+            big_endian = "big endian" in gdb.execute("show endian", to_string=True)
+            type_name = _template_name(self.val.type, "bounded_int<")
+            bounds = _bounds(type_name, "bounded_int<", True, big_endian, inner.type.sizeof)
+
+            return _bounded_text(bounds, current)
         except Exception as e:
             return f"<invalid bounded_int: {e}>"
 
@@ -482,7 +571,7 @@ def lookup_safe_numbers_type(val):
         r"^(boost::safe_numbers::detail::unsigned_integer_basis<boost::int128::uint128(, [^>]+)?>|(\w+::)*(sat_|strict_)?u128)( &| \*)?$"
     )
     bounded_uint_pattern = re.compile(
-        r"^boost::safe_numbers::bounded_uint<[^>]+>( &| \*)?$"
+        r"^boost::safe_numbers::bounded_uint<.+>( &| \*)?$"
     )
     i8_pattern = re.compile(
         r"^(boost::safe_numbers::detail::signed_integer_basis<signed char(, [^>]+)?>|(\w+::)*(sat_|strict_)?i8)( &| \*)?$"
@@ -500,7 +589,7 @@ def lookup_safe_numbers_type(val):
         r"^(boost::safe_numbers::detail::signed_integer_basis<boost::int128::int128(, [^>]+)?>|(\w+::)*(sat_|strict_)?i128)( &| \*)?$"
     )
     bounded_int_pattern = re.compile(
-        r"^boost::safe_numbers::bounded_int<[^>]+>( &| \*)?$"
+        r"^boost::safe_numbers::bounded_int<.+>( &| \*)?$"
     )
     f32_pattern = re.compile(
         r"^(boost::safe_numbers::detail::float_basis<float(, [^>]+)?>|(\w+::)*(sat_)?f32)( &| \*)?$"
@@ -512,47 +601,19 @@ def lookup_safe_numbers_type(val):
         r"^boost::safe_numbers::bounded_float<.+>( &| \*)?$"
     )
 
-    if u8_pattern.match(type_name):
-        return U8Printer(val)
-    if u16_pattern.match(type_name):
-        return U16Printer(val)
-    if u32_pattern.match(type_name):
-        return U32Printer(val)
-    if u64_pattern.match(type_name):
-        return U64Printer(val)
-    if u128_pattern.match(type_name):
-        return U128Printer(val)
-    if bounded_uint_pattern.match(type_name):
-        return BoundedUintPrinter(val)
-    if i8_pattern.match(type_name):
-        return I8Printer(val)
-    if i16_pattern.match(type_name):
-        return I16Printer(val)
-    if i32_pattern.match(type_name):
-        return I32Printer(val)
-    if i64_pattern.match(type_name):
-        return I64Printer(val)
-    if i128_pattern.match(type_name):
-        return I128Printer(val)
-    if bounded_int_pattern.match(type_name):
-        return BoundedIntPrinter(val)
-    if f32_pattern.match(type_name):
-        return F32Printer(val)
-    if f64_pattern.match(type_name):
-        return F64Printer(val)
-    if bounded_float_pattern.match(type_name):
-        return BoundedFloatPrinter(val)
+    printers = (
+        (u8_pattern, U8Printer), (u16_pattern, U16Printer), (u32_pattern, U32Printer), (u64_pattern, U64Printer),
+        (u128_pattern, U128Printer), (bounded_uint_pattern, BoundedUintPrinter),
+        (i8_pattern, I8Printer), (i16_pattern, I16Printer), (i32_pattern, I32Printer), (i64_pattern, I64Printer),
+        (i128_pattern, I128Printer), (bounded_int_pattern, BoundedIntPrinter),
+        (f32_pattern, F32Printer), (f64_pattern, F64Printer), (bounded_float_pattern, BoundedFloatPrinter),
+    )
 
-    # A `using` typedef renders as the alias name, which the bounded_* patterns
-    # above will not match. Retry them against the resolved (typedef-stripped) type.
-    stripped_name = str(type_obj.strip_typedefs())
-    if stripped_name != type_name:
-        if bounded_uint_pattern.match(stripped_name):
-            return BoundedUintPrinter(val)
-        if bounded_int_pattern.match(stripped_name):
-            return BoundedIntPrinter(val)
-        if bounded_float_pattern.match(stripped_name):
-            return BoundedFloatPrinter(val)
+    # A `using` typedef renders as the alias name, so try the typedef-stripped name as well
+    for name in (type_name, str(type_obj.strip_typedefs())):
+        for pattern, printer in printers:
+            if pattern.match(name):
+                return printer(val)
 
     return None
 

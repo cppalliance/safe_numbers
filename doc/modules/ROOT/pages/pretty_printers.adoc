@@ -125,6 +125,7 @@ using namespace boost::safe_numbers;
 
 bounded_uint<0u, 100u> percentage {u8{42}};
 bounded_uint<1u, 65535u> port {u16{8080}};
+bounded_uint<u8{0}, u8{100}> level {u8{7}};
 ----
 
 Debugger output:
@@ -132,7 +133,11 @@ Debugger output:
 ----
 percentage = [0, 100] 42
 port = [1, 65535] 8,080
+level = [0, 100] 7
 ----
+
+Bounds written as safe types, as for `level`, are shown in the same way, for `bounded_int` too.
+When the debug information does not give the value of a bound, the GDB and LLDB scripts show only the current value.
 
 === Signed Integers (`i8`, `i16`, `i32`, `i64`, `i128`)
 
