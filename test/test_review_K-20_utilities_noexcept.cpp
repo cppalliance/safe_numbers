@@ -84,7 +84,9 @@ int main()
     BOOST_TEST(throws_domain_error([]() { return next_multiple_of(b0{std::uint8_t{7U}}, b0{std::uint8_t{0U}}); }));
     BOOST_TEST(throws_domain_error([]() { return div_ceil(b10{std::uint8_t{10U}}, b10{std::uint8_t{100U}}); }));
     BOOST_TEST(throws_domain_error([]() { return next_multiple_of(b10{std::uint8_t{95U}}, b10{std::uint8_t{30U}}); }));
-    BOOST_TEST(!noexcept(div_ceil(b10{std::uint8_t{10U}}, b10{std::uint8_t{10U}})));
+    // The operand is built beforehand: its constructor is not noexcept either
+    const b10 ten {std::uint8_t{10U}};
+    BOOST_TEST(!noexcept(div_ceil(ten, ten)));
 
     // next_multiple_of(MIN, -1) is MIN (every value is a multiple of -1); div_ceil(MIN, -1) still reports
     BOOST_TEST_EQ(next_multiple_of(sat_i32{std::numeric_limits<std::int32_t>::min()}, sat_i32{-1}), sat_i32{std::numeric_limits<std::int32_t>::min()});

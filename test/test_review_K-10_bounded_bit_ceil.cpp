@@ -48,8 +48,10 @@ int main()
     static_assert(noexcept(bit_ceil(u8{std::uint8_t{3U}})));
     static_assert(noexcept(bit_floor(u8{std::uint8_t{3U}})));
     static_assert(noexcept(bit_ceil(u128{})));
-    static_assert(!noexcept(bit_ceil(bounded_uint<0U, 255U>{std::uint8_t{3U}})));
-    static_assert(!noexcept(bit_floor(bounded_uint<0U, 255U>{std::uint8_t{3U}})));
+    // The operand is built beforehand: its constructor is not noexcept either
+    const bounded_uint<0U, 255U> bounded {std::uint8_t{3U}};
+    static_assert(!noexcept(bit_ceil(bounded)));
+    static_assert(!noexcept(bit_floor(bounded)));
 
     return boost::report_errors();
 }
