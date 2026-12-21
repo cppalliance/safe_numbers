@@ -191,6 +191,22 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil_raw(const U
     }
 }
 
+// True for the inputs on which the type's own operator/ reports an error: a zero divisor and,
+// for signed types, MIN / -1.
+template <typename U>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil_error_input(const U a, const U b) -> bool
+{
+    if constexpr (std::numeric_limits<U>::is_signed)
+    {
+        return b == static_cast<U>(0) || (a == std::numeric_limits<U>::min() && b == static_cast<U>(-1));
+    }
+    else
+    {
+        static_cast<void>(a);
+        return b == static_cast<U>(0);
+    }
+}
+
 // div_ceil on a bounded type. The quotient, the remainder and the increment may lie outside
 // [Min, Max], so they are raw values. The error inputs (zero divisor, MIN / -1) are reported
 // by the type's own operator/, which keeps the exception type and message of that operator.
@@ -206,15 +222,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bounded_div_ceil_raw
     #endif
 
     const auto dividend {static_cast<underlying_type>(a)};
-    auto error_input {divisor == static_cast<underlying_type>(0)};
 
-    if constexpr (std::numeric_limits<underlying_type>::is_signed)
-    {
-        error_input = error_input || (dividend == std::numeric_limits<underlying_type>::min() &&
-                                      divisor == static_cast<underlying_type>(-1));
-    }
-
-    if (error_input) [[unlikely]]
+    if (div_ceil_error_input(dividend, divisor)) [[unlikely]]
     {
         return static_cast<underlying_type>(a / b);
     }
@@ -242,7 +251,12 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil(const T a, 
         static_cast<void>(divisor); // used only by the assert; keep ENABLE + -O0 warning-clean
         #endif
 
-        // The operators report a zero divisor and MIN / -1 through the type's own policy
+        // An error input is reported once, by the type's own operator/ (its policy decides the result)
+        if (detail::div_ceil_error_input(static_cast<underlying_type>(a), static_cast<underlying_type>(b))) [[unlikely]]
+        {
+            return a / b;
+        }
+
         const auto d {a / b};
         const auto r {a % b};
 
@@ -264,10 +278,20 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil(const T a, 
 template <detail::integral_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto next_multiple_of(const T a, const T b) -> T
 {
+    using underlying_type = detail::underlying_type_t<T>;
+
+    // Every value is a multiple of -1, and div_ceil(MIN, -1) would not fit, so return a
+    if constexpr (std::numeric_limits<underlying_type>::is_signed)
+    {
+        if (static_cast<underlying_type>(b) == static_cast<underlying_type>(-1))
+        {
+            return a;
+        }
+    }
+
     if constexpr (detail::is_bounded_type_v<T>)
     {
         using basis_type = typename T::basis_type;
-        using underlying_type = detail::underlying_type_t<T>;
 
         // The multiplication is checked in the basis type, so an overflow throws std::overflow_error
         const auto quotient {detail::bounded_div_ceil_raw(a, b)};

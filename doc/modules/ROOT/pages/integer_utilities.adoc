@@ -328,7 +328,8 @@ The smallest integer greater than or equal to the exact quotient `a / b`, as the
 
 The function is not `noexcept`: the zero divisor and, for signed types, the division of the minimum value by `-1` are reported by the type's own division operator, so an error is reported the way that type reports it.
 The default types, the saturating types and the bounded types throw `std::domain_error` for a zero divisor and the signed default types throw `std::overflow_error` for `MIN / -1`.
-The strict types terminate the process, and handler types call their handler.
+The strict types terminate the process.
+A handler type calls its handler once, with the arguments of the division operator, and the function returns the handler's result.
 A bounded result outside `[Min, Max]` throws the bounded constructor's `std::domain_error`.
 With `BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT` and an optimized build, a compile-time constant zero divisor is a build error.
 
@@ -338,7 +339,7 @@ O(1).
 
 == next_multiple_of
 
-Computes the smallest multiple of `b` that is greater than or equal to `a`.
+Computes the smallest multiple of `b` that is greater than or equal to `a` (for a positive `b`; see below for a negative `b`).
 This is useful for alignment calculations (e.g., aligning a size to a page boundary or block size).
 
 [source,c++]
@@ -347,8 +348,11 @@ template <integral_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto next_multiple_of(const T a, const T b) -> T;
 ----
 
-Returns the smallest value `m` such that `m >= a` and `m % b == 0`.
+For a positive `b`, returns the smallest value `m` such that `m >= a` and `m % b == 0`.
 Equivalent to `div_ceil(a, b) * b`.
+
+For a negative `b` (signed types only) the quotient is still rounded toward positive infinity, and multiplying by a negative `b` reverses the order, so the result is the largest multiple of `b` that is less than or equal to `a`: `next_multiple_of(7, -2)` is `6` and `next_multiple_of(-7, 2)` is `-6`.
+Every value is a multiple of `-1`, so `next_multiple_of(a, -1)` returns `a`, including `next_multiple_of(MIN, -1)` (although `div_ceil(MIN, -1)` does not fit).
 
 Works with all safe integer types: the unsigned types (`u8` to `u128`), the signed types (`i8` to `i128`), the saturating, strict and handler forms of both, and `bounded_uint<Min, Max>` and `bounded_int<Min, Max>`.
 For the bounded types only the final result has to lie in `[Min, Max]`.
@@ -360,16 +364,16 @@ For the bounded types only the final result has to lie in `[Min, Max]`.
 
 === Return Value
 
-The smallest multiple of `b` that is greater than or equal to `a`, as the same safe integer type `T`.
+The multiple of `b` described above (the smallest one that is greater than or equal to `a` for a positive `b`, the largest one that is less than or equal to `a` for a negative `b`), as the same safe integer type `T`.
 When `a` is already a multiple of `b`, returns `a`.
 When `a == 0`, returns `0`.
 
 === Errors
 
 The function is not `noexcept`.
-A zero divisor is reported as for `div_ceil`.
+A zero divisor is reported as for `div_ceil`, once, by the type's division operator.
 A product above the range of `T` is reported by the type's own multiplication: the default types throw `std::overflow_error`, the saturating types saturate, the strict types terminate and handler types call their handler.
-For the bounded types a product outside `[Min, Max]` throws `std::domain_error`.
+For the bounded types the product is checked like the bounded `operator*`: a product outside the range of the underlying type throws `std::overflow_error` (or `std::underflow_error` below it, for example `bounded_int<-128, 127>` with `next_multiple_of(-128, -3)`), and a product inside that range but outside `[Min, Max]` throws `std::domain_error`.
 
 === Complexity
 

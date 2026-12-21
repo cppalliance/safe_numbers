@@ -23,6 +23,7 @@ namespace {
 
 using b0 = bounded_uint<0U, 100U>;
 using b10 = bounded_uint<10U, 100U>;
+using bi128 = bounded_int<-128, 127>;
 
 // Reports whether f throws std::domain_error (the error of the bounded operators and constructor)
 template <typename F>
@@ -39,6 +40,19 @@ auto throws_domain_error(F f) -> bool
 
     return false;
 }
+
+// Counts the calls and returns the fallback value, so a pass-through handler shows how often an error is reported
+int handler_calls {0};
+
+struct counting_handler
+{
+    template <typename T>
+    auto on_error(const error_kind, const T value, const char*) const noexcept -> T
+    {
+        ++handler_calls;
+        return value;
+    }
+};
 
 } // namespace
 
@@ -71,6 +85,32 @@ int main()
     BOOST_TEST(throws_domain_error([]() { return div_ceil(b10{std::uint8_t{10U}}, b10{std::uint8_t{100U}}); }));
     BOOST_TEST(throws_domain_error([]() { return next_multiple_of(b10{std::uint8_t{95U}}, b10{std::uint8_t{30U}}); }));
     BOOST_TEST(!noexcept(div_ceil(b10{std::uint8_t{10U}}, b10{std::uint8_t{10U}})));
+
+    // next_multiple_of(MIN, -1) is MIN (every value is a multiple of -1); div_ceil(MIN, -1) still reports
+    BOOST_TEST_EQ(next_multiple_of(sat_i32{std::numeric_limits<std::int32_t>::min()}, sat_i32{-1}), sat_i32{std::numeric_limits<std::int32_t>::min()});
+    BOOST_TEST_EQ(next_multiple_of(i32{std::numeric_limits<std::int32_t>::min()}, i32{-1}), i32{std::numeric_limits<std::int32_t>::min()});
+    BOOST_TEST_EQ(next_multiple_of(strict_i32{std::numeric_limits<std::int32_t>::min()}, strict_i32{-1}), strict_i32{std::numeric_limits<std::int32_t>::min()});
+    BOOST_TEST_EQ(next_multiple_of(bi128{-128}, bi128{-1}), bi128{-128});
+    BOOST_TEST_EQ(div_ceil(sat_i32{std::numeric_limits<std::int32_t>::min()}, sat_i32{-1}), sat_i32{std::numeric_limits<std::int32_t>::max()});
+    BOOST_TEST_THROWS(static_cast<void>(div_ceil(bi128{-128}, bi128{-1})), std::overflow_error);
+
+    // A handler form reports an error input exactly once, with the division's arguments
+    handler_calls = 0;
+    BOOST_TEST_EQ(div_ceil(basic_u32<counting_handler>{5U}, basic_u32<counting_handler>{0U}), basic_u32<counting_handler>{5U});
+    BOOST_TEST_EQ(handler_calls, 1);
+
+    handler_calls = 0;
+    BOOST_TEST_EQ(div_ceil(basic_i32<counting_handler>{std::numeric_limits<std::int32_t>::max()}, basic_i32<counting_handler>{0}),
+                  basic_i32<counting_handler>{std::numeric_limits<std::int32_t>::max()});
+    BOOST_TEST_EQ(handler_calls, 1);
+
+    handler_calls = 0;
+    static_cast<void>(div_ceil(basic_i32<counting_handler>{std::numeric_limits<std::int32_t>::min()}, basic_i32<counting_handler>{-1}));
+    BOOST_TEST_EQ(handler_calls, 1);
+
+    handler_calls = 0;
+    static_cast<void>(next_multiple_of(basic_i32<counting_handler>{10}, basic_i32<counting_handler>{0}));
+    BOOST_TEST_EQ(handler_calls, 1);
 
     return boost::report_errors();
 }

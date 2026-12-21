@@ -10,6 +10,7 @@
 
 #include <boost/safe_numbers.hpp>
 #include <cstdint>
+#include <limits>
 
 using namespace boost::safe_numbers;
 
@@ -54,3 +55,12 @@ static_assert(div_ceil(bounded_int<-50, 50>{7}, bounded_int<-50, 50>{-2}) == bou
 static_assert(next_multiple_of(bounded_int<-50, 50>{-7}, bounded_int<-50, 50>{2}) == bounded_int<-50, 50>{-6});
 // The quotient 10 is outside [-100, -10], the product -100 is inside
 static_assert(next_multiple_of(bounded_int<-100, -10>{-95}, bounded_int<-100, -10>{-10}) == bounded_int<-100, -10>{-100});
+
+// Every value is a multiple of -1: next_multiple_of(MIN, -1) is MIN, although div_ceil(MIN, -1) does not fit
+static_assert(next_multiple_of(i32{std::numeric_limits<std::int32_t>::min()}, i32{-1}) == i32{std::numeric_limits<std::int32_t>::min()});
+static_assert(next_multiple_of(i8{std::int8_t{-128}}, i8{std::int8_t{-1}}) == i8{std::int8_t{-128}});
+static_assert(next_multiple_of(i32{5}, i32{-1}) == i32{5});
+static_assert(next_multiple_of(sat_i32{std::numeric_limits<std::int32_t>::min()}, sat_i32{-1}) == sat_i32{std::numeric_limits<std::int32_t>::min()});
+static_assert(next_multiple_of(strict_i32{std::numeric_limits<std::int32_t>::min()}, strict_i32{-1}) == strict_i32{std::numeric_limits<std::int32_t>::min()});
+static_assert(next_multiple_of(bounded_int<-128, 127>{-128}, bounded_int<-128, 127>{-1}) == bounded_int<-128, 127>{-128});
+static_assert(next_multiple_of(bounded_int<-50, 50>{-7}, bounded_int<-50, 50>{-1}) == bounded_int<-50, 50>{-7});
