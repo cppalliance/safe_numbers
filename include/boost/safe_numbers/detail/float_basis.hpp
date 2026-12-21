@@ -1315,7 +1315,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto checked_float_multip
         return res > 0 ? error_category::overflow : error_category::underflow;
     }
 
-    BOOST_SAFE_NUMBERS_UNREACHABLE; // LCOV_EXCL_LINE
+    // A NAN from operands that are not NAN is an invalid operation. Only DAZ hardware
+    // reaches this: a subnormal operand is read as zero while is_true_zero sees the bits.
+    return error_category::invalid_op;
 }
 
 #ifdef __clang__
@@ -1634,7 +1636,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto checked_float_divisi
         return res > 0 ? error_category::overflow : error_category::underflow;
     }
 
-    BOOST_SAFE_NUMBERS_UNREACHABLE; // LCOV_EXCL_LINE
+    // A NAN from operands that are not NAN is an invalid operation. Only DAZ hardware
+    // reaches this: a subnormal operand is read as zero while is_true_zero sees the bits.
+    return error_category::invalid_op;
 }
 
 #ifdef __clang__
