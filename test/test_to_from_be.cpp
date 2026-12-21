@@ -205,6 +205,13 @@ void test_known_byte_patterns()
             BOOST_TEST(to_be(val) == expected);
         }
 
+        // u128: every byte differs, so the reversed order is visible
+        {
+            const auto val = u128{boost::int128::uint128{std::uint64_t{0x0102030405060708U}, std::uint64_t{0x090A0B0C0D0E0F10U}}};
+            const auto expected = u128{boost::int128::uint128{std::uint64_t{0x100F0E0D0C0B0A09U}, std::uint64_t{0x0807060504030201U}}};
+            BOOST_TEST(to_be(val) == expected);
+        }
+
         // u8: should be identity (single byte)
         {
             const auto val = u8{0xAB};

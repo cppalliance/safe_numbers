@@ -205,6 +205,11 @@ void test_known_byte_patterns()
             const auto val = u8{0xAB};
             BOOST_TEST(to_le(val) == val);
         }
+
+        {
+            const auto val = u128{boost::int128::uint128{std::uint64_t{0x0102030405060708U}, std::uint64_t{0x090A0B0C0D0E0F10U}}};
+            BOOST_TEST(to_le(val) == val);
+        }
     }
     else
     {
@@ -227,6 +232,13 @@ void test_known_byte_patterns()
         {
             const auto val = u64{0x0102030405060708ULL};
             const auto expected = u64{0x0807060504030201ULL};
+            BOOST_TEST(to_le(val) == expected);
+        }
+
+        // u128: every byte differs, so the reversed order is visible
+        {
+            const auto val = u128{boost::int128::uint128{std::uint64_t{0x0102030405060708U}, std::uint64_t{0x090A0B0C0D0E0F10U}}};
+            const auto expected = u128{boost::int128::uint128{std::uint64_t{0x100F0E0D0C0B0A09U}, std::uint64_t{0x0807060504030201U}}};
             BOOST_TEST(to_le(val) == expected);
         }
 
