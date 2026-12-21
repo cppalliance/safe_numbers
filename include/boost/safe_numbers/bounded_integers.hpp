@@ -1519,11 +1519,13 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::operator--(
 
 // Mixed-bounds blocking for bounded_int
 
-#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP(OP_NAME, OP_SYMBOL)                                                              \
+// The static_assert is the error. The result type of a comparison is declared and its value
+// is usable where the call is, so that no second error follows
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP_RETURNING(OP_NAME, OP_SYMBOL, RESULT, ...)                                      \
 template <auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>                                                                          \
     requires (LHSMin != RHSMin || LHSMax != RHSMax)                                                                                     \
-constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
-                         const boost::safe_numbers::bounded_int<RHSMin, RHSMax>)                                                        \
+constexpr RESULT OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                     \
+                           const boost::safe_numbers::bounded_int<RHSMin, RHSMax>)                                                      \
 {                                                                                                                                       \
     static_assert(boost::safe_numbers::detail::dependent_false<                                                                         \
                       boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                                 \
@@ -1531,14 +1533,17 @@ constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,
                   "Can not perform " OP_NAME " between bounded_int types with different bounds. "                                        \
                   "Both operands must have the same Min and Max.");                                                                      \
                                                                                                                                         \
-    return boost::safe_numbers::bounded_int<LHSMin, LHSMax>(                                                                            \
-        typename boost::safe_numbers::bounded_int<LHSMin, LHSMax>::basis_type{boost::safe_numbers::detail::underlying_type_t<boost::safe_numbers::bounded_int<LHSMin, LHSMax>>{0}}); \
+    return __VA_ARGS__;                                                                                                                \
 }
+
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP(OP_NAME, OP_SYMBOL)                                                             \
+    BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP_RETURNING(OP_NAME, OP_SYMBOL, auto,                                                 \
+        boost::safe_numbers::bounded_int<LHSMin, LHSMax>(typename boost::safe_numbers::bounded_int<LHSMin, LHSMax>::basis_type{boost::safe_numbers::detail::underlying_type_t<boost::safe_numbers::bounded_int<LHSMin, LHSMax>>{0}}))
 
 namespace boost::safe_numbers {
 
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("comparison", operator<=>)
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("equality", operator==)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP_RETURNING("comparison", operator<=>, std::strong_ordering, std::strong_ordering::equal)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP_RETURNING("equality", operator==, bool, false)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("addition", operator+)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("subtraction", operator-)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("multiplication", operator*)
@@ -1548,6 +1553,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("modulo", operator%)
 } // namespace boost::safe_numbers
 
 #undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP
+#undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP_RETURNING
 
 // Bitwise operations blocking for bounded_int
 
@@ -1575,11 +1581,13 @@ BOOST_SAFE_NUMBERS_DEFINE_BOUNDED_INT_BITWISE_OP("left shift", operator<<)
 
 #undef BOOST_SAFE_NUMBERS_DEFINE_BOUNDED_INT_BITWISE_OP
 
-#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP(OP_NAME, OP_SYMBOL)                                                             \
+// The static_assert is the error. The result type of a comparison is declared and its value
+// is usable where the call is, so that no second error follows
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP_RETURNING(OP_NAME, OP_SYMBOL, RESULT, ...)                                     \
 template <auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>                                                                          \
     requires (LHSMin != RHSMin || LHSMax != RHSMax)                                                                                     \
-constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
-                         const boost::safe_numbers::bounded_uint<RHSMin, RHSMax>)                                                       \
+constexpr RESULT OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                    \
+                           const boost::safe_numbers::bounded_uint<RHSMin, RHSMax>)                                                     \
 {                                                                                                                                       \
     static_assert(boost::safe_numbers::detail::dependent_false<                                                                         \
                       boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                                \
@@ -1587,14 +1595,17 @@ constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>
                   "Can not perform " OP_NAME " between bounded_uint types with different bounds. "                                       \
                   "Both operands must have the same Min and Max.");                                                                      \
                                                                                                                                         \
-    return boost::safe_numbers::bounded_uint<LHSMin, LHSMax>(                                                                           \
-        typename boost::safe_numbers::bounded_uint<LHSMin, LHSMax>::basis_type{boost::safe_numbers::detail::underlying_type_t<boost::safe_numbers::bounded_uint<LHSMin, LHSMax>>{0}}); \
+    return __VA_ARGS__;                                                                                                                \
 }
+
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP(OP_NAME, OP_SYMBOL)                                                            \
+    BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP_RETURNING(OP_NAME, OP_SYMBOL, auto,                                                \
+        boost::safe_numbers::bounded_uint<LHSMin, LHSMax>(typename boost::safe_numbers::bounded_uint<LHSMin, LHSMax>::basis_type{boost::safe_numbers::detail::underlying_type_t<boost::safe_numbers::bounded_uint<LHSMin, LHSMax>>{0}}))
 
 namespace boost::safe_numbers {
 
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("comparison", operator<=>)
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("equality", operator==)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP_RETURNING("comparison", operator<=>, std::strong_ordering, std::strong_ordering::equal)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP_RETURNING("equality", operator==, bool, false)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("addition", operator+)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("subtraction", operator-)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("multiplication", operator*)
@@ -1609,6 +1620,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("left shift", operator<<)
 } // namespace boost::safe_numbers
 
 #undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP
+#undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP_RETURNING
 
 #define BOOST_SAFE_NUMBERS_DEFINE_BITWISE_OP(OP_NAME, OP_SYMBOL)                                                    \
 template <auto Min, auto Max>                                                                                       \
