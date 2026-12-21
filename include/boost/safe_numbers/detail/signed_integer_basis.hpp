@@ -60,7 +60,30 @@ public:
 
     constexpr signed_integer_basis() noexcept = default;
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr signed_integer_basis(const BasisType val) noexcept : basis_{val} {}
+    // Only a deduced BasisType, so that nothing converts to it on the way in. A default
+    // template argument would let a braced list such as u8({flags[0]}) do that
+    template <typename T>
+        requires std::is_same_v<T, BasisType>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr signed_integer_basis(const T val) noexcept : basis_{val} {}
+
+    // Other integer types are range checked and throw std::domain_error whatever the policy is
+    template <fundamental_integer T>
+        requires (!std::is_same_v<T, BasisType>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr signed_integer_basis(const T val)
+        noexcept(all_values_fit_v<T, BasisType>)
+        : basis_{convert_integer<BasisType>(val)} {}
+
+    // Floating, character and _BitInt arguments are rejected
+    template <non_integer_arithmetic T>
+    explicit constexpr signed_integer_basis(T) = delete;
+
+    // A class or enumeration converts implicitly to one integer type, which is then used
+    template <typename T>
+        requires indirect_integer<T&&>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr signed_integer_basis(T&& val)
+        noexcept(std::is_nothrow_convertible_v<T&&, implicit_arithmetic_t<T&&>> &&
+                 all_values_fit_v<implicit_arithmetic_t<T&&>, BasisType>)
+        : signed_integer_basis{implicit_value<implicit_arithmetic_t<T&&>>(std::forward<T>(val))} {}
 
     template <typename T>
         requires std::is_same_v<T, bool>
@@ -1069,7 +1092,7 @@ constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::signed_integer_basis
         static_assert(boost::safe_numbers::detail::dependent_false<LHSBasis, RHSBasis>, "Can not perform " OP_NAME " on mixed width signed integer types");    \
     }                                                                                                                                                          \
                                                                                                                                                                \
-    return boost::safe_numbers::detail::signed_integer_basis<LHSBasis, LHSPolicy>(0);                                                                                    \
+    return boost::safe_numbers::detail::signed_integer_basis<LHSBasis, LHSPolicy>(LHSBasis{0});                                                                          \
 }
 
 

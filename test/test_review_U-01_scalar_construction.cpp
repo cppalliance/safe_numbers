@@ -1,0 +1,381 @@
+// Copyright 2026 Matt Borland
+// Distributed under the Boost Software License, Version 1.0.
+// https://www.boost.org/LICENSE_1_0.txt
+//
+// Unvalidated item U-01: construction of a safe integer from another integer type truncated or
+// was ill-formed. It is a checked construction now: a value that the type can not hold throws
+// std::domain_error on every policy. Only the underlying type itself is unchecked, and class and
+// enumeration arguments are converted to one integer type first.
+
+#include <boost/safe_numbers/unsigned_integers.hpp>
+#include <boost/safe_numbers/signed_integers.hpp>
+#include <boost/core/lightweight_test.hpp>
+#include <array>
+#include <atomic>
+#include <cstdint>
+#include <functional>
+#include <stdexcept>
+#include <type_traits>
+#include <utility>
+
+using namespace boost::safe_numbers;
+namespace int128 = boost::int128;
+
+struct wrap_handler
+{
+    template <typename T>
+    constexpr auto on_error(const error_kind, const T value, const char*) const noexcept -> T
+    {
+        return value;
+    }
+};
+
+template <typename... Ts>
+struct type_list {};
+
+#ifdef BOOST_INT128_HAS_INT128
+using argument_types = type_list<signed char, short, int, long, long long, int128::int128, int128::detail::builtin_i128,
+                                 unsigned char, unsigned short, unsigned, unsigned long, unsigned long long,
+                                 int128::uint128, int128::detail::builtin_u128>;
+#else
+using argument_types = type_list<signed char, short, int, long, long long, int128::int128,
+                                 unsigned char, unsigned short, unsigned, unsigned long, unsigned long long,
+                                 int128::uint128>;
+#endif
+
+using plain_types = type_list<u8, u16, u32, u64, u128, i8, i16, i32, i64, i128>;
+
+// ------------------------------
+// Oracle: sign and magnitude
+// ------------------------------
+
+// MSVC reports the padding that the alignment of uint128 adds
+#ifdef _MSC_VER
+#  pragma warning(disable : 4324)
+#endif
+
+struct number
+{
+    bool negative;
+    int128::uint128 magnitude;
+};
+
+// The int128 types and the built in 128-bit types are spelled out: a standard library in
+// strict mode need not treat the latter as integers
+template <typename T>
+inline constexpr bool signed_type {std::is_same_v<T, signed char> || std::is_same_v<T, short> ||
+                                   std::is_same_v<T, int> || std::is_same_v<T, long> ||
+                                   std::is_same_v<T, long long> || std::is_same_v<T, int128::int128>
+                                   #ifdef BOOST_INT128_HAS_INT128
+                                   || std::is_same_v<T, int128::detail::builtin_i128>
+                                   #endif
+                                   };
+
+template <typename T>
+inline constexpr int width_of {static_cast<int>(sizeof(T)) * 8};
+
+template <typename T>
+constexpr auto max_magnitude() noexcept -> int128::uint128
+{
+    const auto value_bits {width_of<T> - (signed_type<T> ? 1 : 0)};
+    return value_bits == 128 ? ~int128::uint128{0U} : (int128::uint128{1U} << value_bits) - int128::uint128{1U};
+}
+
+template <typename T>
+constexpr auto min_magnitude() noexcept -> int128::uint128
+{
+    return signed_type<T> ? int128::uint128{1U} << (width_of<T> - 1) : int128::uint128{0U};
+}
+
+template <typename T>
+constexpr auto holds(const number value) noexcept -> bool
+{
+    return value.negative ? value.magnitude <= min_magnitude<T>() : value.magnitude <= max_magnitude<T>();
+}
+
+template <typename T>
+constexpr auto make(const number value) noexcept -> T
+{
+    const auto pattern {value.negative ? int128::uint128{0U} - value.magnitude : value.magnitude};
+    return static_cast<T>(pattern);
+}
+
+template <typename Safe>
+constexpr auto equals(const Safe safe, const number value) noexcept -> bool
+{
+    using basis = typename Safe::basis_type;
+    return static_cast<basis>(safe) == make<basis>(value);
+}
+
+// Zero, one, minus one, the limits of both types, and one past each limit of the target
+template <typename Target, typename Argument>
+constexpr auto candidates() noexcept
+{
+    using basis = typename Target::basis_type;
+    constexpr auto one {int128::uint128{1U}};
+
+    return std::array<number, 9>{{
+        {false, int128::uint128{0U}},
+        {false, one},
+        {true, one},
+        {false, max_magnitude<Argument>()},
+        {signed_type<Argument>, min_magnitude<Argument>()},
+        {false, max_magnitude<basis>()},
+        {signed_type<basis>, min_magnitude<basis>()},
+        {false, max_magnitude<basis>() + one},
+        {true, min_magnitude<basis>() + one}
+    }};
+}
+
+// ------------------------------
+// Every ordered pair
+// ------------------------------
+
+template <typename Target, typename Argument>
+void check_values()
+{
+    for (const auto value : candidates<Target, Argument>())
+    {
+        if (!holds<Argument>(value))
+        {
+            continue;
+        }
+
+        const auto argument {make<Argument>(value)};
+
+        if (holds<typename Target::basis_type>(value))
+        {
+            BOOST_TEST(equals(Target(argument), value));
+            BOOST_TEST(equals(Target{argument}, value));
+            BOOST_TEST(equals(static_cast<Target>(argument), value));
+        }
+        else
+        {
+            BOOST_TEST_THROWS(static_cast<void>(Target(argument)), std::domain_error);
+            BOOST_TEST_THROWS(static_cast<void>(Target{argument}), std::domain_error);
+            BOOST_TEST_THROWS(static_cast<void>(static_cast<Target>(argument)), std::domain_error);
+        }
+    }
+}
+
+template <typename Target, typename Argument>
+consteval auto constant_values() -> bool
+{
+    for (const auto value : candidates<Target, Argument>())
+    {
+        if (holds<Argument>(value) && holds<typename Target::basis_type>(value) &&
+            !equals(Target{make<Argument>(value)}, value))
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+template <typename Target, typename Argument>
+consteval auto check_properties() -> bool
+{
+    using basis = typename Target::basis_type;
+    constexpr auto preserving {signed_type<Argument> == signed_type<basis> ? width_of<Argument> <= width_of<basis>
+                                   : signed_type<basis> && width_of<Argument> < width_of<basis>};
+
+    static_assert(std::is_constructible_v<Target, Argument>);
+    static_assert(std::is_nothrow_constructible_v<Target, Argument> == preserving);
+    static_assert(std::is_nothrow_constructible_v<Target, const Argument&> == preserving);
+    static_assert(!std::is_convertible_v<Argument, Target>);
+    static_assert(constant_values<Target, Argument>());
+
+    return true;
+}
+
+template <typename Target, typename... Arguments>
+void check_target(type_list<Arguments...>)
+{
+    static_assert((check_properties<Target, Arguments>() && ...));
+    (check_values<Target, Arguments>(), ...);
+}
+
+template <typename... Targets, typename Arguments>
+void check_all(type_list<Targets...>, Arguments arguments)
+{
+    (check_target<Targets>(arguments), ...);
+}
+
+// ------------------------------
+// An invalid value is not a constant expression
+// ------------------------------
+
+template <typename Target, auto Source>
+concept constant_construction = requires { typename std::bool_constant<(static_cast<void>(Target{Source()}), true)>; };
+
+static_assert(constant_construction<u8, [] { return 255; }>);
+static_assert(!constant_construction<u8, [] { return 256; }>);
+static_assert(!constant_construction<u8, [] { return -1; }>);
+static_assert(!constant_construction<i8, [] { return 128U; }>);
+static_assert(!constant_construction<i8, [] { return -129; }>);
+static_assert(!constant_construction<u128, [] { return -1; }>);
+static_assert(!constant_construction<u64, [] { return int128::uint128{1U, 0U}; }>);
+static_assert(!constant_construction<sat_u8, [] { return 256; }>);
+static_assert(!constant_construction<strict_u8, [] { return 256; }>);
+
+// ------------------------------
+// The underlying type itself
+// ------------------------------
+
+void check_basis_forms()
+{
+    constexpr auto empty {u8({})};
+    constexpr u8 value_initialized {};
+    constexpr u128 wide({});
+    constexpr std::uint8_t five {5U};
+    constexpr u8 from_variable {five};
+
+    static_assert(empty == value_initialized);
+    static_assert(wide == u128{int128::uint128{0U}});
+    static_assert(noexcept(u8{five}));
+    static_assert(noexcept(u128{int128::uint128{5U}}));
+    static_assert(noexcept(i32{std::int32_t{-5}}));
+
+    const auto copy {from_variable};
+    auto source {from_variable};
+    const auto moved {std::move(source)};
+
+    BOOST_TEST(copy == u8{five});
+    BOOST_TEST(moved == u8{five});
+
+    // A wrapped safe integer still copies
+    u8 wrapped {five};
+    const u8 from_wrapper {std::ref(wrapped)};
+    BOOST_TEST(from_wrapper == u8{five});
+}
+
+// ------------------------------
+// Policy types
+// ------------------------------
+
+template <typename Target>
+void check_policy()
+{
+    BOOST_TEST(Target{5} == Target{static_cast<typename Target::basis_type>(5)});
+    BOOST_TEST_THROWS(static_cast<void>(Target{int128::uint128{1U, 0U}}), std::domain_error);
+    BOOST_TEST_THROWS(static_cast<void>(Target{INT64_MIN + 1LL}), std::domain_error);
+}
+
+void check_policies()
+{
+    check_policy<sat_u8>();
+    check_policy<sat_u64>();
+    check_policy<sat_i16>();
+    check_policy<strict_u32>();
+    check_policy<strict_i8>();
+    check_policy<basic_u16<wrap_handler>>();
+    check_policy<basic_i32<wrap_handler>>();
+
+    BOOST_TEST_THROWS(static_cast<void>(u128{-1}), std::domain_error);
+    BOOST_TEST_THROWS(static_cast<void>(sat_u128{-1}), std::domain_error);
+}
+
+// ------------------------------
+// Classes and enumerations
+// ------------------------------
+
+enum plain_enum
+{
+    plain_value = 300
+};
+
+enum byte_enum : std::uint8_t
+{
+    byte_value = 200
+};
+
+struct counting
+{
+    int* count;
+
+    operator long() const noexcept
+    {
+        ++*count;
+        return 7L;
+    }
+};
+
+struct may_throw
+{
+    bool armed;
+
+    operator std::uint8_t() const
+    {
+        if (armed)
+        {
+            throw std::runtime_error("conversion");
+        }
+
+        return std::uint8_t{3U};
+    }
+};
+
+struct rvalue_only
+{
+    constexpr operator int() && noexcept { return 9; }
+};
+
+void check_indirect()
+{
+    std::uint32_t wide {65580U};
+
+    BOOST_TEST_THROWS(static_cast<void>(u8{std::ref(wide)}), std::domain_error);
+    BOOST_TEST_THROWS(static_cast<void>(u16(std::cref(wide))), std::domain_error);
+    BOOST_TEST(u32{std::ref(wide)} == u32{65580U});
+    BOOST_TEST(static_cast<u64>(std::ref(wide)) == u64{65580U});
+    static_assert(std::is_nothrow_constructible_v<u32, std::reference_wrapper<std::uint32_t>>);
+    static_assert(!std::is_nothrow_constructible_v<u16, std::reference_wrapper<std::uint32_t>>);
+
+    BOOST_TEST(u8{byte_value} == u8{static_cast<std::uint8_t>(200U)});
+    BOOST_TEST_THROWS(static_cast<void>(i8{byte_value}), std::domain_error);
+    BOOST_TEST_THROWS(static_cast<void>(u8(plain_value)), std::domain_error);
+    BOOST_TEST(u16{plain_value} == u16{static_cast<std::uint16_t>(300U)});
+    static_assert(noexcept(u8{byte_value}));
+    static_assert(u16{plain_value} == u16{static_cast<std::uint16_t>(300U)});
+
+    static_assert(u8{std::integral_constant<int, 5>{}} == u8{static_cast<std::uint8_t>(5U)});
+    static_assert(!noexcept(u8{std::integral_constant<int, 5>{}}));
+    BOOST_TEST_THROWS(static_cast<void>(u8{std::integral_constant<int, 300>{}}), std::domain_error);
+
+    // Converted exactly once
+    int count {0};
+    BOOST_TEST(u8{counting{&count}} == u8{static_cast<std::uint8_t>(7U)});
+    BOOST_TEST_EQ(count, 1);
+
+    // A conversion operator that may throw keeps the constructor from being noexcept
+    static_assert(!std::is_nothrow_constructible_v<u8, may_throw>);
+    static_assert(!noexcept(u8{std::declval<may_throw>()}));
+    BOOST_TEST(u8{may_throw{false}} == u8{static_cast<std::uint8_t>(3U)});
+    BOOST_TEST_THROWS(static_cast<void>(u8{may_throw{true}}), std::runtime_error);
+
+    static_assert(std::is_constructible_v<i32, rvalue_only>);
+    static_assert(!std::is_constructible_v<i32, rvalue_only&>);
+    BOOST_TEST(i32{rvalue_only{}} == i32{9});
+
+    const std::atomic<std::uint32_t> atomic_value {40U};
+    BOOST_TEST(u32{atomic_value} == u32{40U});
+
+    int128::uint128 big {1U, 0U};
+    BOOST_TEST(u128{std::ref(big)} == u128{big});
+    BOOST_TEST_THROWS(static_cast<void>(u64{std::ref(big)}), std::domain_error);
+
+    static_assert(!std::is_convertible_v<std::reference_wrapper<std::uint32_t>, u32>);
+    static_assert(!std::is_convertible_v<byte_enum, u8>);
+    static_assert(!std::is_convertible_v<std::integral_constant<int, 5>, u8>);
+}
+
+int main()
+{
+    check_all(plain_types{}, argument_types{});
+    check_basis_forms();
+    check_policies();
+    check_indirect();
+
+    return boost::report_errors();
+}
