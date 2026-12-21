@@ -164,40 +164,119 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto ipow(const T a, cons
 }
 
 template <detail::integral_library_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto abs_diff(const T a, const T b) noexcept -> T
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto abs_diff(const T a, const T b) -> T
 {
     return a > b ? a - b : b - a;
 }
 
-template <detail::integral_library_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil(const T a, const T b) noexcept -> T
+namespace detail {
+
+// Ceiling quotient of two raw values. The divisor is not zero and the pair is not MIN / -1.
+// The quotient is rounded toward positive infinity for both signs.
+template <typename U>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil_raw(const U a, const U b) -> U
 {
-    using underlying_type = detail::underlying_type_t<T>;
+    const auto zero {static_cast<U>(0)};
+    const auto one {static_cast<U>(1)};
+    const auto q {static_cast<U>(a / b)};
+    const auto r {static_cast<U>(a % b)};
 
-    // div_ceil divides by b and is noexcept, so a constant zero divisor is always a bug
-    #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
-    const auto divisor {static_cast<underlying_type>(b)};
-    BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(divisor != static_cast<underlying_type>(0), "div_ceil divisor is zero");
-    static_cast<void>(divisor); // used only by the assert; keep ENABLE + -O0 warning-clean
-    #endif
-
-    const auto d {a / b};
-    const auto r {a % b};
-
-    if constexpr (std::numeric_limits<T>::is_signed)
+    if constexpr (std::numeric_limits<U>::is_signed)
     {
-        return d + T{static_cast<underlying_type>(r != static_cast<T>(0) && (r ^ b) > static_cast<T>(0) ? 1 : 0)};
+        return r != zero && ((r < zero) == (b < zero)) ? static_cast<U>(q + one) : q;
     }
     else
     {
-        return d + T{static_cast<underlying_type>(r != static_cast<T>(0) ? 1 : 0)};
+        return r != zero ? static_cast<U>(q + one) : q;
+    }
+}
+
+// div_ceil on a bounded type. The quotient, the remainder and the increment may lie outside
+// [Min, Max], so they are raw values. The error inputs (zero divisor, MIN / -1) are reported
+// by the type's own operator/, which keeps the exception type and message of that operator.
+template <integral_library_type T>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bounded_div_ceil_raw(const T a, const T b) -> underlying_type_t<T>
+{
+    using underlying_type = underlying_type_t<T>;
+
+    const auto divisor {static_cast<underlying_type>(b)};
+
+    #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
+    BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(divisor != static_cast<underlying_type>(0), "div_ceil divisor is zero");
+    #endif
+
+    const auto dividend {static_cast<underlying_type>(a)};
+    auto error_input {divisor == static_cast<underlying_type>(0)};
+
+    if constexpr (std::numeric_limits<underlying_type>::is_signed)
+    {
+        error_input = error_input || (dividend == std::numeric_limits<underlying_type>::min() &&
+                                      divisor == static_cast<underlying_type>(-1));
+    }
+
+    if (error_input) [[unlikely]]
+    {
+        return static_cast<underlying_type>(a / b);
+    }
+
+    return div_ceil_raw(dividend, divisor);
+}
+
+} // namespace detail
+
+template <detail::integral_library_type T>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil(const T a, const T b) -> T
+{
+    using underlying_type = detail::underlying_type_t<T>;
+
+    if constexpr (detail::is_bounded_type_v<T>)
+    {
+        return T{detail::bounded_div_ceil_raw(a, b)};
+    }
+    else
+    {
+        // div_ceil divides by b, so a constant zero divisor is always a bug
+        #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
+        const auto divisor {static_cast<underlying_type>(b)};
+        BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(divisor != static_cast<underlying_type>(0), "div_ceil divisor is zero");
+        static_cast<void>(divisor); // used only by the assert; keep ENABLE + -O0 warning-clean
+        #endif
+
+        // The operators report a zero divisor and MIN / -1 through the type's own policy
+        const auto d {a / b};
+        const auto r {a % b};
+
+        if constexpr (std::numeric_limits<T>::is_signed)
+        {
+            const auto r_raw {static_cast<underlying_type>(r)};
+            const auto b_raw {static_cast<underlying_type>(b)};
+            const auto zero {static_cast<underlying_type>(0)};
+
+            return d + T{static_cast<underlying_type>(r_raw != zero && ((r_raw < zero) == (b_raw < zero)) ? 1 : 0)};
+        }
+        else
+        {
+            return d + T{static_cast<underlying_type>(r != static_cast<T>(0) ? 1 : 0)};
+        }
     }
 }
 
 template <detail::integral_library_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto next_multiple_of(const T a, const T b) noexcept -> T
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto next_multiple_of(const T a, const T b) -> T
 {
-    return div_ceil(a, b) * b;
+    if constexpr (detail::is_bounded_type_v<T>)
+    {
+        using basis_type = typename T::basis_type;
+        using underlying_type = detail::underlying_type_t<T>;
+
+        // The multiplication is checked in the basis type, so an overflow throws std::overflow_error
+        const auto quotient {detail::bounded_div_ceil_raw(a, b)};
+        return T{static_cast<basis_type>(basis_type{quotient} * basis_type{static_cast<underlying_type>(b)})};
+    }
+    else
+    {
+        return div_ceil(a, b) * b;
+    }
 }
 
 } // namespace boost::safe_numbers

@@ -269,22 +269,28 @@ For unsigned types, naive subtraction `a - b` when `b > a` would underflow; `abs
 [source,c++]
 ----
 template <integral_library_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto abs_diff(const T a, const T b) noexcept -> T;
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto abs_diff(const T a, const T b) -> T;
 ----
 
 Returns `|a - b|`, computed as `a - b` if `a >= b`, or `b - a` otherwise.
 
-Works with all safe integer types: `u8`, `u16`, `u32`, `u64`, `u128`, and `bounded_uint<Min, Max>`.
+Works with all safe integer types: the unsigned types (`u8` to `u128`), the signed types (`i8` to `i128`), the saturating, strict and handler forms of both, and `bounded_uint<Min, Max>` and `bounded_int<Min, Max>`.
 
 === Parameters
 
-* `a` -- The first value.
-* `b` -- The second value.
+* `a`: The first value.
+* `b`: The second value.
 
 === Return Value
 
 The absolute difference between `a` and `b`, as the same safe integer type `T`.
 The result is always commutative: `abs_diff(a, b) == abs_diff(b, a)`.
+
+=== Errors
+
+The function is not `noexcept`: it evaluates the type's own subtraction, so an error is reported the way that type reports it.
+For signed types the difference can exceed the range of `T` (for example `abs_diff(i32{INT_MAX}, i32{-1})`).
+The default types throw `std::overflow_error`, the saturating types return the saturated value, and handler types call their handler.
 
 === Complexity
 
@@ -298,23 +304,33 @@ For unsigned types, this is equivalent to `(a + b - 1) / b` but computed without
 [source,c++]
 ----
 template <integral_library_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil(const T a, const T b) noexcept -> T;
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil(const T a, const T b) -> T;
 ----
 
-Returns the ceiling of `a / b`.
+Returns the ceiling of `a / b`, rounding toward positive infinity for both signs.
 When `a` is evenly divisible by `b`, returns `a / b`.
-Otherwise, returns `a / b + 1`.
+Otherwise, returns the truncated quotient plus one when the exact quotient is positive, and the truncated quotient when it is negative (`div_ceil(-7, 2) == -3`, `div_ceil(7, 2) == 4`).
 
-Works with all safe integer types: `u8`, `u16`, `u32`, `u64`, `u128`, and `bounded_uint<Min, Max>`.
+Works with all safe integer types: the unsigned types (`u8` to `u128`), the signed types (`i8` to `i128`), the saturating, strict and handler forms of both, and `bounded_uint<Min, Max>` and `bounded_int<Min, Max>`.
+For the bounded types the quotient, the remainder and the increment are computed on the underlying values, so only the final result has to lie in `[Min, Max]`.
+(`div_ceil(bounded_uint<10, 100>{95}, bounded_uint<10, 100>{10})` is `10` even though the truncated quotient `9` is outside the domain.)
 
 === Parameters
 
-* `a` -- The dividend.
-* `b` -- The divisor. Must not be zero.
+* `a`: The dividend.
+* `b`: The divisor. Must not be zero.
 
 === Return Value
 
 The smallest integer greater than or equal to the exact quotient `a / b`, as the same safe integer type `T`.
+
+=== Errors
+
+The function is not `noexcept`: the zero divisor and, for signed types, the division of the minimum value by `-1` are reported by the type's own division operator, so an error is reported the way that type reports it.
+The default types, the saturating types and the bounded types throw `std::domain_error` for a zero divisor and the signed default types throw `std::overflow_error` for `MIN / -1`.
+The strict types terminate the process, and handler types call their handler.
+A bounded result outside `[Min, Max]` throws the bounded constructor's `std::domain_error`.
+With `BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT` and an optimized build, a compile-time constant zero divisor is a build error.
 
 === Complexity
 
@@ -328,24 +344,32 @@ This is useful for alignment calculations (e.g., aligning a size to a page bound
 [source,c++]
 ----
 template <integral_library_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto next_multiple_of(const T a, const T b) noexcept -> T;
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto next_multiple_of(const T a, const T b) -> T;
 ----
 
 Returns the smallest value `m` such that `m >= a` and `m % b == 0`.
 Equivalent to `div_ceil(a, b) * b`.
 
-Works with all safe integer types: `u8`, `u16`, `u32`, `u64`, `u128`, and `bounded_uint<Min, Max>`.
+Works with all safe integer types: the unsigned types (`u8` to `u128`), the signed types (`i8` to `i128`), the saturating, strict and handler forms of both, and `bounded_uint<Min, Max>` and `bounded_int<Min, Max>`.
+For the bounded types only the final result has to lie in `[Min, Max]`.
 
 === Parameters
 
-* `a` -- The value to round up.
-* `b` -- The alignment / divisor. Must not be zero.
+* `a`: The value to round up.
+* `b`: The alignment / divisor. Must not be zero.
 
 === Return Value
 
 The smallest multiple of `b` that is greater than or equal to `a`, as the same safe integer type `T`.
 When `a` is already a multiple of `b`, returns `a`.
 When `a == 0`, returns `0`.
+
+=== Errors
+
+The function is not `noexcept`.
+A zero divisor is reported as for `div_ceil`.
+A product above the range of `T` is reported by the type's own multiplication: the default types throw `std::overflow_error`, the saturating types saturate, the strict types terminate and handler types call their handler.
+For the bounded types a product outside `[Min, Max]` throws `std::domain_error`.
 
 === Complexity
 
