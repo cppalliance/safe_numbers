@@ -764,6 +764,49 @@ template <typename T>
     requires std::is_enum_v<T>
 inline constexpr bool is_bool_enum_v<T> {std::is_same_v<std::underlying_type_t<T>, bool>};
 
+// A conversion function yielding Result, explicit ones included, on an lvalue or an rvalue
+template <typename Class, typename Result>
+concept has_conversion_function = requires(Class& value) { value.operator Result(); } ||
+                                  requires(Class&& value) { static_cast<Class&&>(value).operator Result(); };
+
+template <typename Class, typename From>
+inline constexpr bool offers_conversion_v {
+    has_conversion_function<Class, From> || has_conversion_function<Class, const From> ||
+    has_conversion_function<Class, From&> || has_conversion_function<Class, const From&> ||
+    has_conversion_function<Class, From&&> || has_conversion_function<Class, const From&&>};
+
+// True when Class offers From and To can not hold every value of it. bool and the character
+// types are not numbers here
+template <typename Class, fundamental_integer To, typename From>
+consteval auto is_wider_conversion() noexcept -> bool
+{
+    if constexpr (fundamental_integer<From>)
+    {
+        return !all_values_fit_v<From, To> && offers_conversion_v<Class, From>;
+    }
+    else if constexpr (std::is_floating_point_v<From>)
+    {
+        return offers_conversion_v<Class, From>;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+template <typename Class, fundamental_integer To, typename... Types>
+consteval auto has_wider_conversion(arithmetic_probe_set<Types...>) noexcept -> bool
+{
+    if constexpr (std::is_class_v<Class> || std::is_union_v<Class>)
+    {
+        return (is_wider_conversion<Class, To, Types>() || ...);
+    }
+    else
+    {
+        return false;
+    }
+}
+
 } // namespace impl
 
 // The arithmetic type that an implicit conversion of T picks among all of them, or void when
@@ -781,13 +824,16 @@ concept converts_exactly_to = (std::is_class_v<std::remove_cvref_t<T>> || std::i
                               requires(T&& value) { { static_cast<T&&>(value).operator To() } -> std::same_as<To>; };
 
 // A class or enumeration, other than a library type, that converts to an integer type. The
-// order matters: the conversion is only looked up for arguments that can qualify
+// order matters: the conversion is only looked up for arguments that can qualify. A class with
+// a wider conversion is out: overload resolution can prefer the narrower function, which may
+// truncate before the value is checked
 template <typename T>
 concept indirect_integer = !std::is_arithmetic_v<std::remove_cvref_t<T>> &&
                            !fundamental_integer<std::remove_cvref_t<T>> &&
                            !is_library_type_v<std::remove_cvref_t<T>> &&
                            !impl::is_bool_enum_v<std::remove_cvref_t<T>> &&
-                           fundamental_integer<implicit_arithmetic_t<T>>;
+                           fundamental_integer<implicit_arithmetic_t<T>> &&
+                           !impl::has_wider_conversion<std::remove_cvref_t<T>, implicit_arithmetic_t<T>>(impl::arithmetic_probes{});
 
 // The arithmetic types that are not integers here: floating, character, and _BitInt
 template <typename T>
