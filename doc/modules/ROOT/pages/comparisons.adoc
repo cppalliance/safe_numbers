@@ -224,11 +224,11 @@ safe_numerics implicit: u8 = 200 -> 200
 safe_numerics from bool: 1
 
 --- Overflow on addition ---
-safe_numbers threw: Overflow detected in unsigned addition
+safe_numbers threw: Overflow detected in u8 addition
 safe_numerics: 256
 
 --- Underflow on subtraction ---
-safe_numbers threw: Underflow detected in unsigned subtraction
+safe_numbers threw: Underflow detected in u8 subtraction
 safe_numerics: -1
 
 --- Alternative policies (SafeNumbers) ---
@@ -247,16 +247,16 @@ safe_numerics: safe<u8>(200) + 100 = 300
 safe_numerics: -5u = -5
 
 --- Narrowing conversions ---
-safe_numbers narrowing threw: Overflow in conversion to smaller type
+safe_numbers narrowing threw: Overflow in u32 to u8 conversion
 safe_numerics implicit narrowing threw: converted unsigned value too large: positive overflow error
 safe_numerics explicit narrowing threw: converted unsigned value too large: positive overflow error
 
 --- Bounded / range-constrained types ---
-safe_numbers bounded(150) threw: Construction from value outside the bounds
+safe_numbers bounded(150) threw: bounded_uint value out of range
 safe_numerics range(150) threw: converted signed value too large: positive overflow error
 safe_numbers bounded: 60 + 30 = 90
 safe_numerics range: 60 + 30 = 90
-safe_numbers bounded 60+50 threw: Construction from value outside the bounds
+safe_numbers bounded 60+50 threw: bounded_uint addition result out of range
 safe_numerics range: 60 + 50 = 110
 ----
 ====
