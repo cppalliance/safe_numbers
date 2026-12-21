@@ -19,6 +19,7 @@ import boost.safe_numbers;
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <random>
 #include <span>
 #include <stdexcept>
@@ -75,7 +76,7 @@ constexpr auto counting_value() -> T
 {
     using underlying = detail::underlying_type_t<T>;
 
-    const boost::int128::uint128 bits {UINT64_C(0x0102030405060708), UINT64_C(0x090A0B0C0D0E0F10)};
+    const boost::int128::uint128 bits {std::uint64_t{0x0102030405060708U}, std::uint64_t{0x090A0B0C0D0E0F10U}};
 
     return T{static_cast<underlying>(bits)};
 }
@@ -86,7 +87,7 @@ constexpr auto flipped_counting_value() -> T
 {
     using underlying = detail::underlying_type_t<T>;
 
-    const boost::int128::uint128 bits {UINT64_C(0xFEFDFCFBFAF9F8F7), UINT64_C(0xF6F5F4F3F2F1F0EF)};
+    const boost::int128::uint128 bits {std::uint64_t{0xFEFDFCFBFAF9F8F7U}, std::uint64_t{0xF6F5F4F3F2F1F0EFU}};
 
     return T{static_cast<underlying>(bits)};
 }
