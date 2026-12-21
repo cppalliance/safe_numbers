@@ -83,6 +83,8 @@ Standard stream manipulators work as expected: the integer types respond to `std
 
 NOTE: The negative-value rejection applies only to the unsigned integer types. The signed integer types (`i8` through `i128`) and the floating-point types (`f32`, `f64`) read negative values normally.
 
+When the stream's locale groups digits (a `std::numpunct` with a non-empty `grouping()`), an overflowing number into a bounded type sets the fail bit instead of throwing, because a wrongly grouped number also stores its parsed value with the fail bit and the two cannot be told apart. A correctly grouped number is read normally, and one that is outside the domain still throws.
+
 A bounded integer type with a 128-bit underlying type cannot report a number that overflows 128 bits as a domain error, because the 128-bit extractor does not distinguish it from invalid text: the fail bit is set instead. If `exceptions()` of the stream includes `failbit`, the standard extractor throws `std::ios_base::failure` for an overflowing number before the bounded type can report it.
 
 The target is assigned only when the extraction succeeds. After a failed extraction (including on a stream that is already in a failed state) the target holds the value it had before the call.

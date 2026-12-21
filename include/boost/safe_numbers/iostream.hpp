@@ -15,6 +15,7 @@
 #include <iostream>
 #include <cstdint>
 #include <limits>
+#include <locale>
 
 #endif // ifdef BOOST_SAFE_NUMBERS_BUILD_MODULE
 
@@ -45,12 +46,14 @@ void report_extraction_out_of_range(std::basic_istream<charT, traits>& is)
 // invalid text stores 0. For a bounded integer target a saturated limit is an out of domain
 // number, so failbit is cleared and the bounded domain error is thrown. Other targets keep
 // failbit; a 128-bit basis cannot be told apart (the Int128 extractor stores 0 on overflow).
+// A grouping failure also stores the parsed value, so the rule is off when the locale groups digits.
 template <typename LibType, typename T, typename charT, typename traits>
 void report_saturated_extraction(std::basic_istream<charT, traits>& is, const T temp)
 {
     if constexpr (is_bounded_type_v<LibType> && is_integral_library_type_v<LibType> && std::is_integral_v<T>)
     {
-        if (is.fail() && temp != T{0} && (temp == std::numeric_limits<T>::max() || temp == std::numeric_limits<T>::lowest()))
+        if (is.fail() && temp != T{0} && (temp == std::numeric_limits<T>::max() || temp == std::numeric_limits<T>::lowest()) &&
+            std::use_facet<std::numpunct<charT>>(is.getloc()).grouping().empty())
         {
             is.clear(is.rdstate() & ~std::ios_base::failbit);
             report_extraction_out_of_range<LibType>(is);
