@@ -124,9 +124,8 @@ void test<u128>()
     // Runtime overflow branch: UINT128_MAX+1 (2^128).
     BOOST_TEST_THROWS(340282366920938463463374607431768211456_u128, std::overflow_error);
 
-    // Runtime invalid token branch ("Invalid conversion from literal"). "junk"_u128
-    // will not compile (there is no string-literal overload), so the operator is
-    // called directly: text without digits, or with any other character, throws.
+    // Invalid token branch: "junk"_u128 does not compile (no string literal overload),
+    // so call the operator directly. Text that is not an integer token throws.
     BOOST_TEST_THROWS(operator""_u128(""), std::invalid_argument);
     BOOST_TEST_THROWS(operator""_u128("-1"), std::invalid_argument);
     BOOST_TEST_THROWS(operator""_u128("+1"), std::invalid_argument);
