@@ -197,6 +197,8 @@ compile-fail compile_fail_ca_div_ceil_zero.cpp : $(ca-req) $(ca-gcc-only) $(ca-n
 
 compile compile_ca_saturating_add.cpp : $(ca-req) $(ca-gcc-only) ;
 compile compile_ca_checked_div_by_zero.cpp : $(ca-req) $(ca-gcc-only) ;
+# div_ceil and next_multiple_of on run-time operands must not trip the division asserts (K-20, K-37)
+compile compile_ca_div_ceil_runtime.cpp : $(ca-req) $(ca-gcc-only) ;
 
 # ---------------------------------------------------------------------------
 # Regression tests from the adversarial review (review/triage/CLUSTERS.md), named by cluster
