@@ -185,9 +185,15 @@ public:
         basis_ = basis_type{static_cast<underlying_type>(val)};
     }
 
-    // An enumeration or class type converts once, then its value is checked as that integer type
+    // An enumeration or class type converts once, then its value is checked as that integer type.
+    // An enumeration is taken by value, so that a bit-field can be an argument
     template <typename T>
-        requires detail::indirect_integer<T&&>
+        requires (std::is_enum_v<T> && detail::indirect_integer<T>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const T val)
+        : bounded_uint{detail::implicit_value<detail::implicit_arithmetic_t<T>>(val)} {}
+
+    template <typename T>
+        requires (!std::is_enum_v<std::remove_cvref_t<T>> && detail::indirect_integer<T&&>)
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(T&& val)
         : bounded_uint{detail::implicit_value<detail::implicit_arithmetic_t<T&&>>(std::forward<T>(val))} {}
 
@@ -843,9 +849,15 @@ public:
         basis_ = basis_type{static_cast<underlying_type>(val)};
     }
 
-    // An enumeration or class type converts once, then its value is checked as that integer type
+    // An enumeration or class type converts once, then its value is checked as that integer type.
+    // An enumeration is taken by value, so that a bit-field can be an argument
     template <typename T>
-        requires detail::indirect_integer<T&&>
+        requires (std::is_enum_v<T> && detail::indirect_integer<T>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(const T val)
+        : bounded_int{detail::implicit_value<detail::implicit_arithmetic_t<T>>(val)} {}
+
+    template <typename T>
+        requires (!std::is_enum_v<std::remove_cvref_t<T>> && detail::indirect_integer<T&&>)
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(T&& val)
         : bounded_int{detail::implicit_value<detail::implicit_arithmetic_t<T&&>>(std::forward<T>(val))} {}
 

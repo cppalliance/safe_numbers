@@ -369,6 +369,48 @@ void test_indirect_arguments()
     static_assert(!std::is_constructible_v<byte_target, rvalue_only&>);
 }
 
+// A bit-field of an integer or enumeration type, const or not, is an argument like any other
+struct bit_fields
+{
+    int wide : 16;
+    unsigned narrow : 8;
+    std::uint8_t exact : 7;
+    std::int8_t signed_exact : 8;
+    plain_enum plain : 16;
+    byte_enum byte : 8;
+};
+
+template <typename Fields>
+void check_bit_fields(Fields& inside, Fields& outside)
+{
+    BOOST_TEST((byte_target{inside.wide} == byte_target{50}));
+    BOOST_TEST((byte_target(inside.narrow) == byte_target{50}));
+    BOOST_TEST((byte_target{inside.exact} == byte_target{50}));
+    BOOST_TEST((signed_target{inside.signed_exact} == signed_target{-50}));
+    BOOST_TEST((byte_target{inside.plain} == byte_target{50}));
+    BOOST_TEST((byte_target(inside.byte) == byte_target{50}));
+    BOOST_TEST((static_cast<signed_target>(inside.plain) == signed_target{50}));
+    BOOST_TEST((wide_target{inside.plain} == wide_target{50}));
+
+    BOOST_TEST_THROWS(static_cast<void>(byte_target{outside.wide}), std::domain_error);
+    BOOST_TEST_THROWS(static_cast<void>(byte_target(outside.narrow)), std::domain_error);
+    BOOST_TEST_THROWS(static_cast<void>(byte_target{outside.exact}), std::domain_error);
+    BOOST_TEST_THROWS(static_cast<void>(signed_target{outside.signed_exact}), std::domain_error);
+    BOOST_TEST_THROWS(static_cast<void>(byte_target{outside.plain}), std::domain_error);
+    BOOST_TEST_THROWS(static_cast<void>(byte_target(outside.byte)), std::domain_error);
+}
+
+void test_bit_field_arguments()
+{
+    bit_fields inside {50, 50U, 50U, -50, plain_small, byte_small};
+    bit_fields outside {300, 200U, 101U, -101, plain_large, byte_large};
+    const bit_fields const_inside {inside};
+    const bit_fields const_outside {outside};
+
+    check_bit_fields(inside, outside);
+    check_bit_fields(const_inside, const_outside);
+}
+
 // Constant evaluation: inside the domain it converts, outside it is not a constant expression
 template <typename Bounded, auto Value>
 struct construction_probe
@@ -492,6 +534,7 @@ int main()
     test_signed_bases();
     test_conversion_to_wider_types();
     test_indirect_arguments();
+    test_bit_field_arguments();
 
     BOOST_TEST_EQ(failures, 0);
 
