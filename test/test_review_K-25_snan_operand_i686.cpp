@@ -7,16 +7,28 @@
 // builds. Finding L12-F2-01; reproducer review/verdicts/L12-F2-01/min.cpp.
 // Contract C.FLOAT.SNAN.1: a signaling NaN operand is reported as an invalid operation
 // (std::domain_error naming IEEE 754-2008 section 7.2). Passes on 64-bit targets; fails on i686
-// with SSE2 math (-m32 -msse2 -mfpmath=sse) at -O0.
+// with SSE2 math (-m32 -msse2 -mfpmath=sse) at -O0. Skipped under x87 math (FLT_EVAL_METHOD above
+// 0, or 32-bit x86 without SSE2 math), where hardware loads quiet a signaling NaN whatever the
+// library does.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>
 #include <bit>
+#include <cfloat>
 #include <cstdint>
+#include <iostream>
 #include <stdexcept>
 #include <string>
 
 using namespace boost::safe_numbers;
+
+// True when floating-point math runs on the x87 stack, which quiets a signaling NaN on every load
+#if (defined(FLT_EVAL_METHOD) && FLT_EVAL_METHOD > 0) || (defined(__i386__) && !defined(__SSE2_MATH__)) || \
+    (defined(_M_IX86) && defined(_M_IX86_FP) && _M_IX86_FP < 2)
+inline constexpr bool x87_math {true};
+#else
+inline constexpr bool x87_math {false};
+#endif
 
 // Returns the what() of the std::domain_error f throws, or an empty string
 template <typename F>
@@ -36,6 +48,12 @@ auto domain_error_text(F f) -> std::string
 
 int main()
 {
+    if (x87_math)
+    {
+        std::cerr << "skipped: floating-point math is x87, which quiets a signaling NaN on load" << std::endl;
+        return boost::report_errors();
+    }
+
     // Signaling NaNs: exponent all ones, quiet bit clear, payload 1; built in constant evaluation
     constexpr f32 snan32 {std::bit_cast<float>(UINT32_C(0x7f800001))};
     constexpr f64 snan64 {std::bit_cast<double>(UINT64_C(0x7ff0000000000001))};
