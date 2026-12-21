@@ -78,6 +78,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto rotl(UnsignedInt x, 
 ----
 
 Computes the result of bitwise left-rotating `x` by `s` positions.
+`s` may be any `int`, including `INT_MIN`, negative values (which rotate the other way) and values greater than or equal to the bit width of `x`; the result is the same as `std::rotl`.
 See https://en.cppreference.com/w/cpp/numeric/rotl.html[`std::rotl`].
 
 NOTE: `rotl` is not available for `bounded_uint` types. Bit rotation can produce values outside the valid bounded range, making the operation semantically meaningless for bounded integers.
@@ -91,6 +92,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto rotr(UnsignedInt x, 
 ----
 
 Computes the result of bitwise right-rotating `x` by `s` positions.
+`s` may be any `int`, including `INT_MIN`, negative values (which rotate the other way) and values greater than or equal to the bit width of `x`; the result is the same as `std::rotr`.
 See https://en.cppreference.com/w/cpp/numeric/rotr.html[`std::rotr`].
 
 NOTE: `rotr` is not available for `bounded_uint` types. Bit rotation can produce values outside the valid bounded range, making the operation semantically meaningless for bounded integers.

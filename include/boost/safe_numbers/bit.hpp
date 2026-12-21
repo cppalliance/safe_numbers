@@ -133,25 +133,40 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_width(const Unsi
     #endif
 }
 
+namespace detail {
+
+// Reduces a rotate count of any int value modulo the width of T in unsigned
+// arithmetic. The result is in [0, width) and rotl or rotr of it equals the
+// std::rotl or std::rotr result for the original count.
+template <typename T>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto reduce_rotate_count(const int s) noexcept -> int
+{
+    constexpr auto mask {static_cast<unsigned>(sizeof(T) * 8U - 1U)};
+    return static_cast<int>(static_cast<unsigned>(s) & mask);
+}
+
+} // namespace detail
+
 BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_unsigned_library_type UnsignedInt>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto rotl(const UnsignedInt x, const int s) noexcept -> UnsignedInt
 {
     using underlying_type = detail::underlying_type_t<UnsignedInt>;
+    const auto count {detail::reduce_rotate_count<underlying_type>(s)};
 
     #if !(defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__))
 
     using boost::core::rotl;
-    return UnsignedInt{rotl(static_cast<underlying_type>(x), s)};
+    return UnsignedInt{rotl(static_cast<underlying_type>(x), count)};
 
     #else
 
     if constexpr (std::is_same_v<detail::underlying_type_t<UnsignedInt>, int128::uint128>)
     {
-        return UnsignedInt{boost::int128::rotl(static_cast<underlying_type>(x), s)};
+        return UnsignedInt{boost::int128::rotl(static_cast<underlying_type>(x), count)};
     }
     else
     {
-        return UnsignedInt{cuda::std::rotl(static_cast<underlying_type>(x), s)};
+        return UnsignedInt{cuda::std::rotl(static_cast<underlying_type>(x), count)};
     }
 
     #endif
@@ -161,21 +176,22 @@ BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_unsigned_library_type Un
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto rotr(const UnsignedInt x, const int s) noexcept -> UnsignedInt
 {
     using underlying_type = detail::underlying_type_t<UnsignedInt>;
+    const auto count {detail::reduce_rotate_count<underlying_type>(s)};
 
     #if !(defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__))
 
     using boost::core::rotr;
-    return UnsignedInt{rotr(static_cast<underlying_type>(x), s)};
+    return UnsignedInt{rotr(static_cast<underlying_type>(x), count)};
 
     #else
 
     if constexpr (std::is_same_v<detail::underlying_type_t<UnsignedInt>, int128::uint128>)
     {
-        return UnsignedInt{boost::int128::rotr(static_cast<underlying_type>(x), s)};
+        return UnsignedInt{boost::int128::rotr(static_cast<underlying_type>(x), count)};
     }
     else
     {
-        return UnsignedInt{cuda::std::rotr(static_cast<underlying_type>(x), s)};
+        return UnsignedInt{cuda::std::rotr(static_cast<underlying_type>(x), count)};
     }
 
     #endif
