@@ -373,7 +373,7 @@ When `a == 0`, returns `0`.
 The function is not `noexcept`.
 A zero divisor is reported as for `div_ceil`, once, by the type's division operator.
 A product above the range of `T` is reported by the type's own multiplication: the default types throw `std::overflow_error`, the saturating types saturate, the strict types terminate and handler types call their handler.
-For the bounded types the product is checked like the bounded `operator*`: a product outside the range of the underlying type throws `std::overflow_error` (or `std::underflow_error` below it, for example `bounded_int<-128, 127>` with `next_multiple_of(-128, -3)`), and a product inside that range but outside `[Min, Max]` throws `std::domain_error`.
+For the bounded types the product is checked like the bounded `operator*`: a product outside the range of the underlying type throws `std::overflow_error` (or `std::underflow_error` below it, for example `pass:c[bounded_int<-128, 127>]` with `next_multiple_of(-128, -3)`), and a product inside that range but outside `[Min, Max]` throws `std::domain_error`.
 
 === Complexity
 

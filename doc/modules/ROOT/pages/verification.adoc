@@ -117,7 +117,7 @@ Soundness returns against the reals once the divisor is constrained to be nonzer
 
 === Comparison
 
-The comparison operators are modeled on `operator<=>`, whose result type is `std::partial_ordering`, so the model is a four-valued ordering: less, greater, equivalent, and unordered.
+The comparison operators are modeled on `pass:c[operator<=>]`, whose result type is `std::partial_ordering`, so the model is a four-valued ordering: less, greater, equivalent, and unordered.
 Any NaN operand compares unordered, and only a NaN operand does, which is the whole reason the ordering is partial rather than total.
 With both operands non-NaN the comparison is less, greater, or equivalent according to the ordered IEEE comparison.
 Alongside the ordering we prove the properties of `operator==` as the IEEE equality: it is false whenever either operand is a NaN, it is reflexive on every non-NaN value, and it holds between latexmath:[+0] and latexmath:[-0].

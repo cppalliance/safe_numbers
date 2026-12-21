@@ -433,7 +433,7 @@ friend constexpr auto operator<=>(unsigned_integer_basis lhs, unsigned_integer_b
 ----
 
 Full three-way comparison is supported via `pass:[operator<=>]`, which returns `std::strong_ordering`.
-All comparison operators (`<`, `<=`, `>`, `>=`, `==`, `!=`) are available.
+All comparison operators (`<`, `pass:c[<=]`, `>`, `>=`, `==`, `!=`) are available.
 
 === Arithmetic Operators
 
@@ -618,7 +618,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto operator>>=(unsigned_integer_basis
 
 Compound bitwise assignment operators delegate to the corresponding bitwise operators and follow the same exception behavior.
 `&=`, `|=`, and `^=` are `noexcept`.
-`<<=` and `>>=` throw `std::overflow_error` under the same conditions as `<<` and `>>`.
+`pass:c[<<=]` and `>>=` throw `std::overflow_error` under the same conditions as `<<` and `>>`.
 
 === Increment and Decrement Operators
 

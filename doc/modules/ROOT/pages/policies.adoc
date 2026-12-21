@@ -575,7 +575,7 @@ The default operators and some named functions throw exceptions on error:
 | `std::underflow_error`
 | Value is zero
 
-| `<<`, `<<=`
+| `<<`, `pass:c[<<=]`
 | `std::overflow_error`
 | `bit_width(lhs) + rhs >= digits`
 
