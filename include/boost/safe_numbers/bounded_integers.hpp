@@ -154,7 +154,46 @@ public:
         basis_ = val;
     }
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const underlying_type val) : bounded_uint{basis_type{val}} {}
+    // Only underlying_type itself, not what converts to it. Without a default template argument
+    // nested braces can not convert to it either
+    template <typename T>
+        requires std::is_same_v<T, underlying_type>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const T val) : bounded_uint{basis_type{val}} {}
+
+    // Any other integer type is compared with the bounds by value, before it is narrowed
+    template <detail::fundamental_integer T>
+        requires (!std::is_same_v<T, underlying_type>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const T val)
+    {
+        constexpr auto min_raw {static_cast<underlying_type>(detail::raw_value(Min))};
+        constexpr auto max_raw {static_cast<underlying_type>(detail::raw_value(Max))};
+
+        if (detail::integer_less(val, min_raw) || detail::integer_less(max_raw, val))
+        {
+            #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
+            if (std::is_constant_evaluated())
+            {
+                throw std::domain_error("bounded_uint value out of range"); // LCOV_EXCL_LINE
+            }
+            else
+            #endif
+            {
+                BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "bounded_uint value out of range");
+            }
+        }
+
+        basis_ = basis_type{static_cast<underlying_type>(val)};
+    }
+
+    // An enumeration or class type converts once, then its value is checked as that integer type
+    template <typename T>
+        requires detail::indirect_integer<T&&>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(T&& val)
+        : bounded_uint{detail::implicit_value<detail::implicit_arithmetic_t<T&&>>(std::forward<T>(val))} {}
+
+    // Floating and character types would be narrowed or reinterpreted
+    template <detail::non_integer_arithmetic T>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(T) = delete;
 
     template <typename T>
         requires std::is_same_v<T, bool>
@@ -191,7 +230,7 @@ public:
         }
         else
         {
-            return static_cast<OtherBasis>(raw);
+            return static_cast<OtherBasis>(static_cast<detail::underlying_type_t<OtherBasis>>(raw));
         }
     }
 
@@ -773,7 +812,46 @@ public:
         basis_ = val;
     }
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(const underlying_type val) : bounded_int{basis_type{val}} {}
+    // Only underlying_type itself, not what converts to it. Without a default template argument
+    // nested braces can not convert to it either
+    template <typename T>
+        requires std::is_same_v<T, underlying_type>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(const T val) : bounded_int{basis_type{val}} {}
+
+    // Any other integer type is compared with the bounds by value, before it is narrowed
+    template <detail::fundamental_integer T>
+        requires (!std::is_same_v<T, underlying_type>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(const T val)
+    {
+        constexpr auto min_raw {static_cast<underlying_type>(detail::signed_raw_value(Min))};
+        constexpr auto max_raw {static_cast<underlying_type>(detail::signed_raw_value(Max))};
+
+        if (detail::integer_less(val, min_raw) || detail::integer_less(max_raw, val))
+        {
+            #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
+            if (std::is_constant_evaluated())
+            {
+                throw std::domain_error("bounded_int value out of range"); // LCOV_EXCL_LINE
+            }
+            else
+            #endif
+            {
+                BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "bounded_int value out of range");
+            }
+        }
+
+        basis_ = basis_type{static_cast<underlying_type>(val)};
+    }
+
+    // An enumeration or class type converts once, then its value is checked as that integer type
+    template <typename T>
+        requires detail::indirect_integer<T&&>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(T&& val)
+        : bounded_int{detail::implicit_value<detail::implicit_arithmetic_t<T&&>>(std::forward<T>(val))} {}
+
+    // Floating and character types would be narrowed or reinterpreted
+    template <detail::non_integer_arithmetic T>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(T) = delete;
 
     template <typename T>
         requires std::is_same_v<T, bool>
@@ -811,7 +889,7 @@ public:
         }
         else
         {
-            return static_cast<OtherBasis>(raw);
+            return static_cast<OtherBasis>(static_cast<detail::underlying_type_t<OtherBasis>>(raw));
         }
     }
 
@@ -1454,7 +1532,7 @@ constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,
                   "Both operands must have the same Min and Max.");                                                                      \
                                                                                                                                         \
     return boost::safe_numbers::bounded_int<LHSMin, LHSMax>(                                                                            \
-        typename boost::safe_numbers::bounded_int<LHSMin, LHSMax>::basis_type{0});                                                      \
+        typename boost::safe_numbers::bounded_int<LHSMin, LHSMax>::basis_type{boost::safe_numbers::detail::underlying_type_t<boost::safe_numbers::bounded_int<LHSMin, LHSMax>>{0}}); \
 }
 
 namespace boost::safe_numbers {
@@ -1482,7 +1560,7 @@ constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<Min, Max>,      
                   "Can not perform " OP_NAME " between bounded_int types as the results would be non-sensical");               \
                                                                                                                                \
     return boost::safe_numbers::bounded_int<Min, Max>(                                                                         \
-        typename boost::safe_numbers::bounded_int<Min, Max>::basis_type{0});                                                   \
+        typename boost::safe_numbers::bounded_int<Min, Max>::basis_type{boost::safe_numbers::detail::underlying_type_t<boost::safe_numbers::bounded_int<Min, Max>>{0}}); \
 }
 
 namespace boost::safe_numbers {
@@ -1510,7 +1588,7 @@ constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>
                   "Both operands must have the same Min and Max.");                                                                      \
                                                                                                                                         \
     return boost::safe_numbers::bounded_uint<LHSMin, LHSMax>(                                                                           \
-        typename boost::safe_numbers::bounded_uint<LHSMin, LHSMax>::basis_type{0});                                                     \
+        typename boost::safe_numbers::bounded_uint<LHSMin, LHSMax>::basis_type{boost::safe_numbers::detail::underlying_type_t<boost::safe_numbers::bounded_uint<LHSMin, LHSMax>>{0}}); \
 }
 
 namespace boost::safe_numbers {
@@ -1541,7 +1619,7 @@ constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<Min, Max>,     
                   "Can not perform " OP_NAME "between bounded_uint types as the results would be non-sensical");    \
                                                                                                                     \
     return boost::safe_numbers::bounded_uint<Min, Max>(                                                             \
-        typename boost::safe_numbers::bounded_uint<Min, Max>::basis_type{0});                                       \
+        typename boost::safe_numbers::bounded_uint<Min, Max>::basis_type{boost::safe_numbers::detail::underlying_type_t<boost::safe_numbers::bounded_uint<Min, Max>>{0}}); \
 }                                                                                                                   \
 
 namespace boost::safe_numbers {
