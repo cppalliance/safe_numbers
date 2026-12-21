@@ -958,7 +958,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 } // namespace boost::safe_numbers::detail
 
-#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP(OP_NAME, OP_SYMBOL)                                                                                \
+// The static_assert is the error. The value returned after it must be usable where the call
+// is, so that no second error follows
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP_RETURNING(OP_NAME, OP_SYMBOL, ...)                                                                 \
 template <boost::safe_numbers::detail::fundamental_signed_integral LHSBasis, auto LHSPolicy,                                                                                    \
           boost::safe_numbers::detail::fundamental_signed_integral RHSBasis, auto RHSPolicy>                                                                                    \
     requires (!std::is_same_v<LHSBasis, RHSBasis> || boost::safe_numbers::detail::policies_differ<LHSPolicy, RHSPolicy>())                                                                                                             \
@@ -1092,14 +1094,18 @@ constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::signed_integer_basis
         static_assert(boost::safe_numbers::detail::dependent_false<LHSBasis, RHSBasis>, "Can not perform " OP_NAME " on mixed width signed integer types");    \
     }                                                                                                                                                          \
                                                                                                                                                                \
-    return boost::safe_numbers::detail::signed_integer_basis<LHSBasis, LHSPolicy>(LHSBasis{0});                                                                          \
+    return __VA_ARGS__;                                                                                                                                      \
 }
+
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP(OP_NAME, OP_SYMBOL)                                                                                \
+    BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP_RETURNING(OP_NAME, OP_SYMBOL,                                                                          \
+        boost::safe_numbers::detail::signed_integer_basis<LHSBasis, LHSPolicy>(LHSBasis{0}))
 
 
 namespace boost::safe_numbers::detail {
 
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("comparison", operator<=>)
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("equality", operator==)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP_RETURNING("comparison", operator<=>, std::strong_ordering::equal)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP_RETURNING("equality", operator==, false)
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("addition", operator+)
 
@@ -3430,5 +3436,6 @@ template <overflow_policy Policy, detail::fundamental_signed_integral BasisType,
 } // namespace boost::safe_numbers
 
 #undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP
+#undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP_RETURNING
 
 #endif //BOOST_SAFE_NUMBERS_SIGNED_INTEGER_BASIS_HPP
