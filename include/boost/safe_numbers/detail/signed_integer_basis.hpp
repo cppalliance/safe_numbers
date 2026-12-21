@@ -1714,9 +1714,11 @@ auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_s
     }
     else if constexpr (std::is_same_v<T, std::int64_t>)
     {
+        // The low 64 bits of the product, which is what an overflow hands to a handler
+        result = static_cast<T>(static_cast<std::uint64_t>(lhs) * static_cast<std::uint64_t>(rhs));
+
         if (lhs == 0 || rhs == 0)
         {
-            result = 0;
             return signed_overflow_status::no_error;
         }
 
@@ -1726,7 +1728,6 @@ auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_s
             {
                 if (lhs > std::numeric_limits<T>::max() / rhs)
                 {
-                    result = 0;
                     return signed_overflow_status::overflow;
                 }
             }
@@ -1734,7 +1735,6 @@ auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_s
             {
                 if (rhs < std::numeric_limits<T>::min() / lhs)
                 {
-                    result = 0;
                     return signed_overflow_status::underflow;
                 }
             }
@@ -1745,7 +1745,6 @@ auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_s
             {
                 if (lhs < std::numeric_limits<T>::min() / rhs)
                 {
-                    result = 0;
                     return signed_overflow_status::underflow;
                 }
             }
@@ -1753,13 +1752,11 @@ auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_s
             {
                 if (lhs < std::numeric_limits<T>::max() / rhs)
                 {
-                    result = 0;
                     return signed_overflow_status::overflow;
                 }
             }
         }
 
-        result = static_cast<T>(lhs * rhs);
         return signed_overflow_status::no_error;
     }
 }
