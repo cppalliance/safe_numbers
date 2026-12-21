@@ -469,3 +469,38 @@ module jobs, clang 5/6, GCC 15 module; clang4 leftovers ~/snr and three images.
   `test_unsigned_division` to fail, so the suite is not meant to build under it (input for Session 5).
 - Unowned pages (api_reference, reference, examples, design, overview, bounded_*): name lists only,
   no stale signature.
+- Wave 2 follow-ups: A 7b6f8a9d (eight narrow literals as numeric literal operator templates: no
+  parser call at -O2, loop back to 0.027 to 0.038 s, no compile-time change; `_u128`/`_i128` raw),
+  819de5f5 (K-19 constexpr bounds), 64714f11 (literals.adoc wording). G5 part 2 clean (MSVC on CE with
+  a structural copy: the C4702 pragma region is load-bearing).
+- Float targets: K-14/K-24/K-25 pass or skip on alpine-i386 (default is SSE math there), s390x,
+  ppc64le, arm32; g++ 9.4 is below the C++20 floor. K-25 fails under x87 math by hardware (drone
+  ADDRMD 32 jobs: -m32, i686, FLT_EVAL_METHOD 2): fb80ca14 skip guard; MSVC x86 quiets a constexpr
+  float sNaN when emitting it: 5e91837a builds the sNaNs at run time. MSVC x86 /Od reproduced K-25 at
+  faac1e52, passes at HEAD (CE). All 22 new tests pass in the drone-like x87 configuration
+  (`-march=i686 -mfpmath=387 -fexcess-precision=fast`, -O0/-O2). K-11 da39cc7a (exact threshold) was
+  right only in round to nearest (G5 part 3: silent inf under FE_UPWARD); b4089774 classifies the
+  narrowed result by its bits: correct in all four modes and under x87.
+- G5 part 2/3 on Wave 1 follow-ups: e61b4bde fixes a CA false positive c777b70b introduced (an early
+  divisor test let GCC fold `a / b` to a constant zero divisor in signed next_multiple_of; now divide
+  first, then test); new CA guard compile_ca_div_ceil_runtime.cpp wired (80f34ea7). fdb05506: limit
+  rule only without digit grouping (wrongly grouped text at the limit threw); MSVC STL stores the
+  limits too (CE). Final rounds: no defects.
+- Final G3 at b4089774 (fresh build dirs, regenerated plan): g++-16 450/450 (427 base + 23 new),
+  Apple clang 441 pass + 9 GCC-only compile-assert entries not built; 0 regressions;
+  `baseline/safe_numbers-b4089774-*-cxx20-b2-session3-final.txt`. Dependency checkouts unchanged
+  since the baseline.
+
+## 2026-12-21 Session 3 end
+
+All 22 Session 3 clusters committed on `mythos_review` and reviewed (G5 to part 3); nothing pushed.
+For Matt: (1) keep or revert 7b6f8a9d, the literal operator template ruling (plan 2.3 said
+`const char*`); (2) behavior changes beyond 2.3: handler forms of div_ceil/next_multiple_of report an
+error once (pre-existing unsigned path too), next_multiple_of(MIN, -1) returns MIN, bounded
+extraction throws for any out-of-domain number but keeps failbit with a digit-grouping locale
+(en_US.UTF-8 groups), K-11 finite-to-inf into a finite-bound target is overflow_error (was
+domain_error), bounded NaN from from_chars is result_out_of_range, `_u64` no longer noexcept,
+`1.5_u8` compiles to a run-time throw (compile error when constant-evaluated), DAZ fpclassify/ilogb
+results, K-25 test skips under x87; (3) needs device CI: K-24 device guard, K-19 hoist, bit.hpp
+byteswap paths; (4) K-34 Jamfile line uses `<cxxstd>latest`; (5) ledger leads (stale test comments
+in test_literals.cpp and compile_fail_ca_div_ceil_zero.cpp, module GMF `<bit>`/`<locale>`).
