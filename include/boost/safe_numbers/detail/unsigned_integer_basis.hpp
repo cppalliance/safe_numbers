@@ -2384,11 +2384,40 @@ struct shl_helper<overflow_policy::checked, BasisType>
     }
 };
 
+// Partial specialization for widening policy: the checked left shift of the wider type
+template <fundamental_unsigned_integral BasisType>
+struct shl_helper<overflow_policy::widen, BasisType>
+{
+    template <auto TypePolicy>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE
+    [[nodiscard]] static constexpr auto apply(const unsigned_integer_basis<BasisType, TypePolicy> lhs,
+                                              const unsigned_integer_basis<BasisType, TypePolicy> rhs)
+    {
+        if constexpr (std::is_same_v<BasisType, int128::uint128>)
+        {
+            static_assert(dependent_false<BasisType>, "Widening policy with uint128 is not supported");
+            static_cast<void>(rhs);
+            return lhs;
+        }
+        else
+        {
+            using wide_basis = promoted_type<BasisType>;
+            using wide_type = unsigned_integer_basis<wide_basis>;
+
+            // The default wider type throws, whatever the policy of the operands is
+            const auto shifted {wide_type{static_cast<wide_basis>(static_cast<BasisType>(lhs))} <<
+                                wide_type{static_cast<wide_basis>(static_cast<BasisType>(rhs))}};
+
+            return unsigned_integer_basis<wide_basis, TypePolicy>{static_cast<wide_basis>(shifted)};
+        }
+    }
+};
+
 template <auto Policy, fundamental_unsigned_integral BasisType, auto TypePolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
 [[nodiscard]] constexpr auto shl_impl(const unsigned_integer_basis<BasisType, TypePolicy> lhs,
                                       const unsigned_integer_basis<BasisType, TypePolicy> rhs)
-    noexcept(policy_is_nothrow_arith<Policy, BasisType>())
+    noexcept(!policy_equals<Policy>(overflow_policy::widen) && policy_is_nothrow_arith<Policy, BasisType>())
 {
     return shl_helper<Policy, BasisType>::apply(lhs, rhs);
 }
@@ -3074,7 +3103,7 @@ template <overflow_policy Policy, detail::fundamental_unsigned_integral BasisTyp
 template <overflow_policy Policy, detail::fundamental_unsigned_integral BasisType, auto ErrorPolicy>
 [[nodiscard]] constexpr auto shl(const detail::unsigned_integer_basis<BasisType, ErrorPolicy> lhs,
                                  const detail::unsigned_integer_basis<BasisType, ErrorPolicy> rhs)
-    noexcept(Policy != overflow_policy::throw_exception)
+    noexcept(Policy != overflow_policy::throw_exception && Policy != overflow_policy::widen)
 {
     return detail::shl_impl<Policy>(lhs, rhs);
 }
