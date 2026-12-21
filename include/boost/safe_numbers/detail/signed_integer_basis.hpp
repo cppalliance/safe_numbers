@@ -52,11 +52,8 @@ public:
     // Exposed so that generic code and tests can query the type-level policy
     static constexpr auto error_policy {ErrorPolicy};
 
-private:
-
+    // Public only so that the type is structural (a bound of bounded types): not part of the API
     BasisType basis_ {0U};
-
-public:
 
     constexpr signed_integer_basis() noexcept = default;
 

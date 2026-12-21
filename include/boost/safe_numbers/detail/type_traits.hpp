@@ -440,13 +440,15 @@ struct underlying<float_basis<T, ErrorPolicy>>
 
 } // namespace impl
 
+// GCC 11 and 12 report the type of a class type template argument as const
 template <typename T>
-using underlying_type_t = typename impl::underlying<T>::type;
+using underlying_type_t = typename impl::underlying<std::remove_cvref_t<T>>::type;
 
 // valid_bound concept
 
 template <typename T>
-concept valid_bound = !std::is_same_v<T, bool> && (is_unsigned_library_type_v<T> || is_fundamental_unsigned_integral_v<T>);
+concept valid_bound = !std::is_same_v<std::remove_cv_t<T>, bool> &&
+                      (is_unsigned_library_type_v<std::remove_cv_t<T>> || is_fundamental_unsigned_integral_v<T>);
 
 // raw_value function
 
@@ -467,7 +469,8 @@ constexpr auto raw_value(T val) noexcept
 // valid_signed_bound concept
 
 template <typename T>
-concept valid_signed_bound = !std::is_same_v<T, bool> && (is_signed_library_type_v<T> || is_fundamental_signed_integral_v<T>);
+concept valid_signed_bound = !std::is_same_v<std::remove_cv_t<T>, bool> &&
+                      (is_signed_library_type_v<std::remove_cv_t<T>> || is_fundamental_signed_integral_v<T>);
 
 // signed_raw_value function
 
