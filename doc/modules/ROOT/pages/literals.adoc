@@ -18,7 +18,7 @@ All integer literals (`_u8` through `_u128` and `_i8` through `_i128`) see the t
 `_u128` and `_i128` are raw literal operators taking `const char*`; the other eight are numeric literal operator templates over the characters of the token, so the token is parsed at compile time and a valid literal is folded to a constant when optimization is on.
 
 - A token may be decimal, hexadecimal (`0x` or `0X`), binary (`0b` or `0B`) or octal (a leading `0`), and may contain digit separators (`'`). The value is the language value: `0xFF_u8` is 255, `0b101_u8` is 5, `017_u8` is 15 and `1'000_u16` is 1000.
-- On `_u8` to `_u64` and `_i8` to `_i64`, a floating or malformed token, such as `1.5_u8`, `1e3_u32`, `.5_i8` or a hexadecimal floating form like `0x1p3_u16`, is always a compile error (a `static_assert`), also when the value is only used at run time.
+- On `_u8` to `_u64` and `_i8` to `_i64`, a floating or malformed token, such as `1.5_u8`, `1e3_u32`, `.5_i8` or a hexadecimal floating form like `0x1p3_u16`, is a compile error (a `static_assert`) wherever the literal is evaluated, also when the value is only used at run time. Unevaluated uses such as `decltype(1.5_u8)`, `noexcept(1.5_u8)` or `requires { 1.5_u8; }` can compile.
 - `_u128` and `_i128` are raw operators and check the token when they are evaluated: at run time such a token throws `std::invalid_argument`, and in a constant expression it is a compile error.
 - A value above the target type's maximum throws `std::overflow_error`, however many digits the token has. This includes `_u64`, whose tokens of 2^64 or more are rejected as well.
 - For the signed literals the token is non-negative, so the range check is against the signed maximum.
@@ -137,7 +137,7 @@ constexpr auto l {2.718281828459045_f64};
 
 Literals are `constexpr` and can be used in compile-time contexts.
 When used in a `constexpr` context, an out-of-range value, or a floating token given to `_u128` or `_i128`, produces a compile error rather than a runtime exception.
-On the other integer literals a floating token does not compile, whether the value is used at run time or in a constant expression.
+On the other integer literals an evaluated floating token does not compile, whether the value is used at run time or in a constant expression.
 
 == Negative Signed Literals
 
