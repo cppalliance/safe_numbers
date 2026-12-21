@@ -256,6 +256,9 @@ We overload and recommend the use of `std::numeric_limits::max()` instead.
 **Implicit conversions to and from builtin types**: All conversions between safe types and builtin types require an explicit cast.
 This prevents accidental loss of safety guarantees when passing values across API boundaries.
 
+**Conversion of a safe integer to `bool`, to a character type, or to a floating point type**: This does not compile, not even with `static_cast`, so a safe integer can not be tested with `if (x)`.
+The built-in targets of a safe integer are the standard integer types and the 128-bit integer types of its own signedness.
+
 == Performance Considerations
 
 The library uses compiler intrinsics for overflow detection: `pass:[__builtin_add_overflow]`, `pass:[__builtin_sub_overflow]`, and `pass:[__builtin_mul_overflow]` on GCC and Clang, and platform-specific intrinsics (`_addcarry_u64`, `_subborrow_u64`, `_umul128`) on MSVC.

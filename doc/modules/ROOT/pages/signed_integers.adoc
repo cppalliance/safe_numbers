@@ -121,6 +121,22 @@ constexpr auto operator%(signed_integer_basis<BasisType> lhs,
 } // namespace boost::safe_numbers
 ----
 
+== Conversion to Underlying Types
+
+[source,c++]
+----
+template <signed_integral OtherBasis>
+explicit constexpr operator OtherBasis() const;
+----
+
+Conversion to a built-in integer type is explicit.
+The built-in targets are the standard signed integer types (`signed char` through `long long`) and the 128-bit types `int128` and, where the compiler has it, `pass:[__int128]`.
+`bool`, the character types, the unsigned integer types, and the floating point types are not targets, so `static_cast<bool>(x)`, `static_cast<double>(x)`, and `if (x)` do not compile.
+
+Widening conversions always succeed.
+A narrowing conversion of a value outside the range of the target throws `std::domain_error` under every error policy.
+During constant evaluation it is a compile error.
+
 == Increment and Decrement Operators
 
 [source,c++]

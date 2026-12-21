@@ -158,7 +158,7 @@ The remainder of this page compares Boost.SafeNumbers and Boost.SafeNumerics in 
 | With the default `native` promotion policy, operands are promoted following pass:[C++] integer promotion rules. For small types like `uint8_t`, this means overflow is absorbed silently (e.g. `safe<uint8_t>(255) + safe<uint8_t>(1)` produces 256 as an `int`).
 
 | *Construction*
-| Explicit only. Construction from `bool` is a compile-time error.
+| Explicit only. Construction from `bool` is a compile-time error, and so is conversion to `bool`.
 | Implicit construction from built-in types is allowed, including from `bool`.
 
 | *Overflow policies*
@@ -178,7 +178,7 @@ The remainder of this page compares Boost.SafeNumbers and Boost.SafeNumerics in 
 | Allowed with `native` promotion: promotes to signed `int` and negates (e.g. `-safe<uint8_t>(5)` produces `-5`).
 
 | *Narrowing conversions*
-| Explicit `static_cast` required. Throws `std::domain_error` if the value does not fit.
+| Explicit `static_cast` required. Throws `std::domain_error` if the value does not fit. `bool`, character, and floating point targets do not compile.
 | Both implicit and explicit narrowing throw `std::system_error` if the value does not fit.
 
 | *Bounded / range-constrained types*

@@ -329,10 +329,14 @@ template <unsigned_integral OtherBasis>
 BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr operator OtherBasis() const;
 ----
 
-Conversion to other unsigned integral types is explicit.
-Widening conversions (e.g., `u8` to `u16`) always succeed.
-Narrowing conversions (e.g., `u32` to `u16`) perform a runtime bounds check: if the value exceeds the maximum representable value of the target type, `std::domain_error` is thrown.
+Conversion to a built-in integer type is explicit.
+The built-in targets are the standard unsigned integer types (`unsigned char` through `unsigned long long`) and the 128-bit types `uint128` and, where the compiler has it, `unsigned pass:[__int128]`.
+`bool`, the character types, the signed integer types, and the floating point types are not targets, so `static_cast<bool>(x)`, `static_cast<double>(x)`, and `if (x)` do not compile.
+
+Widening conversions (e.g., `u8` to `std::uint16_t`) always succeed.
+Narrowing conversions (e.g., `u32` to `std::uint16_t`) perform a runtime bounds check: if the value exceeds the maximum representable value of the target type, `std::domain_error` is thrown under every error policy.
 This allows safe narrowing when the value is known to fit at runtime.
+During constant evaluation a value that does not fit is a compile error.
 
 === Comparison Operators
 
