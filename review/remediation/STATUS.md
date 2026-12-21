@@ -583,3 +583,17 @@ The three code follow-ups are Session 4 Wave 0 (remediation.md, Session 4).
   resolution picks, then range checks; bool, character and floating natural types are rejected.
 - G3 at 5ebdede5 plus the Wave 1 Jamfile lines: g++-16 479 pass, Apple clang 470 pass, 0 regressions, 22 new
   entries; every compile-fail diagnostic compared, all changes intended. `baseline/safe_numbers-5ebdede5-*`.
+- Wave 1 G5 part 2 (K-02, K-33 and the small commits): clean; 3,321 type pairs x 28 operators before and after,
+  2.1M helper checks. Follow-ups: 1d4e592e (one diagnostic for rejected comparisons), int128 class types into a
+  bounded_float (in 81ff6793), a77e382a (bounded_float text that underflows outside the domain throws on
+  libc++ too).
+
+## 2026-12-21 Session 4 Wave 2
+
+- A: U-01 traits and scalar constructors 5b92fa09 d71a2bb0 1faa65a9, K-31 5292db38. B: U-01 bounded b69f946b,
+  bounded_float 81ff6793. C: test preparation a32e758c, docs for K-02 and K-33, literal and byte order tests.
+- MSVC (develop CI): 16ca1dbc C4723, 60eaa653 constant evaluation of the Win32 signed simd kernels (6d03273b
+  takes the same hunks out of 5ebdede5 first).
+- G3 at 5292db38 plus the Wave 2 Jamfile lines: g++-16 496 pass, Apple clang 487 pass, 0 regressions, 17 new
+  entries. `baseline/safe_numbers-5292db38-*`.
+- For CI: the little endian byte order functions are only proven by a big endian run (s390x container here).
