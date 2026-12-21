@@ -99,6 +99,20 @@ void test_full_range_targets()
     BOOST_TEST_THROWS(static_cast<void>(static_cast<i8_full>(i32_source{i32{INT32_MAX}})), std::domain_error);
 }
 
+// Bounds of different builtin types in one declaration, at the limit and one past it
+void test_mixed_bound_types()
+{
+    using mixed = bounded_uint<0U, UINT64_C(10000000000)>;
+    using u32_full = bounded_uint<0U, UINT32_C(4294967295)>;
+    using wide_source = bounded_uint<0U, UINT64_MAX>;
+
+    BOOST_TEST((static_cast<u32_full>(mixed{u64{UINT64_C(4294967295)}}) == u32_full{u32{UINT32_C(4294967295)}}));
+    BOOST_TEST_THROWS(static_cast<void>(static_cast<u32_full>(mixed{u64{UINT64_C(4294967296)}})), std::domain_error);
+
+    BOOST_TEST((static_cast<mixed>(wide_source{u64{UINT64_C(10000000000)}}) == mixed{u64{UINT64_C(10000000000)}}));
+    BOOST_TEST_THROWS(static_cast<void>(static_cast<mixed>(wide_source{u64{UINT64_C(10000000001)}})), std::domain_error);
+}
+
 // The source basis is narrower than the target basis
 void test_wider_basis()
 {
@@ -206,6 +220,7 @@ int main()
     test_narrower_basis();
     test_exact_limits();
     test_full_range_targets();
+    test_mixed_bound_types();
     test_wider_basis();
     test_equal_basis();
     test_128_bit();
