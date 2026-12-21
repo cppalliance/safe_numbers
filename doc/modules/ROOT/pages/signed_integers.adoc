@@ -59,7 +59,7 @@ public:
 
     template <typename T>
         requires std::is_same_v<T, bool>
-    explicit constexpr signed_integer_basis(T) noexcept = delete; // bool prohibited
+    explicit constexpr signed_integer_basis(T) noexcept; // static_assert: bool is not allowed
 
     // Conversion from another safe integer type with the same policy
     template <signed_integral OtherBasis>

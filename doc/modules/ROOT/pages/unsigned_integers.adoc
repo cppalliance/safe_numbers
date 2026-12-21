@@ -59,7 +59,7 @@ public:
 
     template <typename T>
         requires std::is_same_v<T, bool>
-    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(T) noexcept = delete; // bool prohibited
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(T) noexcept; // static_assert: bool is not allowed
 
     // Conversion from another safe integer type with the same policy
     template <unsigned_integral OtherBasis>
@@ -325,10 +325,14 @@ Construction from the underlying type is explicit to prevent accidental conversi
 ----
 template <typename T>
     requires std::is_same_v<T, bool>
-BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(T) noexcept = delete;
+BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(T) noexcept
+{
+    static_assert(dependent_false<T>, "Construction from bool is not allowed");
+}
 ----
 
 Constructing from `bool` is a compile-time error.
+The constructor is not deleted: it exists so that its `static_assert` can report the reason.
 
 === Conversion to Underlying Types
 
