@@ -14,7 +14,8 @@ The library provides user-defined literal suffixes for concise construction of s
 The literals are defined in the `boost::safe_numbers::literals` namespace.
 The behavior of each literal depends on the target type.
 
-All integer literals (`_u8` through `_u128` and `_i8` through `_i128`) are raw literal operators: they receive the token text and parse it with one shared `constexpr` parser, so every token form of the language is accepted and the value is never reduced modulo 2^64 by the compiler.
+All integer literals (`_u8` through `_u128` and `_i8` through `_i128`) see the token text and parse it with one shared `constexpr` parser, so every token form of the language is accepted and the value is never reduced modulo 2^64 by the compiler.
+`_u128` and `_i128` are raw literal operators taking `const char*`; the other eight are numeric literal operator templates over the characters of the token, so a valid literal is folded to a constant at compile time and costs nothing at run time.
 
 - A token may be decimal, hexadecimal (`0x` or `0X`), binary (`0b` or `0B`) or octal (a leading `0`), and may contain digit separators (`'`). The value is the language value: `0xFF_u8` is 255, `0b101_u8` is 5, `017_u8` is 15 and `1'000_u16` is 1000.
 - A token that is not an integer, such as `1.5_u8`, `1e3_u32`, `.5_i8` or a hexadecimal floating form like `0x1p3_u16`, throws `std::invalid_argument`.
@@ -29,16 +30,24 @@ All integer literals (`_u8` through `_u128` and `_i8` through `_i128`) are raw l
 
 namespace boost::safe_numbers::literals {
 
-constexpr auto operator ""_u8(const char* str) -> u8;
-constexpr auto operator ""_u16(const char* str) -> u16;
-constexpr auto operator ""_u32(const char* str) -> u32;
-constexpr auto operator ""_u64(const char* str) -> u64;
+template <char... Cs>
+constexpr auto operator ""_u8() -> u8;
+template <char... Cs>
+constexpr auto operator ""_u16() -> u16;
+template <char... Cs>
+constexpr auto operator ""_u32() -> u32;
+template <char... Cs>
+constexpr auto operator ""_u64() -> u64;
 constexpr auto operator ""_u128(const char* str) -> u128;
 
-constexpr auto operator ""_i8(const char* str) -> i8;
-constexpr auto operator ""_i16(const char* str) -> i16;
-constexpr auto operator ""_i32(const char* str) -> i32;
-constexpr auto operator ""_i64(const char* str) -> i64;
+template <char... Cs>
+constexpr auto operator ""_i8() -> i8;
+template <char... Cs>
+constexpr auto operator ""_i16() -> i16;
+template <char... Cs>
+constexpr auto operator ""_i32() -> i32;
+template <char... Cs>
+constexpr auto operator ""_i64() -> i64;
 constexpr auto operator ""_i128(const char* str) -> i128;
 
 constexpr auto operator ""_f32(long double val) -> f32;

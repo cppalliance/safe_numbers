@@ -46,9 +46,22 @@ constexpr auto literal_digit_value(const char c) noexcept -> unsigned
     return 16U;
 }
 
-// Parses the token of a raw integer literal (decimal, 0x, 0b, octal, with ' separators) into a value of at most max_value.
-// A token with a floating form throws std::invalid_argument; one above max_value, however long, throws std::overflow_error.
-constexpr auto parse_literal_token(const char* str, const int128::uint128 max_value) -> int128::uint128
+enum class literal_status
+{
+    ok,
+    invalid,
+    overflow
+};
+
+struct literal_parse_result
+{
+    int128::uint128 value;
+    literal_status status;
+};
+
+// Parses the token of an integer literal (decimal, 0x, 0b, octal, with ' separators) into a value of at most max_value.
+// It never throws: a floating form reports invalid; a value above max_value, however long the token, reports overflow.
+constexpr auto parse_literal_token(const char* str, const int128::uint128 max_value) noexcept -> literal_parse_result
 {
     auto base {10U};
     auto digits {0U};
@@ -80,7 +93,6 @@ constexpr auto parse_literal_token(const char* str, const int128::uint128 max_va
 
     auto result {int128::uint128{0U}};
     auto overflow {false};
-    auto invalid {false};
 
     for (; *str != '\0'; ++str)
     {
@@ -93,8 +105,7 @@ constexpr auto parse_literal_token(const char* str, const int128::uint128 max_va
 
         if (digit >= base)
         {
-            invalid = true;
-            break;
+            return literal_parse_result{int128::uint128{0U}, literal_status::invalid};
         }
 
         ++digits;
@@ -114,28 +125,61 @@ constexpr auto parse_literal_token(const char* str, const int128::uint128 max_va
         }
     }
 
-    if (invalid || digits == 0U)
+    if (digits == 0U)
     {
-        BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::invalid_argument, "Invalid conversion from literal");
+        return literal_parse_result{int128::uint128{0U}, literal_status::invalid};
     }
 
-    if (overflow)
-    {
-        BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::overflow_error, "Overflow detected in literal construction");
-    }
-
-    return result;
+    return literal_parse_result{result, overflow ? literal_status::overflow : literal_status::ok};
 }
 
-// Builds SafeInt from a literal token; the token is non-negative (a leading minus is the unary operator).
+// Largest value of the basis type of SafeInt, as the parser's limit
+template <typename SafeInt>
+inline constexpr auto literal_max_value {static_cast<int128::uint128>(std::numeric_limits<underlying_type_t<SafeInt>>::max())};
+
+// Builds SafeInt from a literal token, throwing on an invalid or out of range token (raw literal form).
+// The token is non-negative (a leading minus is the unary operator).
 template <typename SafeInt>
 constexpr auto make_integer_literal(const char* str) -> SafeInt
 {
     using underlying = underlying_type_t<SafeInt>;
 
-    constexpr auto max_value {static_cast<int128::uint128>(std::numeric_limits<underlying>::max())};
+    const auto parsed {parse_literal_token(str, literal_max_value<SafeInt>)};
 
-    return SafeInt{static_cast<underlying>(parse_literal_token(str, max_value))};
+    if (parsed.status == literal_status::invalid)
+    {
+        BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::invalid_argument, "Invalid conversion from literal");
+    }
+
+    if (parsed.status == literal_status::overflow)
+    {
+        BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::overflow_error, "Overflow detected in literal construction");
+    }
+
+    return SafeInt{static_cast<underlying>(parsed.value)};
+}
+
+// Numeric literal operator template form: the token is parsed into a constant, so a valid
+// literal folds to its value and the throw is only reached for an invalid or oversized token.
+template <typename SafeInt, char... Cs>
+constexpr auto make_integer_literal_from_pack() -> SafeInt
+{
+    using underlying = underlying_type_t<SafeInt>;
+
+    constexpr char token[] {Cs..., '\0'};
+    constexpr auto parsed {parse_literal_token(token, literal_max_value<SafeInt>)};
+
+    if constexpr (parsed.status == literal_status::invalid)
+    {
+        BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::invalid_argument, "Invalid conversion from literal");
+    }
+
+    if constexpr (parsed.status == literal_status::overflow)
+    {
+        BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::overflow_error, "Overflow detected in literal construction");
+    }
+
+    return SafeInt{static_cast<underlying>(parsed.value)};
 }
 
 #ifdef _MSC_VER
@@ -146,24 +190,28 @@ constexpr auto make_integer_literal(const char* str) -> SafeInt
 
 namespace boost::safe_numbers::literals {
 
-BOOST_SAFE_NUMBERS_EXPORT constexpr auto operator ""_u8(const char* str) -> u8
+BOOST_SAFE_NUMBERS_EXPORT template <char... Cs>
+constexpr auto operator ""_u8() -> u8
 {
-    return detail::make_integer_literal<u8>(str);
+    return detail::make_integer_literal_from_pack<u8, Cs...>();
 }
 
-BOOST_SAFE_NUMBERS_EXPORT constexpr auto operator ""_u16(const char* str) -> u16
+BOOST_SAFE_NUMBERS_EXPORT template <char... Cs>
+constexpr auto operator ""_u16() -> u16
 {
-    return detail::make_integer_literal<u16>(str);
+    return detail::make_integer_literal_from_pack<u16, Cs...>();
 }
 
-BOOST_SAFE_NUMBERS_EXPORT constexpr auto operator ""_u32(const char* str) -> u32
+BOOST_SAFE_NUMBERS_EXPORT template <char... Cs>
+constexpr auto operator ""_u32() -> u32
 {
-    return detail::make_integer_literal<u32>(str);
+    return detail::make_integer_literal_from_pack<u32, Cs...>();
 }
 
-BOOST_SAFE_NUMBERS_EXPORT constexpr auto operator ""_u64(const char* str) -> u64
+BOOST_SAFE_NUMBERS_EXPORT template <char... Cs>
+constexpr auto operator ""_u64() -> u64
 {
-    return detail::make_integer_literal<u64>(str);
+    return detail::make_integer_literal_from_pack<u64, Cs...>();
 }
 
 BOOST_SAFE_NUMBERS_EXPORT constexpr auto operator ""_u128(const char* str) -> u128
@@ -171,24 +219,28 @@ BOOST_SAFE_NUMBERS_EXPORT constexpr auto operator ""_u128(const char* str) -> u1
     return detail::make_integer_literal<u128>(str);
 }
 
-BOOST_SAFE_NUMBERS_EXPORT constexpr auto operator ""_i8(const char* str) -> i8
+BOOST_SAFE_NUMBERS_EXPORT template <char... Cs>
+constexpr auto operator ""_i8() -> i8
 {
-    return detail::make_integer_literal<i8>(str);
+    return detail::make_integer_literal_from_pack<i8, Cs...>();
 }
 
-BOOST_SAFE_NUMBERS_EXPORT constexpr auto operator ""_i16(const char* str) -> i16
+BOOST_SAFE_NUMBERS_EXPORT template <char... Cs>
+constexpr auto operator ""_i16() -> i16
 {
-    return detail::make_integer_literal<i16>(str);
+    return detail::make_integer_literal_from_pack<i16, Cs...>();
 }
 
-BOOST_SAFE_NUMBERS_EXPORT constexpr auto operator ""_i32(const char* str) -> i32
+BOOST_SAFE_NUMBERS_EXPORT template <char... Cs>
+constexpr auto operator ""_i32() -> i32
 {
-    return detail::make_integer_literal<i32>(str);
+    return detail::make_integer_literal_from_pack<i32, Cs...>();
 }
 
-BOOST_SAFE_NUMBERS_EXPORT constexpr auto operator ""_i64(const char* str) -> i64
+BOOST_SAFE_NUMBERS_EXPORT template <char... Cs>
+constexpr auto operator ""_i64() -> i64
 {
-    return detail::make_integer_literal<i64>(str);
+    return detail::make_integer_literal_from_pack<i64, Cs...>();
 }
 
 BOOST_SAFE_NUMBERS_EXPORT constexpr auto operator ""_i128(const char* str) -> i128
