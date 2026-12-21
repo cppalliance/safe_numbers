@@ -372,6 +372,53 @@ void check_indirect()
 }
 
 // ------------------------------
+// Bit-fields, which only bind to a parameter taken by value or a const reference
+// ------------------------------
+
+struct bit_fields
+{
+    int number : 10;
+    unsigned small : 4;
+    plain_enum plain : 10;
+    byte_enum byte : 8;
+};
+
+template <typename Safe, typename Fields>
+void check_bit_field(Fields& fields)
+{
+    using basis = typename Safe::basis_type;
+
+    BOOST_TEST(Safe{fields.number} == Safe{static_cast<basis>(100)});
+    BOOST_TEST(Safe(fields.small) == Safe{static_cast<basis>(9)});
+    BOOST_TEST(Safe{fields.byte} == Safe{static_cast<basis>(100)});
+    BOOST_TEST(static_cast<Safe>(fields.plain) == Safe{static_cast<basis>(100)});
+}
+
+void check_bit_fields()
+{
+    bit_fields fields {100, 9U, static_cast<plain_enum>(100), static_cast<byte_enum>(100U)};
+    const bit_fields constant {fields};
+
+    check_bit_field<u8>(fields);
+    check_bit_field<u8>(constant);
+    check_bit_field<i8>(fields);
+    check_bit_field<i8>(constant);
+    check_bit_field<u128>(fields);
+    check_bit_field<i64>(constant);
+
+    bit_fields large {300, 9U, plain_value, byte_value};
+
+    BOOST_TEST_THROWS(static_cast<void>(u8{large.number}), std::domain_error);
+    BOOST_TEST_THROWS(static_cast<void>(u8{large.plain}), std::domain_error);
+    BOOST_TEST_THROWS(static_cast<void>(i8{large.byte}), std::domain_error);
+    BOOST_TEST(u16{large.plain} == u16{static_cast<std::uint16_t>(300U)});
+    BOOST_TEST(u8{large.byte} == u8{static_cast<std::uint8_t>(200U)});
+
+    static_assert(noexcept(u8{large.byte}));
+    static_assert(!noexcept(u8{large.plain}));
+}
+
+// ------------------------------
 // Messages: a type that is not a fixed width alias uses the name of that size
 // ------------------------------
 
@@ -415,6 +462,7 @@ int main()
     check_basis_forms();
     check_policies();
     check_indirect();
+    check_bit_fields();
     check_messages();
 
     return boost::report_errors();
