@@ -493,7 +493,15 @@ module jobs, clang 5/6, GCC 15 module; clang4 leftovers ~/snr and three images.
 
 ## 2026-12-21 Session 3 end
 
-All 22 Session 3 clusters committed on `mythos_review` and reviewed (G5 to part 3); nothing pushed.
+Closing checks after 3689fe4a: G5 part 4 on b4089774 and 64714f11 clean (four rounding modes on host
+and in alpine-i386 x87 fast with -frounding-math; target bounds see the rounded value). Compile-assert
+`compile_ca_div_ceil_runtime` compiles and `compile_fail_ca_div_ceil_zero` fails with "div_ceil divisor
+is zero" at the b2 flags (-O3 -finline-functions) on gcc 11.5, 12.5 (x86-64), 13.3 (arm64), 14.2 (x86-64,
+i386, i386 x87 fast). No stdout drift in any run target between the baseline and final b2 trees (both
+toolsets, 35 examples included). Existing float tests (25, incl. streaming, rounding, charconv, simd)
+pass under the drone-like x87 flags at -O0 and -O2. Dependency checkouts unchanged.
+
+All 22 Session 3 clusters committed on `mythos_review` and reviewed (G5 to part 4); nothing pushed.
 For Matt: (1) keep or revert 7b6f8a9d, the literal operator template ruling (plan 2.3 said
 `const char*`); (2) behavior changes beyond 2.3: handler forms of div_ceil/next_multiple_of report an
 error once (pre-existing unsigned path too), next_multiple_of(MIN, -1) returns MIN, bounded
@@ -502,5 +510,12 @@ extraction throws for any out-of-domain number but keeps failbit with a digit-gr
 domain_error), bounded NaN from from_chars is result_out_of_range, `_u64` no longer noexcept,
 `1.5_u8` compiles to a run-time throw (compile error when constant-evaluated), DAZ fpclassify/ilogb
 results, K-25 test skips under x87; (3) needs device CI: K-24 device guard, K-19 hoist, bit.hpp
-byteswap paths; (4) K-34 Jamfile line uses `<cxxstd>latest`; (5) ledger leads (stale test comments
+byteswap paths; (4) K-34 Jamfile line uses `<cxxstd>latest`; (6) rulings to keep or revert: the
+handler single report in div_ceil/next_multiple_of also fixed a pre-existing unsigned lead (shares
+c777b70b/e61b4bde with the MIN/-1 fix, so not a clean revert); the K-39 `#error` for
+SIGNED_SCALAR with std::simd (implementer asked, kept); the literal templates also break direct calls
+such as `operator""_u8(5ULL)` (none in the repo) and change the exported module signatures;
+(7) not verified locally: MSVC with the real headers beyond the K-25 CE build, Clang 13 to 16, a
+release-variant or C++23 full suite, the std::simd backend after the float_basis/literals changes,
+docs not built; (5) ledger leads (stale test comments
 in test_literals.cpp and compile_fail_ca_div_ceil_zero.cpp, module GMF `<bit>`/`<locale>`).
