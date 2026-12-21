@@ -1634,10 +1634,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto checked_float_divisi
     }
 
     // Section 7.3: divideByZero is signaled when a finite non-zero dividend
-    // is divided by zero.
+    // is divided by zero, which yields an infinity.
     // The 0/0 case was already handled above as invalid_op,
     // and inf/0 falls through to the section 6.1 infinity classification below.
-    if (is_true_zero(rhs) && !constexpr_isinf(lhs) && !constexpr_isnan(lhs))
+    // Under DAZ a subnormal dividend over zero is 0/0 to the hardware: a NAN, so not this case.
+    if (is_true_zero(rhs) && !constexpr_isinf(lhs) && !constexpr_isnan(lhs) && constexpr_isinf(res))
     {
         return error_category::divide_by_zero;
     }

@@ -19,6 +19,7 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+#include <string>
 
 #if !defined(__aarch64__) && (defined(__x86_64__) || defined(__SSE2__) || defined(_M_X64))
 #  include <xmmintrin.h>
@@ -135,6 +136,30 @@ auto outcome_with_daz(F f) -> int
     return result;
 }
 
+// Runs f with DAZ set and returns the what() of the std::domain_error it throws, or an empty string
+template <typename F>
+auto domain_text_with_daz(F f) -> std::string
+{
+    const auto saved {get_ctl()};
+    set_ctl(saved | daz_bit);
+    std::string result {};
+
+    try
+    {
+        static_cast<void>(f());
+    }
+    catch (const std::domain_error& e)
+    {
+        result = e.what();
+    }
+    catch (...)
+    {
+    }
+
+    set_ctl(saved);
+    return result;
+}
+
 } // namespace
 
 int main()
@@ -147,6 +172,7 @@ int main()
 
     std::cerr << "DAZ-only mode active: reads back set, subnormal input reads as zero" << std::endl;
 
+    volatile double d_one {1.0};
     volatile double d_zero {0.0};
     volatile double d_tiny {std::numeric_limits<double>::denorm_min()};
     volatile float f_zero {0.0F};
@@ -156,6 +182,23 @@ int main()
     BOOST_TEST_EQ(outcome_with_daz([&] { return f64{d_tiny} / f64{d_tiny}; }), 3);
     BOOST_TEST_EQ(outcome_with_daz([&] { return f32{f_zero} / f32{f_tiny}; }), 3);
     BOOST_TEST_EQ(outcome_with_daz([&] { return f32{f_tiny} / f32{f_tiny}; }), 3);
+
+    // A subnormal dividend over zero is 0 / 0 to DAZ hardware (a NaN), not a division by zero
+    volatile double d_neg_zero {-0.0};
+    volatile float f_neg_zero {-0.0F};
+    const std::string invalid64 {"Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division"};
+    const std::string invalid32 {"Invalid operation (IEEE 754-2008 section 7.2) detected in f32 division"};
+
+    BOOST_TEST_EQ(domain_text_with_daz([&] { return f64{d_tiny} / f64{d_zero}; }), invalid64);
+    BOOST_TEST_EQ(domain_text_with_daz([&] { return f64{-d_tiny} / f64{d_zero}; }), invalid64);
+    BOOST_TEST_EQ(domain_text_with_daz([&] { return f64{d_tiny} / f64{d_neg_zero}; }), invalid64);
+    BOOST_TEST_EQ(domain_text_with_daz([&] { return f32{f_tiny} / f32{f_zero}; }), invalid32);
+    BOOST_TEST_EQ(domain_text_with_daz([&] { return f32{-f_tiny} / f32{f_zero}; }), invalid32);
+    BOOST_TEST_EQ(domain_text_with_daz([&] { return f32{f_tiny} / f32{f_neg_zero}; }), invalid32);
+
+    // A normal dividend over zero is still a division by zero
+    BOOST_TEST_EQ(domain_text_with_daz([&] { return f64{d_one} / f64{d_zero}; }),
+                  std::string{"Division by zero detected in f64 division"});
 
     // A subnormal times an infinity is 0 * inf for DAZ hardware, also an invalid operation
     volatile double d_inf {std::numeric_limits<double>::infinity()};
