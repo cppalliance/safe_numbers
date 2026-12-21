@@ -37,11 +37,16 @@ See https://en.cppreference.com/w/cpp/numeric/has_single_bit.html[`std::has_sing
 [source,c++]
 ----
 template <unsigned_library_type UnsignedInt>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_ceil(UnsignedInt x) noexcept -> UnsignedInt;
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_ceil(UnsignedInt x) noexcept(!is_bounded_type_v<UnsignedInt>) -> UnsignedInt;
 ----
 
 Returns the smallest power of two not less than `x`.
-Undefined behavior if the result is not representable in the underlying type.
+For the non-bounded types the function is `noexcept` and the behavior is undefined if the result is not representable in the underlying type.
+For a `bounded_uint` the function is not `noexcept` and reports both failures to the caller:
+
+* a power of two that does not fit the underlying type throws `std::overflow_error` (for example `bit_ceil` of a `bounded_uint<0, 200>` holding 150, where 256 does not fit `std::uint8_t`);
+* a result that fits the underlying type but lies outside `[Min, Max]` throws `std::domain_error`, from the bounded constructor.
+
 See https://en.cppreference.com/w/cpp/numeric/bit_ceil.html[`std::bit_ceil`].
 
 === bit_floor
@@ -49,11 +54,12 @@ See https://en.cppreference.com/w/cpp/numeric/bit_ceil.html[`std::bit_ceil`].
 [source,c++]
 ----
 template <unsigned_library_type UnsignedInt>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_floor(UnsignedInt x) noexcept -> UnsignedInt;
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_floor(UnsignedInt x) noexcept(!is_bounded_type_v<UnsignedInt>) -> UnsignedInt;
 ----
 
 Returns the largest power of two not greater than `x`.
 Returns zero if `x` is zero.
+For a `bounded_uint` the function is not `noexcept`: a result outside `[Min, Max]` throws `std::domain_error`, from the bounded constructor.
 See https://en.cppreference.com/w/cpp/numeric/bit_floor.html[`std::bit_floor`].
 
 === bit_width
