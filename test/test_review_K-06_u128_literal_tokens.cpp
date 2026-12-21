@@ -6,9 +6,10 @@
 // Finding L03-F1-01; reproducer review/verdicts/L03-F1-01/min.cpp.
 // Contract C.CONV.LIT.3: a token that is not a plain digit string returns its language value or
 // throws std::invalid_argument; a token with no integer value throws std::invalid_argument.
-// Decided (plan 2.3, K-06 with K-22): every integer literal is a raw operator over one parser;
-// hex, binary, octal and digit separators give the language value, a floating form throws
-// std::invalid_argument and an out of range token throws std::overflow_error.
+// Decided (plan 2.3 and 2.1a, K-06 with K-22): every integer literal uses one parser; hex, binary,
+// octal and digit separators give the language value and an out of range token throws
+// std::overflow_error. A floating form throws std::invalid_argument from _u128 and _i128 and
+// does not compile on the other eight (compile_fail_review_K-06_*.cpp).
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>
@@ -69,19 +70,12 @@ int main()
     static_assert(1'000_i128 == i128{int128_t{1000}}, "separator in a constant expression");
     static_assert(0b11_u8 == u8{std::uint8_t{3U}}, "binary in a constant expression");
 
-    // Floating forms have no integer value
+    // Floating forms have no integer value; the raw operators see them at run time
     BOOST_TEST_THROWS(static_cast<void>(1.5_u128), std::invalid_argument);
     BOOST_TEST_THROWS(static_cast<void>(.5_i128), std::invalid_argument);
     BOOST_TEST_THROWS(static_cast<void>(1e3_u128), std::invalid_argument);
     BOOST_TEST_THROWS(static_cast<void>(1E3_i128), std::invalid_argument);
     BOOST_TEST_THROWS(static_cast<void>(0x1p3_u128), std::invalid_argument);
-    BOOST_TEST_THROWS(static_cast<void>(1.5_u8), std::invalid_argument);
-    BOOST_TEST_THROWS(static_cast<void>(1.0_u16), std::invalid_argument);
-    BOOST_TEST_THROWS(static_cast<void>(1e3_u32), std::invalid_argument);
-    BOOST_TEST_THROWS(static_cast<void>(0x1.8p1_u64), std::invalid_argument);
-    BOOST_TEST_THROWS(static_cast<void>(1.5_i8), std::invalid_argument);
-    BOOST_TEST_THROWS(static_cast<void>(2e2_i32), std::invalid_argument);
-    BOOST_TEST_THROWS(static_cast<void>(1.5_i64), std::invalid_argument);
 
     // Out of range, including tokens far beyond 2^128
     BOOST_TEST_THROWS(static_cast<void>(256_u8), std::overflow_error);

@@ -160,7 +160,8 @@ constexpr auto make_integer_literal(const char* str) -> SafeInt
 }
 
 // Numeric literal operator template form: the token is parsed into a constant, so a valid
-// literal folds to its value and the throw is only reached for an invalid or oversized token.
+// literal folds to its value. A floating or malformed token does not compile, and the throw
+// is only reached for an oversized token.
 template <typename SafeInt, char... Cs>
 constexpr auto make_integer_literal_from_pack() -> SafeInt
 {
@@ -169,10 +170,8 @@ constexpr auto make_integer_literal_from_pack() -> SafeInt
     constexpr char token[] {Cs..., '\0'};
     constexpr auto parsed {parse_literal_token(token, literal_max_value<SafeInt>)};
 
-    if constexpr (parsed.status == literal_status::invalid)
-    {
-        BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::invalid_argument, "Invalid conversion from literal");
-    }
+    static_assert(parsed.status != literal_status::invalid,
+                  "Floating or malformed token: an integer literal requires a decimal, hexadecimal, binary or octal integer");
 
     if constexpr (parsed.status == literal_status::overflow)
     {
