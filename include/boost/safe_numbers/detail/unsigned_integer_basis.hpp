@@ -1914,7 +1914,27 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
             const auto divisor {static_cast<BasisType>(rhs)};
             if (divisor == 0U) [[unlikely]]
             {
-                throw std::domain_error("Unsigned division by zero"); // LCOV_EXCL_LINE
+                // The literal has to be at the throw, which is what the compiler quotes
+                if constexpr (std::is_same_v<BasisType, std::uint8_t>)
+                {
+                    throw std::domain_error("Unsigned u8 division by zero"); // LCOV_EXCL_LINE
+                }
+                else if constexpr (std::is_same_v<BasisType, std::uint16_t>)
+                {
+                    throw std::domain_error("Unsigned u16 division by zero"); // LCOV_EXCL_LINE
+                }
+                else if constexpr (std::is_same_v<BasisType, std::uint32_t>)
+                {
+                    throw std::domain_error("Unsigned u32 division by zero"); // LCOV_EXCL_LINE
+                }
+                else if constexpr (std::is_same_v<BasisType, std::uint64_t>)
+                {
+                    throw std::domain_error("Unsigned u64 division by zero"); // LCOV_EXCL_LINE
+                }
+                else
+                {
+                    throw std::domain_error("Unsigned u128 division by zero"); // LCOV_EXCL_LINE
+                }
             }
 
             if constexpr (std::is_same_v<BasisType, std::uint8_t> || std::is_same_v<BasisType, std::uint16_t>)
@@ -2098,7 +2118,27 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
             const auto divisor {static_cast<BasisType>(rhs)};
             if (divisor == 0U) [[unlikely]]
             {
-                throw std::domain_error("Unsigned modulo by zero"); // LCOV_EXCL_LINE
+                // The literal has to be at the throw, which is what the compiler quotes
+                if constexpr (std::is_same_v<BasisType, std::uint8_t>)
+                {
+                    throw std::domain_error("Unsigned u8 modulo by zero"); // LCOV_EXCL_LINE
+                }
+                else if constexpr (std::is_same_v<BasisType, std::uint16_t>)
+                {
+                    throw std::domain_error("Unsigned u16 modulo by zero"); // LCOV_EXCL_LINE
+                }
+                else if constexpr (std::is_same_v<BasisType, std::uint32_t>)
+                {
+                    throw std::domain_error("Unsigned u32 modulo by zero"); // LCOV_EXCL_LINE
+                }
+                else if constexpr (std::is_same_v<BasisType, std::uint64_t>)
+                {
+                    throw std::domain_error("Unsigned u64 modulo by zero"); // LCOV_EXCL_LINE
+                }
+                else
+                {
+                    throw std::domain_error("Unsigned u128 modulo by zero"); // LCOV_EXCL_LINE
+                }
             }
 
             if constexpr (std::is_same_v<BasisType, std::uint8_t> || std::is_same_v<BasisType, std::uint16_t>)
