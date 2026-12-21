@@ -303,7 +303,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto isunordered(const T 
 | `isgreater`      | `x > y`, and `false` if either operand is NaN
 | `isgreaterequal` | `x >= y`, and `false` if either operand is NaN
 | `isless`         | `x < y`, and `false` if either operand is NaN
-| `islessequal`    | `x <= y`, and `false` if either operand is NaN
+| `islessequal`    | `pass:c[x <= y]`, and `false` if either operand is NaN
 | `islessgreater`  | `x < y || x > y`, and `false` if either operand is NaN
 | `isunordered`    | `true` if either operand is NaN (the operands cannot be ordered)
 |===

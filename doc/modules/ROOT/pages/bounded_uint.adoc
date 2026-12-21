@@ -170,7 +170,7 @@ friend constexpr auto operator<=>(bounded_uint lhs, bounded_uint rhs) noexcept
 ----
 
 Full three-way comparison is supported via `pass:[operator<=>]`, which returns `std::strong_ordering`.
-All comparison operators (`<`, `<=`, `>`, `>=`, `==`, `!=`) are available.
+All comparison operators (`<`, `pass:c[<=]`, `>`, `>=`, `==`, `!=`) are available.
 
 === Arithmetic Operators
 

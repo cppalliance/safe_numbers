@@ -13,8 +13,8 @@ https://www.boost.org/LICENSE_1_0.txt
 `bounded_int<Min, Max>` is a compile-time bounded signed integer type that enforces value constraints at both compile time and runtime.
 The bounds `Min` and `Max` are non-type template parameters of any signed integer type (including the library's `i8`, `i16`, etc.).
 Among the built-in types these are the standard and 128-bit signed integer types: `bool`, character, floating point, and enumeration bounds do not compile.
-A bound may be of a safe type, as in `bounded_int<i8{-10}, i8{10}>`, and the two bounds may mix types, as in `bounded_int<-10, i64{10}>`.
-The types of the bounds are part of the type: `bounded_int<-10, 10>` and `bounded_int<i8{-10}, i8{10}>` are different types with the same `basis_type`.
+A bound may be of a safe type, as in `bounded_int<i8{-10}, i8{10}>`, and the two bounds may mix types, as in `pass:c[bounded_int<-10, i64{10}>]`.
+The types of the bounds are part of the type: `pass:c[bounded_int<-10, 10>]` and `bounded_int<i8{-10}, i8{10}>` are different types with the same `basis_type`.
 
 The underlying storage type (`basis_type`) is automatically selected as the smallest signed safe integer type that can represent the full `[Min, Max]` range:
 
