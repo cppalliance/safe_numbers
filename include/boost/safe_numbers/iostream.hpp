@@ -68,9 +68,9 @@ void extract_bounded_integer(std::basic_istream<charT, traits>& is, LibType& v)
 
 #if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
 
-// Reads a bounded_float into v. A number too large for the underlying type fails in the standard
-// extractor and throws std::domain_error. It keeps failbit when the bound on that side is infinite
-// or the locale groups digits.
+// Reads a bounded_float into v. A number the standard extractor fails on throws std::domain_error
+// when it is too large for the underlying type, or left a nonzero value outside the domain. It keeps
+// failbit when the locale groups digits.
 template <auto Min, auto Max, typename charT, typename traits>
 void extract_bounded_float(std::basic_istream<charT, traits>& is, bounded_float<Min, Max>& v)
 {
@@ -85,12 +85,19 @@ void extract_bounded_float(std::basic_istream<charT, traits>& is, bounded_float<
         return;
     }
 
-    // Overflow leaves the largest finite value or an infinity; invalid text and underflow do not
+    constexpr auto min_raw {static_cast<underlying_type>(float_raw_value(Min))};
+    constexpr auto max_raw {static_cast<underlying_type>(float_raw_value(Max))};
     constexpr auto largest {std::numeric_limits<underlying_type>::max()};
-    const auto above {temp >= largest && static_cast<underlying_type>(float_raw_value(Max)) <= largest};
-    const auto below {temp <= -largest && static_cast<underlying_type>(float_raw_value(Min)) >= -largest};
 
-    if ((above || below) && std::use_facet<std::numpunct<charT>>(is.getloc()).grouping().empty())
+    // Invalid text leaves 0; libc++ also fails on underflow and leaves the subnormal value
+    const auto nonzero {temp > underlying_type{0} || temp < underlying_type{0}};
+    const auto outside {nonzero && (temp < min_raw || temp > max_raw)};
+
+    // libstdc++ stores the largest finite value on overflow, which a bound may equal
+    const auto above {temp >= largest && max_raw <= largest};
+    const auto below {temp <= -largest && min_raw >= -largest};
+
+    if ((outside || above || below) && std::use_facet<std::numpunct<charT>>(is.getloc()).grouping().empty())
     {
         is.clear(is.rdstate() & ~std::ios_base::failbit);
         BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "Value read from the stream is outside the range of the bounded safe float");

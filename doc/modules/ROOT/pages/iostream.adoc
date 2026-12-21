@@ -92,9 +92,17 @@ One case is ambiguous under such a locale. For text beyond the 64-bit range (abo
 
 A bounded integer type with a 128-bit underlying type cannot report a number that overflows 128 bits as a domain error, because the 128-bit extractor does not distinguish it from invalid text: the fail bit is set instead. The 128-bit extractor also does not read digit group separators: it stops at the first one.
 
-A `bounded_float` is read as the underlying `float` or `double`. A number too large for that type sets the fail bit and throws nothing in two cases: the bound on that side is infinite, so the number is inside the domain but cannot be represented; or the locale groups digits, where the failure cannot be told apart from wrong grouping. A number too small for the type is not an overflow. If the standard extractor sets the fail bit for it, nothing is thrown; otherwise the value it stored is checked against the domain like any other.
+A `bounded_float` is read as the underlying `float` or `double`. A number too large for that type sets the fail bit and throws nothing in two cases: the bound on that side is infinite, so the number is inside the domain but cannot be represented; or the locale groups digits, where the failure cannot be told apart from wrong grouping.
 
-If `exceptions()` of the stream includes `failbit`, the standard extractor throws `std::ios_base::failure` before the bounded type can report a number it cannot read: text beyond the 64-bit range (128-bit range for a 128-bit type) for an integer, or a number too large for the underlying type of a `bounded_float`.
+A number too small for the type is not an overflow, and the standard libraries differ in how they report it:
+
+* If the standard extractor succeeds, the value it stored, which may be zero, is checked against the domain like any other.
+* If it sets the fail bit and leaves a nonzero value outside the domain, `std::domain_error` is thrown, unless the locale groups digits. libc++ does this for a subnormal number.
+* Otherwise the fail bit stays and nothing is thrown. This is the case for a nonzero value inside the domain, and for a number that is stored as zero, which cannot be told apart from invalid text.
+
+So in a domain that excludes 0, `1e-40` throws for a `float` bound and `1e-310` for a `double` bound with libstdc++, libc++ and the MSVC library. `1e-46` and `1e-400` round to zero: they throw with libstdc++, which reports success, and set the fail bit with libc++ and the MSVC library.
+
+If `exceptions()` of the stream includes `failbit`, the standard extractor throws `std::ios_base::failure` before the bounded type can report a number it cannot read: text beyond the 64-bit range (128-bit range for a 128-bit type) for an integer, or a number too large or too small for the underlying type of a `bounded_float`.
 
 The target is assigned only when the extraction succeeds. After a failed extraction (including on a stream that is already in a failed state) the target holds the value it had before the call.
 

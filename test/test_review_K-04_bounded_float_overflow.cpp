@@ -219,6 +219,52 @@ void test_underflow()
     BOOST_TEST(stores_or_fails("-1e-400", d));
 }
 
+// A domain without 0: an underflowing number is outside it. Where the value survives, every library
+// throws. Text that rounds to 0 is reported by libstdc++ as a success and by the others as a failure
+// that can not be told from invalid text
+void test_underflow_outside_domain()
+{
+    const bounded_float<10.0F, 100.0F> above_f {f32{50.0F}};
+    const bounded_float<-100.0F, -10.0F> below_f {f32{-50.0F}};
+    const bounded_float<10.0F, float_inf> open_f {f32{50.0F}};
+    const bounded_float<10.0, 100.0> above_d {f64{50.0}};
+    const bounded_float<-100.0, -10.0> below_d {f64{-50.0}};
+    const bounded_float<0.0F, 100.0F> from_zero {f32{50.0F}};
+
+    BOOST_TEST(throws_domain("1e-40", above_f));
+    BOOST_TEST(throws_domain("-1e-40", above_f));
+    BOOST_TEST(throws_domain("1e-40", below_f));
+    BOOST_TEST(throws_domain("-1e-40", below_f));
+    BOOST_TEST(throws_domain("1e-40", open_f));
+    BOOST_TEST(throws_domain(L"1e-40", above_f));
+    BOOST_TEST(throws_domain("1e-310", above_d));
+    BOOST_TEST(throws_domain("-1e-310", above_d));
+    BOOST_TEST(throws_domain("4.9e-324", below_d));
+    BOOST_TEST(throws_domain("-4.9e-324", below_d));
+    BOOST_TEST(throws_domain(L"-1e-310", below_d));
+    BOOST_TEST(throws_domain("-1e-40", from_zero));
+
+#ifdef __GLIBCXX__
+    BOOST_TEST(throws_domain("1e-46", above_f));
+    BOOST_TEST(throws_domain("-1e-46", below_f));
+    BOOST_TEST(throws_domain("1e-400", above_d));
+    BOOST_TEST(throws_domain("-1e-400", below_d));
+#else
+    BOOST_TEST(fails("1e-46", above_f));
+    BOOST_TEST(fails("-1e-46", below_f));
+    BOOST_TEST(fails("1e-400", above_d));
+    BOOST_TEST(fails("-1e-400", below_d));
+#endif
+
+    // Wrong grouping also leaves a value, so only a library that reports success throws
+#ifdef _LIBCPP_VERSION
+    BOOST_TEST(fails("1e-40", above_f, true));
+#else
+    BOOST_TEST(throws_domain("1e-40", above_f, true));
+#endif
+    BOOST_TEST(fails("1,00", above_f, true));
+}
+
 void test_invalid_text()
 {
     const bounded_float<10.0F, 100.0F> f {f32{50.0F}};
@@ -293,6 +339,7 @@ int main()
     test_bound_at_the_limit();
     test_infinite_bounds();
     test_underflow();
+    test_underflow_outside_domain();
     test_invalid_text();
     test_grouping_locale();
     test_next_read();
