@@ -251,13 +251,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil(const T a, 
         static_cast<void>(divisor); // used only by the assert; keep ENABLE + -O0 warning-clean
         #endif
 
-        // An error input is reported once, by the type's own operator/ (its policy decides the result)
+        // The operator reports a zero divisor or MIN / -1 once, through the type's own policy.
+        // Divide before testing for the error input, so no branch divides by a folded constant zero.
+        const auto d {a / b};
+
         if (detail::div_ceil_error_input(static_cast<underlying_type>(a), static_cast<underlying_type>(b))) [[unlikely]]
         {
-            return a / b;
+            return d;
         }
 
-        const auto d {a / b};
         const auto r {a % b};
 
         if constexpr (std::numeric_limits<T>::is_signed)
