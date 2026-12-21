@@ -33,7 +33,7 @@ The computation cannot overflow and converges rapidly.
 
 === Parameters
 
-* `val` -- The value to compute the integer square root of.
+* `val`: The value to compute the integer square root of.
 
 === Return Value
 
@@ -70,7 +70,7 @@ Returns a `remove_trailing_zeros_return` containing the trimmed value and the co
 
 === Parameters
 
-* `n` -- The value to remove trailing zeros from. If `n` is zero, returns `{0, 0}`.
+* `n`: The value to remove trailing zeros from. If `n` is zero, returns `{0, 0}`.
 
 === Return Value
 
@@ -118,7 +118,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto is_power_10(const T 
 
 === Parameters
 
-* `n` -- The value to test.
+* `n`: The value to test.
 
 === Return Value
 
@@ -138,7 +138,7 @@ Computes `floor(log~2~(n))` using `bit_width(n) - 1`.
 
 === Parameters
 
-* `n` -- The value to compute the logarithm of. Must be non-zero.
+* `n`: The value to compute the logarithm of. Must be non-zero.
 
 === Throws
 
@@ -168,7 +168,7 @@ Computes `floor(log~10~(n))` using `num_digits(n) - 1`, where `num_digits` appro
 
 === Parameters
 
-* `n` -- The value to compute the logarithm of. Must be non-zero.
+* `n`: The value to compute the logarithm of. Must be non-zero.
 
 === Throws
 
@@ -193,8 +193,8 @@ For the common cases of base 2 and base 10, prefer the specialized `ilog2` and `
 
 === Parameters
 
-* `n` -- The value to compute the logarithm of. Must be non-zero.
-* `base` -- The base of the logarithm. Must be >= 2.
+* `n`: The value to compute the logarithm of. Must be non-zero.
+* `base`: The base of the logarithm. Must be >= 2.
 
 === Throws
 
@@ -232,8 +232,8 @@ If the result overflows the type, the behavior follows the overflow policy of th
 
 === Parameters
 
-* `a` -- The base value.
-* `b` -- The exponent value.
+* `a`: The base value.
+* `b`: The exponent value.
 
 === Return Value
 
@@ -255,7 +255,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto is_power_2(const T n
 
 === Parameters
 
-* `n` -- The value to test.
+* `n`: The value to test.
 
 === Return Value
 

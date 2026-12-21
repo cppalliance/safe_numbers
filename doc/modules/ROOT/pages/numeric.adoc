@@ -105,8 +105,8 @@ Delegates to `std::midpoint` on the underlying hardware type, or to `int128::mid
 
 === Parameters
 
-* `a` -- The first value. The result rounds towards this value.
-* `b` -- The second value.
+* `a`: The first value. The result rounds towards this value.
+* `b`: The second value.
 
 === Return Value
 
