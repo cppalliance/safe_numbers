@@ -17,9 +17,13 @@ For big-endian conversions (`to_be`/`from_be`): on big-endian platforms these ar
 
 For little-endian conversions (`to_le`/`from_le`): on little-endian platforms these are no-ops; on big-endian platforms they delegate to `byteswap`.
 
+This header declares the conversion functions but not the integer types.
+Include the header of the types that you use as well:
+
 [source,c++]
 ----
 #include <boost/safe_numbers/byte_conversions.hpp>
+#include <boost/safe_numbers/unsigned_integers.hpp>
 ----
 
 == to_be
