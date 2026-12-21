@@ -17,6 +17,7 @@
 #include <limits>
 #include <stdexcept>
 #include <type_traits>
+#include <utility>
 
 #endif // ifdef BOOST_SAFE_NUMBERS_BUILD_MODULE
 
@@ -669,6 +670,109 @@ concept float_library_type = is_float_library_type_v<T>;
 
 template <typename T>
 concept non_bounded_float_library_type = is_float_library_type_v<T> && !is_bounded_type_v<T>;
+
+// Arguments of the integer constructors that are not an integer type themselves
+
+namespace impl {
+
+// Only Clang has _BitInt in C++, and std::is_arithmetic does not cover it everywhere
+template <typename T>
+inline constexpr bool is_bit_int_v = false;
+
+#if defined(__clang__) && defined(__BITINT_MAXWIDTH__)
+
+#if defined(__has_warning)
+#  if __has_warning("-Wbit-int-extension")
+#    pragma clang diagnostic push
+#    pragma clang diagnostic ignored "-Wbit-int-extension"
+#    define BOOST_SAFE_NUMBERS_POP_BIT_INT_WARNING
+#  endif
+#endif
+
+template <int N>
+inline constexpr bool is_bit_int_v<_BitInt(N)> = true;
+
+template <int N>
+inline constexpr bool is_bit_int_v<unsigned _BitInt(N)> = true;
+
+#ifdef BOOST_SAFE_NUMBERS_POP_BIT_INT_WARNING
+#  pragma clang diagnostic pop
+#  undef BOOST_SAFE_NUMBERS_POP_BIT_INT_WARNING
+#endif
+
+#endif // _BitInt
+
+template <typename To>
+struct arithmetic_probe
+{
+    static auto test(To) -> std::type_identity<To>;
+};
+
+// One overload per target, so that overload resolution ranks the conversions of the argument
+template <typename... Types>
+struct arithmetic_probe_set : arithmetic_probe<Types>...
+{
+    using arithmetic_probe<Types>::test...;
+};
+
+using arithmetic_probes = arithmetic_probe_set<
+    bool, char, wchar_t, char8_t, char16_t, char32_t, float, double, long double,
+    signed char, short, int, long, long long,
+    unsigned char, unsigned short, unsigned int, unsigned long, unsigned long long,
+    #ifdef BOOST_INT128_HAS_INT128
+    int128::detail::builtin_i128, int128::detail::builtin_u128,
+    #endif
+    int128::int128, int128::uint128>;
+
+template <typename T>
+struct implicit_arithmetic
+{
+    using type = void;
+};
+
+template <typename T>
+    requires requires { arithmetic_probes::test(std::declval<T>()); }
+struct implicit_arithmetic<T>
+{
+    using type = typename decltype(arithmetic_probes::test(std::declval<T>()))::type;
+};
+
+// GCC ranks the conversion of an enumeration with underlying type bool to int above bool
+template <typename T>
+inline constexpr bool is_bool_enum_v = false;
+
+template <typename T>
+    requires std::is_enum_v<T>
+inline constexpr bool is_bool_enum_v<T> = std::is_same_v<std::underlying_type_t<T>, bool>;
+
+} // namespace impl
+
+// The arithmetic type that an implicit conversion of T picks among all of them, or void when
+// there is none or more than one. T carries the value category and const of the argument
+template <typename T>
+using implicit_arithmetic_t = typename impl::implicit_arithmetic<T>::type;
+
+// A class or enumeration, other than a library type, that converts to an integer type. The
+// order matters: the conversion is only looked up for arguments that can qualify
+template <typename T>
+concept indirect_integer = !std::is_arithmetic_v<std::remove_cvref_t<T>> &&
+                           !fundamental_integer<std::remove_cvref_t<T>> &&
+                           !is_library_type_v<std::remove_cvref_t<T>> &&
+                           !impl::is_bool_enum_v<std::remove_cvref_t<T>> &&
+                           fundamental_integer<implicit_arithmetic_t<T>>;
+
+// The arithmetic types that are not integers here: floating, character, and _BitInt
+template <typename T>
+concept non_integer_arithmetic = (std::is_arithmetic_v<T> || impl::is_bit_int_v<std::remove_cv_t<T>>) &&
+                                 !fundamental_integer<T> &&
+                                 !std::is_same_v<std::remove_cv_t<T>, bool>;
+
+// The implicit conversion of value, for an indirect_integer argument
+template <fundamental_integer To>
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto implicit_value(const To value) noexcept -> To
+{
+    return value;
+}
 
 // underlying specialization for bounded_uint
 
