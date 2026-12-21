@@ -61,7 +61,7 @@ using rejected_types = type_list<
     std::reference_wrapper<bool>, std::reference_wrapper<char>, std::reference_wrapper<float>,
     std::reference_wrapper<double>,
     std::integral_constant<char, 'a'>, std::integral_constant<bool, true>,
-    to_double, to_int_and_long, to_int_and_bool, explicit_to_int, to_any_arithmetic,
+    to_double, explicit_to_int,
     int*, std::nullptr_t
     #ifdef TEST_HAS_BITINT
     , _BitInt(8), unsigned _BitInt(8), _BitInt(64), unsigned _BitInt(128)
@@ -126,6 +126,15 @@ consteval auto check_all_lists() -> bool
 static_assert(check_all_lists<u16, u32, u64, i16, i64, sat_i64, basic_u16<wrap_handler>>());
 static_assert(!braced_in_parentheses<u8, std::vector<bool>::reference> && !braced_twice<u8, bool_enum>);
 static_assert(!braced_in_parentheses<u8, std::reference_wrapper<std::uint32_t>>);
+
+// These have a conversion function to exactly some underlying types, which the run test covers, and
+// are rejected by the others
+static_assert(check_target<u8>(type_list<to_int_and_long, to_int_and_bool>{}));
+static_assert(check_target<u32>(type_list<to_int_and_long, to_int_and_bool>{}));
+static_assert(check_target<u64>(type_list<to_int_and_long, to_int_and_bool>{}));
+static_assert(check_target<i16>(type_list<to_int_and_long, to_int_and_bool>{}));
+static_assert(check_target<u128>(type_list<to_int_and_long, to_int_and_bool, to_any_arithmetic>{}));
+static_assert(check_target<i128>(type_list<to_int_and_long, to_int_and_bool, to_any_arithmetic>{}));
 
 static_assert(check_all<u8, u16, u32, u64, u128, i8, i16, i32, i64, i128>());
 static_assert(check_all<sat_u8, sat_i64, strict_u32, strict_i128, basic_u16<wrap_handler>, basic_i8<wrap_handler>>());

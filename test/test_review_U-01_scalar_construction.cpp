@@ -12,6 +12,7 @@
 #include <boost/core/lightweight_test.hpp>
 #include <array>
 #include <atomic>
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -372,6 +373,255 @@ void check_indirect()
 }
 
 // ------------------------------
+// A class that converts to exactly the underlying type uses that conversion
+// ------------------------------
+
+// The two values differ to show which function ran
+struct int_and_long
+{
+    constexpr operator int() const noexcept { return 7; }
+    constexpr operator long() const noexcept { return 8L; }
+};
+
+static_assert(i32{int_and_long{}} == i32{7});
+static_assert(noexcept(i32{int_and_long{}}));
+static_assert(!std::is_constructible_v<u8, int_and_long> && !std::is_constructible_v<u32, int_and_long>);
+static_assert(std::is_constructible_v<i64, int_and_long> == std::is_same_v<std::int64_t, long>);
+static_assert(!std::is_convertible_v<int_and_long, i32>);
+
+struct integral_template
+{
+    template <std::integral T>
+    constexpr operator T() const noexcept
+    {
+        return T{5};
+    }
+};
+
+static_assert(u8{integral_template{}} == u8{static_cast<std::uint8_t>(5U)});
+static_assert(u64{integral_template{}} == u64{std::uint64_t{5U}});
+static_assert(i16{integral_template{}} == i16{static_cast<std::int16_t>(5)});
+static_assert(noexcept(u32{integral_template{}}));
+static_assert(!std::is_constructible_v<u128, integral_template> && !std::is_constructible_v<i128, integral_template>);
+
+// Like a JSON value: any arithmetic type, and it may throw
+struct json_like
+{
+    int* calls;
+    int number;
+
+    template <typename T>
+        requires std::is_arithmetic_v<T>
+    operator T() const
+    {
+        ++*calls;
+        return static_cast<T>(number);
+    }
+};
+
+static_assert(!std::is_nothrow_constructible_v<u32, json_like>);
+static_assert(!std::is_constructible_v<u128, json_like>);
+
+// An unconstrained template is asked for the underlying type
+struct anything
+{
+    template <typename T>
+    constexpr operator T() const noexcept
+    {
+        if constexpr (std::is_same_v<T, std::uint8_t>)
+        {
+            return std::uint8_t{1U};
+        }
+        else
+        {
+            return T{};
+        }
+    }
+};
+
+static_assert(u8{anything{}} == u8{static_cast<std::uint8_t>(1U)});
+
+struct bool_and_int
+{
+    constexpr operator bool() const noexcept { return true; }
+    constexpr operator int() const noexcept { return 9; }
+};
+
+static_assert(i32{bool_and_int{}} == i32{9});
+static_assert(!std::is_constructible_v<u8, bool_and_int> && !std::is_constructible_v<i64, bool_and_int>);
+
+// Value category and const select among the functions as they do anywhere else
+struct by_value_category
+{
+    constexpr operator int() & noexcept { return 1; }
+    constexpr operator int() && noexcept { return 2; }
+    constexpr operator long() const noexcept { return 3L; }
+};
+
+struct lvalue_exact
+{
+    constexpr operator int() & noexcept { return 1; }
+};
+
+struct rvalue_exact
+{
+    constexpr operator int() && noexcept { return 2; }
+};
+
+struct const_rvalue_exact
+{
+    constexpr operator int() const&& noexcept { return 3; }
+};
+
+struct non_const_exact
+{
+    constexpr operator int() noexcept { return 4; }
+};
+
+static_assert(std::is_constructible_v<i32, lvalue_exact&>);
+static_assert(!std::is_constructible_v<i32, lvalue_exact> && !std::is_constructible_v<i32, const lvalue_exact&>);
+static_assert(std::is_constructible_v<i32, rvalue_exact>);
+static_assert(!std::is_constructible_v<i32, rvalue_exact&>);
+static_assert(std::is_constructible_v<i32, const_rvalue_exact> && std::is_constructible_v<i32, const const_rvalue_exact>);
+static_assert(!std::is_constructible_v<i32, const_rvalue_exact&>);
+static_assert(std::is_constructible_v<i32, non_const_exact&> && std::is_constructible_v<i32, non_const_exact>);
+static_assert(!std::is_constructible_v<i32, const non_const_exact&>);
+
+// A deleted function is not replaced by another one
+struct deleted_exact
+{
+    operator int() const = delete;
+    operator long() const;
+};
+
+struct deleted_only
+{
+    operator int() const = delete;
+};
+
+static_assert(!std::is_constructible_v<i32, deleted_exact> && !std::is_constructible_v<u8, deleted_exact>);
+static_assert(!std::is_constructible_v<i32, deleted_only> && !std::is_constructible_v<u8, deleted_only>);
+
+// Construction is explicit, so an explicit exact function is used, as int v(source) does
+struct explicit_exact
+{
+    constexpr explicit operator int() const noexcept { return 1; }
+    constexpr operator long() const noexcept { return 2L; }
+};
+
+constexpr int direct_from_explicit_exact(explicit_exact{});
+static_assert(direct_from_explicit_exact == 1);
+static_assert(i32{explicit_exact{}} == i32{1});
+static_assert(u8{explicit_exact{}} == u8{static_cast<std::uint8_t>(2U)});
+
+// Base classes
+struct int_source
+{
+    constexpr operator int() const noexcept { return 3; }
+};
+
+struct other_int_source
+{
+    constexpr operator int() const noexcept { return 4; }
+};
+
+struct public_source : int_source
+{
+    constexpr operator long() const noexcept { return 5L; }
+};
+
+struct private_source : private int_source {};
+
+struct ambiguous_source : int_source, other_int_source {};
+
+static_assert(i32{public_source{}} == i32{3});
+static_assert(!std::is_constructible_v<i32, private_source> && !std::is_constructible_v<u8, private_source>);
+static_assert(!std::is_constructible_v<i32, ambiguous_source> && !std::is_constructible_v<u8, ambiguous_source>);
+
+// The 128-bit underlying types are the Boost.Int128 ones
+struct wide_and_int
+{
+    constexpr operator int128::uint128() const noexcept { return int128::uint128{1U, 0U}; }
+    constexpr operator int() const noexcept { return 5; }
+};
+
+struct signed_wide_and_int
+{
+    constexpr operator int128::int128() const noexcept { return int128::int128{-7}; }
+    constexpr operator int() const noexcept { return 5; }
+};
+
+static_assert(u128{wide_and_int{}} == u128{int128::uint128{1U, 0U}});
+static_assert(i32{wide_and_int{}} == i32{5});
+static_assert(!std::is_constructible_v<u64, wide_and_int>);
+static_assert(i128{signed_wide_and_int{}} == i128{int128::int128{-7}});
+
+#ifdef BOOST_INT128_HAS_INT128
+
+// The built in type is not the underlying type, so there is no exact function
+struct builtin_wide_and_int
+{
+    constexpr operator int128::detail::builtin_u128() const noexcept { return 1U; }
+    constexpr operator int() const noexcept { return 5; }
+};
+
+static_assert(!std::is_constructible_v<u128, builtin_wide_and_int>);
+
+#endif
+
+// Neither an in class constant without a definition nor a packed member can bind to a reference
+struct settings
+{
+    static const byte_enum mode {byte_value};
+    static const std::uint32_t limit {70000U};
+};
+
+#pragma pack(push, 1)
+struct packed_record
+{
+    char tag;
+    plain_enum plain;
+    std::uint32_t number;
+};
+#pragma pack(pop)
+
+void check_exact_conversions()
+{
+    int calls {0};
+    const json_like document {&calls, 100};
+
+    BOOST_TEST(u8{document} == u8{static_cast<std::uint8_t>(100U)});
+    BOOST_TEST(u16(document) == u16{static_cast<std::uint16_t>(100U)});
+    BOOST_TEST(u32{document} == u32{std::uint32_t{100U}});
+    BOOST_TEST(static_cast<u64>(document) == u64{std::uint64_t{100U}});
+    BOOST_TEST(i8{document} == i8{static_cast<std::int8_t>(100)});
+    BOOST_TEST(i16{document} == i16{static_cast<std::int16_t>(100)});
+    BOOST_TEST(i32{document} == i32{std::int32_t{100}});
+    BOOST_TEST(i64{document} == i64{std::int64_t{100}});
+    BOOST_TEST_EQ(calls, 8);
+
+    calls = 0;
+    const json_like small_document {&calls, 7};
+    BOOST_TEST(sat_u32{small_document} == sat_u32{std::uint32_t{7U}});
+    BOOST_TEST_EQ(calls, 1);
+
+    by_value_category source {};
+    const by_value_category constant {};
+    BOOST_TEST(i32{source} == i32{1});
+    BOOST_TEST(i32{std::move(source)} == i32{2});
+
+    // No exact function is callable on a const lvalue, so the only one that is converts and is checked
+    BOOST_TEST(i32{constant} == i32{3});
+
+    const packed_record record {'a', plain_value, 70000U};
+    BOOST_TEST(u32{record.plain} == u32{std::uint32_t{300U}});
+    BOOST_TEST(u32{record.number} == u32{std::uint32_t{70000U}});
+    BOOST_TEST_THROWS(static_cast<void>(u8{record.plain}), std::domain_error);
+    BOOST_TEST(u32(settings::mode) == u32{std::uint32_t{200U}});
+    BOOST_TEST(u32{settings::limit} == u32{std::uint32_t{70000U}});
+}
+
+// ------------------------------
 // Bit-fields, which only bind to a parameter taken by value or a const reference
 // ------------------------------
 
@@ -462,6 +712,7 @@ int main()
     check_basis_forms();
     check_policies();
     check_indirect();
+    check_exact_conversions();
     check_bit_fields();
     check_messages();
 

@@ -771,6 +771,15 @@ inline constexpr bool is_bool_enum_v<T> {std::is_same_v<std::underlying_type_t<T
 template <typename T>
 using implicit_arithmetic_t = typename impl::implicit_arithmetic<T>::type;
 
+// A class that converts implicitly to To and has a conversion function to exactly To. That
+// function gives the value without a check, so this comes before indirect_integer
+template <typename T, typename To>
+concept converts_exactly_to = (std::is_class_v<std::remove_cvref_t<T>> || std::is_union_v<std::remove_cvref_t<T>>) &&
+                              !fundamental_integer<std::remove_cvref_t<T>> &&
+                              !is_library_type_v<std::remove_cvref_t<T>> &&
+                              std::is_convertible_v<T, To> &&
+                              requires(T&& value) { { static_cast<T&&>(value).operator To() } -> std::same_as<To>; };
+
 // A class or enumeration, other than a library type, that converts to an integer type. The
 // order matters: the conversion is only looked up for arguments that can qualify
 template <typename T>

@@ -74,6 +74,13 @@ public:
     template <non_integer_arithmetic T>
     explicit constexpr signed_integer_basis(T) = delete;
 
+    // A class with a conversion function to exactly BasisType uses it, see converts_exactly_to
+    template <typename T>
+        requires converts_exactly_to<T&&, BasisType>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr signed_integer_basis(T&& val)
+        noexcept(noexcept(static_cast<T&&>(val).operator BasisType()))
+        : basis_{static_cast<T&&>(val).operator BasisType()} {}
+
     // A class or enumeration converts implicitly to one integer type, which is then used.
     // An enumeration is taken by value, so that a bit-field can be an argument
     template <typename T>
@@ -83,7 +90,7 @@ public:
         : signed_integer_basis{implicit_value<implicit_arithmetic_t<T>>(val)} {}
 
     template <typename T>
-        requires (!std::is_enum_v<std::remove_cvref_t<T>> && indirect_integer<T&&>)
+        requires (!std::is_enum_v<std::remove_cvref_t<T>> && !converts_exactly_to<T&&, BasisType> && indirect_integer<T&&>)
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr signed_integer_basis(T&& val)
         noexcept(std::is_nothrow_convertible_v<T&&, implicit_arithmetic_t<T&&>> &&
                  all_values_fit_v<implicit_arithmetic_t<T&&>, BasisType>)
