@@ -147,7 +147,8 @@ During constant evaluation it is a compile error.
 [#signed_integers_conversions]
 == Conversion Between Safe Integer Types
 
-A safe integer converts explicitly to every other safe integer type with the same error policy, of any width and either signedness.
+The non-bounded safe integer types, `u8` to `u128`, `i8` to `i128`, and their forms with another error policy, convert explicitly to each other when both have the same policy.
+The two types may have any width and either signedness.
 The conversion is `noexcept` when the target holds every value of the source: a target of the same signedness that is at least as wide, or a signed target that is wider than an unsigned source.
 Every other conversion checks the value and throws `std::domain_error` if the target can not hold it.
 This is the same under every error policy: a `sat_` type does not clamp, a `strict_` type does not terminate, and a user handler is not called.

@@ -38,7 +38,7 @@ There are also no implicit conversions between safe types and builtin types even
 This is a deliberate departure from pass:[C++]'s usual implicit promotion and conversion rules, which are a major source of arithmetic bugs.
 The cost is slightly more verbose code at type boundaries; the benefit is that every conversion is visible and intentional.
 
-Two safe integer types with the same error policy convert with `static_cast`, of any width and either signedness.
+Two non-bounded safe integer types with the same error policy convert with `static_cast`, of any width and either signedness.
 The conversion is `noexcept` when no value can be lost, and otherwise throws `std::domain_error` for a value that the target can not hold.
 See xref:unsigned_integers.adoc#unsigned_integers_conversions[Conversion Between Safe Integer Types].
 
