@@ -7,6 +7,7 @@
 // Contract C.IO.IN.4 (Q-07): a number that does not fit an 8-bit target sets the fail bit, throws
 // nothing and leaves the target unmodified; a bounded target throws std::domain_error. It is
 // never stored reduced.
+// A bounded target also throws under a digit grouping locale, up to the 64-bit limit.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>
@@ -37,11 +38,14 @@ auto fails_unmodified(const char* text, const T init) -> bool
     return is.fail() && v == init;
 }
 
-// A numpunct that groups digits by three with ','
-struct grouping_punct : std::numpunct<char>
+// A numpunct that groups digits with ',', by three unless told otherwise
+template <typename charT>
+struct grouping_punct : std::numpunct<charT>
 {
-    char do_thousands_sep() const override { return ','; }
-    std::string do_grouping() const override { return "\3"; }
+    explicit grouping_punct(const char* groups = "\3") : groups_ {groups} {}
+    charT do_thousands_sep() const override { return static_cast<charT>(','); }
+    std::string do_grouping() const override { return groups_; }
+    std::string groups_;
 };
 
 // Extracts text into v with a digit grouping locale imbued; reports the exception and the fail bit
@@ -49,7 +53,7 @@ template <typename T>
 auto grouped_extract(const char* text, T& v, bool& failed) -> bool
 {
     std::istringstream is {text};
-    is.imbue(std::locale {is.getloc(), new grouping_punct});
+    is.imbue(std::locale {is.getloc(), new grouping_punct<char>});
     auto threw {false};
 
     try
@@ -81,6 +85,228 @@ auto bounded_threw(const char* text, T v) -> bool
     }
 
     return false;
+}
+
+// What one extraction under a digit grouping locale did
+enum class outcome
+{
+    stored,
+    threw_domain_error,
+    failed,
+    other
+};
+
+// Extracts text into v with a digit grouping locale imbued. A throw or a fail bit that also
+// changed the target, or that left the stream in an unexpected state, is reported as other
+template <typename charT, typename T>
+auto grouped_outcome(const charT* text, T& v, const char* groups = "\3") -> outcome
+{
+    std::basic_istringstream<charT> is {text};
+    is.imbue(std::locale {is.getloc(), new grouping_punct<charT> {groups}});
+    const auto init {v};
+
+    try
+    {
+        is >> v;
+    }
+    catch (const std::domain_error&)
+    {
+        return !is.fail() && v == init ? outcome::threw_domain_error : outcome::other;
+    }
+    catch (...)
+    {
+        return outcome::other;
+    }
+
+    if (is.fail())
+    {
+        return v == init ? outcome::failed : outcome::other;
+    }
+
+    return outcome::stored;
+}
+
+template <typename charT, typename T>
+auto grouped_throws(const charT* text, T v, const char* groups = "\3") -> bool
+{
+    return grouped_outcome(text, v, groups) == outcome::threw_domain_error;
+}
+
+template <typename charT, typename T>
+auto grouped_fails(const charT* text, T v, const char* groups = "\3") -> bool
+{
+    return grouped_outcome(text, v, groups) == outcome::failed;
+}
+
+template <typename charT, typename T>
+auto grouped_reads(const charT* text, T v, const T expected, const char* groups = "\3") -> bool
+{
+    return grouped_outcome(text, v, groups) == outcome::stored && v == expected;
+}
+
+// Correctly grouped numbers outside the domain throw for every 8, 16 and 32-bit basis, also when
+// the number does not fit the basis
+void test_grouped_out_of_domain()
+{
+    const bounded_uint<0U, 100U> u8_v {std::uint8_t{5U}};
+    const bounded_int<-100, 100> i8_v {std::int8_t{5}};
+    const bounded_uint<0U, 1000U> u16_v {std::uint16_t{5U}};
+    const bounded_int<-1000, 1000> i16_v {std::int16_t{5}};
+    const bounded_uint<0U, 5000000U> u32_v {std::uint32_t{5U}};
+    const bounded_int<-5000000, 5000000> i32_v {std::int32_t{5}};
+
+    BOOST_TEST(grouped_throws("1,000", u8_v));
+    BOOST_TEST(grouped_throws("5,000,000,000", u8_v));
+    BOOST_TEST(grouped_throws("3,000,000,000", i8_v));
+    BOOST_TEST(grouped_throws("-3,000,000,000", i8_v));
+    BOOST_TEST(grouped_throws("2,000", u16_v));
+    BOOST_TEST(grouped_throws("65,536", u16_v));
+    BOOST_TEST(grouped_throws("70,000", u16_v));
+    BOOST_TEST(grouped_throws("2,000", i16_v));
+    BOOST_TEST(grouped_throws("40,000", i16_v));
+    BOOST_TEST(grouped_throws("-40,000", i16_v));
+    BOOST_TEST(grouped_throws("6,000,000", u32_v));
+    BOOST_TEST(grouped_throws("4,294,967,296", u32_v));
+    BOOST_TEST(grouped_throws("18,446,744,073,709,551,615", u32_v));
+    BOOST_TEST(grouped_throws("6,000,000", i32_v));
+    BOOST_TEST(grouped_throws("3,000,000,000", i32_v));
+    BOOST_TEST(grouped_throws("-3,000,000,000", i32_v));
+    BOOST_TEST(grouped_throws("9,223,372,036,854,775,807", i32_v));
+    BOOST_TEST(grouped_throws("-9,223,372,036,854,775,808", i32_v));
+
+    // Digits without separators are correct text in a grouping locale
+    BOOST_TEST(grouped_throws("70000", u16_v));
+
+    BOOST_TEST(grouped_throws(L"5,000,000,000", u8_v));
+    BOOST_TEST(grouped_throws(L"-3,000,000,000", i8_v));
+    BOOST_TEST(grouped_throws(L"70,000", u16_v));
+    BOOST_TEST(grouped_throws(L"-40,000", i16_v));
+    BOOST_TEST(grouped_throws(L"4,294,967,296", u32_v));
+    BOOST_TEST(grouped_throws(L"-3,000,000,000", i32_v));
+}
+
+// Correctly grouped numbers inside the domain are stored. An 8-bit value has no separator when
+// digits are grouped by three, so those rows group by one
+void test_grouped_in_domain()
+{
+    BOOST_TEST(grouped_reads("1,0,0", bounded_uint<0U, 200U>{std::uint8_t{5U}},
+                             bounded_uint<0U, 200U>{std::uint8_t{100U}}, "\1"));
+    BOOST_TEST(grouped_reads("-1,0,0", bounded_int<-100, 100>{std::int8_t{5}},
+                             bounded_int<-100, 100>{std::int8_t{-100}}, "\1"));
+    BOOST_TEST(grouped_reads("1,000", bounded_uint<0U, 1000U>{std::uint16_t{5U}},
+                             bounded_uint<0U, 1000U>{std::uint16_t{1000U}}));
+    BOOST_TEST(grouped_reads("-1,000", bounded_int<-1000, 1000>{std::int16_t{5}},
+                             bounded_int<-1000, 1000>{std::int16_t{-1000}}));
+    BOOST_TEST(grouped_reads("4,000,000", bounded_uint<0U, 5000000U>{std::uint32_t{5U}},
+                             bounded_uint<0U, 5000000U>{std::uint32_t{4000000U}}));
+    BOOST_TEST(grouped_reads("-4,000,000", bounded_int<-5000000, 5000000>{std::int32_t{5}},
+                             bounded_int<-5000000, 5000000>{std::int32_t{-4000000}}));
+    BOOST_TEST(grouped_reads(L"-1,000", bounded_int<-1000, 1000>{std::int16_t{5}},
+                             bounded_int<-1000, 1000>{std::int16_t{-1000}}));
+}
+
+// A wrongly grouped number is invalid text whatever its magnitude: fail bit and no exception
+void test_wrongly_grouped()
+{
+    const bounded_uint<0U, 100U> u8_v {std::uint8_t{5U}};
+    const bounded_int<-100, 100> i8_v {std::int8_t{5}};
+    const bounded_uint<0U, 1000U> u16_v {std::uint16_t{5U}};
+    const bounded_int<-1000, 1000> i16_v {std::int16_t{5}};
+    const bounded_uint<0U, 5000000U> u32_v {std::uint32_t{5U}};
+    const bounded_int<-5000000, 5000000> i32_v {std::int32_t{5}};
+
+    // In domain
+    BOOST_TEST(grouped_fails("0,50", u8_v));
+    BOOST_TEST(grouped_fails("-0,50", i8_v));
+    BOOST_TEST(grouped_fails("1,00", u16_v));
+    BOOST_TEST(grouped_fails("-1,00", i16_v));
+    BOOST_TEST(grouped_fails("1,00,000", u32_v));
+    BOOST_TEST(grouped_fails("-1,00,000", i32_v));
+
+    // Out of domain, out of the basis and beyond 32 bits
+    BOOST_TEST(grouped_fails("1,00", u8_v));
+    BOOST_TEST(grouped_fails("5,00,0000000", u8_v));
+    BOOST_TEST(grouped_fails("-3,00,0000000", i8_v));
+    BOOST_TEST(grouped_fails("7,0000", u16_v));
+    BOOST_TEST(grouped_fails("-4,0000", i16_v));
+    BOOST_TEST(grouped_fails("4,294967296", u32_v));
+    BOOST_TEST(grouped_fails("-3,000000000", i32_v));
+    BOOST_TEST(grouped_fails(L"7,0000", u16_v));
+    BOOST_TEST(grouped_fails(L"-3,00,0000000", i8_v));
+}
+
+// Beyond the 64-bit range the extractor stores the limit and sets the fail bit, which a grouping
+// failure also does: the fail bit stays with a grouping locale and the domain error needs none
+void test_beyond_64_bits()
+{
+    const bounded_uint<0U, 100U> u8_v {std::uint8_t{5U}};
+    const bounded_int<-100, 100> i8_v {std::int8_t{5}};
+    const bounded_uint<0U, 1000U> u16_v {std::uint16_t{5U}};
+    const bounded_int<-1000, 1000> i16_v {std::int16_t{5}};
+    const bounded_uint<0U, 100000U> u32_v {std::uint32_t{5U}};
+    const bounded_int<-100000, 100000> i32_v {std::int32_t{5}};
+    const bounded_uint<0ULL, 5000000000ULL> u64_v {std::uint64_t{5U}};
+    const bounded_int<-5000000000LL, 5000000000LL> i64_v {std::int64_t{5}};
+
+    BOOST_TEST(grouped_fails("18,446,744,073,709,551,616", u8_v));
+    BOOST_TEST(grouped_fails("-9,223,372,036,854,775,809", i8_v));
+    BOOST_TEST(grouped_fails("18,446,744,073,709,551,616", u16_v));
+    BOOST_TEST(grouped_fails("9,223,372,036,854,775,808", i16_v));
+    BOOST_TEST(grouped_fails("18,446,744,073,709,551,616", u32_v));
+    BOOST_TEST(grouped_fails("-9,223,372,036,854,775,809", i32_v));
+    BOOST_TEST(grouped_fails("18,446,744,073,709,551,616", u64_v));
+    BOOST_TEST(grouped_fails("-9,223,372,036,854,775,809", i64_v));
+    BOOST_TEST(grouped_fails("99999999999999999999999", u32_v));
+    BOOST_TEST(grouped_fails(L"18,446,744,073,709,551,616", u16_v));
+
+    // A 64-bit basis throws for a grouped number that 64 bits can hold
+    BOOST_TEST(grouped_throws("5,000,000,001", u64_v));
+    BOOST_TEST(grouped_throws("-5,000,000,001", i64_v));
+
+    BOOST_TEST(bounded_threw("18446744073709551616", u8_v));
+    BOOST_TEST(bounded_threw("-9223372036854775809", i8_v));
+    BOOST_TEST(bounded_threw("18446744073709551616", u16_v));
+    BOOST_TEST(bounded_threw("9223372036854775808", i16_v));
+    BOOST_TEST(bounded_threw("99999999999999999999999", u32_v));
+    BOOST_TEST(bounded_threw("-99999999999999999999999", i32_v));
+    BOOST_TEST(bounded_threw("18446744073709551616", u64_v));
+    BOOST_TEST(bounded_threw("-9223372036854775809", i64_v));
+}
+
+// A non-bounded target sets the fail bit for a number that does not fit, grouped or not
+void test_grouped_non_bounded()
+{
+    BOOST_TEST(grouped_fails("1,000", u8{std::uint8_t{7U}}));
+    BOOST_TEST(grouped_fails("70,000", u16{7U}));
+    BOOST_TEST(grouped_fails("-40,000", i16{7}));
+    BOOST_TEST(grouped_fails("5,000,000,000", u32{7U}));
+    BOOST_TEST(grouped_reads("1,000", u16{7U}, u16{1000U}));
+}
+
+// A number that 64 bits can hold is no stream failure for a bounded target with a smaller basis,
+// so it throws the domain error even when exceptions() includes failbit
+void test_failbit_exceptions()
+{
+    std::istringstream is {"70000"};
+    is.exceptions(std::ios_base::failbit);
+    bounded_uint<0U, 1000U> v {std::uint16_t{5U}};
+    auto threw {false};
+
+    try
+    {
+        is >> v;
+    }
+    catch (const std::domain_error&)
+    {
+        threw = true;
+    }
+    catch (const std::ios_base::failure&)
+    {
+        threw = false;
+    }
+
+    BOOST_TEST(threw);
+    BOOST_TEST(!is.fail());
 }
 
 int main()
@@ -177,10 +403,10 @@ int main()
         bounded_uint<0U, 1000U> e {std::uint16_t{5U}};
         BOOST_TEST(grouped_extract("2,000", e, failed));
 
-        // Documented limit: with digit grouping an overflowing number keeps the fail bit
+        // A correctly grouped number past the underlying type is out of domain as well
         bounded_uint<0U, 1000U> f {std::uint16_t{5U}};
-        BOOST_TEST(!grouped_extract("70,000", f, failed));
-        BOOST_TEST(failed);
+        BOOST_TEST(grouped_extract("70,000", f, failed));
+        BOOST_TEST(!failed);
         BOOST_TEST_EQ(static_cast<unsigned>(static_cast<std::uint16_t>(f)), 5U);
     }
 
@@ -210,6 +436,13 @@ int main()
         BOOST_TEST(!is.fail());
         BOOST_TEST_EQ(v, u8{std::uint8_t{44U}});
     }
+
+    test_grouped_out_of_domain();
+    test_grouped_in_domain();
+    test_wrongly_grouped();
+    test_beyond_64_bits();
+    test_grouped_non_bounded();
+    test_failbit_exceptions();
 
     return boost::report_errors();
 }

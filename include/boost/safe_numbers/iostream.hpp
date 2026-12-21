@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <limits>
 #include <locale>
+#include <utility>
 
 #endif // ifdef BOOST_SAFE_NUMBERS_BUILD_MODULE
 
@@ -26,44 +27,43 @@ namespace boost::safe_numbers::detail {
 #  pragma warning(disable:4702) // Unreachable code is only true with exceptions enabled
 #endif
 
-// Reports an 8-bit value that does not fit the target: a bounded target throws its domain error,
-// every other target sets failbit and is left unmodified
+// Reads a bounded integer with a basis of at most 64 bits into v through a 64-bit integer of the
+// same signedness. Throws std::domain_error for a number outside the domain. Text beyond 64 bits
+// stores the saturated limit with failbit, and so can a grouping failure, so under a locale that
+// groups digits such text keeps failbit.
 template <typename LibType, typename charT, typename traits>
-void report_extraction_out_of_range(std::basic_istream<charT, traits>& is)
+void extract_bounded_integer(std::basic_istream<charT, traits>& is, LibType& v)
 {
-    if constexpr (is_bounded_type_v<LibType>)
-    {
-        static_cast<void>(is);
-        BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "Value read from the stream is outside the range of the bounded safe integer");
-    }
-    else
-    {
-        is.setstate(std::ios_base::failbit);
-    }
-}
+    using underlying_type = underlying_type_t<LibType>;
+    using wide_type = std::conditional_t<std::is_signed_v<underlying_type>, std::int64_t, std::uint64_t>;
 
-// A range failure of the standard extractor stores the saturated limit and sets failbit, while
-// invalid text stores 0. For a bounded integer target a saturated limit is an out of domain
-// number, so failbit is cleared and the bounded domain error is thrown. Other targets keep
-// failbit; a 128-bit basis cannot be told apart (the Int128 extractor stores 0 on overflow).
-// A grouping failure also stores the parsed value, so the rule is off when the locale groups digits.
-template <typename LibType, typename T, typename charT, typename traits>
-void report_saturated_extraction(std::basic_istream<charT, traits>& is, const T temp)
-{
-    if constexpr (is_bounded_type_v<LibType> && is_integral_library_type_v<LibType> && std::is_integral_v<T>)
+    wide_type temp {};
+    is >> temp;
+
+    if (!is.fail())
     {
-        if (is.fail() && temp != T{0} && (temp == std::numeric_limits<T>::max() || temp == std::numeric_limits<T>::lowest()) &&
-            std::use_facet<std::numpunct<charT>>(is.getloc()).grouping().empty())
+        // Checked before narrowing; the bounded constructor then checks the domain
+        if (std::in_range<underlying_type>(temp))
         {
-            is.clear(is.rdstate() & ~std::ios_base::failbit);
-            report_extraction_out_of_range<LibType>(is);
+            v = static_cast<LibType>(static_cast<underlying_type>(temp));
+            return;
         }
     }
     else
     {
-        static_cast<void>(is);
-        static_cast<void>(temp);
+        // Invalid text stores 0, a range failure stores a limit
+        const auto saturated {temp != wide_type{0} &&
+            (temp == std::numeric_limits<wide_type>::max() || temp == std::numeric_limits<wide_type>::lowest())};
+
+        if (!saturated || !std::use_facet<std::numpunct<charT>>(is.getloc()).grouping().empty())
+        {
+            return;
+        }
+
+        is.clear(is.rdstate() & ~std::ios_base::failbit);
     }
+
+    BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "Value read from the stream is outside the range of the bounded safe integer");
 }
 
 // Reads a value and assigns it only when the extraction succeeded. Leading whitespace is skipped
@@ -88,17 +88,20 @@ auto operator>>(std::basic_istream<charT, traits>& is, LibType& v) -> std::basic
         }
     }
 
-    if constexpr (std::is_same_v<underlying_type, std::uint8_t>)
+    if constexpr (is_bounded_type_v<LibType> && std::is_integral_v<underlying_type>)
+    {
+        extract_bounded_integer(is, v);
+    }
+    else if constexpr (std::is_same_v<underlying_type, std::uint8_t>)
     {
         std::uint32_t temp {};
         is >> temp;
-        report_saturated_extraction<LibType>(is, temp);
 
         if (!is.fail())
         {
             if (temp > std::uint32_t{255U})
             {
-                report_extraction_out_of_range<LibType>(is);
+                is.setstate(std::ios_base::failbit);
             }
             else
             {
@@ -110,13 +113,12 @@ auto operator>>(std::basic_istream<charT, traits>& is, LibType& v) -> std::basic
     {
         std::int32_t temp {};
         is >> temp;
-        report_saturated_extraction<LibType>(is, temp);
 
         if (!is.fail())
         {
             if (temp < std::int32_t{-128} || temp > std::int32_t{127})
             {
-                report_extraction_out_of_range<LibType>(is);
+                is.setstate(std::ios_base::failbit);
             }
             else
             {
@@ -128,7 +130,6 @@ auto operator>>(std::basic_istream<charT, traits>& is, LibType& v) -> std::basic
     {
         underlying_type temp {};
         is >> temp;
-        report_saturated_extraction<LibType>(is, temp);
 
         if (!is.fail())
         {
