@@ -1644,10 +1644,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto signed_underflow_mul_msg() noexcep
     }
 }
 
-// clang lowers signed __builtin_mul_overflow on __int128 to __muloti4 (compiler-rt
-// only), which is missing when linking libgcc on clang-13. Limit the fast path to
-// GCC and clang >= 14; everything else uses signed_no_intrin_mul for int128.
-#if BOOST_SAFE_NUMBERS_HAS_BUILTIN(__builtin_mul_overflow) && defined(BOOST_INT128_HAS_INT128) && (!defined(__clang__) || __clang_major__ >= 14)
+// Before Clang 20 a signed __int128 __builtin_mul_overflow can call __muloti4, which only
+// compiler-rt has, so a libgcc link fails (AArch64 among others). The fast path is for GCC,
+// Clang 20, and Clang 14 on x86-64 or Apple; signed_no_intrin_mul serves the rest.
+#if BOOST_SAFE_NUMBERS_HAS_BUILTIN(__builtin_mul_overflow) && defined(BOOST_INT128_HAS_INT128) && \
+    (!defined(__clang__) || __clang_major__ >= 20 || (__clang_major__ >= 14 && (defined(__x86_64__) || defined(__APPLE__))))
 #  define BOOST_SAFE_NUMBERS_HAS_INT128_SIGNED_INTRIN_MUL
 #endif
 
