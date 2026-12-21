@@ -3,10 +3,10 @@
 // https://www.boost.org/LICENSE_1_0.txt
 //
 // Cluster U-01: a bounded_float takes its basis type, its underlying type, or a class type whose
-// implicit conversion is to exactly the underlying type. Nothing else reaches the underlying
-// type constructor through a conversion.
+// implicit conversion is to exactly one of the two. Nothing else converts on the way in.
 
 #include <boost/safe_numbers/bounded_floats.hpp>
+#include <boost/safe_numbers/bounded_integers.hpp>
 #include <boost/core/lightweight_test.hpp>
 
 #if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
@@ -86,6 +86,20 @@ void test_accepted()
     const counting counter {};
     BOOST_TEST((double_target{counter} == double_target{2.0}));
     BOOST_TEST_EQ(counter.calls, 1);
+
+    // A class that converts to the basis itself
+    f64 safe_value {2.5};
+    f32 narrow_value {2.5F};
+    BOOST_TEST((double_target{std::ref(safe_value)} == double_target{2.5}));
+    BOOST_TEST((double_target(std::cref(safe_value)) == double_target{2.5}));
+    BOOST_TEST((float_target{std::ref(narrow_value)} == float_target{2.5F}));
+
+    safe_value = f64{501.0};
+    BOOST_TEST_THROWS(static_cast<void>(double_target{std::ref(safe_value)}), std::domain_error);
+
+    // The bounded integers treat a wrapper of their basis type in the same way
+    u8 byte_value {std::uint8_t{44}};
+    BOOST_TEST((bounded_uint<0U, 100U>{std::ref(byte_value)} == bounded_uint<0U, 100U>{44}));
 }
 
 static_assert(double_target{to_double{3.0}} == double_target{3.0});
@@ -102,8 +116,6 @@ static_assert(rejected<templated>);
 static_assert(rejected<boost::int128::int128>);
 static_assert(rejected<boost::int128::uint128>);
 static_assert(rejected<std::reference_wrapper<boost::int128::uint128>>);
-static_assert(rejected<std::reference_wrapper<f32>>);
-static_assert(rejected<std::reference_wrapper<f64>>);
 static_assert(rejected<bool>);
 static_assert(rejected<char>);
 static_assert(rejected<int>);
@@ -138,6 +150,8 @@ static_assert(!std::is_constructible_v<double_target, std::reference_wrapper<flo
 static_assert(!std::is_constructible_v<float_target, double>);
 static_assert(!std::is_constructible_v<float_target, to_double>);
 static_assert(!std::is_constructible_v<float_target, std::reference_wrapper<double>>);
+static_assert(!std::is_constructible_v<double_target, std::reference_wrapper<f32>>);
+static_assert(!std::is_constructible_v<float_target, std::reference_wrapper<f64>>);
 static_assert(!std::is_constructible_v<double_target, f32>);
 static_assert(!std::is_constructible_v<float_target, f64>);
 

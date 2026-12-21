@@ -54,9 +54,11 @@ union float_union
 static_assert(std::is_constructible_v<narrow, float_union>);
 static_assert(!std::is_constructible_v<wide, float_union>);
 
-// Only the basis itself, not what converts to it
-static_assert(!std::is_constructible_v<narrow, std::reference_wrapper<f32>>);
-static_assert(!std::is_constructible_v<wide, std::reference_wrapper<f64>>);
+// A class that converts to the basis itself, and no other basis
+static_assert(std::is_constructible_v<narrow, std::reference_wrapper<f32>>);
+static_assert(std::is_constructible_v<wide, std::reference_wrapper<f64>>);
+static_assert(!std::is_constructible_v<narrow, std::reference_wrapper<f64>>);
+static_assert(!std::is_constructible_v<wide, std::reference_wrapper<f32>>);
 
 static_assert(constructible_from_none<narrow, bool, char, signed char, unsigned char, wchar_t, char8_t, char16_t,
                                       char32_t, short, unsigned short, int, unsigned, long, unsigned long, long long,

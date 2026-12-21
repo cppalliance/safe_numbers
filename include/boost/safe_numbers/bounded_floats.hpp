@@ -114,11 +114,9 @@ private:
 
 public:
 
-    // Only basis_type itself, not what converts to it. The default template argument keeps
-    // forms such as ({}) working
-    template <typename T = basis_type>
-        requires std::is_same_v<T, basis_type>
-    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(const T val)
+    // Also takes a class that converts to basis_type itself, such as std::reference_wrapper<f32>.
+    // Nothing else converts to basis_type implicitly, so no value can change on the way
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(const basis_type val)
     {
         const auto raw {static_cast<underlying_type>(val)};
 
