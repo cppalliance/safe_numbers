@@ -15,6 +15,65 @@
 
 #endif // BOOST_SAFE_NUMBERS_BUILD_MODULE
 
+namespace boost::safe_numbers::detail {
+
+// Domain test for a parsed value: every type but a bounded one accepts any basis value.
+template <typename T>
+struct charconv_domain
+{
+    BOOST_SAFE_NUMBERS_HOST_DEVICE static constexpr auto contains(const underlying_type_t<T>) noexcept -> bool
+    {
+        return true;
+    }
+};
+
+// Written as an inverted compare so a bound at the type's limit raises no always-true warning.
+template <typename U>
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto within_bounds(const U value, const U lo, const U hi) noexcept -> bool
+{
+    return !(value < lo) && !(hi < value);
+}
+
+template <auto Min, auto Max>
+struct charconv_domain<bounded_uint<Min, Max>>
+{
+    using value_type = underlying_type_t<bounded_uint<Min, Max>>;
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE static constexpr auto contains(const value_type v) noexcept -> bool
+    {
+        return within_bounds(v, static_cast<value_type>(raw_value(Min)), static_cast<value_type>(raw_value(Max)));
+    }
+};
+
+template <auto Min, auto Max>
+struct charconv_domain<bounded_int<Min, Max>>
+{
+    using value_type = underlying_type_t<bounded_int<Min, Max>>;
+
+    BOOST_SAFE_NUMBERS_HOST_DEVICE static constexpr auto contains(const value_type v) noexcept -> bool
+    {
+        return within_bounds(v, static_cast<value_type>(signed_raw_value(Min)), static_cast<value_type>(signed_raw_value(Max)));
+    }
+};
+
+#if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
+
+// A NaN fails both compares, so it is outside the domain.
+template <auto Min, auto Max>
+struct charconv_domain<bounded_float<Min, Max>>
+{
+    using value_type = underlying_type_t<bounded_float<Min, Max>>;
+
+    static constexpr auto contains(const value_type v) noexcept -> bool
+    {
+        return v >= static_cast<value_type>(float_raw_value(Min)) && v <= static_cast<value_type>(float_raw_value(Max));
+    }
+};
+
+#endif // BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
+
+} // namespace boost::safe_numbers::detail
+
 namespace boost::charconv {
 
 template <safe_numbers::detail::integral_library_type T>
@@ -24,8 +83,19 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto from_chars(const char* first, cons
     using underlying_type = safe_numbers::detail::underlying_type_t<T>;
 
     underlying_type result {};
-    const auto r {charconv::from_chars(first, last, result, base)};
-    value = T{result};
+    auto r {charconv::from_chars(first, last, result, base)};
+
+    if (r.ec == std::errc{})
+    {
+        if (!safe_numbers::detail::charconv_domain<T>::contains(result))
+        {
+            r.ec = std::errc::result_out_of_range;
+        }
+        else
+        {
+            value = T{result};
+        }
+    }
 
     return r;
 }
@@ -45,8 +115,19 @@ auto from_chars(const char* first, const char* last, T& value, chars_format fmt 
     using underlying_type = safe_numbers::detail::underlying_type_t<T>;
 
     underlying_type result {};
-    const auto r {charconv::from_chars(first, last, result, fmt)};
-    value = T{result};
+    auto r {charconv::from_chars(first, last, result, fmt)};
+
+    if (r.ec == std::errc{})
+    {
+        if (!safe_numbers::detail::charconv_domain<T>::contains(result))
+        {
+            r.ec = std::errc::result_out_of_range;
+        }
+        else
+        {
+            value = T{result};
+        }
+    }
 
     return r;
 }

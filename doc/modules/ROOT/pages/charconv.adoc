@@ -183,6 +183,12 @@ Returns `boost::charconv::from_chars_result` with:
 - `ptr` pointing to the first character not matching the pattern
 - `ec` set to `std::errc{}` on success, `std::errc::invalid_argument` if no valid conversion, or `std::errc::result_out_of_range` if the value overflows
 
+`value` is modified only when `ec` is `std::errc{}`, as with `std::from_chars`.
+On any failure it keeps its previous value.
+
+A bounded target (`bounded_uint`, `bounded_int`) never throws from `from_chars`.
+A parsed number that fits the underlying type but lies outside `[Min, Max]` is reported as `std::errc::result_out_of_range`, and `value` is left unchanged.
+
 == Floating-Point Conversions
 
 For the floating-point types `f32`, `f64`, and `bounded_float<Min, Max>`, separate `to_chars` and `from_chars` overloads take a `boost::charconv::chars_format` instead of a numeric base.
@@ -231,6 +237,10 @@ The third `to_chars` overload additionally takes a `precision`, the number of di
 |===
 
 The result types are the same `to_chars_result` and `from_chars_result` documented above.
+
+As with the integer overloads, `value` is modified only when `ec` is `std::errc{}`.
+A failed parse, including a number outside the range of the underlying type (`std::errc::result_out_of_range`), leaves it unchanged.
+A `bounded_float` target never throws from `from_chars`: a parsed value outside `[Min, Max]`, or a NaN, is reported as `std::errc::result_out_of_range` and the target keeps its previous value.
 
 NOTE: Unlike the integer overloads, the floating-point overloads are not `constexpr` and are not available in device code.
 
