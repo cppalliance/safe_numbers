@@ -60,6 +60,16 @@ struct templated
     constexpr operator T() const { return T{}; }
 };
 
+// A JSON value converts to whatever is asked of it
+struct json_like
+{
+    double value;
+
+    template <typename T>
+        requires std::is_arithmetic_v<T>
+    constexpr operator T() const { return static_cast<T>(value); }
+};
+
 enum plain_enum { plain_value = 1 };
 enum byte_enum : unsigned char { byte_value = 1 };
 enum class scoped_enum { value = 1 };
@@ -87,11 +97,6 @@ void test_accepted()
     BOOST_TEST((double_target{counter} == double_target{2.0}));
     BOOST_TEST_EQ(counter.calls, 1);
 
-    // A conversion function to exactly the underlying type is used, whatever else the class has
-    BOOST_TEST((double_target{double_and_int{}} == double_target{1.0}));
-    BOOST_TEST((double_target{templated{}} == double_target{0.0}));
-    BOOST_TEST((float_target(templated{}) == float_target{0.0F}));
-
     // A class that converts to the basis itself
     f64 safe_value {2.5};
     f32 narrow_value {2.5F};
@@ -117,8 +122,9 @@ template <typename Argument>
 constexpr bool rejected {!std::is_constructible_v<double_target, Argument> &&
                          !std::is_constructible_v<float_target, Argument>};
 
-static_assert(std::is_constructible_v<double_target, templated>);
-static_assert(std::is_constructible_v<float_target, templated>);
+// A class with several conversions may round before the range check, so the caller names the type
+static_assert(rejected<templated>);
+static_assert(rejected<json_like>);
 static_assert(rejected<boost::int128::int128>);
 static_assert(rejected<boost::int128::uint128>);
 static_assert(rejected<std::reference_wrapper<boost::int128::uint128>>);
@@ -133,8 +139,8 @@ static_assert(rejected<to_long_double>);
 static_assert(rejected<to_int>);
 static_assert(rejected<to_bool>);
 static_assert(rejected<to_char>);
-static_assert(std::is_constructible_v<double_target, double_and_int>);
-static_assert(!std::is_constructible_v<float_target, double_and_int>);
+// The same: several conversions
+static_assert(rejected<double_and_int>);
 static_assert(rejected<explicit_double>);
 static_assert(rejected<std::reference_wrapper<bool>>);
 static_assert(rejected<std::reference_wrapper<int>>);
