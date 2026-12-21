@@ -14,8 +14,10 @@
 #ifndef BOOST_SAFE_NUMBERS_BUILD_MODULE
 
 #include <boost/throw_exception.hpp>
+#include <bit>
 #include <concepts>
 #include <compare>
+#include <cstdint>
 #include <limits>
 #include <stdexcept>
 #include <type_traits>
@@ -38,30 +40,22 @@ namespace detail {
 #  pragma warning(disable:4756)
 #endif
 
-// The smallest magnitude that rounds to infinity in To: max(To) plus half an ulp, held exactly in From.
-// Testing the source against it needs no rounded intermediate, so excess precision (x87) can not hide the overflow.
-template <typename To, typename From>
-BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto narrowing_overflow_threshold() noexcept -> From
-{
-    From half_ulp {1};
-
-    for (auto i {0}; i < std::numeric_limits<To>::max_exponent - std::numeric_limits<To>::digits - 1; ++i)
-    {
-        half_ulp *= From{2};
-    }
-
-    return static_cast<From>(std::numeric_limits<To>::max()) + half_ulp;
-}
-
 // Converts a float or double to To. A finite value that narrows to infinity throws std::overflow_error.
+// The rounded result is classified by its bit pattern, so every rounding mode is honored and
+// excess precision (x87) can not hide the overflow: the bits are read from the stored value.
 template <typename To, typename From>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto checked_float_narrow(const From raw) -> To
 {
     if constexpr (sizeof(To) < sizeof(From))
     {
-        constexpr auto threshold {narrowing_overflow_threshold<To, From>()};
+        using bit_type = std::conditional_t<std::is_same_v<To, float>, std::uint32_t, std::uint64_t>;
+        constexpr bit_type sign_mask {bit_type{1} << (std::numeric_limits<bit_type>::digits - 1)};
+        constexpr auto inf_bits {std::bit_cast<bit_type>(std::numeric_limits<To>::infinity())};
 
-        if ((raw >= threshold || raw <= -threshold) && !impl::constexpr_isinf(raw))
+        const auto result {static_cast<To>(raw)};
+        const auto bits {static_cast<bit_type>(std::bit_cast<bit_type>(result) & ~sign_mask)};
+
+        if (bits == inf_bits && !impl::constexpr_isinf(raw))
         {
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
             if (std::is_constant_evaluated())
@@ -75,7 +69,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto checked_float_narrow(const From ra
             }
         }
 
-        return static_cast<To>(raw);
+        return result;
     }
     else
     {
