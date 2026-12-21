@@ -156,6 +156,13 @@ public:
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const underlying_type val) : bounded_uint{basis_type{val}} {}
 
+    template <typename T>
+        requires std::is_same_v<T, bool>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(T) noexcept
+    {
+        static_assert(detail::dependent_false<T>, "Construction from bool is not allowed");
+    }
+
     template <typename OtherBasis>
         requires (detail::is_unsigned_library_type_v<OtherBasis> || detail::is_fundamental_unsigned_integral_v<OtherBasis>)
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] explicit constexpr operator OtherBasis() const
@@ -767,6 +774,13 @@ public:
     }
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(const underlying_type val) : bounded_int{basis_type{val}} {}
+
+    template <typename T>
+        requires std::is_same_v<T, bool>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(T) noexcept
+    {
+        static_assert(detail::dependent_false<T>, "Construction from bool is not allowed");
+    }
 
     template <typename OtherBasis>
         requires (detail::is_signed_library_type_v<OtherBasis> || detail::is_fundamental_signed_integral_v<OtherBasis>)

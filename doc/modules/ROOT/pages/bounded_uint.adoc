@@ -108,6 +108,8 @@ Constructs a `bounded_uint` from a value of the underlying `basis_type`.
 The value is default-initialized to `Min`.
 If `val` is less than `Min` or greater than `Max`, `std::domain_error` is thrown.
 
+Construction from `bool` is a compile error with a `static_assert` message, as for the other safe integer types.
+
 === Conversion to Underlying Types
 
 [source,c++]

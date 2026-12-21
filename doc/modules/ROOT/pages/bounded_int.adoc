@@ -85,6 +85,12 @@ public:
 } // namespace boost::safe_numbers
 ----
 
+== Construction
+
+A `bounded_int` is constructed explicitly from a value of its `basis_type` or of the underlying integer type.
+A value outside `[Min, Max]` throws `std::domain_error`.
+Construction from `bool` is a compile error with a `static_assert` message, as for the other safe integer types.
+
 == Exception Behavior
 
 |===
