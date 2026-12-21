@@ -104,7 +104,7 @@ using namespace boost::safe_numbers;
 
 auto a = u8{255};
 auto b = u32{1'000'000};
-auto c = u128{18'446'744'073'709'551'616};
+auto c = u128{boost::int128::uint128{1U, 0U}};    // 2^64
 ----
 
 Debugger output:
@@ -136,8 +136,8 @@ port = [1, 65535] 8,080
 level = [0, 100] 7
 ----
 
-Bounds written as safe types, as for `level`, are shown in the same way, for `bounded_int` too.
-When the debug information does not give the value of a bound, the GDB and LLDB scripts show only the current value.
+The GDB and LLDB scripts show bounds written as safe types, as for `level`, in the same way, for `bounded_int` too.
+When the debug information does not give the value of a bound, they show only the current value.
 
 === Signed Integers (`i8`, `i16`, `i32`, `i64`, `i128`)
 
