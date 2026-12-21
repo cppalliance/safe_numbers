@@ -201,8 +201,8 @@ void test_noexcept_matrix()
     static_assert(!noexcept(s % s));
     static_assert(noexcept(s << s));
     static_assert(noexcept(s >> s));
-    static_assert(noexcept(++sat_u8{0U}));
-    static_assert(noexcept(--sat_u8{1U}));
+    static_assert(noexcept(++sat_u8{std::uint8_t{0U}}));
+    static_assert(noexcept(--sat_u8{std::uint8_t{1U}}));
 
     static_assert(!noexcept(d + d));
     static_assert(!noexcept(d - d));

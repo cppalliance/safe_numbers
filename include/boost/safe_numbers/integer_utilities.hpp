@@ -272,7 +272,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil(const T a, 
         }
         else
         {
-            return d + T{static_cast<underlying_type>(r != static_cast<T>(0) ? 1 : 0)};
+            return d + T{static_cast<underlying_type>(r != T{static_cast<underlying_type>(0)} ? 1 : 0)};
         }
     }
 }

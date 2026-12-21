@@ -124,7 +124,7 @@ void test_overflowed_addition()
         const T rhs {rhs_value};
         const auto [res, overflowed] = overflowing_add(lhs, rhs);
         
-        BOOST_TEST_EQ(res, T{static_cast<T>(std::numeric_limits<basis_type>::max() + rhs_value)});
+        BOOST_TEST_EQ(res, T{static_cast<basis_type>(std::numeric_limits<basis_type>::max() + rhs_value)});
         BOOST_TEST(overflowed);
     }
 }
