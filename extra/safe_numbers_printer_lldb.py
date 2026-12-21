@@ -42,24 +42,12 @@ def _shortest_float(x, fmt):
 
     return repr(x)
 
-def _clean_float_bound(text, fmt):
+def _float_bound(text):
     """
-    Turn a floating-point template argument as spelled by the debugger into a
-    clean number. LLDB renders bounds like '-1.000000e+01' and GDB like
-    '(float)-[1.0e+1]'; both reduce to '-10'.
+    A floating point bound from a demangled name, such as '-0x1.4p+3f' or 'inff', or None.
     """
-    s = text.strip()
-    s = re.sub(r'^\((?:float|double|long double)\)\s*', '', s).strip()
-
-    # GDB brackets the magnitude and keeps the sign outside: -[1.0e+1]
-    bracket = re.match(r'^([+-]?)\s*\[(.*)\]$', s)
-    if bracket:
-        s = bracket.group(1) + bracket.group(2)
-
-    try:
-        return _shortest_float(float(s), fmt)
-    except ValueError:
-        return text.strip()
+    match = re.fullmatch(r"(-?(?:0x[0-9a-fA-F.]+p[+-]?[0-9]+|inf))f?", text.strip())
+    return float.fromhex(match.group(1)) if match else None
 
 def _read_float(sbvalue):
     """Read an SBValue of float/double as (python_float, fmt_char)."""
@@ -449,20 +437,17 @@ def bounded_float_summary(valobj, internal_dict):
         inner_basis = basis.GetChildMemberWithName("basis_")
         value, fmt = _read_float(inner_basis)
 
-        type_name = _template_name(val.GetType(), "bounded_float<")
-
-        # Extract Min and Max from template parameters
-        match = re.search(r'bounded_float<(.+),\s*(.+)>', type_name)
-        if match:
-            min_str = _clean_float_bound(match.group(1), fmt)
-            max_str = _clean_float_bound(match.group(2), fmt)
-        else:
-            min_str = "?"
-            max_str = "?"
-
         current = _shortest_float(value, fmt)
 
-        return f"[{min_str}, {max_str}] {current}"
+        # The type name is not used: for GCC binaries LLDB spells wrong values there
+        name = _bounded_name(val.GetType(), "bounded_float<")
+        start = name.find("bounded_float<")
+        args = _split_list(name[start + len("bounded_float<"):], ">") if start >= 0 else None
+        bounds = [_float_bound(arg) for arg in args] if args and len(args) == 2 else [None]
+
+        if None in bounds:
+            return current
+        return f"[{_shortest_float(bounds[0], fmt)}, {_shortest_float(bounds[1], fmt)}] {current}"
     except Exception as e:
         return f"<invalid bounded_float: {e}>"
 

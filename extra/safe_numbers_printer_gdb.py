@@ -57,10 +57,14 @@ def _clean_float_bound(text, fmt):
     if bracket:
         s = bracket.group(1) + bracket.group(2)
 
-    try:
-        return _shortest_float(float(s), fmt)
-    except ValueError:
-        return text.strip()
+    # GCC spells some float bounds with their suffix: 0.0f, +Inff
+    for spelling in (s, s.removesuffix('f')):
+        try:
+            return _shortest_float(float(spelling), fmt)
+        except ValueError:
+            pass
+
+    return text.strip()
 
 def _template_name(gdbtype, keyword):
     """
