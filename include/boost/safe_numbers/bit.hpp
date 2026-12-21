@@ -365,25 +365,55 @@ constexpr auto byteswap_impl(const std::uint64_t x) noexcept
 
 #endif
 
+namespace detail {
+
+// The unsigned type of the same width, including the 128-bit types
+template <typename T>
+struct bit_unsigned
+{
+    using type = std::make_unsigned_t<T>;
+};
+
+template <>
+struct bit_unsigned<int128::int128>
+{
+    using type = int128::uint128;
+};
+
+template <>
+struct bit_unsigned<int128::uint128>
+{
+    using type = int128::uint128;
+};
+
+template <typename T>
+using bit_unsigned_t = typename bit_unsigned<T>::type;
+
+} // namespace detail
+
 BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_integral_library_type Int>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto byteswap(const Int x) noexcept -> Int
 {
     using underlying_type = detail::underlying_type_t<Int>;
 
+    // Signed types, int128 included, are swapped as the unsigned type of the same width
+    using swap_type = detail::bit_unsigned_t<underlying_type>;
+    const auto raw {static_cast<swap_type>(static_cast<underlying_type>(x))};
+
     #if !(defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__)) && !defined(BOOST_SAFE_NUMBERS_ENABLE_SYCL)
 
     using boost::core::byteswap;
-    return Int{byteswap(static_cast<underlying_type>(x))};
+    return Int{static_cast<underlying_type>(byteswap(raw))};
 
     #else
 
-    if constexpr (std::is_same_v<detail::underlying_type_t<Int>, int128::uint128>)
+    if constexpr (std::is_same_v<swap_type, int128::uint128>)
     {
-        return Int{boost::int128::byteswap(static_cast<underlying_type>(x))};
+        return Int{static_cast<underlying_type>(boost::int128::byteswap(raw))};
     }
     else
     {
-        return Int{detail::byteswap_impl(static_cast<underlying_type>(x))};
+        return Int{static_cast<underlying_type>(detail::byteswap_impl(raw))};
     }
 
     #endif
