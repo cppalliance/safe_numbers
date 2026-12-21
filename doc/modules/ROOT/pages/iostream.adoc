@@ -14,7 +14,7 @@ The library provides `operator<<` and `operator>>` overloads for all safe number
 
 The `u8` type is handled specially: it displays as a numeric value rather than as a character, unlike `std::uint8_t` which most implementations treat as `unsigned char`.
 
-Attempting to read a negative value into an unsigned safe integer throws `std::domain_error`.
+Attempting to read a negative value into an unsigned safe integer throws `std::domain_error`. A failed extraction sets the stream's fail bit and leaves the target unmodified.
 
 [source,c++]
 ----
@@ -28,7 +28,9 @@ auto operator<<(std::basic_ostream<charT, traits>& os, const LibType& v)
     -> std::basic_ostream<charT, traits>&;
 
 // Input: reads a numeric value from the stream
-// Throws std::domain_error if the input begins with '-'
+// Throws std::domain_error if the input begins with '-' for an unsigned type,
+// or if the value is outside the domain of a bounded type
+// Otherwise a failed extraction sets failbit and leaves v unmodified
 template <typename charT, typename traits, library_type LibType>
 auto operator>>(std::basic_istream<charT, traits>& is, LibType& v)
     -> std::basic_istream<charT, traits>&;
@@ -63,19 +65,27 @@ Standard stream manipulators work as expected: the integer types respond to `std
 |===
 | Input | Behavior
 
-| Valid non-negative number
+| Valid number that fits the target
 | Parsed and stored in the safe integer
 
-| Negative number (starts with `-`)
-| Throws `std::domain_error`
+| Negative number (starts with `-`) into an unsigned type
+| Throws `std::domain_error`. Leading whitespace is skipped first when `std::skipws` is set (the default), so `" -5"` throws as `"-5"` does. With `std::noskipws` no whitespace is skipped, and `" -5"` fails to parse.
 
-| Invalid input
-| Sets the stream's fail bit as with any standard stream extraction
+| Number that does not fit an 8-bit type (`u8`, `i8`, or a policy form)
+| Sets the stream's fail bit and leaves the target unmodified. No exception is thrown and the value is never reduced modulo 256.
+
+| Number outside the domain of a bounded type
+| Throws `std::domain_error`, the same error as constructing the bounded type from that value. The target is unmodified.
+
+| Invalid input, or no input left in the stream
+| Sets the stream's fail bit as with any standard stream extraction, never throws (also for bounded types whose range excludes 0), and leaves the target unmodified
 |===
 
 NOTE: The negative-value rejection applies only to the unsigned integer types. The signed integer types (`i8` through `i128`) and the floating-point types (`f32`, `f64`) read negative values normally.
 
-For `u8`, the input is read as a `std::uint32_t` to avoid character interpretation, then narrowed to `std::uint8_t`.
+The target is assigned only when the extraction succeeds. After a failed extraction (including on a stream that is already in a failed state) the target holds the value it had before the call.
+
+For `u8` and `i8`, the input is read as a 32-bit integer to avoid character interpretation, then range checked and narrowed to the 8-bit type.
 
 == Examples
 

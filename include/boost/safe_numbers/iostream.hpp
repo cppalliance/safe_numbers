@@ -24,6 +24,24 @@ namespace boost::safe_numbers::detail {
 #  pragma warning(disable:4702) // Unreachable code is only true with exceptions enabled
 #endif
 
+// Reports an 8-bit value that does not fit the target: a bounded target throws its domain error,
+// every other target sets failbit and is left unmodified
+template <typename LibType, typename charT, typename traits>
+void report_extraction_out_of_range(std::basic_istream<charT, traits>& is)
+{
+    if constexpr (is_bounded_type_v<LibType>)
+    {
+        static_cast<void>(is);
+        BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "Value read from the stream is outside the range of the bounded safe integer");
+    }
+    else
+    {
+        is.setstate(std::ios_base::failbit);
+    }
+}
+
+// Reads a value and assigns it only when the extraction succeeded. Leading whitespace is skipped
+// (when skipws is set) before the unsigned negative guard looks at the first character.
 BOOST_SAFE_NUMBERS_EXPORT template <typename charT, typename traits, library_type LibType>
 auto operator>>(std::basic_istream<charT, traits>& is, LibType& v) -> std::basic_istream<charT, traits>&
 {
@@ -31,7 +49,14 @@ auto operator>>(std::basic_istream<charT, traits>& is, LibType& v) -> std::basic
 
     if constexpr (is_unsigned_library_type_v<LibType>)
     {
-        if (is.peek() == static_cast<charT>('-'))
+        const typename std::basic_istream<charT, traits>::sentry guard {is};
+
+        if (!guard)
+        {
+            return is;
+        }
+
+        if (traits::eq_int_type(is.peek(), traits::to_int_type(static_cast<charT>('-'))))
         {
             BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "Attempting to construct negative value with unsigned safe integer");
         }
@@ -39,21 +64,47 @@ auto operator>>(std::basic_istream<charT, traits>& is, LibType& v) -> std::basic
 
     if constexpr (std::is_same_v<underlying_type, std::uint8_t>)
     {
-        std::uint32_t temp;
+        std::uint32_t temp {};
         is >> temp;
-        v = static_cast<LibType>(static_cast<std::uint8_t>(temp));
+
+        if (!is.fail())
+        {
+            if (temp > std::uint32_t{255U})
+            {
+                report_extraction_out_of_range<LibType>(is);
+            }
+            else
+            {
+                v = static_cast<LibType>(static_cast<std::uint8_t>(temp));
+            }
+        }
     }
     else if constexpr (std::is_same_v<underlying_type, std::int8_t>)
     {
-        std::int32_t temp;
+        std::int32_t temp {};
         is >> temp;
-        v = static_cast<LibType>(static_cast<std::int8_t>(temp));
+
+        if (!is.fail())
+        {
+            if (temp < std::int32_t{-128} || temp > std::int32_t{127})
+            {
+                report_extraction_out_of_range<LibType>(is);
+            }
+            else
+            {
+                v = static_cast<LibType>(static_cast<std::int8_t>(temp));
+            }
+        }
     }
     else
     {
-        underlying_type temp;
+        underlying_type temp {};
         is >> temp;
-        v = static_cast<LibType>(temp);
+
+        if (!is.fail())
+        {
+            v = static_cast<LibType>(temp);
+        }
     }
 
     return is;
