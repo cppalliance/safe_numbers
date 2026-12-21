@@ -600,7 +600,10 @@ The behavior of each policy on shift overflow:
 | Calls `std::exit(EXIT_FAILURE)`
 |===
 
-All shift policy functions are `noexcept`.
+All named shift policy functions are `noexcept`.
+
+A left shift also has a widening form, `shl<overflow_policy::widen>`, which returns the next wider type and can throw `std::overflow_error`.
+See xref:policies.adoc#policies_widening_shl[the widening left shift].
 
 === Compound Bitwise Assignment Operators
 

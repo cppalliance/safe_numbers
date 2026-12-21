@@ -158,6 +158,7 @@ template <typename T, int N> constexpr auto widening_mul(const vec<T, N>&, const
 // Policy chosen at the call site (integer elements)
 template <overflow_policy Policy, typename T, int N> constexpr auto add(const vec<T, N>&, const vec<T, N>&);
 // ... and likewise sub, mul, div, mod, and for unsigned elements shl, shr
+// Vectors have no widen form of shl
 
 // Lane algorithms: lane i of min, max, and clamp is std::min, std::max, and std::clamp of lane i
 template <typename T, int N> constexpr vec<T, N> select(const typename vec<T, N>::mask_type&, const vec<T, N>&, const vec<T, N>&) noexcept;
