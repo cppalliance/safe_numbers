@@ -178,7 +178,7 @@ The remainder of this page compares Boost.SafeNumbers and Boost.SafeNumerics in 
 | Allowed with `native` promotion: promotes to signed `int` and negates (e.g. `-safe<uint8_t>(5)` produces `-5`).
 
 | *Narrowing conversions*
-| Explicit `static_cast` required. Throws `std::domain_error` if the value does not fit. `bool`, character, and floating point targets do not compile.
+| Explicit `static_cast` required, to a built-in integer type or to another safe integer type with the same error policy. Throws `std::domain_error` if the value does not fit. `bool`, character, and floating point targets do not compile.
 | Both implicit and explicit narrowing throw `std::system_error` if the value does not fit.
 
 | *Bounded / range-constrained types*

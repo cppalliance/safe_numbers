@@ -200,7 +200,7 @@ The element type and its error policy are part of the vector type, and mixing fo
 * Mixed widths (`vec<u32, 4> + vec<u16, 4>`, `vec<f32, 4> + vec<f64, 4>`), mixed signedness (`vec<i32, 4> + vec<u32, 4>`), mixed policies (`vec<u32, 4> + vec<sat_u32, 4>`), mixed lane counts (`vec<u32, 4> + vec<u32, 8>`), and built-in operands (`v + 1U`) are compile time errors with a `static_assert` message.
 * `u128` and `i128` elements are rejected, because `std::simd` has no 128-bit lanes, and so are the bounded types.
 * Unary minus is rejected for unsigned elements, and the bitwise and shift operators for signed elements, as for the scalar types. Floating point elements reject every operation the scalar `f32` and `f64` do not provide, listed under <<Floating Point Operations>>.
-* The converting constructor converts between widths and policies of one signedness only, and between the policies of one floating point width. The scalar types never convert between signed and unsigned, between `f32` and `f64`, or between integers and floating point, so neither do the vectors.
+* The converting constructor converts between widths and policies of one signedness only, and between the policies of one floating point width. The scalar types never convert between `f32` and `f64`, or between integers and floating point, so neither do the vectors. The scalar integer types do have an explicit, checked xref:unsigned_integers.adoc#unsigned_integers_conversions[conversion between signed and unsigned], but the vectors deliberately do not.
 
 A `mask_type` is keyed on the lane size, so a mask from a vector of `u64` can not select between vectors of `u32` on either backend.
 
