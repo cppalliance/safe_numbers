@@ -85,14 +85,13 @@ constexpr auto scalar_signed_result(const storage_t<B, N>& value, const std::arr
     return signed_kernel_result{value, mask_type{raw_lanes, error_lanes}, mask_type{raw_lanes, toward_min_lanes}};
 }
 
-#endif // BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
+// The Win32 run-time kernels. MSVC rejects constant evaluation of any function that
+// contains #pragma loop, so the loops can not live in the constexpr kernels.
 
 template <typename B, int N>
 BOOST_SAFE_NUMBERS_SIMD_SIGNED_NOINLINE
-constexpr auto signed_add_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
+auto signed_add_scalar(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
 {
-#if BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
-
     using storage_type = storage_t<B, N>;
     using unsigned_basis = std::make_unsigned_t<B>;
 
@@ -117,30 +116,12 @@ constexpr auto signed_add_lanes(const storage_t<B, N>& lhs, const storage_t<B, N
     }
 
     return scalar_signed_result<B, N>(storage_type{res}, error, toward_min);
-
-#else
-    using storage_type = storage_t<B, N>;
-    using unsigned_storage = unsigned_lanes_t<B, N>;
-
-    const storage_type zero {static_cast<B>(0)};
-    const auto ulhs {static_cast<unsigned_storage>(lhs)};
-    const auto urhs {static_cast<unsigned_storage>(rhs)};
-    const auto res {static_cast<storage_type>(ulhs + urhs)};
-    const auto toward_min {lhs < zero};
-    // Overflow when the operands share a sign and the result's sign differs
-    const auto error {(lhs < zero) == (rhs < zero) && toward_min != (res < zero)};
-
-    return signed_kernel_result{res, error, toward_min};
-
-#endif
 }
 
 template <typename B, int N>
 BOOST_SAFE_NUMBERS_SIMD_SIGNED_NOINLINE
-constexpr auto signed_sub_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
+auto signed_sub_scalar(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
 {
-#if BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
-
     using storage_type = storage_t<B, N>;
     using unsigned_basis = std::make_unsigned_t<B>;
 
@@ -164,30 +145,12 @@ constexpr auto signed_sub_lanes(const storage_t<B, N>& lhs, const storage_t<B, N
     }
 
     return scalar_signed_result<B, N>(storage_type{res}, error, toward_min);
-
-#else
-    using storage_type = storage_t<B, N>;
-    using unsigned_storage = unsigned_lanes_t<B, N>;
-
-    const storage_type zero {static_cast<B>(0)};
-    const auto ulhs {static_cast<unsigned_storage>(lhs)};
-    const auto urhs {static_cast<unsigned_storage>(rhs)};
-    const auto res {static_cast<storage_type>(ulhs - urhs)};
-    const auto toward_min {lhs < zero};
-    // Overflow when the operands' signs differ and the result's sign differs from lhs's
-    const auto error {(lhs < zero) != (rhs < zero) && toward_min != (res < zero)};
-
-    return signed_kernel_result{res, error, toward_min};
-
-#endif
 }
 
 template <typename B, int N>
 BOOST_SAFE_NUMBERS_SIMD_SIGNED_NOINLINE
-constexpr auto signed_mul_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
+auto signed_mul_scalar(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
 {
-#if BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
-
     using storage_type = storage_t<B, N>;
 
     alignas(16) typename storage_type::lanes_type res {};
@@ -247,8 +210,71 @@ constexpr auto signed_mul_lanes(const storage_t<B, N>& lhs, const storage_t<B, N
     }
 
     return scalar_signed_result<B, N>(storage_type{res}, error, toward_min);
+}
 
-#else
+#endif // BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
+
+template <typename B, int N>
+constexpr auto signed_add_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
+{
+#if BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
+    // Constant evaluation takes the vector form below
+    if (!std::is_constant_evaluated())
+    {
+        return signed_add_scalar<B, N>(lhs, rhs);
+    }
+#endif
+
+    using storage_type = storage_t<B, N>;
+    using unsigned_storage = unsigned_lanes_t<B, N>;
+
+    const storage_type zero {static_cast<B>(0)};
+    const auto ulhs {static_cast<unsigned_storage>(lhs)};
+    const auto urhs {static_cast<unsigned_storage>(rhs)};
+    const auto res {static_cast<storage_type>(ulhs + urhs)};
+    const auto toward_min {lhs < zero};
+    // Overflow when the operands share a sign and the result's sign differs
+    const auto error {(lhs < zero) == (rhs < zero) && toward_min != (res < zero)};
+
+    return signed_kernel_result{res, error, toward_min};
+}
+
+template <typename B, int N>
+constexpr auto signed_sub_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
+{
+#if BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
+    // Constant evaluation takes the vector form below
+    if (!std::is_constant_evaluated())
+    {
+        return signed_sub_scalar<B, N>(lhs, rhs);
+    }
+#endif
+
+    using storage_type = storage_t<B, N>;
+    using unsigned_storage = unsigned_lanes_t<B, N>;
+
+    const storage_type zero {static_cast<B>(0)};
+    const auto ulhs {static_cast<unsigned_storage>(lhs)};
+    const auto urhs {static_cast<unsigned_storage>(rhs)};
+    const auto res {static_cast<storage_type>(ulhs - urhs)};
+    const auto toward_min {lhs < zero};
+    // Overflow when the operands' signs differ and the result's sign differs from lhs's
+    const auto error {(lhs < zero) != (rhs < zero) && toward_min != (res < zero)};
+
+    return signed_kernel_result{res, error, toward_min};
+}
+
+template <typename B, int N>
+constexpr auto signed_mul_lanes(const storage_t<B, N>& lhs, const storage_t<B, N>& rhs) noexcept
+{
+#if BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
+    // Constant evaluation takes the vector form below
+    if (!std::is_constant_evaluated())
+    {
+        return signed_mul_scalar<B, N>(lhs, rhs);
+    }
+#endif
+
     using storage_type = storage_t<B, N>;
     using mask_type = mask_t<B, N>;
 
@@ -295,8 +321,6 @@ constexpr auto signed_mul_lanes(const storage_t<B, N>& lhs, const storage_t<B, N
 
         return signed_kernel_result{static_cast<storage_type>(wrapped), mask_cast<mask_type>(error), negative};
     }
-
-#endif
 }
 
 // ------------------------------
@@ -635,15 +659,14 @@ constexpr auto convert_elements(adl_tag, std::type_identity<To>, const simd::vec
     return access::make<result_type>(static_cast<storage_t<to_basis, N>>(lanes));
 }
 
-// The scalar types do not convert between signed and unsigned, so neither do the vectors
+// Unlike the scalar types, the vectors deliberately do not convert between signed and unsigned
 template <typename To, typename From, int N>
     requires ((is_signed_element_v<To> && is_unsigned_element_v<From>) || (is_unsigned_element_v<To> && is_signed_element_v<From>))
 constexpr auto convert_elements(adl_tag, std::type_identity<To>, const simd::vec<From, N>&) -> simd::vec<To, N>
 {
     static_assert(dependent_false<To, From>,
-                  "simd::vec can not convert between signed and unsigned elements, because the scalar safe "
-                  "types can not: copy the raw lanes out with operator std::array<basis_type, N>() and "
-                  "convert each value explicitly");
+                  "simd::vec deliberately does not convert between signed and unsigned elements: copy the "
+                  "raw lanes out with operator std::array<basis_type, N>() and convert each value explicitly");
 
     return simd::vec<To, N>{}; // LCOV_EXCL_LINE : deliberately unreachable
 }

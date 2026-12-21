@@ -8,10 +8,14 @@
 #include <boost/safe_numbers/detail/config.hpp>
 #include <boost/int128/int128.hpp>
 #include <boost/safe_numbers/overflow_policy.hpp>
+#include <boost/safe_numbers/detail/throw_exception.hpp>
 
 #ifndef BOOST_SAFE_NUMBERS_BUILD_MODULE
 
 #include <concepts>
+#include <cstdint>
+#include <limits>
+#include <stdexcept>
 #include <type_traits>
 
 #endif // ifdef BOOST_SAFE_NUMBERS_BUILD_MODULE
@@ -59,6 +63,154 @@ inline constexpr bool is_fundamental_signed_integral_v = impl::is_fundamental_si
 
 template <typename T>
 concept fundamental_signed_integral = is_fundamental_signed_integral_v<T>;
+
+// Range checks between any two of the integer types above. The int128 types convert implicitly
+// to and from the built-in types, so a plain mixed comparison compiles and can be wrong;
+// std::cmp_less accepts neither them nor device code
+
+template <typename T>
+concept fundamental_integer = fundamental_unsigned_integral<T> || fundamental_signed_integral<T>;
+
+// True when every value of From is also a value of To
+template <fundamental_integer From, fundamental_integer To>
+inline constexpr bool all_values_fit_v {fundamental_signed_integral<From> == fundamental_signed_integral<To> ?
+    sizeof(From) <= sizeof(To) :
+    fundamental_signed_integral<To> && sizeof(From) < sizeof(To)};
+
+template <fundamental_integer T>
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto is_negative_integer(const T value) noexcept -> bool
+{
+    if constexpr (fundamental_signed_integral<T>)
+    {
+        return value < T{0};
+    }
+    else
+    {
+        static_cast<void>(value);
+        return false;
+    }
+}
+
+// lhs < rhs by value
+template <fundamental_integer T, fundamental_integer U>
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto integer_less(const T lhs, const U rhs) noexcept -> bool
+{
+    // Wide enough for the two's complement pattern of every value of both types
+    using pattern_type = std::conditional_t<(sizeof(T) <= sizeof(std::uint64_t) && sizeof(U) <= sizeof(std::uint64_t)),
+                                            std::uint64_t, int128::uint128>;
+
+    const auto lhs_negative {is_negative_integer(lhs)};
+    if (lhs_negative != is_negative_integer(rhs))
+    {
+        return lhs_negative;
+    }
+
+    // With equal signs the patterns order like the values
+    return static_cast<pattern_type>(lhs) < static_cast<pattern_type>(rhs);
+}
+
+// The int128 limits stand in for the built-in 128-bit types, which some standard libraries
+// leave without a numeric_limits specialization in strict mode
+template <fundamental_integer T>
+using limits_type_t = std::conditional_t<sizeof(T) != sizeof(int128::uint128), std::remove_cv_t<T>,
+                          std::conditional_t<fundamental_signed_integral<T>, int128::int128, int128::uint128>>;
+
+// True when value is also a value of To
+template <fundamental_integer To, fundamental_integer From>
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto integer_fits(const From value) noexcept -> bool
+{
+    if constexpr (all_values_fit_v<From, To>)
+    {
+        static_cast<void>(value);
+        return true;
+    }
+    else
+    {
+        constexpr auto min_value {static_cast<std::remove_cv_t<To>>(std::numeric_limits<limits_type_t<To>>::min())};
+        constexpr auto max_value {static_cast<std::remove_cv_t<To>>(std::numeric_limits<limits_type_t<To>>::max())};
+
+        return !integer_less(value, min_value) && !integer_less(max_value, value);
+    }
+}
+
+// One literal per pair: device code can not concatenate strings
+#define BOOST_SAFE_NUMBERS_CONVERSION_MSG(FROM_NAME, TO_TYPE, TO_NAME)                                                 \
+    if constexpr (std::is_same_v<To, TO_TYPE>)                                                                         \
+    {                                                                                                                  \
+        return overflow ? "Overflow in " FROM_NAME " to " TO_NAME " conversion"                                        \
+                        : "Underflow in " FROM_NAME " to " TO_NAME " conversion";                                      \
+    }
+
+#define BOOST_SAFE_NUMBERS_CONVERSION_MSGS(FROM_TYPE, FROM_NAME)                                                       \
+    if constexpr (std::is_same_v<From, FROM_TYPE>)                                                                     \
+    {                                                                                                                  \
+        BOOST_SAFE_NUMBERS_CONVERSION_MSG(FROM_NAME, std::uint8_t, "u8")                                               \
+        else BOOST_SAFE_NUMBERS_CONVERSION_MSG(FROM_NAME, std::uint16_t, "u16")                                        \
+        else BOOST_SAFE_NUMBERS_CONVERSION_MSG(FROM_NAME, std::uint32_t, "u32")                                        \
+        else BOOST_SAFE_NUMBERS_CONVERSION_MSG(FROM_NAME, std::uint64_t, "u64")                                        \
+        else BOOST_SAFE_NUMBERS_CONVERSION_MSG(FROM_NAME, int128::uint128, "u128")                                     \
+        else BOOST_SAFE_NUMBERS_CONVERSION_MSG(FROM_NAME, std::int8_t, "i8")                                           \
+        else BOOST_SAFE_NUMBERS_CONVERSION_MSG(FROM_NAME, std::int16_t, "i16")                                         \
+        else BOOST_SAFE_NUMBERS_CONVERSION_MSG(FROM_NAME, std::int32_t, "i32")                                         \
+        else BOOST_SAFE_NUMBERS_CONVERSION_MSG(FROM_NAME, std::int64_t, "i64")                                         \
+        else BOOST_SAFE_NUMBERS_CONVERSION_MSG(FROM_NAME, int128::int128, "i128")                                      \
+        else                                                                                                           \
+        {                                                                                                              \
+            static_cast<void>(overflow);                                                                               \
+            return "Value out of range in integer conversion";                                                         \
+        }                                                                                                              \
+    }
+
+// Message of a failed range check: overflow for a value above the destination, underflow below
+template <typename From, typename To>
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto conversion_msg(const bool overflow) noexcept -> const char*
+{
+    BOOST_SAFE_NUMBERS_CONVERSION_MSGS(std::uint8_t, "u8")
+    else BOOST_SAFE_NUMBERS_CONVERSION_MSGS(std::uint16_t, "u16")
+    else BOOST_SAFE_NUMBERS_CONVERSION_MSGS(std::uint32_t, "u32")
+    else BOOST_SAFE_NUMBERS_CONVERSION_MSGS(std::uint64_t, "u64")
+    else BOOST_SAFE_NUMBERS_CONVERSION_MSGS(int128::uint128, "u128")
+    else BOOST_SAFE_NUMBERS_CONVERSION_MSGS(std::int8_t, "i8")
+    else BOOST_SAFE_NUMBERS_CONVERSION_MSGS(std::int16_t, "i16")
+    else BOOST_SAFE_NUMBERS_CONVERSION_MSGS(std::int32_t, "i32")
+    else BOOST_SAFE_NUMBERS_CONVERSION_MSGS(std::int64_t, "i64")
+    else BOOST_SAFE_NUMBERS_CONVERSION_MSGS(int128::int128, "i128")
+    else
+    {
+        static_cast<void>(overflow);
+        return "Value out of range in integer conversion";
+    }
+}
+
+#undef BOOST_SAFE_NUMBERS_CONVERSION_MSGS
+#undef BOOST_SAFE_NUMBERS_CONVERSION_MSG
+
+// value as a To, which throws std::domain_error when To can not hold it
+template <fundamental_integer To, fundamental_integer From>
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto convert_integer(const From value)
+    noexcept(all_values_fit_v<From, To>) -> To
+{
+    if constexpr (!all_values_fit_v<From, To>)
+    {
+        if (!integer_fits<To>(value)) [[unlikely]]
+        {
+            const auto msg {conversion_msg<From, To>(!is_negative_integer(value))};
+
+            #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
+            if (std::is_constant_evaluated())
+            {
+                throw std::domain_error(msg); // LCOV_EXCL_LINE
+            }
+            else
+            #endif
+            {
+                BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, msg);
+            }
+        }
+    }
+
+    return static_cast<To>(value);
+}
 
 template <typename T>
 inline constexpr bool is_compatible_float_type = impl::is_compatible_float_type<T>::value;

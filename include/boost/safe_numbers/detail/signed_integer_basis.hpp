@@ -69,6 +69,19 @@ public:
         static_assert(dependent_false<T>, "Construction from bool is not allowed");
     }
 
+    // Conversion from another safe integer type with the same policy. A value that this type can
+    // not hold throws std::domain_error whatever the policy is
+    template <fundamental_unsigned_integral OtherBasis>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr signed_integer_basis(const unsigned_integer_basis<OtherBasis, ErrorPolicy> val)
+        noexcept(all_values_fit_v<OtherBasis, BasisType>)
+        : basis_{convert_integer<BasisType>(static_cast<OtherBasis>(val))} {}
+
+    template <fundamental_signed_integral OtherBasis>
+        requires (!std::is_same_v<OtherBasis, BasisType>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr signed_integer_basis(const signed_integer_basis<OtherBasis, ErrorPolicy> val)
+        noexcept(all_values_fit_v<OtherBasis, BasisType>)
+        : basis_{convert_integer<BasisType>(static_cast<OtherBasis>(val))} {}
+
     template <fundamental_signed_integral OtherBasis>
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] explicit constexpr operator OtherBasis() const;
 
