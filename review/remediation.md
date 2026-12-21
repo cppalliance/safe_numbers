@@ -44,6 +44,7 @@ of a file, so locate sites by symbol.
 | NaN into a bounded float (K-19) | `from_chars` of a NaN into a `bounded_float` reports `std::errc::invalid_argument` (not `result_out_of_range`), target unchanged, no throw. It does not follow the rest of the NaN handling. |
 | Bounded extraction (K-03, K-04) | Most correct option: a bounded target throws `std::domain_error` for any out-of-domain number, also under a digit-grouping locale. Read 8, 16 and 32-bit bases through a 64-bit temporary so the saturated-limit rule is not needed there; the grouping ambiguity may remain only at the 64-bit limit (and for 128-bit bases), documented. |
 | Bounded float extraction (K-04), decided during Session 4 | A number too large for the underlying `float` or `double` (`1e39` into `bounded_float<0.0F, 100.0F>`) throws `std::domain_error` like any other out-of-domain number, instead of setting failbit. |
+| Defects found along the way (2026-12-21) | Fix them as they are found, one separate commit each, and report them afterwards. This replaces "leads are recorded, not fixed" of sections 2.2 and 4 for safe_numbers. Upstream libraries still get leads or their own branches; nothing is pushed. |
 | K-39 `#error` | Keep the `#error` for `BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR` with the std::simd backend. |
 | K-34 Jamfile | Set the standard by platform: `<cxxstd>23` with Clang 13 to 16 not built (they reject `-std=c++23`), and a second MSVC-only entry at `<cxxstd>latest` (msvc.jam has no 23). Done in b4b48aca; if CI cannot handle it, remove the test from CI. |
 
