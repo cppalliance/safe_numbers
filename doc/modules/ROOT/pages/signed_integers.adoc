@@ -144,6 +144,8 @@ constexpr auto operator%(signed_integer_basis<BasisType> lhs,
 } // namespace boost::safe_numbers
 ----
 
+The class also has a public data member `basis_`, only because a type that serves as a template argument (a bound of a bounded type) requires it; `basis_` is not part of the API.
+
 [#signed_integers_construction]
 == Construction
 

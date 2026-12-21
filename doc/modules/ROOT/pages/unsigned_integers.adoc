@@ -315,6 +315,8 @@ constexpr auto shr(T lhs, T rhs);
 } // namespace boost::safe_numbers
 ----
 
+The class also has a public data member `basis_`, only because a type that serves as a template argument (a bound of a bounded type) requires it; `basis_` is not part of the API.
+
 == Operator Behavior
 
 === Default Construction

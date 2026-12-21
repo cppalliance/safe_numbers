@@ -27,6 +27,8 @@ The underlying storage type (`basis_type`) is automatically selected as the smal
 
 The template parameters `Min` and `Max` can be of any unsigned integer type, including the library's own safe unsigned types (`u8`, `u16`, etc.) or built-in unsigned types (`std::uint8_t`, `unsigned int`, etc.).
 The built-in types are the standard unsigned integer types and the 128-bit unsigned types: `bool`, character, and enumeration bounds do not compile.
+A bound may be of a safe type, as in `bounded_uint<u8{0}, u8{100}>`, and the two bounds may mix types, as in `bounded_uint<u8{0}, 100U>`.
+The types of the bounds are part of the type: `bounded_uint<0U, 100U>` and `bounded_uint<u8{0}, u8{100}>` are different types with the same `basis_type`.
 `Max` must be strictly greater than `Min`.
 
 [source,c++]
@@ -232,7 +234,7 @@ constexpr auto operator--(int) -> bounded_uint;
 
 === Mixed-Bounds Operations
 
-Operations between `bounded_uint` types with different `Min` and `Max` values are compile-time errors.
+Operations between `bounded_uint` types whose `Min` or `Max` differ, in value or in type, are compile-time errors.
 To perform operations between different bounded types, explicitly convert to the same type first.
 
 == Constexpr Support
