@@ -77,23 +77,23 @@ commented out until the named upstream branch lands.
 | K-03 | 3 | `inc/iostream.hpp` | committed | G1, G2, b2 new-target (both) | 831f8197 | `run test_review_K-03_extraction_failure_assigns.cpp ;` | one commit with K-04, K-05; G5 pending |
 | K-04 | 3 | `inc/iostream.hpp` | committed | G1, G2, b2 new-target (both) | 831f8197 | `run test_review_K-04_extraction_8bit_range.cpp ;` | 8-bit out of range: failbit, unmodified; bounded 8-bit basis throws domain_error; G5 pending |
 | K-05 | 3 | `inc/iostream.hpp` | committed | G1, G2, b2 new-target (both) | 831f8197 | `run test_review_K-05_extraction_negative_after_whitespace.cpp ;` | sentry skips whitespace before the guard; G5 pending |
-| K-06 | 3 | `inc/literals.hpp` | todo | | | | |
+| K-06 | 3 | `inc/literals.hpp` | committed | G1, G2, ubsan, b2 new-target (both) | 9e1ddeac | `run test_review_K-06_u128_literal_tokens.cpp ;` | one commit with K-22: raw literal operators over `detail::parse_literal_token` (uint128 accumulator, hex/bin/oct/separators, floating forms invalid_argument); `_u64` lost noexcept; G5 pending |
 | K-07 | 4 | basis headers | todo | | | | |
 | K-08 | 3 | `inc/numeric.hpp` | committed | G1, G2, ubsan, b2 new-target (both) | f2cd178d | `run test_review_K-08_gcd_lcm_preconditions.cpp ;` | magnitudes; overflow_error on every policy; u128 gcd relies on in-flight int128 `int128::gcd`; G5 pending |
-| K-09 | 3 | `inc/bit.hpp` (safe side) | todo | | | | upstream rows in sections 1 and 2. Core branch committed (Session 1); review test minus its u128 lines compiles against `core-k09` |
-| K-10 | 3 | `inc/bit.hpp` | todo | | | | |
-| K-11 | 3 | `inc/bounded_floats.hpp` | todo | | | | |
-| K-12 | 3 | `inc/cmath.hpp` | todo | | | | G4: host, ubuntu-x64 |
-| K-13 | 3 | `inc/detail/simd/vec.hpp` | todo | | | | |
+| K-09 | 3 | `inc/bit.hpp` (safe side) | committed | G1 (static_assert overflow at core/bit.hpp), G2, ubsan, G4 compile i386/s390x + portable run, b2 new-target (both) | 83d2b749 | `compile compile_review_K-09_rotl_int_min.cpp ;` | upstream rows in sections 1 and 2. Core branch committed (Session 1); review test minus its u128 lines compiles against `core-k09`; `detail::reduce_rotate_count` (`static_cast<unsigned>(s) & (width - 1)`) before Core/Int128/cuda::std; G5 pending |
+| K-10 | 3 | `inc/bit.hpp` | committed | G1, G2, ubsan, b2 new-target (both) | 57be135c | `run test_review_K-10_bounded_bit_ceil.cpp ;` | overflow_error past the largest power of two; domain_error outside [Min, Max]; `noexcept(!is_bounded_type_v)`; G5 pending |
+| K-11 | 3 | `inc/bounded_floats.hpp` | committed | G1, G2, ubsan, b2 new-target (both) | 47bc0036 | `run test_review_K-11_bounded_float_narrowing.cpp ;` | `detail::checked_float_narrow`; finite-to-inf into a finite-bound target now overflow_error (was domain_error); G5 pending |
+| K-12 | 3 | `inc/cmath.hpp` | committed | G1 (host, x64, i386 in-range wrong values), G2, G4 host + ubuntu-x64 + alpine-i386 (+ s390x), b2 new-target (both) | ead01657 | `run test_review_K-12_lround_out_of_range.cpp ;` | G4: host, ubuntu-x64; `fits_i64` exact in float domain; lround/lrint route through llround/llrint (32-bit long); G5 pending |
+| K-13 | 3 | `inc/detail/simd/vec.hpp` | committed | G1 (ASan heap overflow, gcc/clang -O2), G2 (array and std::simd backends), ASan, b2 new-target (both) | 0013d084 | `run test_review_K-13_partial_load_narrow_size.cpp ;` | sign test then compare in uintmax_t; G5 pending |
 | K-14 | 3 | `inc/detail/float_basis.hpp` | committed | G1 (host FIZ after K-24; icpx -O0 precise segfault, -O2 strict), G2, G4 icpx, b2 new-target (both) | faac1e52 | `run test_review_K-14_daz_zero_over_subnormal.cpp : : : <pch>off ;` | G4: icpx; mul/div classifier returns invalid_op instead of UNREACHABLE; G5 pending |
 | K-15 | 5 | upstream test | todo | | | commented | waits for charconv `sn-k15-to-chars-short-buffer`; review test passes against `charconv-all` (Session 1) |
 | K-16 | 5 | upstream test | todo | | | commented | waits for charconv `sn-k16-hex-from-chars`; review test passes against `charconv-all` (Session 1) |
 | K-17 | 5 | upstream test | todo | | | commented | waits for int128 `sn-k17-wide-extraction` |
 | K-18 | 5 | upstream test | todo | | | commented | waits for random `sn-k18-uniform-int-lower-bound`; review test passes against `random-k18` (Session 1) |
-| K-19 | 3 | `inc/charconv.hpp` | todo | | | | edits `test_unsigned_bounded_charconv.cpp`, `test_signed_bounded_charconv.cpp` |
+| K-19 | 3 | `inc/charconv.hpp` | committed | G1, G2, ubsan, b2 new-target (both) | e0a87363 | `run test_review_K-19_from_chars_failure.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;` | edits `test_unsigned_bounded_charconv.cpp`, `test_signed_bounded_charconv.cpp`; assign only on success and in domain (`detail::charconv_domain`); bounded NaN -> result_out_of_range; plan-named edits: 6 asserts in test_unsigned_bounded_charconv, 8 in test_signed_bounded_charconv; G5 pending |
 | K-20 | 3 | `inc/integer_utilities.hpp` | committed | G1, G2, ubsan, b2 new-target (both) | 92802a2f | `run test_review_K-20_utilities_noexcept.cpp ;` | noexcept dropped; one commit with K-21, K-37; G5 pending |
 | K-21 | 3 | `inc/integer_utilities.hpp` | committed | G1, G2, gcc-ca neighbors, b2 new-target (both) | 92802a2f | `compile compile_review_K-21_bounded_div_ceil.cpp ;` | bounded path on raw values; G5 pending |
-| K-22 | 3 | `inc/literals.hpp` | todo | | | | |
+| K-22 | 3 | `inc/literals.hpp` | committed | G1 (GCC compiles today), G2, compile_fail_*_literals still fail for the overflow throw, b2 new-target (both; GCC reason read) | 9e1ddeac | `compile-fail compile_fail_review_K-22_literal_beyond_u64.cpp ;` | G5 pending |
 | K-23 | 4 | basis headers | todo | | | | needs MSVC CI confirmation |
 | K-24 | 3 | `inc/detail/float_basis.hpp` | committed | G1 (host FIZ, both), G2, G4 host + x64 Rosetta (MXCSR.DAZ honored), b2 new-target (both) | 690ce7e1 | `run test_review_K-24_daz_subnormal_divisor.cpp : : : <pch>off ;` | G4: host, ubuntu-x64; bit test through a local volatile at run time (Clang folds a plain bit test into fcmp); G5 pending |
 | K-25 | 3 | `inc/detail/float_basis.hpp` | committed | G1 (i386 -O0 sse), G2, G4 i386, b2 new-target (both) | 78f8dd3b | `run test_review_K-25_snan_operand_i686.cpp ;` | G4: alpine-i386; friend accessor `float_basis_access::get`; G5 pending |
@@ -105,12 +105,12 @@ commented out until the named upstream branch lands.
 | K-31 | 4 | basis headers, bounded | todo | | | | |
 | K-32 | 4 | `inc/bounded_integers.hpp` | todo | | | | |
 | K-33 | 4 | basis headers | todo | | | | G4: i386, s390x |
-| K-34 | 3 | `inc/limits.hpp` | todo | | | | |
-| K-35 | 3 | `inc/bit.hpp` | todo | | | | |
-| K-36 | 3 | `inc/bit.hpp` | todo | | | | |
+| K-34 | 3 | `inc/limits.hpp` | committed | G1 (c++23), G2 limits tests at c++20/23/26, b2 new-target (both, cxxstd-23) | 1360cecc | `compile compile_review_K-34_limits_has_denorm_cxx23.cpp : <cxxstd>23 <pch>off ;` | members unconditional inside local deprecation push/pop macros; G5 pending |
+| K-35 | 3 | `inc/bit.hpp` | committed | G1 (red only without Core 128-bit byteswap: -U__SIZEOF_INT128__ and alpine-i386), G2, G4 i386/s390x, b2 new-target (both) | 89a8461d | `compile compile_review_K-35_i128_byteswap.cpp ;` | current Core develop has a __SIZEOF_INT128__ byteswap branch, so no host red; `detail::bit_unsigned_t`; G5 pending |
+| K-36 | 3 | `inc/bit.hpp` | committed | G1, G2, G4 i386/s390x portable run, b2 new-target (both) | 30d9c8f1 | `compile compile_review_K-36_signed_bitswap.cpp ;` | G5 pending |
 | K-37 | 3 | `inc/integer_utilities.hpp` | committed | G1, G2, b2 new-target (both) | 92802a2f | `compile compile_review_K-37_signed_div_ceil.cpp ;` | sign compare on raw values; G5 pending |
 | K-38 | 4 | basis headers | todo | | | | |
-| K-39 | 3 | SIMD backends | todo | | | | G4: gcc:16 amd64 |
+| K-39 | 3 | SIMD backends | committed | G1/G4 gcc:16 amd64 c++26 -O0/-O2 (red raw_lanes, green), std::simd backend: all simd tests pass, b2 new-target (both, array backend) | 11b2f7f4 | `compile compile_review_K-39_std_simd_backend.cpp ;` | G4: gcc:16 amd64; `scalar_signed_result` under `#if BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR`, plus #error for SIGNED_SCALAR with std::simd; G5 pending |
 | K-40 | 5 | `CONST_P` call sites | todo | | | | |
 | K-41 | 5 | `CONST_P` call sites | todo | | | | |
 | K-42 | 5 | `CONST_P` call sites | todo | | | | |
@@ -132,6 +132,7 @@ commented out until the named upstream branch lands.
 
 | Test | Cluster | Why | Reviewed |
 |---|---|---|---|
+| safe_numbers `test/test_unsigned_bounded_charconv.cpp` (6 asserts) and `test/test_signed_bounded_charconv.cpp` (8 asserts), `test_from_chars_out_of_bounds` | K-19 | plan-named: `BOOST_TEST_THROWS(..., std::domain_error)` became `ec == result_out_of_range` and value unchanged | G5 pending |
 | charconv `test/roundtrip.cpp` | K-16 | plan-named: hex added to the round trip (random, boundary, extreme values; 1024 positive subnormals); 16-bit hex added in cb6a39b, removed in 087f5a7, then bfloat16 random and both 16-bit bv hex lines restored in 9937a92; only the float16 random hex lines stay out (hex zero and inf ptr leads) | G5 confirmed (Wave 1 part 3, Wave 2) |
 | charconv `test/from_chars_float.cpp` `simple_hex_scientific_test` | K-16 | orchestrator ruling: its expectations pinned the bug (`1.3a2bp-10` == `80427e-14L`, `1.234p-10` == `4660e-13L`); corrected to `ldexp(80427, -26)`, `ldexp(4660, -22)` in 031b2e5. Not named by the plan; Matt to confirm | G5 confirmed values (Wave 1 part 3) |
 | int256 `test/test_stream.cpp` `test_input_overflow()` (2 assertions: dec one past max, hex 1 + 64 zeros; and the stale comment at 399-400 in a follow-up) | K-29 | orchestrator ruling 2026-12-16: they pinned overflowing digits left unread, which needs the token putback K-29 removes; changed to `remaining == ""` (digits consumed, fail), as num_get and the fixed Int128. Not named by the plan; Matt to confirm | G5 part 3 (int256-k29 reviewed, stale comment fixed in c77b830) |

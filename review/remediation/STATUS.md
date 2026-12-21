@@ -420,3 +420,17 @@ module jobs, clang 5/6, GCC 15 module; clang4 leftovers ~/snr and three images.
 - For G5: 8-bit basis bounded out-of-basis value throws domain_error while a wider basis sets failbit
   (A's lead); `volatile` in is_true_zero at run time (cost on fpclassify/isnormal callers); B kept T's
   operators on non-bounded paths and a raw path for bounded.
+
+## 2026-12-21 Session 3 Wave 2
+
+- Wave 1 G5 started (reviewer on 831f8197..f2cd178d + 52b458a5) in parallel with Wave 2 (disjoint files).
+- A: K-19 e0a87363 (plan-named edits to the two bounded charconv tests: 6 + 8 asserts), K-06/K-22
+  9e1ddeac. B: K-09 83d2b749, K-10 57be135c, K-35 89a8461d, K-36 30d9c8f1, K-34 1360cecc, K-12
+  ead01657. C: K-13 0013d084, K-39 11b2f7f4, K-11 47bc0036.
+- G4: K-12 green on host, ubuntu-x64, alpine-i386 (32-bit long; the old header returned wrong in-range
+  values there) and s390x; K-09/K-35/K-36 i386 and s390x; K-39 gcc:16 amd64 c++26: red
+  `raw_lanes was not declared`, green, and every simd test passes with the std::simd backend.
+- K-35 has no host red: Core develop (172dba2) gained a `__SIZEOF_INT128__` byteswap branch after the
+  review's a90a319. Red shown with `-U__SIZEOF_INT128__` (the MSVC path) and in alpine-i386. Accepted.
+- Orchestrator wired 12 lines; b2 new targets on both toolsets: 12/12 pass; K-34 built at cxxstd-23;
+  K-22 rejected on GCC by the overflow throw in constant evaluation of `operator""_u8`.
