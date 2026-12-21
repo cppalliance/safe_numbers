@@ -145,6 +145,10 @@ run test_unsigned_literals.cpp ;
 compile-fail compile_fail_unsigned_literals.cpp ;
 run test_signed_literals.cpp ;
 compile-fail compile_fail_signed_literals.cpp ;
+compile-fail compile_fail_signed_literals_i16.cpp ;
+compile-fail compile_fail_signed_literals_i32.cpp ;
+compile-fail compile_fail_signed_literals_i64.cpp ;
+compile-fail compile_fail_signed_literals_i128.cpp ;
 run test_literals.cpp ;
 run test_device_error_mapping.cpp ;
 run test_unsigned_subtraction.cpp ;
@@ -202,8 +206,14 @@ compile compile_ca_div_ceil_runtime.cpp : $(ca-req) $(ca-gcc-only) ;
 
 # ---------------------------------------------------------------------------
 # Regression tests from the adversarial review (review/triage/CLUSTERS.md), named by cluster
+run test_review_K-01_bounded_narrower_basis.cpp ;
+compile-fail compile_fail_review_K-02_signed_to_float.cpp ;
+compile-fail compile_fail_review_K-02_contextual_bool.cpp ;
+compile-fail compile_fail_review_K-02_fractional_bounds.cpp ;
+compile compile_review_K-02_conversion_targets.cpp ;
 run test_review_K-03_extraction_failure_assigns.cpp ;
 run test_review_K-04_extraction_8bit_range.cpp ;
+run test_review_K-04_bounded_float_overflow.cpp ;
 run test_review_K-05_extraction_negative_after_whitespace.cpp ;
 run test_review_K-06_u128_literal_tokens.cpp ;
 compile-fail compile_fail_review_K-06_float_literal_u8.cpp ;
@@ -211,6 +221,7 @@ compile-fail compile_fail_review_K-06_float_literal_u16.cpp ;
 compile-fail compile_fail_review_K-06_exponent_literal_u32.cpp ;
 compile-fail compile_fail_review_K-06_hex_float_literal_u64.cpp ;
 compile-fail compile_fail_review_K-06_float_literal_i8.cpp ;
+compile-fail compile_fail_review_K-06_exponent_literal_i16.cpp ;
 compile-fail compile_fail_review_K-06_exponent_literal_i32.cpp ;
 compile-fail compile_fail_review_K-06_float_literal_i64.cpp ;
 run test_review_K-08_gcd_lcm_preconditions.cpp ;
@@ -231,6 +242,13 @@ run test_review_K-24_daz_subnormal_divisor.cpp : : : <pch>off ;
 # Exercises the fix only on 32-bit x86 with SSE2 math at -O0 (variant=debug address-model=32
 # cxxflags="-msse2 -mfpmath=sse" on an x86 host); passes on 64-bit targets either way
 run test_review_K-25_snan_operand_i686.cpp ;
+compile-fail compile_fail_review_K-32_bounded_from_bool.cpp ;
+compile-fail compile_fail_review_K-32_bounded_int_from_bool.cpp ;
+compile compile_review_K-33_safe_to_safe_cast.cpp ;
+run test_review_K-33_safe_to_safe_values.cpp ;
+compile-fail compile_fail_review_K-33_mixed_width_add.cpp ;
+compile-fail compile_fail_review_K-33_mixed_width_compare.cpp ;
+compile-fail compile_fail_review_K-33_mixed_width_compound.cpp ;
 # C++23 or later. msvc.jam has no 23 mapping, so MSVC builds the second entry at latest; Clang 13 to 16
 # reject -std=c++23 and do not build it
 compile compile_review_K-34_limits_has_denorm_cxx23.cpp : <cxxstd>23 <toolset>msvc:<build>no <toolset>clang-13:<build>no <toolset>clang-14:<build>no <toolset>clang-15:<build>no <toolset>clang-16:<build>no <pch>off ;
@@ -348,6 +366,10 @@ run test_bounded_float_fmt_format.cpp ;
 run test_bounded_float_limits.cpp ;
 run test_bounded_limits.cpp ;
 compile-fail compile_fail_bounded_float_mixed_ops.cpp ;
+compile compile_bounded_float_construction_types.cpp ;
+compile-fail compile_fail_bounded_float_from_bool.cpp ;
+compile-fail compile_fail_bounded_float_from_int.cpp ;
+compile-fail compile_fail_bounded_float_from_double.cpp ;
 
 # simd::vec, from the opt-in header boost/safe_numbers/simd.hpp. Each run test also
 # builds through a *_array wrapper that forces the portable std::array backend, so the
