@@ -28,7 +28,7 @@ The functions fall into four groups, distinguished by how they handle exceptiona
 * *Value functions* (xref:#cmath_trigonometric[trigonometric], xref:#cmath_power_and_root[power], and so on) return a safe floating-point value and throw when the result is not finite.
 * *Classification predicates* (`isnan`, `isinf`, ...) inspect a value, never throw, and are the escape hatch for reasoning about infinities and NaNs.
 * *Comparison predicates* (`isgreater`, `isless`, ...) perform non-signaling ordered comparisons and never throw.
-* *Integer-returning functions* (`lround`, `ilogb`, ...) return a safe integer type and reject non-finite input.
+* *Integer-returning functions* (`lround`, `ilogb`, ...) return a safe integer type and reject non-finite input and, for the rounding functions, a result that does not fit `i64`.
 
 When CUDA support is enabled (`BOOST_SAFE_NUMBERS_ENABLE_CUDA`) and the translation unit is compiled by `nvcc`, the wrappers delegate to `cuda::std::` instead of `std::`, so the same calls work in device code.
 See xref:cuda.adoc[].
@@ -312,7 +312,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto isunordered(const T 
 == Integer-Returning Functions
 
 These return a safe integer type whose width matches the corresponding standard return type.
-A non-finite input has an unspecified standard result and raises `FE_INVALID`, so it is reported as a `std::domain_error` instead.
+A non-finite input, or a finite input whose rounded value does not fit the result type, has an unspecified standard result and raises `FE_INVALID`, so it is reported as a `std::domain_error` instead.
 They are *not* `constexpr`, because the underlying standard functions are not `constexpr` in pass:[C++]20 or pass:[C++]23.
 
 [source,c++]
@@ -344,6 +344,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto ilogb(const T x) -> i32;
 |===
 
 NOTE: A non-finite input to any of these functions throws `std::domain_error`.
+So does an input to `lround`, `llround`, `lrint` or `llrint` whose rounded value lies outside the range of `i64`, that is `x >= 2^63` or `x < -2^63`.
+The range test is exact and does not depend on the rounding mode: `-2^63` and the largest value below `2^63` are accepted and `2^63` is rejected.
+`lround` and `lrint` give the same results as `llround` and `llrint` on every platform, including those where `long` has 32 bits.
 `ilogb` additionally rejects a zero argument (whose standard result is `FP_ILOGB0`), so it throws on NaN, infinity, and zero.
 
 == Examples

@@ -243,20 +243,40 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto islessgreater(const 
 // Integer-returning functions
 // ------------------------------
 // These return the safe integer type that matches the width of the std return
-// type. A non-finite input has an unspecified std result (and raises FE_INVALID),
-// so it is reported as a domain error instead. Not constexpr: the underlying std
-// functions are not constexpr in C++20/23.
+// type. A non-finite input, or a finite one whose rounded value does not fit i64,
+// has an unspecified std result (and raises FE_INVALID), so it is reported as a
+// domain error instead. Not constexpr: the underlying std functions are not
+// constexpr in C++20/23.
+//
+// lround and lrint delegate to llround and llrint: the result type is i64 and
+// long is 32 bits on Windows and 32-bit targets.
+
+namespace detail::impl {
+
+// True when the rounded value of the finite v lies in [INT64_MIN, INT64_MAX], in any rounding
+// mode. Below 2^63 every float or double is an integer (ulp >= 1), so rounding leaves the values
+// next to the limit unchanged and the test is the exact interval [-2^63, 2^63).
+template <typename F>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto fits_i64(const F v) noexcept -> bool
+{
+    static_assert(std::is_same_v<F, float> || std::is_same_v<F, double>, "ulp at 2^63 must be at least 1");
+
+    constexpr F limit {static_cast<F>(0x1p63)};
+    return v >= -limit && v < limit;
+}
+
+} // namespace detail::impl
 
 template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto lround(const T x) -> i64
 {
     using underlying_type = detail::underlying_type_t<T>;
     const auto v {static_cast<underlying_type>(x)};
-    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v))
+    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v) || !detail::impl::fits_i64(v))
     {
         detail::impl::throw_cmath_domain<underlying_type>("lround");
     }
-    return i64{static_cast<std::int64_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::lround(v))};
+    return i64{static_cast<std::int64_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::llround(v))};
 }
 
 template <detail::non_bounded_float_library_type T>
@@ -264,7 +284,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto llround(const T x) -> i64
 {
     using underlying_type = detail::underlying_type_t<T>;
     const auto v {static_cast<underlying_type>(x)};
-    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v))
+    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v) || !detail::impl::fits_i64(v))
     {
         detail::impl::throw_cmath_domain<underlying_type>("llround");
     }
@@ -276,11 +296,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto lrint(const T x) -> i64
 {
     using underlying_type = detail::underlying_type_t<T>;
     const auto v {static_cast<underlying_type>(x)};
-    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v))
+    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v) || !detail::impl::fits_i64(v))
     {
         detail::impl::throw_cmath_domain<underlying_type>("lrint");
     }
-    return i64{static_cast<std::int64_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::lrint(v))};
+    return i64{static_cast<std::int64_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::llrint(v))};
 }
 
 template <detail::non_bounded_float_library_type T>
@@ -288,7 +308,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto llrint(const T x) -> i64
 {
     using underlying_type = detail::underlying_type_t<T>;
     const auto v {static_cast<underlying_type>(x)};
-    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v))
+    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v) || !detail::impl::fits_i64(v))
     {
         detail::impl::throw_cmath_domain<underlying_type>("llrint");
     }
