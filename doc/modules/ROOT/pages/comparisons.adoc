@@ -74,7 +74,7 @@ The matrix below compares Boost.SafeNumbers against the closest pass:[C++] libra
 | Explicit only.
 
 | *Compile-time-only verified construction (`consteval`)*
-| Yes: `consteval` constructors and arithmetic, `constexpr` conversions and comparisons.
+| `constexpr` constructors, arithmetic, conversions, and comparisons; a fault in a constant expression is a compile error.
 | `constexpr`-capable; the default policy dispatches checks at runtime.
 | `constexpr`-friendly; bound tracking is a compile-time computation.
 | `constexpr`-capable.
@@ -109,7 +109,7 @@ The matrix below compares Boost.SafeNumbers against the closest pass:[C++] libra
 [NOTE]
 ====
 Compile-time integer range and overflow safety is well-established prior art: Boost.SafeNumerics, `bounded::integer`, and `type_safe` all track bounds or reject unsafe conversions, and Ada/SPARK and Rust provide strong integer typing at the language level.
-What distinguishes Boost.SafeNumbers in the table above is the combination of `consteval`-enforced types, fundamental operations whose algorithms are proven correct in Why3, and usability from CUDA device code in a single header-only pass:[C++]20 library.
+What distinguishes Boost.SafeNumbers in the table above is the combination of faults that are compile errors in constant expressions, fundamental operations whose algorithms are proven correct in Why3, and usability from CUDA device code in a single header-only pass:[C++]20 library.
 ====
 
 Sources for the compared projects:
