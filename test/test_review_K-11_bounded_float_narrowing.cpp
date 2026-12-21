@@ -56,6 +56,20 @@ int main()
     const bounded_float<0.0, 1e300> src_fit {static_cast<double>(v_exact)};
     BOOST_TEST_EQ(std::bit_cast<std::uint32_t>(static_cast<float>(static_cast<pos_f32>(src_fit))), std::bit_cast<std::uint32_t>(0.75f));
 
+    // Round to nearest overflows at FLT_MAX plus half an ulp (0x1.ffffffp127): below it the value
+    // rounds to FLT_MAX, at it the value rounds to infinity
+    volatile double v_max {static_cast<double>(std::numeric_limits<float>::max())};
+    volatile double v_below {0x1.fffffefffffffp127};
+    volatile double v_edge {0x1.ffffffp127};
+    const bounded_float<0.0, 1e300> src_max {static_cast<double>(v_max)};
+    const bounded_float<0.0, 1e300> src_below {static_cast<double>(v_below)};
+    const bounded_float<0.0, 1e300> src_edge {static_cast<double>(v_edge)};
+    BOOST_TEST_EQ(std::bit_cast<std::uint32_t>(static_cast<float>(static_cast<pos_f32>(src_max))),
+                  std::bit_cast<std::uint32_t>(std::numeric_limits<float>::max()));
+    BOOST_TEST_EQ(std::bit_cast<std::uint32_t>(static_cast<float>(static_cast<pos_f32>(src_below))),
+                  std::bit_cast<std::uint32_t>(std::numeric_limits<float>::max()));
+    BOOST_TEST_THROWS(static_cast<void>(static_cast<pos_f32>(src_edge)), std::overflow_error);
+
     // Widening and same-basis conversions between bounded_float types are unchanged
     const bounded_float<0.0f, 2.0f> src_f32 {f32{0.75f}};
     const auto widened {static_cast<bounded_float<0.0, 4.0>>(src_f32)};

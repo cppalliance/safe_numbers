@@ -38,15 +38,30 @@ namespace detail {
 #  pragma warning(disable:4756)
 #endif
 
+// The smallest magnitude that rounds to infinity in To: max(To) plus half an ulp, held exactly in From.
+// Testing the source against it needs no rounded intermediate, so excess precision (x87) can not hide the overflow.
+template <typename To, typename From>
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto narrowing_overflow_threshold() noexcept -> From
+{
+    From half_ulp {1};
+
+    for (auto i {0}; i < std::numeric_limits<To>::max_exponent - std::numeric_limits<To>::digits - 1; ++i)
+    {
+        half_ulp *= From{2};
+    }
+
+    return static_cast<From>(std::numeric_limits<To>::max()) + half_ulp;
+}
+
 // Converts a float or double to To. A finite value that narrows to infinity throws std::overflow_error.
 template <typename To, typename From>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto checked_float_narrow(const From raw) -> To
 {
     if constexpr (sizeof(To) < sizeof(From))
     {
-        const auto result {static_cast<To>(raw)};
+        constexpr auto threshold {narrowing_overflow_threshold<To, From>()};
 
-        if (impl::constexpr_isinf(result) && !impl::constexpr_isinf(raw))
+        if ((raw >= threshold || raw <= -threshold) && !impl::constexpr_isinf(raw))
         {
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
             if (std::is_constant_evaluated())
@@ -60,7 +75,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto checked_float_narrow(const From ra
             }
         }
 
-        return result;
+        return static_cast<To>(raw);
     }
     else
     {
