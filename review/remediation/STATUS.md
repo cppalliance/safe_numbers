@@ -519,3 +519,16 @@ such as `operator""_u8(5ULL)` (none in the repo) and change the exported module 
 release-variant or C++23 full suite, the std::simd backend after the float_basis/literals changes,
 docs not built; (5) ledger leads (stale test comments
 in test_literals.cpp and compile_fail_ca_div_ceil_zero.cpp, module GMF `<bit>`/`<locale>`).
+
+## 2026-12-21 Matt's answers after Session 3 (recorded in remediation.md 2.1a)
+
+1. Literal operator templates for the eight narrow suffixes: keep (7b6f8a9d).
+2. Each behavior change follows the most correct option; a NaN parsed into a bounded_float does not
+   follow the rest of the NaN handling: it reports `invalid_argument`. Floating or malformed tokens on
+   the eight template suffixes are always a compile error. Bounded extraction should throw under a
+   grouping locale too (64-bit temporary for 8/16/32-bit bases). Everything else kept as committed.
+3. K-39 `#error`: keep.
+4. K-34 Jamfile: standard by platform. Done in b4b48aca: `<cxxstd>23` with msvc and clang-13..16 not
+   built, plus an MSVC-only `<cxxstd>latest` entry; verified on g++-16 and Apple clang (first entry
+   cxxstd-23 passes, MSVC entry not built). If CI cannot handle it, remove the test from CI.
+The three code follow-ups are Session 4 Wave 0 (remediation.md, Session 4).

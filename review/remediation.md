@@ -34,6 +34,18 @@ of a file, so locate sites by symbol.
 | K-44, K-45, K-54 | Docs fix only. Their tests are not wired into the Jamfile and stay in `R/` as documented limits. K-26, K-43, K-46, K-47, K-48 get mechanism fixes with live tests. |
 | U-01 | In scope for bounded and scalar types, as a checking constructor (section 2.3). This reverses the Q-04 answer. |
 
+### 2.1a Decided by Matt (2026-12-21, after Session 3)
+
+| Topic | Decision |
+|---|---|
+| Literal operators (K-06, K-22) | Keep the numeric literal operator templates (`template <char...>`) for `_u8`..`_u64`, `_i8`..`_i64` (7b6f8a9d). This replaces the `const char*` wording of 2.3 for those eight; `_u128`/`_i128` stay raw. Accepted: direct calls such as `operator""_u8(5ULL)` no longer compile, exported module signatures change. |
+| Floating or malformed literal tokens | Always a compile error on the eight template suffixes (static_assert in the operator), as before K-06 when `1.5_u8` was ill-formed. Overflow keeps the run-time `std::overflow_error` (existing tests pin it; compile error when constant-evaluated). `_u128`/`_i128` keep the run-time `std::invalid_argument`. |
+| Behavior changes from Session 3 | Each follows the most correct option. Kept as committed: handler forms of `div_ceil`/`next_multiple_of` report an error once (also on the pre-existing unsigned path); `next_multiple_of(MIN, -1)` returns MIN; K-11 finite-to-infinite narrowing is `std::overflow_error`; `_u64` is not `noexcept`; DAZ `fpclassify`/`ilogb` results; K-25 test skips under x87 math. |
+| NaN into a bounded float (K-19) | `from_chars` of a NaN into a `bounded_float` reports `std::errc::invalid_argument` (not `result_out_of_range`), target unchanged, no throw. It does not follow the rest of the NaN handling. |
+| Bounded extraction (K-03, K-04) | Most correct option: a bounded target throws `std::domain_error` for any out-of-domain number, also under a digit-grouping locale. Read 8, 16 and 32-bit bases through a 64-bit temporary so the saturated-limit rule is not needed there; the grouping ambiguity may remain only at the 64-bit limit (and for 128-bit bases), documented. |
+| K-39 `#error` | Keep the `#error` for `BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR` with the std::simd backend. |
+| K-34 Jamfile | Set the standard by platform: `<cxxstd>23` with Clang 13 to 16 not built (they reject `-std=c++23`), and a second MSVC-only entry at `<cxxstd>latest` (msvc.jam has no 23). Done in b4b48aca; if CI cannot handle it, remove the test from CI. |
+
 ### 2.2 In scope
 
 - 54 clusters and U-01: 44 items in safe_numbers, 11 purely upstream, K-09 in both.
@@ -298,6 +310,14 @@ by these clusters updated (`iostream.adoc`, `charconv.adoc`, `literals.adoc`, `i
 `numeric.adoc`, `bit.adoc`, `cmath.adoc`, `limits.adoc`, `bounded_float.adoc`).
 
 ### Session 4: safe_numbers type boundary and integer basis headers (10 items)
+
+Wave 0 (Session 3 follow-ups from 2.1a, before Wave 1; files disjoint from Session 4's): A: K-06
+floating and malformed tokens on the eight template suffixes become a compile error (`inc/literals.hpp`,
+`literals.adoc`; the run-time `invalid_argument` rows of the K-06 test for those suffixes move to a new
+compile-fail test, the `_u128`/`_i128` rows stay). B: K-19 bounded_float NaN reports `invalid_argument`
+(`inc/charconv.hpp`, `charconv.adoc`, K-19 test rows). C: K-03/K-04 64-bit temporary for 8, 16 and
+32-bit bounded bases (`inc/iostream.hpp`, `iostream.adoc`, K-04 test rows for grouping locales). Then
+one review pass, G3 on the new state, ledger.
 
 `inc/detail/unsigned_integer_basis.hpp`, `inc/detail/signed_integer_basis.hpp` and
 `inc/detail/type_traits.hpp` have a single owner (A) for the whole session.
