@@ -110,8 +110,10 @@ Construction from `bool` is a compile error with a `static_assert` message, as f
 | Modulo `min % -1` overflow | `std::overflow_error`
 | Negation of type minimum | `std::overflow_error`
 | Negation result outside bounds | `std::domain_error`
-| Increment result exceeds Max | `std::domain_error`
-| Decrement result below Min | `std::domain_error`
+| Increment of the largest value of `basis_type` | `std::overflow_error`
+| Increment of Max, when Max is below that value | `std::domain_error`
+| Decrement of the smallest value of `basis_type` | `std::underflow_error`
+| Decrement of Min, when Min is above that value | `std::domain_error`
 |===
 
 == Conversion to Underlying Types
