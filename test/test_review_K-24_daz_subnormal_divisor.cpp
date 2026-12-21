@@ -12,6 +12,7 @@
 #include <boost/core/lightweight_test.hpp>
 #include <boost/config.hpp>
 #include <bit>
+#include <cmath>
 #include <cstdint>
 #include <iostream>
 #include <limits>
@@ -132,6 +133,17 @@ auto outcome_with_daz(F f) -> int
     return result;
 }
 
+// Runs f with DAZ set and returns its int result
+template <typename F>
+auto class_with_daz(F f) -> int
+{
+    const auto saved {get_ctl()};
+    set_ctl(saved | daz_bit);
+    const auto result {f()};
+    set_ctl(saved);
+    return result;
+}
+
 } // namespace
 
 int main()
@@ -153,6 +165,16 @@ int main()
     BOOST_TEST_EQ(outcome_with_daz([&] { return f64{-d_one} / f64{d_tiny}; }), 2);
     BOOST_TEST_EQ(outcome_with_daz([&] { return f32{f_one} / f32{f_tiny}; }), 1);
     BOOST_TEST_EQ(outcome_with_daz([&] { return f32{-f_one} / f32{f_tiny}; }), 2);
+
+    // The classification functions share the true-zero test: a DAZ subnormal is not zero
+    BOOST_TEST_EQ(class_with_daz([&] { return fpclassify(f64{d_tiny}); }), FP_SUBNORMAL);
+    BOOST_TEST_EQ(class_with_daz([&] { return fpclassify(f32{f_tiny}); }), FP_SUBNORMAL);
+    BOOST_TEST_EQ(class_with_daz([&] { return fpclassify(f64{-d_tiny}); }), FP_SUBNORMAL);
+    BOOST_TEST_EQ(class_with_daz([&] { return static_cast<int>(isnormal(f64{d_tiny})); }), 0);
+    BOOST_TEST_EQ(class_with_daz([&] { return static_cast<int>(isnormal(f64{d_one})); }), 1);
+    BOOST_TEST_EQ(class_with_daz([&] { return fpclassify(f64{0.0}); }), FP_ZERO);
+    BOOST_TEST_EQ(class_with_daz([&] { return static_cast<int>(static_cast<std::int32_t>(ilogb(f64{d_tiny}))); }), -1074);
+    BOOST_TEST_EQ(class_with_daz([&] { return static_cast<int>(static_cast<std::int32_t>(ilogb(f32{f_tiny}))); }), -149);
 
     return boost::report_errors();
 }

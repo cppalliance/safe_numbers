@@ -479,13 +479,14 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto constexpr_issignalin
 // stored bits, so a subnormal is never mistaken for zero whatever the DAZ/FTZ state is.
 // At run time the bits pass through a volatile: LLVM otherwise folds the integer test back
 // into a float compare against 0.0, which DAZ hardware evaluates with subnormals as zero.
+// Only the CUDA and SYCL device passes skip it, so host code in those TUs keeps the guard.
 template <compatible_float_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto is_true_zero(const T val) noexcept -> bool
 {
     using bit_type = std::conditional_t<std::is_same_v<T, float>, std::uint32_t, std::uint64_t>;
     constexpr bit_type sign_mask {bit_type{1} << (std::numeric_limits<bit_type>::digits - 1)};
 
-    #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
+    #if !defined(__CUDA_ARCH__) && !defined(__SYCL_DEVICE_ONLY__)
     if (!std::is_constant_evaluated())
     {
         volatile bit_type stored {std::bit_cast<bit_type>(val)};
@@ -500,7 +501,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto is_true_zero(const T
 template <compatible_float_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto constexpr_isnormal(const T val) noexcept -> bool
 {
-    return !(is_true_zero(val) || constexpr_isinf(val) || constexpr_isnan(val) || constexpr_abs(val) < std::numeric_limits<T>::min());
+    // Zero already satisfies abs(val) < min(), so no separate zero test is needed
+    return !(constexpr_isinf(val) || constexpr_isnan(val) || constexpr_abs(val) < std::numeric_limits<T>::min());
 }
 
 template <compatible_float_type T>

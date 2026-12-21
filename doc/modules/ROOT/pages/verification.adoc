@@ -56,7 +56,7 @@ Examples are `INT32_MAX + 1` (overflow) and `INT32_MIN - 1` (underflow); a famil
 
 For widths `i8` through `i64` the argument of xref:reference.adoc[pass:[[5]]] applies unchanged: the signed integers of width latexmath:[n] embed into the signed integers of width latexmath:[2n] by a ring homomorphism, so we lift latexmath:[a \cdot b] into the wider arithmetic and compare against the bounds latexmath:[\{-2^{n - 1}, \ldots, 2^{n - 1} - 1\}] of the narrower ring.
 In the `i128` case there is no wider native arithmetic to lift into, and the unsigned division trick must account for sign.
-Working in absolute values, overflow occurs iff latexmath:[b \ne 0 \wedge |a| > \lfloor M / |b| \rfloor], where latexmath:[M = 2^{n - 1} - 1] when the signs of latexmath:[a] and latexmath:[b] agree and latexmath:[M = 2^{n - 1}] when they differ — the latter accommodating products that land exactly on latexmath:[-2^{n - 1}], which is representable only when the result is negative.
+Working in absolute values, overflow occurs iff latexmath:[b \ne 0 \wedge |a| > \lfloor M / |b| \rfloor], where latexmath:[M = 2^{n - 1} - 1] when the signs of latexmath:[a] and latexmath:[b] agree and latexmath:[M = 2^{n - 1}] when they differ (the latter accommodating products that land exactly on latexmath:[-2^{n - 1}], which is representable only when the result is negative).
 
 === Division and Modulo
 
@@ -110,6 +110,7 @@ Its indeterminate forms are the two undefined quotients `0.0 / 0.0` and `inf / i
 Separate from these is the division of a finite nonzero dividend by zero, which the standard signals as divideByZero (7.3) and which the classifier reports as `divide_by_zero`; that case produces an infinity, and we prove that it does; the classifier also requires the computed result to be infinite.
 The zero test here is a true-zero test rather than a comparison against `0.0`, so a subnormal divisor flushed to zero under a denormals-are-zero (DAZ) mode is not mistaken for a genuine zero.
 Under DAZ the hardware still reads a subnormal operand as zero, so `0.0 / subnormal`, `subnormal / subnormal` and `subnormal / 0.0` yield a NaN from operands that are not NaN; the classifier takes any NaN result with no NaN operand as `invalid_op` (a `subnormal / 0.0` quotient is therefore not a `divide_by_zero`), the same call it makes for a product such as `subnormal * inf`.
+The true-zero test also drives the classification functions: under DAZ, `fpclassify(denorm_min)` is `FP_SUBNORMAL` rather than `FP_ZERO`, and `ilogb(denorm_min)` returns its exponent instead of throwing for a zero argument.
 
 Because a finite nonzero dividend over zero produces an infinity yet is reported as `divide_by_zero`, the overflow and underflow results for division are stated as implications rather than equivalences: `overflow` still implies a latexmath:[+\infty] result and `underflow` a latexmath:[-\infty] result, but a positive infinity no longer implies `overflow`.
 Soundness returns against the reals once the divisor is constrained to be nonzero: a finite computation that overflows the range is `overflow` when the operands share a sign and `underflow` when their signs differ, and a quotient that is representable is delivered as the correctly rounded exact quotient.
