@@ -137,7 +137,7 @@ constexpr auto l {2.718281828459045_f64};
 
 Literals are `constexpr` and can be used in compile-time contexts.
 When used in a `constexpr` context, an out-of-range value, or a floating token given to `_u128` or `_i128`, produces a compile error rather than a runtime exception.
-On the other integer literals a floating token does not compile in any context.
+On the other integer literals a floating token does not compile, whether the value is used at run time or in a constant expression.
 
 == Negative Signed Literals
 
