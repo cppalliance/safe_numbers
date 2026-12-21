@@ -148,6 +148,11 @@ public:
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(const underlying_type val) : bounded_float{basis_type{val}} {}
 
+    // Every other arithmetic or enumeration type would convert to underlying_type, so reject it
+    template <typename T>
+        requires (!std::is_same_v<T, underlying_type> && !std::is_class_v<T> && std::is_convertible_v<T, underlying_type>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(T) = delete;
+
     // A finite value that narrows to infinity throws std::overflow_error, as for builtin targets
     template <typename OtherBasis>
         requires (detail::is_compatible_float_type<OtherBasis>)
