@@ -30,6 +30,50 @@
 
 namespace boost::safe_numbers {
 
+namespace detail {
+
+// Narrowing may overflow to inf by design; the result is checked afterwards
+#ifdef _MSC_VER
+#  pragma warning(push)
+#  pragma warning(disable:4756)
+#endif
+
+// Converts a float or double to To. A finite value that narrows to infinity throws std::overflow_error.
+template <typename To, typename From>
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto checked_float_narrow(const From raw) -> To
+{
+    if constexpr (sizeof(To) < sizeof(From))
+    {
+        const auto result {static_cast<To>(raw)};
+
+        if (impl::constexpr_isinf(result) && !impl::constexpr_isinf(raw))
+        {
+            #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
+            if (std::is_constant_evaluated())
+            {
+                throw std::overflow_error("bounded_float narrowing conversion overflow"); // LCOV_EXCL_LINE
+            }
+            else
+            #endif
+            {
+                BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::overflow_error, "bounded_float narrowing conversion overflow");
+            }
+        }
+
+        return result;
+    }
+    else
+    {
+        return static_cast<To>(raw);
+    }
+}
+
+#ifdef _MSC_VER
+#  pragma warning(pop)
+#endif
+
+} // namespace detail
+
 template <auto Min, auto Max>
     requires (detail::valid_float_bound<decltype(Min)> &&
               detail::valid_float_bound<decltype(Max)> &&
@@ -95,42 +139,12 @@ public:
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(const underlying_type val) : bounded_float{basis_type{val}} {}
 
-    // Narrowing may overflow to inf by design; the result is checked afterwards
-    #ifdef _MSC_VER
-    #  pragma warning(push)
-    #  pragma warning(disable:4756)
-    #endif
-
+    // A finite value that narrows to infinity throws std::overflow_error, as for builtin targets
     template <typename OtherBasis>
         requires (detail::is_compatible_float_type<OtherBasis>)
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] explicit constexpr operator OtherBasis() const
     {
-        const auto raw {static_cast<underlying_type>(basis_)};
-
-        if constexpr (sizeof(OtherBasis) < sizeof(underlying_type))
-        {
-            const auto result {static_cast<OtherBasis>(raw)};
-
-            if (detail::impl::constexpr_isinf(result) && !detail::impl::constexpr_isinf(raw))
-            {
-                #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
-                {
-                    throw std::overflow_error("bounded_float narrowing conversion overflow"); // LCOV_EXCL_LINE
-                }
-                else
-                #endif
-                {
-                    BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::overflow_error, "bounded_float narrowing conversion overflow");
-                }
-            }
-
-            return result;
-        }
-        else
-        {
-            return static_cast<OtherBasis>(raw);
-        }
+        return detail::checked_float_narrow<OtherBasis>(static_cast<underlying_type>(basis_));
     }
 
     template <auto Min2, auto Max2>
@@ -138,13 +152,9 @@ public:
     {
         using target_basis = typename bounded_float<Min2, Max2>::basis_type;
         using target_underlying = detail::underlying_type_t<target_basis>;
-        const auto raw {static_cast<underlying_type>(basis_)};
-        return bounded_float<Min2, Max2>{target_basis{static_cast<target_underlying>(raw)}};
+        const auto narrowed {detail::checked_float_narrow<target_underlying>(static_cast<underlying_type>(basis_))};
+        return bounded_float<Min2, Max2>{target_basis{narrowed}};
     }
-
-    #ifdef _MSC_VER
-    #  pragma warning(pop)
-    #endif
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto to_basis() const noexcept -> basis_type { return basis_; }
 

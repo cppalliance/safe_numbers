@@ -115,7 +115,7 @@ public:
 | Multiplication underflow | `std::underflow_error`
 | Division producing NaN (e.g., 0/0, inf/inf) | `std::domain_error`
 | Division by zero (finite numerator) | `std::domain_error`
-| Narrowing conversion (e.g., f64 -> f32) overflowing to infinity | `std::overflow_error`
+| Narrowing conversion (e.g., f64 -> f32, or a `bounded_float` with a `double` bound to one with a `float` bound) overflowing to infinity, whatever the target bounds | `std::overflow_error`
 |===
 
 The IEEE 754 error handling for arithmetic is delegated to `float_basis`, which categorizes results as `overflow`, `underflow`, `nan_op`, `invalid_op`, or `divide_by_zero` and throws the corresponding `std::*_error`. After the arithmetic succeeds, `bounded_float` re-validates the result against `[Min, Max]` via its constructor.
