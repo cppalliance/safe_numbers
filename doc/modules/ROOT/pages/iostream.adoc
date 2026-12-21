@@ -75,13 +75,15 @@ Standard stream manipulators work as expected: the integer types respond to `std
 | Sets the stream's fail bit and leaves the target unmodified. No exception is thrown and the value is never reduced modulo 256.
 
 | Number outside the domain of a bounded type
-| Throws `std::domain_error`, the same error as constructing the bounded type from that value. The target is unmodified.
+| Throws `std::domain_error`, the same error as constructing the bounded type from that value, whatever the width of the underlying type and however large the number is (including a number too large for the underlying type). The target is unmodified and the stream is left without the fail bit.
 
 | Invalid input, or no input left in the stream
 | Sets the stream's fail bit as with any standard stream extraction, never throws (also for bounded types whose range excludes 0), and leaves the target unmodified
 |===
 
 NOTE: The negative-value rejection applies only to the unsigned integer types. The signed integer types (`i8` through `i128`) and the floating-point types (`f32`, `f64`) read negative values normally.
+
+A bounded integer type with a 128-bit underlying type cannot report a number that overflows 128 bits as a domain error, because the 128-bit extractor does not distinguish it from invalid text: the fail bit is set instead. If `exceptions()` of the stream includes `failbit`, the standard extractor throws `std::ios_base::failure` for an overflowing number before the bounded type can report it.
 
 The target is assigned only when the extraction succeeds. After a failed extraction (including on a stream that is already in a failed state) the target holds the value it had before the call.
 

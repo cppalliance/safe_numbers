@@ -14,6 +14,7 @@
 
 #include <iostream>
 #include <cstdint>
+#include <limits>
 
 #endif // ifdef BOOST_SAFE_NUMBERS_BUILD_MODULE
 
@@ -37,6 +38,28 @@ void report_extraction_out_of_range(std::basic_istream<charT, traits>& is)
     else
     {
         is.setstate(std::ios_base::failbit);
+    }
+}
+
+// A range failure of the standard extractor stores the saturated limit and sets failbit, while
+// invalid text stores 0. For a bounded integer target a saturated limit is an out of domain
+// number, so failbit is cleared and the bounded domain error is thrown. Other targets keep
+// failbit; a 128-bit basis cannot be told apart (the Int128 extractor stores 0 on overflow).
+template <typename LibType, typename T, typename charT, typename traits>
+void report_saturated_extraction(std::basic_istream<charT, traits>& is, const T temp)
+{
+    if constexpr (is_bounded_type_v<LibType> && is_integral_library_type_v<LibType> && std::is_integral_v<T>)
+    {
+        if (is.fail() && temp != T{0} && (temp == std::numeric_limits<T>::max() || temp == std::numeric_limits<T>::lowest()))
+        {
+            is.clear(is.rdstate() & ~std::ios_base::failbit);
+            report_extraction_out_of_range<LibType>(is);
+        }
+    }
+    else
+    {
+        static_cast<void>(is);
+        static_cast<void>(temp);
     }
 }
 
@@ -66,6 +89,7 @@ auto operator>>(std::basic_istream<charT, traits>& is, LibType& v) -> std::basic
     {
         std::uint32_t temp {};
         is >> temp;
+        report_saturated_extraction<LibType>(is, temp);
 
         if (!is.fail())
         {
@@ -83,6 +107,7 @@ auto operator>>(std::basic_istream<charT, traits>& is, LibType& v) -> std::basic
     {
         std::int32_t temp {};
         is >> temp;
+        report_saturated_extraction<LibType>(is, temp);
 
         if (!is.fail())
         {
@@ -100,6 +125,7 @@ auto operator>>(std::basic_istream<charT, traits>& is, LibType& v) -> std::basic
     {
         underlying_type temp {};
         is >> temp;
+        report_saturated_extraction<LibType>(is, temp);
 
         if (!is.fail())
         {

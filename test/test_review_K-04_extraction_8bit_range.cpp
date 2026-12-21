@@ -75,6 +75,50 @@ int main()
     BOOST_TEST(bounded_threw("250", bounded_uint<0U, 200U>{std::uint8_t{5U}}));
     BOOST_TEST(bounded_threw("300", bounded_int<-100, 100>{std::int8_t{5}}));
 
+    // A bounded target throws for any number outside its domain, whatever the basis width or the
+    // magnitude of the text (the standard extractor reports the large ones as a range failure)
+    BOOST_TEST(bounded_threw("5000000000", bounded_uint<0U, 200U>{std::uint8_t{5U}}));
+    BOOST_TEST(bounded_threw("2000", bounded_uint<0U, 1000U>{std::uint16_t{5U}}));
+    BOOST_TEST(bounded_threw("70000", bounded_uint<0U, 1000U>{std::uint16_t{5U}}));
+    BOOST_TEST(bounded_threw("40000", bounded_int<-1000, 1000>{std::int16_t{5}}));
+    BOOST_TEST(bounded_threw("-40000", bounded_int<-1000, 1000>{std::int16_t{5}}));
+    BOOST_TEST(bounded_threw("3000000000", bounded_int<-100, 100>{std::int8_t{5}}));
+    BOOST_TEST(bounded_threw("-3000000000", bounded_int<-100, 100>{std::int8_t{5}}));
+    BOOST_TEST(bounded_threw("4294967296", bounded_uint<0U, 100000U>{std::uint32_t{5U}}));
+    BOOST_TEST(bounded_threw("99999999999999999999999", bounded_uint<0U, 100000U>{std::uint32_t{5U}}));
+
+    // Invalid text into a bounded target is not a domain error: fail bit, no exception, unmodified
+    BOOST_TEST(fails_unmodified("abc", bounded_uint<10U, 200U>{std::uint8_t{12U}}));
+    BOOST_TEST(fails_unmodified("abc", bounded_uint<10U, 1000U>{std::uint16_t{12U}}));
+    BOOST_TEST(fails_unmodified("abc", bounded_int<-20, -10>{std::int8_t{-12}}));
+
+    // A non-bounded target keeps the fail bit and stays unmodified, with no exception
+    BOOST_TEST(fails_unmodified("70000", u16{7U}));
+    BOOST_TEST(fails_unmodified("-40000", i16{7}));
+    BOOST_TEST(fails_unmodified("5000000000", u8{std::uint8_t{7U}}));
+    BOOST_TEST(fails_unmodified("5000000000", u32{7U}));
+    BOOST_TEST(fails_unmodified("3000000000", i8{std::int8_t{7}}));
+
+    // The stream is left good after a bounded domain error, as for an in-basis value
+    {
+        std::istringstream is {"70000"};
+        bounded_uint<0U, 1000U> v {std::uint16_t{5U}};
+        auto threw {false};
+
+        try
+        {
+            is >> v;
+        }
+        catch (const std::domain_error&)
+        {
+            threw = true;
+        }
+
+        BOOST_TEST(threw);
+        BOOST_TEST(!is.fail());
+        BOOST_TEST_EQ(static_cast<unsigned>(static_cast<std::uint16_t>(v)), 5U);
+    }
+
     // Controls: the edges of the 8-bit range are stored with the stream good
     {
         std::istringstream is {"127 -128 0"};
