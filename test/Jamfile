@@ -215,14 +215,15 @@ run test_review_K-14_daz_zero_over_subnormal.cpp : : : <pch>off ;
 run test_review_K-19_from_chars_failure.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
 run test_review_K-20_utilities_noexcept.cpp ;
 compile compile_review_K-21_bounded_div_ceil.cpp ;
-# GCC passes an oversized cooked literal modulo 2^64; Clang rejects the token itself
+# An integer literal token beyond the target range must be a compile error in a constant expression
 compile-fail compile_fail_review_K-22_literal_beyond_u64.cpp ;
 # Needs a DAZ-only mode (x86 MXCSR.DAZ, aarch64 FPCR.FIZ) to exercise the fix; skips elsewhere
 run test_review_K-24_daz_subnormal_divisor.cpp : : : <pch>off ;
 # Exercises the fix only on 32-bit x86 with SSE2 math at -O0 (variant=debug address-model=32
 # cxxflags="-msse2 -mfpmath=sse" on an x86 host); passes on 64-bit targets either way
 run test_review_K-25_snan_operand_i686.cpp ;
-compile compile_review_K-34_limits_has_denorm_cxx23.cpp : <cxxstd>23 <pch>off ;
+# latest, not 23: msvc.jam maps only 14, 17, 20 and latest, and Clang 13 to 16 reject -std=c++23
+compile compile_review_K-34_limits_has_denorm_cxx23.cpp : <cxxstd>latest <pch>off ;
 # Exercises the fix only where Core has no 128-bit byteswap (no __int128: MSVC, 32-bit targets)
 compile compile_review_K-35_i128_byteswap.cpp ;
 compile compile_review_K-36_signed_bitswap.cpp ;

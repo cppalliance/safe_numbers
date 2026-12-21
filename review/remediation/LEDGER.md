@@ -193,6 +193,13 @@ commented out until the named upstream branch lands.
 | float128 paths untested in iso dialect | Charconv `has_float128` check | Wave 0 runner | only the gcc9 `gnu*` baselines exercise quadmath; use `--dialect gnu` with the `-nowmu` baselines for float128 coverage |
 | `test_float128.cpp` -Werror=maybe-uninitialized on g++ 9.4 gnu modes | Charconv test, `sprintf_fmt` lines 218/247 | Wave 0 baseline | fails on origin/develop; not ours |
 | `{` and `}` accepted as fill (`{:{<5}` gives `0{{{{`); `{:00}`, `{:000}`, `{:007}`, `{:0007x}` accepted where libstdc++ and libc++ reject | Int128/Int256/Decimal copy `format.hpp`, `fmt_format.hpp` parse | G5 part 4 | present at develop; not K-49 scope |
+| `test/compile_fail_ca_div_ceil_zero.cpp:5` comment still says div_ceil "is noexcept" (K-20 dropped it) | safe_numbers test | Session 3 Wave 1 G5 | file not named by the plan; one-line comment fix for Matt |
+| charconv.hpp float `to_chars` passes the value by value: on i686 -O0 an sNaN may be quieted before Charconv prints `nan(snan)` | safe_numbers `charconv.hpp` | Session 3 Wave 1 G5 (K-25 sibling) | unverified on i686 |
+| Int128 `operator>>` stores 0 on overflow and leaves the digits in the stream, so a bounded type with a 128-bit basis cannot report an out-of-domain value (keeps failbit) | Int128 `iostream.hpp` (in-flight `554`) | Session 3 Wave 1 G5 | ties in with K-29 (`sn-k29-extraction-putback` consumes the digits) |
+| `byte_conversions.hpp` does not include `unsigned_integers.hpp`: `compile_fail_from_be_bytes_extent.cpp` fails with "'u32' was not declared", not its intended static_assert | safe_numbers | Session 3 Wave 2 B | still compile-fail, so G3 green; test is vacuous |
+| SYCL-only path in `bit.hpp` (`BOOST_SAFE_NUMBERS_ENABLE_SYCL` without CUDA) calls `detail::byteswap_impl`, defined only under CUDA | safe_numbers `bit.hpp` | Session 3 Wave 2 B | needs device CI |
+| `test/test_literals.cpp` ~:92 comment says `_u64` is noexcept (K-06/K-22 made it range checked) | safe_numbers test | Session 3 Wave 2 A | comment only |
+| Integer literals are parsed at run time unless constant-folded (cooked operators folded before) | safe_numbers `literals.hpp` | Session 3 Wave 2 A | not measured |
 | Floor images (ubuntu-x64-2004, ubuntu-arm64, alpine-i386) have no {fmt}: every {fmt} test passes vacuously on the CI floor | gate coverage | Session 2 orchestrator | {fmt} exercised only on host (homebrew) and explicit gcc:8/11/12 docker runs |
 
 ## 6. Baselines

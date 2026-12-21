@@ -434,3 +434,38 @@ module jobs, clang 5/6, GCC 15 module; clang4 leftovers ~/snr and three images.
   review's a90a319. Red shown with `-U__SIZEOF_INT128__` (the MSVC path) and in alpine-i386. Accepted.
 - Orchestrator wired 12 lines; b2 new targets on both toolsets: 12/12 pass; K-34 built at cxxstd-23;
   K-22 rejected on GCC by the overflow throw in constant evaluation of `operator""_u8`.
+- Interim G3 at aba2b424 (before G5 follow-ups), fresh build dirs: 0 regressions on both toolsets,
+  22 new entries pass (Apple clang 441 pass + 8 GCC-only missing; g++-16 449/449).
+- Wave 1 G5 (reviewer, probes on frozen 52b458a5 and 98ef0a72): clean K-08, K-21, K-25 (i386
+  red/green reproduced), K-14 code (add/sub UNREACHABLE unreachable on a 14x14 grid x 4 FP modes),
+  K-03/K-05 sentry. Confirmed: (1) signed `next_multiple_of(MIN, -1)` (new: sat_i32 returns MIN+1
+  silently, others throw; exact result MIN fits); (2) bounded extraction throws or sets failbit by
+  basis width and magnitude (plan 2.3 says throw); (3) integer_utilities.adoc next_multiple_of text
+  wrong for negative divisors and for products beyond the basis; (4) under DAZ `subnormal / 0` is NaN
+  but classified divide_by_zero (verification.adoc:110/112 false). Concerns accepted: isnormal 2.4x
+  slower on Clang through the volatile (redundant is_true_zero term), TU-wide GPU guard on the
+  volatile, handler forms of div_ceil/next_multiple_of report one error up to three times.
+- Follow-ups sent to the Wave 1 implementers: A bounded extraction always throws (saturation
+  detection; 128-bit basis keeps failbit, documented); B MIN/-1, docs, single report for handler
+  forms; C divide_by_zero needs an infinite result, isnormal term dropped, device-pass guard, docs.
+- Wave 1 follow-ups: A 8095e15d (bounded extraction always throws domain_error: saturated limit
+  detection; 128-bit basis keeps failbit, documented, not constructible before K-31), B c777b70b
+  (next_multiple_of(MIN, -1) returns MIN; error inputs reported once, so handler forms change on the
+  pre-existing unsigned path too: pass-through div_ceil(10, 0) gave 11, now 10; docs), C 2409e954
+  (divide_by_zero needs an infinite result; DAZ subnormal / 0 is invalid_op) and 3387d61c (isnormal
+  drops the redundant zero test: Clang loop vectorizes again, 2.15x; volatile skipped only on
+  __CUDA_ARCH__/__SYCL_DEVICE_ONLY__ passes; DAZ fpclassify/ilogb change documented).
+- Wave 2 G5: no correctness defect; K-09, K-10, K-11, K-12, K-13, K-19, K-35, K-36, K-39 clean.
+  Confirmed: the raw literal operators (plan 2.3 wording) make the eight narrow literals parse at
+  run time (`return 12345_u32;` calls the parser at -O2; loop 0.03 s -> 0.7 to 1.2 s). Orchestrator
+  ruling (for Matt): numeric literal operator templates for `_u8`..`_u64`, `_i8`..`_i64` (CLUSTERS.md
+  K-22 allows "raw or template"); `_u128`/`_i128` stay raw (tests call `operator""_u128("...")`).
+  Concerns: K-34 line `<cxxstd>23` (msvc.jam has no 23, Clang 13 to 16 reject c++23) -> changed to
+  `<cxxstd>latest` (b2 gives -std=c++26 on g++-16 and Apple clang 21; passes on both); K-19 HOST_DEVICE
+  runtime `raw_value(Min)` -> hoist; stale K-22 comments.
+- Compile-assert check (frozen HEAD, g++-16 -O2 -DBOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT): of the 22
+  new tests only test_review_K-20 fails to build (constant zero divisor, "div_ceil divisor is zero"),
+  as the existing test_unsigned_division does; CI enables compile_assert only for `quick` and expects
+  `test_unsigned_division` to fail, so the suite is not meant to build under it (input for Session 5).
+- Unowned pages (api_reference, reference, examples, design, overview, bounded_*): name lists only,
+  no stale signature.
