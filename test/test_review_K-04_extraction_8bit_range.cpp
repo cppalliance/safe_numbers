@@ -273,6 +273,53 @@ void test_beyond_64_bits()
     BOOST_TEST(bounded_threw("-9223372036854775809", i64_v));
 }
 
+// True when extracting text without digit grouping threw std::domain_error, left the fail bit
+// clear and left the target unmodified
+template <typename T>
+auto throws_and_clears_failbit(const char* text, T v) -> bool
+{
+    std::istringstream is {text};
+    const auto init {v};
+
+    try
+    {
+        is >> v;
+    }
+    catch (const std::domain_error&)
+    {
+        return !is.fail() && v == init;
+    }
+
+    return false;
+}
+
+// Text beyond 64 bits sets the fail bit in the standard extractor, which the bounded domain error
+// clears. A wrongly grouped number that reads as the 64-bit limit keeps it
+void test_64_bit_limit()
+{
+    const bounded_uint<0U, 100U> u8_v {std::uint8_t{5U}};
+    const bounded_uint<0U, 1000U> u16_v {std::uint16_t{5U}};
+    const bounded_uint<0ULL, 5000000000ULL> u64_v {std::uint64_t{5U}};
+    const bounded_int<-100, 100> i8_v {std::int8_t{5}};
+    const bounded_int<-100000, 100000> i32_v {std::int32_t{5}};
+    const bounded_int<-5000000000LL, 5000000000LL> i64_v {std::int64_t{5}};
+
+    BOOST_TEST(throws_and_clears_failbit("99999999999999999999999", u8_v));
+    BOOST_TEST(throws_and_clears_failbit("99999999999999999999999", u16_v));
+    BOOST_TEST(throws_and_clears_failbit("99999999999999999999999", u64_v));
+    BOOST_TEST(throws_and_clears_failbit("-9223372036854775809", i8_v));
+    BOOST_TEST(throws_and_clears_failbit("-9223372036854775809", i32_v));
+    BOOST_TEST(throws_and_clears_failbit("-9223372036854775809", i64_v));
+
+    BOOST_TEST(grouped_fails("18,446744073709551615", u8_v));
+    BOOST_TEST(grouped_fails("18,446744073709551615", u16_v));
+    BOOST_TEST(grouped_fails("18,446744073709551615", u64_v));
+    BOOST_TEST(grouped_fails("-9,223372036854775808", i8_v));
+    BOOST_TEST(grouped_fails("-9,223372036854775808", i32_v));
+    BOOST_TEST(grouped_fails("-9,223372036854775808", i64_v));
+    BOOST_TEST(grouped_fails("9,223372036854775807", i32_v));
+}
+
 // A non-bounded target sets the fail bit for a number that does not fit, grouped or not
 void test_grouped_non_bounded()
 {
@@ -441,6 +488,7 @@ int main()
     test_grouped_in_domain();
     test_wrongly_grouped();
     test_beyond_64_bits();
+    test_64_bit_limit();
     test_grouped_non_bounded();
     test_failbit_exceptions();
 
