@@ -55,7 +55,23 @@ public:
 
     // Construction
     BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr unsigned_integer_basis() noexcept = default;
-    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(BasisType val) noexcept;
+    // Only BasisType itself: stored unchecked
+    template <typename T>
+        requires std::is_same_v<T, BasisType>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(T val) noexcept;
+
+    // Any other standard or 128-bit integer type: range checked
+    template <fundamental_integer T>
+        requires (!std::is_same_v<T, BasisType>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(T val) noexcept(/* every value fits */);
+
+    // Floating point, character, and _BitInt types
+    template <non_integer_arithmetic T>
+    explicit constexpr unsigned_integer_basis(T) = delete;
+
+    // An enumeration or class type that converts implicitly to one integer type
+    template <indirect_integer T>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(T&& val);
 
     template <typename T>
         requires std::is_same_v<T, bool>
@@ -310,14 +326,32 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr unsigned_integer_basis() noexcept = def
 
 Values are default-initialized to zero.
 
-=== Construction from Underlying Type
+[#unsigned_integers_construction]
+=== Construction from Integers
+
+Construction of a safe integer is always explicit.
+A value of the underlying `basis_type` is stored as is, and that constructor is `noexcept`.
+
+Every other standard integer type and the 128-bit integer types are accepted too, and the value is checked.
+A value that the type can not hold throws `std::domain_error` under every error policy.
+The constructor is `noexcept` when the type holds every value of the argument type.
+
+Braces therefore do not reject a narrowing argument as they do for built-in types.
+`u8{300}` compiles and throws `std::domain_error` at run time, and it is a compile error in a constant expression.
 
 [source,c++]
 ----
-BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(BasisType val) noexcept;
+const u8 a {std::uint8_t{200}};    // The basis type: unchecked and noexcept
+const u8 b {200};                  // int: checked, and 200 fits
+const u8 c {300};                  // Throws std::domain_error
+// constexpr u8 d {300};           // Compile error: does not fit
+// const u8 e {1.5};               // Compile error: floating point
 ----
 
-Construction from the underlying type is explicit to prevent accidental conversions.
+Floating point, character, and `_BitInt` arguments do not compile, and neither does `bool`.
+
+An enumeration or class type with an implicit conversion to one integer type is converted once, and the result is checked like that integer.
+A scoped enumeration, a class whose conversion is `explicit`, a class that converts to two different integer types, and a proxy of `bool` such as `std::vector<bool>::reference` do not compile.
 
 === Construction from bool
 
@@ -373,7 +407,7 @@ const auto d {static_cast<u8>(a)};     // Throws std::domain_error
 The conversions are explicit, so arithmetic and comparisons between two different safe types still do not compile.
 
 Two types with different error policies have no conversion between them.
-Go through the built-in type instead, which keeps the signedness:
+Go through a built-in integer type instead, and the constructor checks the value:
 
 [source,c++]
 ----
@@ -382,9 +416,9 @@ const u32 wide {100U};
 // auto x {static_cast<sat_u16>(wide)};                     // Compile error: different policies
 const sat_u16 narrow {static_cast<std::uint16_t>(wide)};    // OK
 
-// To change the signedness as well, convert within one policy first
+// The signedness can change on the way
 const i32 value {-1};
-const sat_u32 other {static_cast<std::uint32_t>(static_cast<u32>(value))};    // Throws std::domain_error
+const sat_u32 other {static_cast<std::int32_t>(value)};    // Throws std::domain_error
 ----
 
 === Comparison Operators

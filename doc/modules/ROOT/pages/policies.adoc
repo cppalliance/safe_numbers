@@ -103,7 +103,7 @@ class float_basis;
 An operator on a policy-carrying type behaves exactly like the corresponding named free function: `sat_u8 + sat_u8` is `saturating_add`, `strict_i32 / strict_i32` is `strict_div`, and so on.
 This includes the edge cases: division and modulo by zero still throw `std::domain_error` under `saturate`, and `sat_i8{-128} / sat_i8{-1}` clamps to `127`.
 Increment, decrement, compound assignment, and (for signed types) unary minus follow the policy as well.
-Conversions always throw regardless of the policy.
+Construction from an integer and conversions always throw regardless of the policy.
 Stream extraction ignores the policy too: a number outside the range of a non-bounded type sets the stream's fail bit, and a leading `-` on an unsigned type throws (see xref:iostream.adoc[Stream I/O]).
 
 Only policies whose result is the operand type can live in the type.
@@ -239,7 +239,8 @@ A generic call such as `add<overflow_policy::throw_exception>(sat_a, sat_b)` fol
 
 === Behavioral Notes
 
-* `noexcept` follows the policy: `sat_u8` addition is `noexcept`, its division is not (division by zero still throws), and every `strict` operation is `noexcept` because termination is not an exception.
+* The policy does not apply to construction or conversion: a value that the type can not hold throws `std::domain_error`, also for `sat_` and `strict_` types, and a user handler is not called. In a constant expression it is a compile error.
+* `noexcept` follows the policy: `sat_u8` addition is `noexcept`, its division is not (division by zero still throws), and every `strict` arithmetic operation is `noexcept` because termination is not an exception.
 * Saturating overflow is a defined value, so it works in constant expressions: `constexpr sat_u8 x {sat_u8{255} + sat_u8{1}};` yields `255`.
   Under `throw_exception` and `strict` the same expression remains a compile error.
 * `strict` types are host only: `std::exit` has no meaning in CUDA or SYCL kernels, so using them in device code fails to compile.

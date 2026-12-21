@@ -55,7 +55,23 @@ public:
 
     // Construction
     constexpr signed_integer_basis() noexcept = default;
-    explicit constexpr signed_integer_basis(BasisType val) noexcept;
+    // Only BasisType itself: stored unchecked
+    template <typename T>
+        requires std::is_same_v<T, BasisType>
+    explicit constexpr signed_integer_basis(T val) noexcept;
+
+    // Any other standard or 128-bit integer type: range checked
+    template <fundamental_integer T>
+        requires (!std::is_same_v<T, BasisType>)
+    explicit constexpr signed_integer_basis(T val) noexcept(/* every value fits */);
+
+    // Floating point, character, and _BitInt types
+    template <non_integer_arithmetic T>
+    explicit constexpr signed_integer_basis(T) = delete;
+
+    // An enumeration or class type that converts implicitly to one integer type
+    template <indirect_integer T>
+    explicit constexpr signed_integer_basis(T&& val);
 
     template <typename T>
         requires std::is_same_v<T, bool>
@@ -127,6 +143,34 @@ constexpr auto operator%(signed_integer_basis<BasisType> lhs,
 
 } // namespace boost::safe_numbers
 ----
+
+[#signed_integers_construction]
+== Construction
+
+Construction of a safe integer is always explicit.
+A value of the underlying `basis_type` is stored as is, and that constructor is `noexcept`.
+
+Every other standard integer type and the 128-bit integer types are accepted too, and the value is checked.
+A value that the type can not hold throws `std::domain_error` under every error policy.
+The constructor is `noexcept` when the type holds every value of the argument type.
+
+Braces therefore do not reject a narrowing argument as they do for built-in types.
+`i8{200}` compiles and throws `std::domain_error` at run time, and it is a compile error in a constant expression.
+
+[source,c++]
+----
+const i8 a {std::int8_t{-100}};    // The basis type: unchecked and noexcept
+const i8 b {-100};                 // int: checked, and -100 fits
+const i8 c {200};                  // Throws std::domain_error
+// constexpr i8 d {200};           // Compile error: does not fit
+// const i8 e {1.5};               // Compile error: floating point
+----
+
+Floating point, character, and `_BitInt` arguments do not compile, and neither does `bool`.
+
+An enumeration or class type with an implicit conversion to one integer type is converted once, and the result is checked like that integer.
+A scoped enumeration, a class whose conversion is `explicit`, a class that converts to two different integer types, and a proxy of `bool` such as `std::vector<bool>::reference` do not compile.
+Construction from `bool` is rejected by a `static_assert`.
 
 == Conversion to Underlying Types
 

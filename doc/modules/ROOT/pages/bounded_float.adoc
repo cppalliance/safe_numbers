@@ -68,6 +68,10 @@ public:
     explicit constexpr bounded_float(basis_type val);
     explicit constexpr bounded_float(underlying_type val);
 
+    // A class or union whose implicit conversion picks exactly underlying_type
+    template <typename T>
+    explicit constexpr bounded_float(T&& val);
+
     // Every other arithmetic or enumeration type is rejected
     template <typename T>
     explicit constexpr bounded_float(T) = delete;
@@ -105,7 +109,7 @@ public:
 
 A value is constructed from the basis type, from its underlying `float` or `double`, or by converting another `bounded_float`.
 Construction from `bool`, an integer, a character type, `long double`, the other floating-point type or an unscoped enumeration does not compile, so a builtin value of another type is never converted or rounded on the way in.
-A class type with a conversion operator, such as `std::reference_wrapper<double>`, still converts through that operator.
+A class or union type is accepted only when its implicit conversion picks exactly the underlying type: `std::reference_wrapper<double>` works for `double` bounds and does not compile for `float` bounds.
 Where such a conversion is intended, write it at the call site, for example `bounded_float<0.0f, 1.0f>{static_cast<float>(d)}`.
 
 `bounded_float` does not provide unary `+`, unary `-`, `pass:[++]`, `--`, or any bitwise operators because the underlying `float_basis` does not provide them either; the design rule is that `bounded_float` exposes only what `floats.hpp` already supports.

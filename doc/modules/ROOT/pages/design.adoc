@@ -42,6 +42,11 @@ Two non-bounded safe integer types with the same error policy convert with `stat
 The conversion is `noexcept` when no value can be lost, and otherwise throws `std::domain_error` for a value that the target can not hold.
 See xref:unsigned_integers.adoc#unsigned_integers_conversions[Conversion Between Safe Integer Types].
 
+Construction is explicit too.
+A safe integer stores a value of its underlying type as is, and it checks a value of any other integer type, throwing `std::domain_error` when it can not hold it.
+So `u8{300}` is not rejected by the narrowing rule of braces: it throws at run time and does not compile in a constant expression.
+See xref:unsigned_integers.adoc#unsigned_integers_construction[Construction from Integers].
+
 We also do not allow any mixed-width operation between safe types (e.g., `u32 + u64` or `u16 < u32`).
 This includes both arithmetic operations and comparisons.
 Again, the programmer must be explicit in their intent.
@@ -185,7 +190,8 @@ To see these yourself see the xref:examples.adoc#examples_basic_usage_stacktrace
 
 === Floating-Point Safety
 
-The same principles extend to the floating-point types `f32` and `f64`, which wrap `float` and `double` as concrete, named types with the same rules on implicit conversion and mixed-width operations: there are no implicit conversions, `f32 + f64` is a compile-time error, and construction from any type other than the exact underlying type is rejected.
+The same principles extend to the floating-point types `f32` and `f64`, which wrap `float` and `double` as concrete, named types with the same rules on implicit conversion and mixed-width operations: there are no implicit conversions and `f32 + f64` is a compile-time error.
+Construction differs: the integer types accept any integer type and check the value, while `f32` and `f64` reject every type other than the exact underlying type.
 Unlike the integer types, `f32` and `f64` have no conversion between each other, not even an explicit one.
 What changes is the failure model.
 Integer overflow is a silent wrap that the library must detect, whereas IEEE 754 arithmetic never traps and always yields a value, saturating to a signed infinity on range escape and producing a NaN on an undefined form.
@@ -247,6 +253,8 @@ The library intentionally prohibits several operations that are legal in pass:[C
 **Construction from `bool`**: Prevents conflation of boolean logic and integer arithmetic.
 In pass:[C++], `true + true == 2`, which is rarely the intended behavior.
 Constructing a safe integer from `bool` is a compile-time error with a `static_assert` message stating this.
+
+**Construction from floating point or character types**: `u8{1.5}` and `u8{'a'}` do not compile, so nothing is truncated or reinterpreted on the way in.
 
 **Mixed-width arithmetic**: Adding a `u8` to a `u32` is a compile-time error.
 In pass:[C++], the narrower operand would be implicitly promoted, which hides the fact that two different-sized values are being combined.
