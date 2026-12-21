@@ -558,3 +558,28 @@ The three code follow-ups are Session 4 Wave 0 (remediation.md, Session 4).
   MSVC-only K-34 entry not built), 0 regressions. `baseline/safe_numbers-255f56a1-*`.
 - Agents' commits carry `Co-Authored-By: Claude Sonnet 5.6` (their own model).
 - GCC 11 and 12 give a const type for `decltype` of a class NTTP (input for K-31).
+
+- Wave 0 G5: no code defect. Follow-ups 03efb6d9 (K-04 rows for the failbit clear at the 64-bit limit,
+  iostream.adoc) and 9234c8c2 (K-06 wording, `_i16` compile-fail). Extraction rule verified against a
+  model on 11,016 cells per compiler; MSVC num_get stores the limit with failbit as the rule needs.
+- Matt (during the session): (1) a number too large for the underlying float throws std::domain_error for a
+  bounded_float too: 3267d295 (an infinite bound on that side, underflow and grouping locales keep failbit);
+  (2) fix defects found along the way at once, one separate commit each.
+
+## 2026-12-21 Session 4 Wave 1
+
+- A: K-02 f3b11f81, K-33 5ebdede5. B: K-01 6f98dc9a f4954290, K-32 3d76ee80. C: U-01 inventory
+  (`$WT/_notes/u01-inventory.md`, scripts `$WT/_tools/u01-inventory/`): no wired source breaks; four
+  noexcept static_asserts and one overflow test need explicit basis arguments.
+- Side fixes: 4ec21bc2 byteswap_impl for SYCL (develop's sycl-cmake-test was red on it), 9060bbd7 and
+  de59e3d9 bounded_float construction, 8ed9bd8e vacuous noexcept rows of K-10 and K-20, aafe364f byte
+  extent compile-fail tests, 77d56df6 signed literal compile-fail split, 75e2abdf and d431c33e stale test
+  comments, 211b264b, a0b816e0, 4b4fb373 docs.
+- Process: 5ebdede5 swept in the MSVC agent's uncommitted hunks of detail/simd/signed_ops.hpp (two agents in
+  one file, orchestrator's mistake); they are split out by two follow-up commits, history is not rewritten.
+- G5 part 1 (K-01, K-32): clean. Finding for U-01: class types and enumerations also reach the exact-basis
+  constructor and truncate (reference_wrapper<uint32_t> to 65580 gives 44; vector<bool>::reference passes the
+  bool ban). Orchestrator ruling: U-01 converts such an argument through the arithmetic type overload
+  resolution picks, then range checks; bool, character and floating natural types are rejected.
+- G3 at 5ebdede5 plus the Wave 1 Jamfile lines: g++-16 479 pass, Apple clang 470 pass, 0 regressions, 22 new
+  entries; every compile-fail diagnostic compared, all changes intended. `baseline/safe_numbers-5ebdede5-*`.
