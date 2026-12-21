@@ -44,7 +44,9 @@ case "$hdrs" in
         for h in $(printf '%s' "$hdrs" | /usr/bin/tr ',' ' '); do
             [ -f "$SN/include/boost/safe_numbers/$h" ] || { echo "sn-ov: no header $h" >&2; exit 2; }
             /bin/mkdir -p "$ov/boost/safe_numbers/$(/usr/bin/dirname "$h")"
-            /bin/ln -sfn "$SN/include/boost/safe_numbers/$h" "$ov/boost/safe_numbers/$h"
+            # Link once: relinking under a parallel compile makes it pick up the frozen header
+            t=$ov/boost/safe_numbers/$h
+            [ -L "$t" ] || /bin/ln -s "$SN/include/boost/safe_numbers/$h" "$t" 2>/dev/null || [ -L "$t" ]
         done
         incs="-I $ov -I $frozen/include" ;;
 esac
