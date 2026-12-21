@@ -25,7 +25,8 @@ The underlying storage type (`basis_type`) is automatically selected as the smal
 | 2^64 -- 2^128 - 1           | `u128`
 |===
 
-The template parameters `Min` and `Max` can be any non-`bool` unsigned type, including the library's own safe unsigned types (`u8`, `u16`, etc.) or built-in unsigned types (`std::uint8_t`, `unsigned int`, etc.).
+The template parameters `Min` and `Max` can be of any unsigned integer type, including the library's own safe unsigned types (`u8`, `u16`, etc.) or built-in unsigned types (`std::uint8_t`, `unsigned int`, etc.).
+The built-in types are the standard unsigned integer types and the 128-bit unsigned types: `bool`, character, and enumeration bounds do not compile.
 `Max` must be strictly greater than `Min`.
 
 [source,c++]
@@ -119,6 +120,8 @@ explicit constexpr operator OtherBasis() const;
 ----
 
 Conversion to other unsigned integral types is explicit.
+The built-in targets are the standard unsigned integer types and the 128-bit unsigned types.
+`bool`, character, signed, and floating point targets do not compile, so `if (x)` does not either.
 Widening conversions always succeed.
 Narrowing conversions perform a runtime bounds check: if the value exceeds the maximum representable value of the target type, `std::domain_error` is thrown.
 
