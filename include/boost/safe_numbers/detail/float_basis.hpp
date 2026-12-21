@@ -29,6 +29,9 @@
 
 namespace boost::safe_numbers::detail {
 
+// Reads basis_ without calling the by-value conversion operator (see below)
+struct float_basis_access;
+
 template <compatible_float_type BasisType, auto ErrorPolicy>
 class float_basis
 {
@@ -55,6 +58,8 @@ public:
 private:
 
     BasisType basis_ {};
+
+    friend struct float_basis_access;
 
 public:
 
@@ -141,6 +146,19 @@ public:
         noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis
     {
         return binary_div(lhs, rhs);
+    }
+};
+
+// The operators read their operands through this accessor, not through the by-value conversion
+// operator: on 32-bit x86 a float returned by value goes through an x87 register, which quiets a
+// signaling NaN in builds that keep the call. A reference read is a plain load.
+struct float_basis_access
+{
+    template <compatible_float_type BasisType, auto ErrorPolicy>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] static constexpr auto get(const float_basis<BasisType, ErrorPolicy>& val) noexcept
+        -> const BasisType&
+    {
+        return val.basis_;
     }
 };
 
@@ -832,8 +850,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                                         const float_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis<BasisType, ErrorPolicy>
 {
-    const auto lhs_basis {static_cast<BasisType>(lhs)};
-    const auto rhs_basis {static_cast<BasisType>(rhs)};
+    const auto lhs_basis {float_basis_access::get(lhs)};
+    const auto rhs_basis {float_basis_access::get(rhs)};
 
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::saturate))
     {
@@ -1125,8 +1143,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                                         const float_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis<BasisType, ErrorPolicy>
 {
-    const auto lhs_basis {static_cast<BasisType>(lhs)};
-    const auto rhs_basis {static_cast<BasisType>(rhs)};
+    const auto lhs_basis {float_basis_access::get(lhs)};
+    const auto rhs_basis {float_basis_access::get(rhs)};
 
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::saturate))
     {
@@ -1430,8 +1448,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                                         const float_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis<BasisType, ErrorPolicy>
 {
-    const auto lhs_basis {static_cast<BasisType>(lhs)};
-    const auto rhs_basis {static_cast<BasisType>(rhs)};
+    const auto lhs_basis {float_basis_access::get(lhs)};
+    const auto rhs_basis {float_basis_access::get(rhs)};
 
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::saturate))
     {
@@ -1773,8 +1791,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                                         const float_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis<BasisType, ErrorPolicy>
 {
-    const auto lhs_basis {static_cast<BasisType>(lhs)};
-    const auto rhs_basis {static_cast<BasisType>(rhs)};
+    const auto lhs_basis {float_basis_access::get(lhs)};
+    const auto rhs_basis {float_basis_access::get(rhs)};
 
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::saturate))
     {
@@ -2024,7 +2042,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto overflowing_add(cons
                                                                             const detail::float_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::float_basis<BasisType, ErrorPolicy>, bool>
 {
-    const auto res {static_cast<BasisType>(static_cast<BasisType>(lhs) + static_cast<BasisType>(rhs))};
+    const auto res {static_cast<BasisType>(detail::float_basis_access::get(lhs) + detail::float_basis_access::get(rhs))};
     return std::make_pair(detail::float_basis<BasisType, ErrorPolicy>{res}, detail::impl::nonfinite_result(res));
 }
 
@@ -2035,7 +2053,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto overflowing_sub(cons
                                                                             const detail::float_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::float_basis<BasisType, ErrorPolicy>, bool>
 {
-    const auto res {static_cast<BasisType>(static_cast<BasisType>(lhs) - static_cast<BasisType>(rhs))};
+    const auto res {static_cast<BasisType>(detail::float_basis_access::get(lhs) - detail::float_basis_access::get(rhs))};
     return std::make_pair(detail::float_basis<BasisType, ErrorPolicy>{res}, detail::impl::nonfinite_result(res));
 }
 
@@ -2046,7 +2064,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto overflowing_mul(cons
                                                                             const detail::float_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::float_basis<BasisType, ErrorPolicy>, bool>
 {
-    const auto res {static_cast<BasisType>(static_cast<BasisType>(lhs) * static_cast<BasisType>(rhs))};
+    const auto res {static_cast<BasisType>(detail::float_basis_access::get(lhs) * detail::float_basis_access::get(rhs))};
     return std::make_pair(detail::float_basis<BasisType, ErrorPolicy>{res}, detail::impl::nonfinite_result(res));
 }
 
@@ -2057,7 +2075,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto overflowing_div(cons
                                                                             const detail::float_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::float_basis<BasisType, ErrorPolicy>, bool>
 {
-    const auto res {static_cast<BasisType>(static_cast<BasisType>(lhs) / static_cast<BasisType>(rhs))};
+    const auto res {static_cast<BasisType>(detail::float_basis_access::get(lhs) / detail::float_basis_access::get(rhs))};
     return std::make_pair(detail::float_basis<BasisType, ErrorPolicy>{res}, detail::impl::nonfinite_result(res));
 }
 
