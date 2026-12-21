@@ -78,7 +78,7 @@ Standard stream manipulators work as expected: the integer types respond to `std
 | Throws `std::domain_error`, the same error as constructing the bounded type from that value, including for a number too large for the underlying type. The target is unmodified and the stream is left without the fail bit. See below for the two cases that set the fail bit instead.
 
 | Number outside the domain of a `bounded_float`
-| The number is first read as the underlying `float` or `double`. If that succeeds and the value is outside the domain, throws `std::domain_error`. If it fails, as for a number beyond the finite range of the underlying type (`1e39` for `float`, `1e400` for `double`), the fail bit is set, nothing is thrown and the target is unmodified.
+| Throws `std::domain_error`, also for a number too large for the underlying `float` or `double` (`1e39` for `float`, `1e400` for `double`). The target is unmodified and the stream is left without the fail bit. See below for the cases that set the fail bit instead.
 
 | Invalid input, or no input left in the stream
 | Sets the stream's fail bit as with any standard stream extraction, never throws (also for bounded types whose range excludes 0), and leaves the target unmodified
@@ -92,7 +92,9 @@ One case is ambiguous under such a locale. For text beyond the 64-bit range (abo
 
 A bounded integer type with a 128-bit underlying type cannot report a number that overflows 128 bits as a domain error, because the 128-bit extractor does not distinguish it from invalid text: the fail bit is set instead. The 128-bit extractor also does not read digit group separators: it stops at the first one.
 
-If `exceptions()` of the stream includes `failbit`, the standard extractor throws `std::ios_base::failure` for text beyond the 64-bit range (128-bit range for a 128-bit type) before the bounded type can report it.
+A `bounded_float` is read as the underlying `float` or `double`. A number too large for that type sets the fail bit and throws nothing in two cases: the bound on that side is infinite, so the number is inside the domain but cannot be represented; or the locale groups digits, where the failure cannot be told apart from wrong grouping. A number too small for the type is not an overflow. If the standard extractor sets the fail bit for it, nothing is thrown; otherwise the value it stored is checked against the domain like any other.
+
+If `exceptions()` of the stream includes `failbit`, the standard extractor throws `std::ios_base::failure` before the bounded type can report a number it cannot read: text beyond the 64-bit range (128-bit range for a 128-bit type) for an integer, or a number too large for the underlying type of a `bounded_float`.
 
 The target is assigned only when the extraction succeeds. After a failed extraction (including on a stream that is already in a failed state) the target holds the value it had before the call.
 

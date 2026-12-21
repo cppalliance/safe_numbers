@@ -28,8 +28,8 @@ namespace boost::safe_numbers::detail {
 #endif
 
 // Reads a bounded integer with a basis of at most 64 bits into v through a 64-bit integer of the
-// same signedness. Throws std::domain_error for a number outside the domain. Text beyond 64 bits
-// stores the saturated limit with failbit, and so can a grouping failure, so under a locale that
+// same signedness. Throws std::domain_error for a number outside the domain. For text beyond 64
+// bits the standard extractor only fails, as it does for wrong grouping, so under a locale that
 // groups digits such text keeps failbit.
 template <typename LibType, typename charT, typename traits>
 void extract_bounded_integer(std::basic_istream<charT, traits>& is, LibType& v)
@@ -51,7 +51,7 @@ void extract_bounded_integer(std::basic_istream<charT, traits>& is, LibType& v)
     }
     else
     {
-        // Invalid text stores 0, a range failure stores a limit
+        // Without grouping, invalid text stores 0 and a range failure stores a limit
         const auto saturated {temp != wide_type{0} &&
             (temp == std::numeric_limits<wide_type>::max() || temp == std::numeric_limits<wide_type>::lowest())};
 
@@ -65,6 +65,39 @@ void extract_bounded_integer(std::basic_istream<charT, traits>& is, LibType& v)
 
     BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "Value read from the stream is outside the range of the bounded safe integer");
 }
+
+#if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
+
+// Reads a bounded_float into v. A number too large for the underlying type fails in the standard
+// extractor and throws std::domain_error. It keeps failbit when the bound on that side is infinite
+// or the locale groups digits.
+template <auto Min, auto Max, typename charT, typename traits>
+void extract_bounded_float(std::basic_istream<charT, traits>& is, bounded_float<Min, Max>& v)
+{
+    using underlying_type = underlying_type_t<bounded_float<Min, Max>>;
+
+    underlying_type temp {};
+    is >> temp;
+
+    if (!is.fail())
+    {
+        v = static_cast<bounded_float<Min, Max>>(temp);
+        return;
+    }
+
+    // Overflow leaves the largest finite value or an infinity; invalid text and underflow do not
+    constexpr auto largest {std::numeric_limits<underlying_type>::max()};
+    const auto above {temp >= largest && static_cast<underlying_type>(float_raw_value(Max)) <= largest};
+    const auto below {temp <= -largest && static_cast<underlying_type>(float_raw_value(Min)) >= -largest};
+
+    if ((above || below) && std::use_facet<std::numpunct<charT>>(is.getloc()).grouping().empty())
+    {
+        is.clear(is.rdstate() & ~std::ios_base::failbit);
+        BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "Value read from the stream is outside the range of the bounded safe float");
+    }
+}
+
+#endif // BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
 
 // Reads a value and assigns it only when the extraction succeeded. Leading whitespace is skipped
 // (when skipws is set) before the unsigned negative guard looks at the first character.
@@ -92,6 +125,12 @@ auto operator>>(std::basic_istream<charT, traits>& is, LibType& v) -> std::basic
     {
         extract_bounded_integer(is, v);
     }
+    #if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
+    else if constexpr (is_bounded_type_v<LibType> && std::is_floating_point_v<underlying_type>)
+    {
+        extract_bounded_float(is, v);
+    }
+    #endif
     else if constexpr (std::is_same_v<underlying_type, std::uint8_t>)
     {
         std::uint32_t temp {};
