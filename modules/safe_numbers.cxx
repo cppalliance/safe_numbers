@@ -11,6 +11,7 @@ module;
 #include <boost/core/bit.hpp>
 #include <boost/charconv.hpp>
 #include <boost/int128.hpp>
+#include <boost/int128/charconv.hpp>
 #include <boost/int128/random.hpp>
 
 #include <version>
