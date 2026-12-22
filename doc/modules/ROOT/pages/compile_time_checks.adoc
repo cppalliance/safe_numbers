@@ -74,7 +74,7 @@ u32 ok(u32 a, u32 b) { return a / b; }             // fine: nothing is known abo
 u8  ok_sat() { return saturating_add(u8{200}, u8{100}); } // fine: saturate defines this as 255
 ----
 
-Every violation in a function is reported.
+A function with several violations gets one report for each.
 
 [#ctc_optimizer_proofs]
 == What the Optimizer Can Prove
@@ -174,7 +174,7 @@ i128 product_or_max()
 * Bugs that would only show up on a specific runtime input are surfaced at build time, with a message describing the violated precondition.
 GCC also names the line of your code; for Clang see <<ctc_requirements_and_behavior>>.
 * No runtime check is added: the optimizer removes every check that does not fire.
-With the feature on, the operators and the helpers that hold a check are always inlined, so inlining and code size can differ from a build without it.
+With the feature on, the internal helpers that hold a check are always inlined, and with Clang the operators as well, so inlining and code size can differ from a build without it.
 * No source changes are required. The checks live inside the library operations, so enabling the build flag is all that is needed.
 
 [#ctc_requirements_and_behavior]
@@ -185,7 +185,7 @@ With the feature on, the operators and the helpers that hold a check are always 
 The feature is a best-effort diagnostic layered on top of the existing runtime safety, not a replacement for it. The runtime checks always apply; this only adds earlier detection for the constant cases the optimizer can prove.
 ====
 
-* *Compiler and optimization.* GCC, or Clang 14 or later, with optimization enabled (`-O1` or higher, and `-O2` finds more).
+* *Compiler and optimization.* GCC, or Clang 14 or later, with optimization enabled (`-O1` or higher; `-O2` and `-O3` find the most, and `-Os` finds fewer).
 It is inert at `-O0` and on MSVC, and a build that succeeds without a report behaves as it does without the feature.
 The mechanism uses the `error` function attribute, which earlier Clang lacks; enabling the feature on such a compiler (for example Clang 13) is a compile-time `#error` rather than a silent no-op.
 * *GCC* reports a violation as a compile error that names the precondition and, through its `inlined from` notes, your line.
