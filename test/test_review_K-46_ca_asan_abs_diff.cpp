@@ -3,10 +3,10 @@
 // https://www.boost.org/LICENSE_1_0.txt
 //
 // Build with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT and -fsanitize=address in an optimized
-// build (fails today with GCC 15 and 16; GCC 13, 14 and Clang build it).
+// build (failed with GCC 15 and 16; GCC 13, 14 and Clang always built it).
 //
 // Cluster K-46 (S3): under GCC 15/16 AddressSanitizer the statically dead arm of a comparison on
-// constants survives, and its compile-assert call fires. Finding L05-F2-04; reproducer
+// constants survives, and its compile-assert call fired. Finding L05-F2-04; reproducer
 // review/verdicts/L05-F2-04/min.cpp.
 // Contract C.UTIL.ABSDIFF.1 and C.CA.SCOPE.1: abs_diff never errors, and an operation that is not
 // executed is not diagnosed.

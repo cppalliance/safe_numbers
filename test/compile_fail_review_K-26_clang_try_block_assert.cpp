@@ -5,13 +5,13 @@
 // This test MUST FAIL to compile with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT in an optimized
 // Clang build.
 //
-// Cluster K-26 (S2): when Clang cannot report the error attribute at compile time (the operation
-// sits in a try block), the check survives as an undefined _compile_assert_fail symbol, which a
-// shared library accepts; the operation then ends the process at load or call time instead of
-// throwing. Finding L05-F2-03; reproducer review/verdicts/L05-F2-03/min.cpp.
+// Cluster K-26 (S2): Clang did not report the error attribute for an operation in a try block, and
+// the check survived as an undefined _compile_assert_fail symbol, which a shared library accepts;
+// the operation then ended the process at load or call time instead of throwing.
+// Finding L05-F2-03; reproducer review/verdicts/L05-F2-03/min.cpp.
 // Contract C.CA.NOCHANGE.1: with the macro, a diagnosed operation either stops the build or
 // behaves as without it. A shared library cannot be stopped at link time, so the only report that
-// holds for every link mode is a compile error. GCC rejects this TU today; Clang compiles it.
+// holds for every link mode is a compile error. GCC always rejected this TU.
 
 #include <boost/safe_numbers/unsigned_integers.hpp>
 #include <cstdint>

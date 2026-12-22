@@ -5,11 +5,12 @@
 // This test MUST FAIL to compile with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT in an optimized
 // GCC build.
 //
-// Cluster K-47 (S3): the checks sit on the parameters of the operator helpers, so they depend on
-// GCC's early-inlining budget; with two constant violations in one function neither is diagnosed.
+// Cluster K-47 (S3): the checks sit on the parameters of the operator helpers, so they depended on
+// GCC's early-inlining budget; GCC 16 diagnosed neither of two violations in one function.
 // Finding L11-F4-02; reproducer review/verdicts/L11-F4-02/min.cpp.
-// Contract C.CA.DIAG.1 (compile_time_checks.adoc:89, :96-97): GCC at -O1 or higher reports a
-// constant zero divisor, and the page says this exact test shape becomes a build error.
+// Contract C.CA.DIAG.1 (compile_time_checks.adoc, Requirements and Behavior): GCC at -O1 or
+// higher reports a constant zero divisor, and the page
+// says this exact test shape becomes a build error.
 
 #include <boost/safe_numbers/unsigned_integers.hpp>
 #include <boost/core/lightweight_test.hpp>

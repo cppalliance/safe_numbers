@@ -5,11 +5,12 @@
 // This test MUST FAIL to compile with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT in an optimized
 // GCC build.
 //
-// Cluster K-40 (S3): the compile-assert guard on a 128-bit class object is never constant, so
-// constant violations on u128 and i128 are not diagnosed. Findings L02-F2-01, L05-F2-02;
+// Cluster K-40 (S3): a compile-assert guard on a 128-bit class object is never constant, so
+// constant violations on u128 and i128 were not diagnosed. Findings L02-F2-01, L05-F2-02;
 // reproducers review/verdicts/L02-F2-01/min.cpp, review/verdicts/L05-F2-02/min.cpp.
-// Contract C.CA.DIAG.1 (compile_time_checks.adoc:32): a constant zero divisor is a build error
-// for u8 to u128, as test/compile_fail_ca_unsigned_div_by_zero.cpp checks for the narrower types.
+// Contract C.CA.DIAG.1 (compile_time_checks.adoc, What Is Diagnosed): a constant zero
+// divisor is a build error for u8 to u128, as
+// test/compile_fail_ca_unsigned_div_by_zero.cpp checks for the narrower types.
 
 #include <boost/safe_numbers/unsigned_integers.hpp>
 

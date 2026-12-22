@@ -116,11 +116,10 @@
 //   CONST_P(condition, message, a)          guard on operand a
 //   CONST_P(condition, message, a, b, ...)  guard on every listed operand (ANDed)
 //
-// GCC before 13 does not fold __builtin_constant_p when it is applied to a value derived from
-// an overflow builtin, or even to a comparison in a deep constexpr call chain, so a guard on
-// the condition is missed and the assertion never fires. Naming the raw operands (plain
-// integers, which fold on every supported GCC) makes the check fire on GCC 11 and 12 as well;
-// the condition is still evaluated by dead-code removal exactly as before.
+// GCC 13 and earlier do not always fold __builtin_constant_p of a value derived from an overflow
+// builtin, or of a comparison in a deep constexpr call chain, so the operator checks name the raw
+// operands. They name the stored condition too (compile_assert_operands.hpp): a condition that the
+// compiler does not fold then reports nothing instead of a false violation.
 
 // __builtin_constant_p of every listed operand, ANDed together. The levels chain through
 // distinct names so each re-expands cleanly; up to eight operands are supported.

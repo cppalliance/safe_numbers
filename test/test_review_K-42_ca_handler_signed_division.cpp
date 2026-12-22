@@ -4,11 +4,10 @@
 //
 // Build with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT in an optimized build.
 //
-// Cluster K-42 (S3): the compile-assert checks of signed division and modulo by zero have no
+// Cluster K-42 (S3): the compile-assert checks of signed division and modulo by zero had no
 // handler exemption. Finding L04-F1-03; reproducer review/verdicts/L04-F1-03/min.cpp.
-// Contract C.CA.SCOPE.2 (compile_time_checks.adoc:25, :34; policies.adoc:195): user handler types
-// are exempt; the handler defines the result (the wrapping handler returns the dividend). Today
-// GCC stops the build and Clang fails at link; the unsigned twin builds.
+// Contract C.CA.SCOPE.2 (compile_time_checks.adoc, policies.adoc): user handler types
+// are exempt; the handler defines the result (the wrapping handler returns the dividend).
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

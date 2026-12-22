@@ -4,11 +4,11 @@
 //
 // Build with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT in an optimized build.
 //
-// Cluster K-43 (S3): a compile-assert guard on the condition fires when a bounded domain proves
-// the violation, although every operand is a runtime value. Finding L06-F2-01; reproducer
+// Cluster K-43 (S3): a compile-assert guard on the condition alone fired when a bounded domain
+// proved the violation, although every operand is a runtime value. Finding L06-F2-01; reproducer
 // review/verdicts/L06-F2-01/min.cpp.
-// Contract C.CA.SCOPE.1 (compile_time_checks.adoc:15, :18, :91): runtime operands are never
-// diagnosed; with the macro the program behaves as without it (the shift throws when executed).
+// Contract C.CA.SCOPE.1 (compile_time_checks.adoc): a known range is not enough for a
+// diagnosis; with the macro the program behaves as without it (the shift throws when executed).
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>
