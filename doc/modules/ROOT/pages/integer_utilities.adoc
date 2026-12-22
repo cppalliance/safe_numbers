@@ -331,7 +331,7 @@ The default types, the saturating types and the bounded types throw `std::domain
 The strict types terminate the process.
 A handler type calls its handler once, with the arguments of the division operator, and the function returns the handler's result.
 A bounded result outside `[Min, Max]` throws the bounded constructor's `std::domain_error`.
-With `BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT` and an optimized build, a compile-time constant zero divisor is a build error.
+With `BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT` and an optimized build, a zero divisor that the optimizer can prove is a build error, except for handler types.
 
 === Complexity
 

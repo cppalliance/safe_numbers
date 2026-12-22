@@ -193,7 +193,7 @@ Behavioral notes:
 
 * `noexcept` of every operator follows the handler: a `noexcept` `on_error` makes the arithmetic `noexcept`.
 * A handler that returns a value works in constant expressions; one that throws makes a constant-evaluated error a compile error, exactly like the throwing policy.
-* Handler-typed values do not mix with other policies or other handlers, and the compile-time overflow checks (xref:compile_time_checks.adoc[]) do not fire for handler types since their results are defined by the handler.
+* Handler-typed values do not mix with other policies or other handlers, and the compile-time checks (xref:compile_time_checks.adoc[]) do not fire for handler types since their results are defined by the handler.
 * On CUDA and SYCL devices the handler is called directly, so it must be usable in device code (a `constexpr` handler generally is).
 * Handlers work with every width, including the 128-bit types.
 
@@ -246,6 +246,7 @@ A generic call such as `add<overflow_policy::throw_exception>(sat_a, sat_b)` fol
 * `strict` types are host only: `std::exit` has no meaning in CUDA or SYCL kernels, so using them in device code fails to compile.
   The `throw_exception` and `saturate` types work on device, where throwing reports through the device error machinery as usual.
 * The compile-time overflow checks (see xref:compile_time_checks.adoc[]) fire for `throw_exception` and `strict` types and are automatically excluded for `saturate` types, whose results are always defined.
+  A constant zero divisor is still reported for them.
 * The active policy is queryable as a static member: `sat_u8::error_policy == overflow_policy::saturate`.
 
 == Named Arithmetic Functions
