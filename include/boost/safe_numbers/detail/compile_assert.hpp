@@ -20,7 +20,8 @@
 // compile_assert() is kept as a macro so GCC shows the line it's invoked as in
 // any asserts that fire. (If changed to inline, GCC shows the inline function code instead)
 //
-// Note this relies upon an optimized compiler build, in -O0 builds, it "compiles out"
+// Note this relies upon an optimized compiler build, in -O0 builds, it "compiles out". It also
+// compiles out when AddressSanitizer is active.
 
 
 /**
@@ -33,7 +34,8 @@
  * @note compile_assert() is kept as a macro so GCC shows the line it's invoked as in
  * any asserts that fire. (If changed to inline, GCC shows the inline function code instead)
  *
- * @note This only works in an Optimized build; in -O0 builds, it "compiles out".
+ * @note This only works in an Optimized build; in -O0 builds, and under AddressSanitizer,
+ * it "compiles out".
  *
  * @note Future work: The description isn't logged yet - never will be, just note
  * to the programmer to refer to when they look up the file and line number of the compiler
@@ -45,20 +47,31 @@
 #define BOOST_SAFE_NUMBERS_CA_MSG(...) BOOST_SAFE_NUMBERS_CA_MSG_(__VA_ARGS__, "")
 #define BOOST_SAFE_NUMBERS_CA_MSG_(expression, message, ...) message
 
+// Under AddressSanitizer, GCC 15 and 16 keep in memory a value they would otherwise fold, so a check
+// in code that never runs survives and stops the build. Every macro below is then inactive.
+#if defined(__SANITIZE_ADDRESS__)
+#define BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER
+#endif
+#endif
+
 #ifdef __GNUC__
 
 // The compile-time-error mechanism relies on the GCC/Clang function 'error' attribute.
 // GCC has always supported it; Clang only supports it from version 14. If the feature is
 // requested on a compiler that lacks it (for example Clang 13), fail with a clear message
 // instead of the confusing -Wunknown-attributes diagnostic that -Werror turns into an error.
+// The request is an error there under AddressSanitizer too.
 #if defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !(defined(__has_attribute) && __has_attribute(error))
 #error "BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT requires the 'error' function attribute, available on GCC and on Clang 14 or later."
 #endif
 
-#if defined(__OPTIMIZE__) && defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT)
+#if defined(__OPTIMIZE__) && defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER)
 #define BOOST_SAFE_NUMBERS_GCC_COMPILE_ASSERT
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_ACTIVE
-#endif // defined(__OPTIMIZE__) && defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT)
+#endif
 #endif // __GNUC__
 
 #ifdef BOOST_SAFE_NUMBERS_GCC_COMPILE_ASSERT
@@ -214,7 +227,7 @@ int stop_compile3() __attribute__ ((error("'compile_assert_scalar error detected
 
 
 #if defined(_MSC_VER)
-#if defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT)
+#if defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER)
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_ACTIVE
 #define BOOST_SAFE_NUMBERS_MSVC_COMPILE_ASSERT
 /* Requires makefile to pass the filename as a macro: cl /DCOMPILE_FILE=__FILE_msvc18_cpp_
@@ -235,7 +248,7 @@ do { \
       BOOST_SAFE_NUMBERS_MERGE3(_compile_assert, BOOST_SAFE_NUMBERS_COMPILE_FILE, __LINE__)(); \
     } \
 } while (0)
-#endif // defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT)
+#endif // defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER)
 #endif // defined(_MSC_VER)
 
 // PTR / NEVER_NULL / SCALAR are already defined for every non-GCC-active configuration
@@ -243,7 +256,7 @@ do { \
 // them for MSVC caused a C4005 macro-redefinition error under /WX (the PTR fallback differed).
 
 // Generic compiler support, via a missing symbol
-#if defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT)
+#if defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER)
 #if !defined(BOOST_SAFE_NUMBERS_COMPILE_ASSERT)
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_ACTIVE
 
@@ -255,7 +268,7 @@ do { \
         } \
     } while (0)
 #endif // !defined(compile_assert)
-#endif // defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT)
+#endif // defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER)
 
 
 #ifndef BOOST_SAFE_NUMBERS_COMPILE_ASSERT
