@@ -553,6 +553,14 @@ struct int_explicit_long_long
     constexpr explicit operator long long() const noexcept { return 1LL; }
 };
 
+// A class that also converts to the safe type itself keeps that route when the others are refused
+struct safe_and_ambiguous
+{
+    constexpr operator u8() const noexcept { return u8{static_cast<std::uint8_t>(7U)}; }
+    constexpr operator int() noexcept { return 9; }
+    constexpr operator long long() const noexcept { return 9LL; }
+};
+
 template <typename Argument>
 void check_stable_conversion()
 {
@@ -572,6 +580,10 @@ void check_stable_conversions()
     check_stable_conversion<long_long_explicit_double>();
     check_stable_conversion<size_explicit_int>();
     check_stable_conversion<int_explicit_long_long>();
+
+    safe_and_ambiguous ambiguous {};
+    BOOST_TEST(u8{ambiguous} == u8{static_cast<std::uint8_t>(7U)});
+    static_assert(!std::is_constructible_v<u16, safe_and_ambiguous&>);
 
     BOOST_TEST(i128{derived_int128{}} == i128{int128::int128{70000}});
     BOOST_TEST(u128{derived_uint128{}} == u128{int128::uint128{70000U}});

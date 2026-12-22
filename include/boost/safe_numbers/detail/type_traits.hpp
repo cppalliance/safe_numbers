@@ -794,12 +794,18 @@ consteval auto holds_every_value() noexcept -> bool
     }
 }
 
-// True when an object passed as Form has no implicit conversion to To, or when the arithmetic
-// type the conversion picks fits To. An ambiguous pick does not
+template <typename Form, typename... Types>
+consteval auto converts_to_any(arithmetic_probe_set<Types...>) noexcept -> bool
+{
+    return (std::is_convertible_v<Form, Types> || ...);
+}
+
+// True when an object passed as Form converts to no arithmetic type, or when the one the
+// conversion picks fits To. An ambiguous pick does not
 template <typename Form, typename To>
 consteval auto form_keeps_value() noexcept -> bool
 {
-    if constexpr (std::is_convertible_v<Form, To>)
+    if constexpr (converts_to_any<Form>(arithmetic_probes{}))
     {
         return holds_every_value<typename implicit_arithmetic<Form>::type, To>();
     }
