@@ -2349,7 +2349,7 @@ struct shl_helper
             BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(lhs_width < digits, "unsigned left shift past type width", raw_lhs);
             // Evaluated on its own, without short circuits: GCC 13 does not fold one long test of a 128-bit
             // shift, and Clang drops the location of a failure call it merges, which silences the report
-            [[maybe_unused]] const bool explained {static_cast<bool>((raw_rhs >= digits) | (lhs_width >= digits))};
+            [[maybe_unused]] const bool explained {(static_cast<int>(raw_rhs >= digits) | static_cast<int>(lhs_width >= digits)) != 0};
             BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(explained || !overflowed, "unsigned left shift past type width", raw_lhs, raw_rhs);
         }
         #endif
