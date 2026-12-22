@@ -66,7 +66,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto below_bound(const U value, const U
 
 } // namespace detail
 
-template <auto Min, auto Max>
+BOOST_SAFE_NUMBERS_EXPORT template <auto Min, auto Max>
     requires (detail::valid_bound<decltype(Min)> &&
               detail::valid_bound<decltype(Max)> &&
               detail::raw_value(Max) > detail::raw_value(Min))
@@ -725,7 +725,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::operator--
 
 namespace boost::safe_numbers {
 
-template <auto Min, auto Max>
+BOOST_SAFE_NUMBERS_EXPORT template <auto Min, auto Max>
     requires (detail::valid_signed_bound<decltype(Min)> &&
               detail::valid_signed_bound<decltype(Max)> &&
               detail::signed_raw_value(Max) > detail::signed_raw_value(Min))

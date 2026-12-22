@@ -103,7 +103,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto magnitude_to_value(c
 
 // gcd and lcm work on the magnitudes of the operands, so an operand equal to MIN is not a
 // precondition violation. A result that does not fit T throws std::overflow_error on every policy.
-template <detail::non_bounded_integral_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_integral_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto gcd(const T m, const T n) -> T
 {
     using underlying_type = detail::underlying_type_t<T>;
@@ -114,7 +114,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto gcd(const T m, const
     return T{detail::magnitude_to_value<underlying_type>(g, "gcd result is not representable in the type")};
 }
 
-template <detail::non_bounded_integral_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_integral_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto lcm(const T m, const T n) -> T
 {
     using underlying_type = detail::underlying_type_t<T>;
@@ -141,7 +141,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto lcm(const T m, const
     return T{static_cast<underlying_type>(static_cast<magnitude_t>(q * b))};
 }
 
-template <detail::non_bounded_integral_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_integral_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto midpoint(const T a, const T b) noexcept -> T
 {
     using underlying_type = detail::underlying_type_t<T>;

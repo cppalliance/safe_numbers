@@ -218,8 +218,8 @@ auto operator<<(std::basic_ostream<charT, traits>& os, const LibType& v) -> std:
 
 namespace boost::safe_numbers {
 
-using detail::operator<<;
-using detail::operator>>;
+BOOST_SAFE_NUMBERS_EXPORT using detail::operator<<;
+BOOST_SAFE_NUMBERS_EXPORT using detail::operator>>;
 
 } // namespace boost::safe_numbers
 

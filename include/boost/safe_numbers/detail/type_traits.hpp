@@ -530,7 +530,7 @@ constexpr auto float_raw_value(T val) noexcept
 // Constrained forward declaration of bounded_uint
 namespace boost::safe_numbers {
 
-template <auto Min, auto Max>
+BOOST_SAFE_NUMBERS_EXPORT template <auto Min, auto Max>
     requires (detail::valid_bound<decltype(Min)> &&
               detail::valid_bound<decltype(Max)> &&
               detail::raw_value(Max) > detail::raw_value(Min))
@@ -541,7 +541,7 @@ class bounded_uint;
 // Constrained forward declaration of bounded_int
 namespace boost::safe_numbers {
 
-template <auto Min, auto Max>
+BOOST_SAFE_NUMBERS_EXPORT template <auto Min, auto Max>
     requires (detail::valid_signed_bound<decltype(Min)> &&
               detail::valid_signed_bound<decltype(Max)> &&
               detail::signed_raw_value(Max) > detail::signed_raw_value(Min))
@@ -554,7 +554,7 @@ class bounded_int;
 
 namespace boost::safe_numbers {
 
-template <auto Min, auto Max>
+BOOST_SAFE_NUMBERS_EXPORT template <auto Min, auto Max>
     requires (detail::valid_float_bound<decltype(Min)> &&
               detail::valid_float_bound<decltype(Max)> &&
               std::is_same_v<decltype(Min), decltype(Max)> &&

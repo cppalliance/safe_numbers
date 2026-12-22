@@ -83,7 +83,7 @@ struct charconv_domain<bounded_float<Min, Max>>
 
 namespace boost::charconv {
 
-template <safe_numbers::detail::integral_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <safe_numbers::detail::integral_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto from_chars(const char* first, const char* last, T& value, int base = 10)
     -> charconv::from_chars_result
 {
@@ -107,7 +107,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto from_chars(const char* first, cons
     return r;
 }
 
-template <safe_numbers::detail::integral_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <safe_numbers::detail::integral_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto to_chars(char* first, char* last, const T value, int base = 10)
     -> charconv::to_chars_result
 {
@@ -115,7 +115,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto to_chars(char* first, char* last, 
     return charconv::to_chars(first, last, static_cast<underlying_type>(value), base);
 }
 
-template <safe_numbers::detail::float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <safe_numbers::detail::float_library_type T>
 auto from_chars(const char* first, const char* last, T& value, chars_format fmt = chars_format::general)
     -> charconv::from_chars_result
 {
@@ -141,7 +141,7 @@ auto from_chars(const char* first, const char* last, T& value, chars_format fmt 
     return r;
 }
 
-template <safe_numbers::detail::float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <safe_numbers::detail::float_library_type T>
 auto to_chars(char* first, char* last, const T value, chars_format fmt = chars_format::general)
     -> charconv::to_chars_result
 {
@@ -149,7 +149,7 @@ auto to_chars(char* first, char* last, const T value, chars_format fmt = chars_f
     return charconv::to_chars(first, last, static_cast<underlying_type>(value), fmt);
 }
 
-template <safe_numbers::detail::float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <safe_numbers::detail::float_library_type T>
 auto to_chars(char* first, char* last, const T value, chars_format fmt, int precision)
     -> charconv::to_chars_result
 {

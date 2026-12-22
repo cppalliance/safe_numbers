@@ -2050,7 +2050,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto nonfinite_result(con
 // operator would have thrown. The branch-free form keeps loops vectorizable:
 // accumulate the flags in an unsigned value and test once at a boundary.
 
-template <detail::compatible_float_type BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::compatible_float_type BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto overflowing_add(const detail::float_basis<BasisType, ErrorPolicy> lhs,
                                                                             const detail::float_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::float_basis<BasisType, ErrorPolicy>, bool>
@@ -2061,7 +2061,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto overflowing_add(cons
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("overflowing addition", overflowing_add)
 
-template <detail::compatible_float_type BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::compatible_float_type BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto overflowing_sub(const detail::float_basis<BasisType, ErrorPolicy> lhs,
                                                                             const detail::float_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::float_basis<BasisType, ErrorPolicy>, bool>
@@ -2072,7 +2072,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto overflowing_sub(cons
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("overflowing subtraction", overflowing_sub)
 
-template <detail::compatible_float_type BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::compatible_float_type BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto overflowing_mul(const detail::float_basis<BasisType, ErrorPolicy> lhs,
                                                                             const detail::float_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::float_basis<BasisType, ErrorPolicy>, bool>
@@ -2083,7 +2083,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto overflowing_mul(cons
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("overflowing multiplication", overflowing_mul)
 
-template <detail::compatible_float_type BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::compatible_float_type BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto overflowing_div(const detail::float_basis<BasisType, ErrorPolicy> lhs,
                                                                             const detail::float_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::float_basis<BasisType, ErrorPolicy>, bool>

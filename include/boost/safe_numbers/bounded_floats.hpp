@@ -84,7 +84,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto checked_float_narrow(const From ra
 
 } // namespace detail
 
-template <auto Min, auto Max>
+BOOST_SAFE_NUMBERS_EXPORT template <auto Min, auto Max>
     requires (detail::valid_float_bound<decltype(Min)> &&
               detail::valid_float_bound<decltype(Max)> &&
               std::is_same_v<decltype(Min), decltype(Max)> &&
