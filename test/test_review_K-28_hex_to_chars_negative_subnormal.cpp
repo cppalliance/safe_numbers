@@ -36,7 +36,10 @@ int main()
     BOOST_TEST_EQ(hex_text(f64{-0x0.0000000000001p-1022}), "-" + hex_text(f64{0x0.0000000000001p-1022}));
     BOOST_TEST_EQ(hex_text(f64{-0x0.8p-1022}), "-" + hex_text(f64{0x0.8p-1022}));
     BOOST_TEST_EQ(hex_text(f32{-0x0.000002p-126F}), "-" + hex_text(f32{0x0.000002p-126F}));
+
+#if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
     BOOST_TEST_EQ(hex_text(bounded_float<-1.0, 1.0>{-0x0.8p-1022}), "-" + hex_text(bounded_float<-1.0, 1.0>{0x0.8p-1022}));
+#endif
 
     return boost::report_errors();
 }
