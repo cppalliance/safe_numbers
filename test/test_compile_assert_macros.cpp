@@ -76,6 +76,16 @@ void test_operand_type()
     BOOST_TEST_EQ(BOOST_SAFE_NUMBERS_COMPILE_ASSERT_PTR(true, item_pointer)->value, 6);
 }
 
+// Each expression macro is one operand of the expression around it
+void test_grouping()
+{
+    BOOST_TEST_EQ(BOOST_SAFE_NUMBERS_COMPILE_ASSERT_SCALAR(true, 1 + 2) * 3, 9);
+    BOOST_TEST_EQ(BOOST_SAFE_NUMBERS_COMPILE_ASSERT_PTR(true, values + 1)[1], 3);
+
+    int* pointer {values};
+    BOOST_TEST_EQ(BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(pointer + 1)[1], 3);
+}
+
 // NEVER_NULL evaluates its operand once
 void test_single_evaluation()
 {
@@ -108,6 +118,7 @@ void test_single_evaluation()
 int main()
 {
     test_operand_type();
+    test_grouping();
     test_single_evaluation();
 
     return boost::report_errors();

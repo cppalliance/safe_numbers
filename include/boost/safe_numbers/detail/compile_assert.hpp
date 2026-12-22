@@ -182,6 +182,7 @@ void * stop_compile2() __attribute__ ((error("'compile_assert pointer error dete
     { \
         _Pragma("GCC diagnostic push") \
         _Pragma("GCC diagnostic ignored \"-Waddress\"") \
+        _Pragma("GCC diagnostic ignored \"-Wnonnull-compare\"") \
         if (!ca_ptr) \
         { \
             boost::safe_numbers::detail::stop_compile2(); \
@@ -192,7 +193,7 @@ void * stop_compile2() __attribute__ ((error("'compile_assert pointer error dete
 #endif
 
 #else
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(ptr) ptr
+#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(ptr) (ptr)
 #endif
 
 
@@ -208,7 +209,7 @@ void * stop_compile2() __attribute__ ((error("'compile_assert pointer error dete
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_PTR(condition, ptr) ((condition) ? (ptr) : (boost::safe_numbers::detail::stop_compile2(), (ptr)))
 
 #else
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_PTR(condition, ptr) ptr
+#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_PTR(condition, ptr) (ptr)
 #endif
 
 
@@ -226,7 +227,7 @@ int stop_compile3() __attribute__ ((error("'compile_assert_scalar error detected
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_SCALAR(condition, scalar) ((condition) ? (scalar) : (boost::safe_numbers::detail::stop_compile3(), (scalar)))
 
 #else
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_SCALAR(condition, scalar) scalar
+#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_SCALAR(condition, scalar) (scalar)
 #endif
 
 // make lack of COMPILE_FILE a hard error
