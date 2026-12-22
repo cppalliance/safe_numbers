@@ -112,8 +112,8 @@ A value is constructed from the basis type, from its underlying `float` or `doub
 Construction from `bool`, an integer, a character type, `long double`, the other floating-point type or an unscoped enumeration does not compile, so a builtin value of another type is never converted or rounded on the way in.
 A class or union type is accepted only when its implicit conversion picks exactly the underlying type or the basis type itself: `std::reference_wrapper<double>` and `std::reference_wrapper<f64>` work for `double` bounds and do not compile for `float` bounds.
 A class that converts to the underlying type does not compile if it is ambiguous between two arithmetic types, such as one with both `operator double() const` and `operator int() const`.
-Neither does one for which passing it another way (const, volatile, lvalue or rvalue) picks anything but the underlying type, or `float` for `double` bounds, because the value could already be lost; explicit conversion functions do not matter.
-A class that converts implicitly to the bounded type itself uses that conversion, and a class derived from a safe type is treated as that safe type.
+Neither does one for which passing it another way (const, volatile, lvalue or rvalue) picks anything but the underlying type, or `float` for `double` bounds, because the value could already be lost; explicit conversion functions to other types do not matter.
+A class with a conversion to the bounded type itself, explicit or not, is also accepted and uses that one, and a class derived from a safe type is treated as that safe type.
 Where such a conversion is intended, write it at the call site, for example `bounded_float<0.0f, 1.0f>{static_cast<float>(d)}`.
 
 `bounded_float` does not provide unary `+`, unary `-`, `pass:[++]`, `--`, or any bitwise operators because the underlying `float_basis` does not provide them either; the design rule is that `bounded_float` exposes only what `floats.hpp` already supports.

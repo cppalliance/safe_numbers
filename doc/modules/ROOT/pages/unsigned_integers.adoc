@@ -354,11 +354,11 @@ Floating point, character, and `_BitInt` arguments do not compile, and neither d
 Nested braces do not compile either: write `u8{x}` instead of `pass:c[u8{{x}}]`, and `u128{boost::int128::uint128{hi, lo}}` instead of `pass:c[u128{{hi, lo}}]`.
 
 An enumeration or class type with an implicit conversion to one integer type is converted once, and the result is checked like that integer.
-A scoped enumeration, a class whose only conversion is `explicit`, and a proxy of `bool` such as `std::vector<bool>::reference` do not compile.
+A scoped enumeration, a class whose only conversion is an `explicit` one to another type, and a proxy of `bool` such as `std::vector<bool>::reference` do not compile.
 Neither does a class that is ambiguous between two arithmetic types, such as one with both `operator int() const` and `operator bool() const`.
 Where the conversion that is picked depends on how the object is passed (const, volatile, lvalue or rvalue), every choice must give a type whose values all fit the one picked for the argument, because the value could otherwise already be lost.
-Explicit conversion functions do not matter, and a truncation inside a class's only implicit conversion can not be detected.
-A class that converts implicitly to the safe type itself uses that conversion instead.
+Explicit conversion functions to other types do not matter, and a truncation inside a class's only implicit conversion can not be detected.
+A class with a conversion to the safe type itself, explicit or not, uses that one instead.
 A class derived from a safe type is treated as that safe type, so conversions to built-in types that it adds are not used to construct a safe type.
 A type with a conversion template for the built-in types, such as `nlohmann::json`, therefore does not compile either: a conversion picked for you could truncate the value before the library sees it.
 Name a wide conversion and let the library check the value, as in `u32{j["count"].get<std::int64_t>()}`.
