@@ -10,7 +10,9 @@
 // was once reported as a violation: signed 32-bit products at -O1, 128-bit sums at -O1 or under
 // UBSan, and 128-bit products on a 32-bit target.
 
-#include <boost/safe_numbers.hpp>
+#include <boost/safe_numbers/unsigned_integers.hpp>
+#include <boost/safe_numbers/signed_integers.hpp>
+#include <boost/safe_numbers/integer_utilities.hpp>
 #include <cstdint>
 #include <limits>
 
