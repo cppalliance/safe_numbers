@@ -619,6 +619,87 @@ void check_unbound_arguments()
 }
 
 // ------------------------------
+// A class that converts to the target itself keeps that conversion
+// ------------------------------
+
+// The arithmetic conversion gives another value, so it must not be the one that is used
+template <typename Target>
+struct int_or_target
+{
+    Target value;
+
+    constexpr operator int() const noexcept { return 44; }
+    constexpr operator Target() const noexcept { return value; }
+};
+
+struct derived_from_u8 : u8
+{
+    constexpr derived_from_u8() noexcept : u8{static_cast<std::uint8_t>(200U)} {}
+
+    constexpr operator int() const noexcept { return 44; }
+};
+
+struct derived_from_i64 : i64
+{
+    constexpr derived_from_i64() noexcept : i64{std::int64_t{4294967340LL}} {}
+
+    constexpr operator int() const noexcept { return 44; }
+};
+
+// Accepted by design: the one implicit arithmetic conversion truncates by itself
+struct int_explicit_i64
+{
+    constexpr operator int() const noexcept { return 44; }
+    constexpr explicit operator i64() const noexcept { return i64{std::int64_t{4294967340LL}}; }
+};
+
+struct int_or_other_safe
+{
+    constexpr operator int() const noexcept { return 44; }
+    constexpr operator u16() const noexcept { return u16{static_cast<std::uint16_t>(200U)}; }
+};
+
+template <typename Target, typename Argument>
+void check_own_conversion(const Argument& argument, const Target expected)
+{
+    Argument source {argument};
+
+    BOOST_TEST(Target(source) == expected);
+    BOOST_TEST(Target(argument) == expected);
+    BOOST_TEST(Target{source} == expected);
+    BOOST_TEST(Target{argument} == expected);
+    BOOST_TEST(static_cast<Target>(Argument{argument}) == expected);
+}
+
+template <typename Target>
+void check_int_or_target(const typename Target::basis_type value)
+{
+    check_own_conversion(int_or_target<Target>{Target{value}}, Target{value});
+}
+
+void check_own_conversions()
+{
+    check_int_or_target<u8>(static_cast<std::uint8_t>(200U));
+    check_int_or_target<u16>(static_cast<std::uint16_t>(60000U));
+    check_int_or_target<u64>(std::uint64_t{4294967340U});
+    check_int_or_target<u128>(int128::uint128{1U, 44U});
+    check_int_or_target<i8>(static_cast<std::int8_t>(-100));
+    check_int_or_target<i64>(std::int64_t{4294967340LL});
+    check_int_or_target<sat_u8>(static_cast<std::uint8_t>(200U));
+
+    check_own_conversion(derived_from_u8{}, u8{static_cast<std::uint8_t>(200U)});
+    check_own_conversion(derived_from_i64{}, i64{std::int64_t{4294967340LL}});
+
+    std::uint8_t raw {200U};
+    u8 wrapped {raw};
+    BOOST_TEST(u8{std::ref(wrapped)} == wrapped);
+    BOOST_TEST(u8(std::cref(wrapped)) == wrapped);
+
+    BOOST_TEST(i64{int_explicit_i64{}} == i64{std::int64_t{44}});
+    BOOST_TEST(u8{int_or_other_safe{}} == u8{static_cast<std::uint8_t>(44U)});
+}
+
+// ------------------------------
 // Bit-fields, which only bind to a parameter taken by value or a const reference
 // ------------------------------
 
@@ -711,6 +792,7 @@ int main()
     check_indirect();
     check_stable_conversions();
     check_unbound_arguments();
+    check_own_conversions();
     check_bit_fields();
     check_messages();
 

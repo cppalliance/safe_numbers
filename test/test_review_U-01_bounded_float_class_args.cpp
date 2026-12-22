@@ -199,6 +199,36 @@ void test_wider_conversions()
     BOOST_TEST((double_target{lvalue} == double_target{2.0}));
 }
 
+// A class that converts to the bounded float or to its basis type keeps that conversion
+template <typename Own, typename Arithmetic>
+struct arithmetic_or_own
+{
+    Own value;
+
+    constexpr operator Arithmetic() const { return static_cast<Arithmetic>(1.0F); }
+    constexpr operator Own() const { return value; }
+};
+
+template <typename Target, typename Arithmetic, typename Own>
+void check_own_conversion(const Own value, const Target expected)
+{
+    arithmetic_or_own<Own, Arithmetic> source {value};
+    const arithmetic_or_own<Own, Arithmetic> constant {value};
+
+    BOOST_TEST((Target(source) == expected));
+    BOOST_TEST((Target(constant) == expected));
+    BOOST_TEST((Target{source} == expected));
+    BOOST_TEST((Target{constant} == expected));
+}
+
+void test_own_conversions()
+{
+    check_own_conversion<float_target, float>(float_target{2.0F}, float_target{2.0F});
+    check_own_conversion<float_target, float>(f32{2.0F}, float_target{2.0F});
+    check_own_conversion<double_target, double>(double_target{2.0}, double_target{2.0});
+    check_own_conversion<double_target, double>(f64{2.0}, double_target{2.0});
+}
+
 static_assert(double_target{to_double{3.0}} == double_target{3.0});
 static_assert(!std::is_convertible_v<double, double_target>);
 static_assert(!std::is_convertible_v<to_double, double_target>);
@@ -298,6 +328,7 @@ void test_wider_conversions() {}
 
 int main()
 {
+    test_own_conversions();
     test_accepted();
     test_wider_conversions();
 

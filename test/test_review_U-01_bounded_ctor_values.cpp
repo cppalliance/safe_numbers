@@ -671,6 +671,66 @@ static_assert(!std::is_constructible_v<signed_target, i16>);
 static_assert(!std::is_constructible_v<signed_target, u8>);
 static_assert(std::is_copy_constructible_v<byte_target>);
 
+// A class that converts to the bounded type or to its basis type keeps that conversion
+template <typename Own>
+struct int_or_own
+{
+    Own value;
+
+    constexpr operator int() const noexcept { return 44; }
+    constexpr operator Own() const noexcept { return value; }
+};
+
+struct derived_from_basis : u8
+{
+    constexpr derived_from_basis() noexcept : u8{static_cast<std::uint8_t>(90U)} {}
+
+    constexpr operator int() const noexcept { return 44; }
+};
+
+template <typename Bounded, typename Own>
+void check_own_conversion(const Own value, const Bounded expected)
+{
+    int_or_own<Own> source {value};
+    const int_or_own<Own> constant {value};
+
+    BOOST_TEST(Bounded(source) == expected);
+    BOOST_TEST(Bounded(constant) == expected);
+    BOOST_TEST(Bounded{source} == expected);
+    BOOST_TEST(Bounded{constant} == expected);
+    BOOST_TEST(static_cast<Bounded>(int_or_own<Own>{value}) == expected);
+}
+
+void test_own_conversions()
+{
+    using percent = bounded_uint<0U, 100U>;
+    using wide_signed = bounded_int<-5'000'000'000LL, 5'000'000'000LL>;
+    using small_signed = bounded_int<-100, 100>;
+
+    const percent ninety {u8{static_cast<std::uint8_t>(90U)}};
+    const wide_signed large {i64{std::int64_t{4294967340LL}}};
+    const small_signed low {i8{static_cast<std::int8_t>(-90)}};
+
+    check_own_conversion(ninety, ninety);
+    check_own_conversion(u8{static_cast<std::uint8_t>(90U)}, ninety);
+    check_own_conversion(large, large);
+    check_own_conversion(i64{std::int64_t{4294967340LL}}, large);
+    check_own_conversion(low, low);
+    check_own_conversion(i8{static_cast<std::int8_t>(-90)}, low);
+
+    BOOST_TEST(percent{derived_from_basis{}} == ninety);
+
+    // The basis type is still checked against the bounds
+    const int_or_own<u8> over {u8{static_cast<std::uint8_t>(200U)}};
+    BOOST_TEST_THROWS(static_cast<void>(percent{over}), std::domain_error);
+
+    std::uint8_t raw {90U};
+    u8 wrapped {raw};
+    BOOST_TEST(percent{std::ref(wrapped)} == ninety);
+    BOOST_TEST(percent(std::cref(wrapped)) == ninety);
+    static_assert(!std::is_constructible_v<bounded_uint<0U, 1'000U>, std::reference_wrapper<u8>>);
+}
+
 int main()
 {
     test_unsigned_bases();
@@ -680,6 +740,7 @@ int main()
     test_bit_field_arguments();
     test_unbindable_members();
     test_wider_conversions();
+    test_own_conversions();
 
     BOOST_TEST_EQ(failures, 0);
 
