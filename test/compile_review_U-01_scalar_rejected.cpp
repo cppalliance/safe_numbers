@@ -132,9 +132,9 @@ static_assert(check_all_lists<u16, u32, u64, i16, i64, sat_i64, basic_u16<wrap_h
 static_assert(!braced_in_parentheses<u8, std::vector<bool>::reference> && !braced_twice<u8, bool_enum>);
 static_assert(!braced_in_parentheses<u8, std::reference_wrapper<std::uint32_t>>);
 
-// Overload resolution prefers the narrower conversion for some of these objects, and the class
-// also has a wider one, so it may truncate before the value is checked. long long, since long is
-// as wide as int on some platforms
+// The function these call depends on how the object is passed, and for some objects it is narrower
+// than what the class gives otherwise, so it may truncate before the value is checked. long long,
+// since long is as wide as int on some platforms
 struct nonconst_int_const_long { operator int(); operator long long() const; };
 struct lref_int_const_long { operator int() &; operator long long() const; };
 struct rref_int_clref_long { operator int() &&; operator long long() const&; };
@@ -143,14 +143,17 @@ struct intref_and_long { operator int&(); operator long long() const; };
 struct nonconst_int_const_longref { operator int(); operator const long long&() const; };
 struct short_and_const_double { operator short(); operator double() const; };
 struct unsigned_and_const_int { operator unsigned(); operator int() const; };
-struct nonconst_int_explicit_long { operator int(); explicit operator long long() const; };
+struct volatile_result { operator int(); operator const volatile long long&() const; };
+enum wide_enum : long long {};
+struct int_and_const_enum { operator int(); operator wide_enum() const; };
 struct lvalue_int_rvalue_long { operator int() &; operator long long() &&; };
 struct base_long { operator long long() const; };
 struct derived_int : base_long { operator int(); };
 struct base_int { operator int(); };
 struct derived_long : base_int { operator long long() const; };
 
-// The natural type is the wider one, or the only one
+// The natural type is the wider one, or the only one. An explicit function takes no part
+struct nonconst_int_explicit_long { operator int(); explicit operator long long() const; };
 struct long_and_const_short { operator long long(); operator short() const; };
 struct int_and_explicit_bool { operator int() const; explicit operator bool() const; };
 
@@ -175,7 +178,7 @@ static_assert(check_arguments<nonconst_int_const_long&, nonconst_int_const_long,
                               rref_int_clref_long, short_and_const_llong&, short_and_const_llong,
                               intref_and_long&, nonconst_int_const_longref&, short_and_const_double&>());
 static_assert(check_arguments<unsigned_and_const_int&, unsigned_and_const_int, const unsigned_and_const_int&,
-                              nonconst_int_explicit_long&, lvalue_int_rvalue_long&, derived_int&, derived_long&>());
+                              volatile_result&, int_and_const_enum&, lvalue_int_rvalue_long&, derived_int&, derived_long&>());
 
 // Where only the wider function is callable, it is the natural type
 static_assert(std::is_constructible_v<i64, const nonconst_int_const_long&>);
@@ -184,6 +187,8 @@ static_assert(std::is_constructible_v<i64, rref_int_clref_long&>);
 static_assert(std::is_constructible_v<i64, lvalue_int_rvalue_long>);
 static_assert(std::is_constructible_v<u8, long_and_const_short&>);
 static_assert(std::is_constructible_v<u8, int_and_explicit_bool>);
+static_assert(std::is_constructible_v<u8, nonconst_int_explicit_long&>);
+static_assert(std::is_constructible_v<i64, const volatile_result&>);
 
 static_assert(check_all<u8, u16, u32, u64, u128, i8, i16, i32, i64, i128>());
 static_assert(check_all<sat_u8, sat_i64, strict_u32, strict_i128, basic_u16<wrap_handler>, basic_i8<wrap_handler>>());

@@ -764,7 +764,8 @@ template <typename T>
     requires std::is_enum_v<T>
 inline constexpr bool is_bool_enum_v<T> {std::is_same_v<std::underlying_type_t<T>, bool>};
 
-// A conversion function yielding Result, explicit ones included, on an lvalue or an rvalue
+// A conversion function yielding Result, explicit ones included, on an lvalue or an rvalue.
+// Only the class rule of bounded_float uses this and offers_conversion_v
 template <typename Class, typename Result>
 concept has_conversion_function = requires(Class& value) { value.operator Result(); } ||
                                   requires(Class&& value) { static_cast<Class&&>(value).operator Result(); };
@@ -775,18 +776,17 @@ inline constexpr bool offers_conversion_v {
     has_conversion_function<Class, From&> || has_conversion_function<Class, const From&> ||
     has_conversion_function<Class, From&&> || has_conversion_function<Class, const From&&>};
 
-// True when Class offers From and To can not hold every value of it. bool and the character
-// types are not numbers here
-template <typename Class, fundamental_integer To, typename From>
-consteval auto is_wider_conversion() noexcept -> bool
+// True when To holds every value of From: an integer in an integer, or float in double
+template <typename From, typename To>
+consteval auto holds_every_value() noexcept -> bool
 {
-    if constexpr (fundamental_integer<From>)
+    if constexpr (std::is_same_v<From, To> || (std::is_same_v<From, float> && std::is_same_v<To, double>))
     {
-        return !all_values_fit_v<From, To> && offers_conversion_v<Class, From>;
+        return true;
     }
-    else if constexpr (std::is_floating_point_v<From>)
+    else if constexpr (fundamental_integer<From> && fundamental_integer<To>)
     {
-        return offers_conversion_v<Class, From>;
+        return all_values_fit_v<From, To>;
     }
     else
     {
@@ -794,16 +794,34 @@ consteval auto is_wider_conversion() noexcept -> bool
     }
 }
 
-template <typename Class, fundamental_integer To, typename... Types>
-consteval auto has_wider_conversion(arithmetic_probe_set<Types...>) noexcept -> bool
+// True when an object passed as Form has no implicit conversion to To, or when the arithmetic
+// type the conversion picks fits To. An ambiguous pick does not
+template <typename Form, typename To>
+consteval auto form_keeps_value() noexcept -> bool
 {
-    if constexpr (std::is_class_v<Class> || std::is_union_v<Class>)
+    if constexpr (std::is_convertible_v<Form, To>)
     {
-        return (is_wider_conversion<Class, To, Types>() || ...);
+        return holds_every_value<typename implicit_arithmetic<Form>::type, To>();
     }
     else
     {
-        return false;
+        return true;
+    }
+}
+
+// How an object is passed can select another conversion function, and the class may truncate
+// in the narrower one. Explicit conversion functions take no part
+template <typename Class, typename To>
+consteval auto keeps_value_in_every_form() noexcept -> bool
+{
+    if constexpr (std::is_class_v<Class> || std::is_union_v<Class>)
+    {
+        return form_keeps_value<Class&, To>() && form_keeps_value<const Class&, To>() &&
+               form_keeps_value<Class&&, To>() && form_keeps_value<const Class&&, To>();
+    }
+    else
+    {
+        return true;
     }
 }
 
@@ -815,16 +833,15 @@ template <typename T>
 using implicit_arithmetic_t = typename impl::implicit_arithmetic<T>::type;
 
 // A class or enumeration, other than a library type, that converts to an integer type. The
-// order matters: the conversion is only looked up for arguments that can qualify. A class with
-// a wider conversion is out: overload resolution can prefer the narrower function, which may
-// truncate before the value is checked
+// order matters: the conversion is only looked up for arguments that can qualify. The value must
+// not depend on how a class object is passed, see keeps_value_in_every_form
 template <typename T>
 concept indirect_integer = !std::is_arithmetic_v<std::remove_cvref_t<T>> &&
                            !fundamental_integer<std::remove_cvref_t<T>> &&
                            !is_library_type_v<std::remove_cvref_t<T>> &&
                            !impl::is_bool_enum_v<std::remove_cvref_t<T>> &&
                            fundamental_integer<implicit_arithmetic_t<T>> &&
-                           !impl::has_wider_conversion<std::remove_cvref_t<T>, implicit_arithmetic_t<T>>(impl::arithmetic_probes{});
+                           impl::keeps_value_in_every_form<std::remove_cvref_t<T>, implicit_arithmetic_t<T>>();
 
 // The arithmetic types that are not integers here: floating, character, and _BitInt
 template <typename T>

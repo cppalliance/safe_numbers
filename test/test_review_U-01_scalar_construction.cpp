@@ -520,6 +520,63 @@ static_assert(!std::is_constructible_v<i32, const_rvalue_exact&>);
 static_assert(std::is_constructible_v<i32, non_const_exact&> && std::is_constructible_v<i32, non_const_exact>);
 static_assert(!std::is_constructible_v<i32, const non_const_exact&>);
 
+// ------------------------------
+// The conversion does not depend on how the object is passed
+// ------------------------------
+
+struct derived_int128 : int128::int128
+{
+    constexpr derived_int128() noexcept : boost::int128::int128 {70000} {}
+};
+
+struct derived_uint128 : int128::uint128
+{
+    constexpr derived_uint128() noexcept : boost::int128::uint128 {70000U} {}
+};
+
+// Explicit conversion functions take no part
+struct long_long_explicit_double
+{
+    constexpr operator long long() const noexcept { return 70000LL; }
+    constexpr explicit operator double() const noexcept { return 0.5; }
+};
+
+struct size_explicit_int
+{
+    constexpr operator std::size_t() const noexcept { return 70000U; }
+    constexpr explicit operator int() const noexcept { return 1; }
+};
+
+struct int_explicit_long_long
+{
+    constexpr operator int() noexcept { return 70000; }
+    constexpr explicit operator long long() const noexcept { return 1LL; }
+};
+
+template <typename Argument>
+void check_stable_conversion()
+{
+    Argument source {};
+    const u32 expected {std::uint32_t{70000U}};
+
+    BOOST_TEST(u32{source} == expected);
+    BOOST_TEST(u32{Argument{}} == expected);
+    BOOST_TEST(u64{source} == u64{std::uint64_t{70000U}});
+    BOOST_TEST_THROWS(static_cast<void>(u16{source}), std::domain_error);
+}
+
+void check_stable_conversions()
+{
+    check_stable_conversion<derived_int128>();
+    check_stable_conversion<derived_uint128>();
+    check_stable_conversion<long_long_explicit_double>();
+    check_stable_conversion<size_explicit_int>();
+    check_stable_conversion<int_explicit_long_long>();
+
+    BOOST_TEST(i128{derived_int128{}} == i128{int128::int128{70000}});
+    BOOST_TEST(u128{derived_uint128{}} == u128{int128::uint128{70000U}});
+}
+
 // Neither an in class constant without a definition nor a packed member can bind to a reference
 struct settings
 {
@@ -640,6 +697,7 @@ int main()
     check_basis_forms();
     check_policies();
     check_indirect();
+    check_stable_conversions();
     check_unbound_arguments();
     check_bit_fields();
     check_messages();
