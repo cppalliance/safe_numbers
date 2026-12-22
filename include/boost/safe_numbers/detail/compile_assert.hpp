@@ -165,8 +165,6 @@
 #ifdef BOOST_SAFE_NUMBERS_GCC_COMPILE_ASSERT
 namespace boost::safe_numbers::detail {
 void * stop_compile2() __attribute__ ((error("'compile_assert pointer error detected'"), __nothrow__));
-template <typename T>
-T stop_compile_value() __attribute__ ((error("'compile_assert pointer error detected'"), __nothrow__));
 } // namespace boost::safe_numbers::detail
 /**
  * @def compile_assert_never_null
@@ -174,11 +172,11 @@ T stop_compile_value() __attribute__ ((error("'compile_assert pointer error dete
  * @param ptr The pointer to be checked for NULL.
  * @return The pointer ptr if not NULL.
  */
-// Both forms evaluate ptr once and give it back with its own type. GCC 11 and 12 destroy a class
-// temporary twice in the GNU "a ?: b", so they call a lambda, which can not bind a packed member.
+// Both forms evaluate ptr once: the second (ptr) of the GNU "a ?: b" never runs in a program that
+// builds. GCC 11 and 12 destroy a class temporary twice there, so they call a lambda instead.
 #if defined(__clang__) || __GNUC__ >= 13
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(ptr) \
-    (__extension__ ((ptr) ?: boost::safe_numbers::detail::stop_compile_value<decltype((ptr))>()))
+    (__extension__ ((ptr) ?: (boost::safe_numbers::detail::stop_compile2(), (ptr))))
 #else
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(ptr) \
     ([]<typename CaType>(CaType&& ca_ptr) __attribute__((always_inline)) -> CaType \
