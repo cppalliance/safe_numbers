@@ -10,8 +10,11 @@
 #include <boost/safe_numbers.hpp>
 #include <boost/safe_numbers/format.hpp>
 #include <boost/core/lightweight_test.hpp>
-#include <format>
 #include <string_view>
+
+#ifdef BOOST_INT128_HAS_FORMAT
+
+#include <format>
 
 using namespace boost::safe_numbers;
 
@@ -46,3 +49,12 @@ int main()
 
     return boost::report_errors();
 }
+
+#else
+
+int main()
+{
+    return 0;
+}
+
+#endif
