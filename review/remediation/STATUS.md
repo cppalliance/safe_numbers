@@ -621,12 +621,12 @@ The three code follow-ups are Session 4 Wave 0 (remediation.md, Session 4).
   clang++ 18.1.3 488 of 493. The five failures exist at 8a12c1a6 too: `__muloti4` link errors (fixed c8bba35d) and
   an LLVM AArch64 bug with signed zeros (ledger).
 - Last changes: 6ce22282 (bounded_float rejects a class that offers a wider conversion), e92e6de7 (docs).
-- Final G3 at 6ce22282 (sn-s4end, no header edited during the run): g++-16 504 pass, Apple clang 495 pass (the
+- Interim G3 at 6ce22282, not the end state, see the continuation below (sn-s4end, no header edited during the run): g++-16 504 pass, Apple clang 495 pass (the
   9 GCC-only compile-assert entries and the MSVC-only K-34 entry are not built), 0 regressions, no
   compile-fail entry compiles. `baseline/safe_numbers-6ce22282-*`. Dependency checkouts unchanged since the
   baseline (int128 9a890da, charconv e869922, core 172dba2, random 2bed229).
 
-## 2026-12-21 Session 4 end
+## 2026-12-21 Session 4 end (first close, superseded by the continuation below)
 
 All ten Session 4 items (K-01, K-02, K-07, K-23, K-31, K-32, K-33, K-38, K-53, U-01) and the three Wave 0
 follow-ups are committed on `mythos_review`; nothing was pushed. Frozen worktrees left under `$WT`:
@@ -643,3 +643,34 @@ Needs CI: msvc-14.5 x86 (C4723, not reproduced as CI saw it; `test_review_U-01_b
 the little endian byte order functions. Needs Visual Studio: NATVIS with safe type bounds. Known and open:
 `test_simd_signed` crash on the windows-2025-vs2026 x86 runner.
 Session 5 inputs: ledger leads marked K-30 and Session 5.
+
+## 2026-12-21 Session 4 continuation: class arguments of U-01
+
+The final review of 6ce22282 found more wrong values for class arguments, so the session was reopened.
+- d6ff3399, 08bab8f3, 049c962e: the list of wider result types (6c3377bd, 6ce22282) is replaced by one rule on
+  implicit conversions: however the object is passed, the conversion overload resolution picks must fit the
+  natural type. b50ff3a7 adds the volatile forms: with all eight cv and value category forms every
+  non-template conversion function is the best match for one of them.
+- d17bf371, 7cbc8348: a class with a conversion to the target type itself, explicit or not (bounded types: also
+  an implicit one to basis_type), keeps it. 2691568b: a class derived from a library type never takes the
+  indirect route. 10d124ae: bounded_float sees a conversion to a class derived from its basis type (by the
+  orchestrator; test row for MSVC bd610f11). Docs 5ed25314, 5f1051d4, 151f9806.
+- Gate (reviewer, 2,735 arguments x 35 targets x 10 forms, two hosts, against 5ebdede5): no value that was right
+  before U-01 is wrong now, except one ill-formed case GCC accepted by mistake (an explicit conversion to the
+  target through two bases). Remaining wrong values are the accepted list below; the one row that was not on it is
+  fixed by 10d124ae.
+- Accepted by design: the only conversion the argument can use is an arithmetic one that truncates by itself
+  (also when a wider one is explicit to another type, deleted, private, protected, ambiguous, or not callable on
+  that object); a class with two bases of one template (u8 and u16) and its own operator int (pinned by a test);
+  `struct D : u8 { operator u32() const; }` into u32 (K-33 constructor, same before U-01).
+- Final G3 at 10d124ae (sn-s4end5, no header edited): g++-16 504 pass, Apple clang 495 pass, 0 regressions, no
+  compile-fail entry compiles. `baseline/safe_numbers-10d124ae-*`. bd610f11 changes one test row after it (run on
+  both hosts and MSVC). G4 at 10d124ae: K-02, K-23, K-33 and U-01 tests on gcc:11, alpine-i386 and ubuntu-x390x
+  pass. UBSan: every U-01 run test clean at 7cbc8348 (implementer).
+
+For Matt, in addition to the list above: (8) a class that converts implicitly to several arithmetic types does not
+compile (nlohmann::json); (9) private inheritance from a safe type plus `operator int` does not compile, as before
+U-01; (10) `std::vector<u8>(v16.begin(), v16.end())` compiles now, range checked (K-33); (11) `x.basis_ = ...`
+bypasses the checks since K-31; (12) K-53 uses one literal per width instead of `div_by_zero_msg`; (13) an infinite
+bound of a bounded_float keeps failbit on overflow. The subject of aafe364f is wrong (it is about the byte
+extent tests); agents' commits carry a Sonnet trailer. The docs were rendered with Asciidoctor, not built with Antora.
