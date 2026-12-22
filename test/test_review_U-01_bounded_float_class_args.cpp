@@ -387,6 +387,22 @@ static_assert(rejected<float_or_volatile_double&>);
 static_assert(rejected<float_or_volatile_double>);
 static_assert(!std::is_constructible_v<float_target, const float_or_volatile_double&>);
 static_assert(rejected<volatile float_or_double&>);
+
+// A conversion to a class derived from the basis type can not build the basis type, whose deleted
+// constructor takes it, but the plain float conversion beside it must not be used either
+struct f32_child : f32
+{
+    explicit constexpr f32_child(const f32 value) noexcept : f32 {value} {}
+};
+
+struct float_or_f32_child
+{
+    constexpr operator float() const noexcept { return 44.0F; }
+    constexpr operator f32_child() const noexcept { return f32_child{f32{9.0F}}; }
+};
+
+static_assert(!std::is_constructible_v<float_target, float_or_f32_child>);
+static_assert(!std::is_constructible_v<float_target, const float_or_f32_child&>);
 static_assert(rejected<double_or_long_double&>);
 static_assert(rejected<double_or_long_double>);
 static_assert(rejected<float_or_int&>);
