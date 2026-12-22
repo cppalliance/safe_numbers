@@ -687,3 +687,48 @@ extent tests); agents' commits carry a Sonnet trailer. The docs were rendered wi
   (both stop them), K-46 (g++-16 with ASan stops it). K-48 needs GCC 11 to 13 (g++-16 rejects it already).
 - Upstream moved since Session 1: charconv develop c63ce6a (was e869922), decimal develop 68a883a0 (was a9b0e77c). The
   other four are unchanged and none of the 23 branches is on a remote. Nothing rebased (owner action before the PRs).
+
+## 2026-12-22 Session 5 Wave 1 and Wave 2
+
+Compile-time checks (K-26, K-40 to K-43, K-46 to K-48):
+- 2c7a350b guarded the checks on the raw operands and failed G5: GCC 12, 13 and 16, i386 GCC and Clang 16 and 19 stopped
+  valid constant operations, because operands can be constant while the overflow flag is not folded yet. Rule since
+  fb34c6ab: a check fires only when the operands and the condition are both constant, so a missed fold is a missed report
+  and never a false one. Forced inlining from the operators to the checks, only while the feature is active, finds those
+  reports again and is the K-47 fix.
+- Fire and miss matrix (`$WT/_tools/s5-ca-matrix`, 2582 cells): 0 unintended verdicts on g++-16, Apple Clang 21 and
+  Clang 23 at -O2 and -O3 (112 to 208 before). Two at most on GCC 11, 12, 13.3 and i386: bounded `div_ceil` and
+  `next_multiple_of` with a zero divisor, and one i386 u128 shift; the old headers missed them too.
+- Side fixes, one commit each: a9db365f (MSVC defined the ACTIVE macro with the feature off), 78c6fa26, f09b02fa, d794fac9
+  (NEVER_NULL and scalar macros), f76d8fb2 (HWASan), 89446367 (`div_ceil` on handler types), ea4faaf8 (a Clang -Wall
+  warning in the shift check, found by b2). The -Wall scan of all 359 tests and examples shows no warning that only the
+  feature adds.
+- Sweep, start against end: g++-16 48 to 58 stopped (new tests and one handler test); Apple Clang 7 stopped and 41 link
+  errors to 59 stopped and none.
+
+K-30 (c98ddb1b): 240 throws in constant-evaluated branches go through one macro. `-E -P` with exceptions on is identical
+(host, module define, CUDA stubs, SYCL passes). K-53 text checked again: same file and line, message still quoted.
+
+Module (adf20d63, 57cad283): the global module fragment stages every header, and about 65 public names are exported that
+were not. Clang 23 builds the module at C++20 and C++23; 116 tests build through `import` (41 before; the others use
+`detail` names or need the test's own includes). GCC 16 stops inside Int128 (`boost/int128/charconv.hpp:114`, TU-local
+`int128_pow10`): upstream lead.
+
+Tests: 0db7fd23, e0d8ac98 (guards in the upstream-dependent tests). 7bfcce33: the K-11 and U-01 class argument tests did
+not build with Clang below 18; found by the first complete run of the suite with Clang 13.
+
+Gates at 7bfcce33 or earlier with identical headers (ea4faaf8):
+- G3 host, C++20 and C++23: 0 regressions, g++-16 521 pass, Apple Clang 505 pass, no compile-fail entry compiles.
+- Apple Clang with ASan and UBSan, whole suite: 499 pass, 0 fail.
+- Ubuntu 22.04 arm64 with a real b2 set up as drone does (`$WT/_tools/s5-b2-floor.sh`): GCC 11 521 pass, 0 fail;
+  Clang 13 494 pass and the two tests above, green since 7bfcce33. New tests in release: Clang 13, 14, GCC 11, 12 green.
+  GCC 13.3 with ASan and UBSan: new tests green.
+- CI toggle check: `quick` builds and `test_unsigned_division` fails with the feature on.
+- G4 from the plan: K-48 on GCC 13.3 arm64, K-39 on `gcc:16` amd64 at C++26 (-O0 and -O2, 45 of 45), K-14 with icpx 2026.1.
+- Findings table (`bin/findings-table.py`, `baseline/safe_numbers-f333d21a-findings.txt`), 83 findings: every fixed cluster
+  is green. Red as expected: upstream K-15 to K-18, K-27 to K-29, K-49 to K-52; documented K-44, K-45 (Clang only now),
+  K-54. Red by a decision of an earlier session: K-07 L04-F2-03 (`shl<widen>` with a count of 200 throws), K-11 L06-F3-04
+  rows 1 to 3 (not upheld by the validator). Red without a cluster: 14 findings behind the open questions
+  of REPORT.md 3.2 and L04-F2-02 (rated uninteresting). The L02-F1-04 script stops at
+  its setup check since U-01: `u64{-1}` and `u128{-1}` now throw at run time and are errors in constant evaluation, and
+  floating point arguments are deleted, so its question is answered.
