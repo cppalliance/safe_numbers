@@ -764,18 +764,6 @@ template <typename T>
     requires std::is_enum_v<T>
 inline constexpr bool is_bool_enum_v<T> {std::is_same_v<std::underlying_type_t<T>, bool>};
 
-// A conversion function yielding Result, explicit ones included, on an lvalue or an rvalue.
-// Only the class rule of bounded_float uses this and offers_conversion_v
-template <typename Class, typename Result>
-concept has_conversion_function = requires(Class& value) { value.operator Result(); } ||
-                                  requires(Class&& value) { static_cast<Class&&>(value).operator Result(); };
-
-template <typename Class, typename From>
-inline constexpr bool offers_conversion_v {
-    has_conversion_function<Class, From> || has_conversion_function<Class, const From> ||
-    has_conversion_function<Class, From&> || has_conversion_function<Class, const From&> ||
-    has_conversion_function<Class, From&&> || has_conversion_function<Class, const From&&>};
-
 // True when To holds every value of From: an integer in an integer, or float in double
 template <typename From, typename To>
 consteval auto holds_every_value() noexcept -> bool

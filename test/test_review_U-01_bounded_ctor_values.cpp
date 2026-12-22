@@ -354,6 +354,28 @@ struct rvalue_int
     constexpr operator long long() const& { return value; }
 };
 
+struct int_or_volatile_long_long
+{
+    long long value;
+    constexpr operator int() { return static_cast<int>(value); }
+    operator const volatile long long&() const { return value; }
+};
+
+// Harmless: the explicit function takes no part
+struct long_long_or_explicit_double
+{
+    long long value;
+    constexpr operator long long() const { return value; }
+    constexpr explicit operator double() const { return 0.5; }
+};
+
+// Harmless: every form picks the int128 base
+struct derived_signed_wide : signed_wide
+{
+    using signed_wide::signed_wide;
+    constexpr derived_signed_wide(const signed_wide v) : signed_wide {v} {}
+};
+
 // The exact underlying type path also converts once
 struct counting_byte
 {
@@ -488,6 +510,15 @@ void test_wider_conversions()
     check_const_source<int_or_long_long>();
     check_const_source<short_or_long_long>();
 
+    const long_long_or_explicit_double harmless {50};
+    BOOST_TEST((byte_target{harmless} == byte_target{50}));
+    BOOST_TEST_THROWS(static_cast<void>(byte_target{long_long_or_explicit_double{(1LL << 32) + 50}}), std::domain_error);
+
+    const derived_signed_wide derived {signed_wide{50}};
+    BOOST_TEST((byte_target{derived} == byte_target{50}));
+    BOOST_TEST((signed_target(derived) == signed_target{50}));
+    BOOST_TEST_THROWS(static_cast<void>(byte_target{derived_signed_wide{signed_wide{1, 50U}}}), std::domain_error);
+
     const lvalue_int inside {50};
     const rvalue_int outside {(1LL << 32) + 50};
     BOOST_TEST((byte_target{inside} == byte_target{50}));
@@ -600,6 +631,10 @@ static_assert(all_targets<const short_or_long_long&>);
 static_assert(rejected<derived_int_or_long_long&>);
 static_assert(rejected<derived_int_or_long_long>);
 static_assert(all_targets<const derived_int_or_long_long&>);
+static_assert(rejected<int_or_volatile_long_long&>);
+static_assert(rejected<int_or_volatile_long_long>);
+static_assert(all_targets<long_long_or_explicit_double&>);
+static_assert(all_targets<derived_signed_wide&>);
 static_assert(rejected<lvalue_int&>);
 static_assert(all_targets<lvalue_int>);
 static_assert(all_targets<const lvalue_int&>);

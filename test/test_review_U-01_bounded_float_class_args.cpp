@@ -98,7 +98,26 @@ struct double_or_long_double
     constexpr operator long double() const { return 2.0L; }
 };
 
-// An integer conversion that the floating type can not hold counts in the same way
+struct float_or_volatile_double
+{
+    double wide {1e39};
+    constexpr operator float() { return 1.0F; }
+    operator const volatile double&() const { return wide; }
+};
+// Harmless: the only conversion, whatever its spelling
+struct volatile_float_ref
+{
+    float value {2.0F};
+    operator const volatile float&() const { return value; }
+};
+struct float_or_explicit_short
+{
+    constexpr operator float() const { return 3.0F; }
+    constexpr explicit operator short() const { return 4; }
+};
+
+// An integer conversion counts in the same way, whatever its width: no floating type is taken
+// to hold the values of an integer type
 struct float_or_int
 {
     constexpr operator float() { return 16777216.0F; }
@@ -164,10 +183,13 @@ void test_accepted()
 
 void test_wider_conversions()
 {
-    float_or_short small {};
-    double_or_int medium {};
-    BOOST_TEST((float_target{small} == float_target{3.0F}));
-    BOOST_TEST((double_target{medium} == double_target{4.0}));
+    // An explicit conversion function takes no part
+    const float_or_explicit_double explicit_wide {};
+    float_or_explicit_short explicit_short {};
+    BOOST_TEST((float_target{explicit_wide} == float_target{1.0F}));
+    BOOST_TEST((float_target(explicit_short) == float_target{3.0F}));
+    const volatile_float_ref reference {};
+    BOOST_TEST((float_target{reference} == float_target{2.0F}));
 
     // Only the double function can be called on a const object, and its value is checked
     const float_or_double constant {};
@@ -193,6 +215,7 @@ static_assert(rejected<float_or_double>);
 static_assert(rejected<derived_float_or_double&>);
 static_assert(rejected<derived_float_or_double>);
 static_assert(!std::is_constructible_v<float_target, const float_or_double&>);
+static_assert(!std::is_constructible_v<float_target, const float_or_double&&>);
 static_assert(!std::is_constructible_v<float_target, const derived_float_or_double&>);
 static_assert(std::is_constructible_v<double_target, const float_or_double&>);
 static_assert(rejected<lvalue_float&>);
@@ -201,15 +224,26 @@ static_assert(std::is_constructible_v<double_target, const lvalue_float&>);
 static_assert(!std::is_constructible_v<float_target, lvalue_float>);
 static_assert(rejected<rvalue_float>);
 static_assert(std::is_constructible_v<double_target, rvalue_float&>);
-static_assert(rejected<float_or_explicit_double&>);
+static_assert(std::is_constructible_v<float_target, float_or_explicit_double&>);
+static_assert(std::is_constructible_v<float_target, float_or_explicit_double>);
+static_assert(!std::is_constructible_v<double_target, float_or_explicit_double&>);
+static_assert(std::is_constructible_v<float_target, const float_or_explicit_short&>);
+static_assert(rejected<float_or_volatile_double&>);
+static_assert(rejected<float_or_volatile_double>);
+static_assert(!std::is_constructible_v<float_target, const float_or_volatile_double&>);
+static_assert(rejected<volatile float_or_double&>);
 static_assert(rejected<double_or_long_double&>);
 static_assert(rejected<double_or_long_double>);
 static_assert(rejected<float_or_int&>);
 static_assert(rejected<float_or_int>);
 static_assert(rejected<double_or_long_long&>);
 static_assert(rejected<double_or_long_long>);
-static_assert(std::is_constructible_v<float_target, float_or_short&>);
-static_assert(std::is_constructible_v<double_target, double_or_int&>);
+static_assert(rejected<float_or_short&>);
+static_assert(rejected<float_or_short>);
+static_assert(rejected<const float_or_short&>);
+static_assert(rejected<double_or_int&>);
+static_assert(rejected<double_or_int>);
+static_assert(rejected<const double_or_int&>);
 static_assert(rejected<templated>);
 static_assert(rejected<json_like>);
 static_assert(rejected<boost::int128::int128>);
