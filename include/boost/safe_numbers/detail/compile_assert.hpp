@@ -148,6 +148,7 @@
 #endif
 
 
+// The comma after each stop call keeps the type of the expression that of its operand
 #ifdef BOOST_SAFE_NUMBERS_GCC_COMPILE_ASSERT
 namespace boost::safe_numbers::detail {
 void * stop_compile2() __attribute__ ((error("'compile_assert pointer error detected'"), __nothrow__));
@@ -158,7 +159,7 @@ void * stop_compile2() __attribute__ ((error("'compile_assert pointer error dete
  * @param ptr The pointer to be checked for NULL.
  * @return The pointer ptr if not NULL.
  */
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(ptr) ((ptr) ? (ptr) : boost::safe_numbers::detail::stop_compile2())
+#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(ptr) ((ptr) ? (ptr) : (boost::safe_numbers::detail::stop_compile2(), (ptr)))
 
 #else
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(ptr) ptr
@@ -174,7 +175,7 @@ void * stop_compile2() __attribute__ ((error("'compile_assert pointer error dete
  * @param ptr The pointer.
  * @return The pointer.
  */
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_PTR(condition, ptr) ((condition) ? (ptr) : boost::safe_numbers::detail::stop_compile2())
+#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_PTR(condition, ptr) ((condition) ? (ptr) : (boost::safe_numbers::detail::stop_compile2(), (ptr)))
 
 #else
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_PTR(condition, ptr) ptr
@@ -192,7 +193,7 @@ int stop_compile3() __attribute__ ((error("'compile_assert_scalar error detected
  * @param scalar The value.
  * @return The scalar value.
  */
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_SCALAR(condition, scalar) ((condition) ? (scalar) : boost::safe_numbers::detail::stop_compile3())
+#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_SCALAR(condition, scalar) ((condition) ? (scalar) : (boost::safe_numbers::detail::stop_compile3(), (scalar)))
 
 #else
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_SCALAR(condition, scalar) scalar
