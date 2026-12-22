@@ -73,6 +73,8 @@
 // made unique per expansion with __COUNTER__ so that two assertions with different
 // messages in one translation unit do not redeclare the same symbol with conflicting
 // attributes (clang -Wignored-attributes).
+// __nothrow__: Clang cannot report the attribute on the invoke that a try block or a live destructor
+// would need, and the call then survives to the link, which a shared library accepts.
 #define BOOST_SAFE_NUMBERS_CA_CAT2(a, b) a##b
 #define BOOST_SAFE_NUMBERS_CA_CAT(a, b) BOOST_SAFE_NUMBERS_CA_CAT2(a, b)
 
@@ -84,7 +86,7 @@
  */
 #define BOOST_SAFE_NUMBERS_CA_ASSERT_IMPL(expression, message, fn) \
     do { \
-        void fn() __attribute__ ((error(message))); \
+        void fn() __attribute__ ((error(message), __nothrow__)); \
         if (!(expression)) { \
             fn(); \
         } \
@@ -129,7 +131,7 @@
     do { \
         if (guard) { \
             if (!(condition)) { \
-                void fn() __attribute__ ((error(message))); \
+                void fn() __attribute__ ((error(message), __nothrow__)); \
                 fn(); \
             } \
         } \
@@ -148,7 +150,7 @@
 
 #ifdef BOOST_SAFE_NUMBERS_GCC_COMPILE_ASSERT
 namespace boost::safe_numbers::detail {
-void * stop_compile2() __attribute__ ((error("'compile_assert pointer error detected'")));
+void * stop_compile2() __attribute__ ((error("'compile_assert pointer error detected'"), __nothrow__));
 } // namespace boost::safe_numbers::detail
 /**
  * @def compile_assert_never_null
@@ -181,7 +183,7 @@ void * stop_compile2() __attribute__ ((error("'compile_assert pointer error dete
 
 #ifdef BOOST_SAFE_NUMBERS_GCC_COMPILE_ASSERT
 namespace boost::safe_numbers::detail {
-int stop_compile3() __attribute__ ((error("'compile_assert_scalar error detected'")));
+int stop_compile3() __attribute__ ((error("'compile_assert_scalar error detected'"), __nothrow__));
 } // namespace boost::safe_numbers::detail
 /**
  * @def compile_assert_scalar
