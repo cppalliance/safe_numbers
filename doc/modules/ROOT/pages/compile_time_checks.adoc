@@ -12,7 +12,8 @@ https://www.boost.org/LICENSE_1_0.txt
 
 The library can turn a class of precondition violations into build errors instead of runtime failures.
 When an operand is a compile-time constant that provably violates a precondition, for example dividing by a literal zero or shifting past the width of the type, the compiler stops the build and names the problem.
-When the operands are ordinary runtime values the check is transparent: it compiles to nothing and has no effect on the generated code.
+When the optimizer cannot prove a violation, the check compiles to nothing and has no effect on the generated code.
+What the optimizer can prove is more than what the source spells as a constant; see <<ctc_optimizer_proofs>>.
 
 The mechanism relies on the optimizer's constant propagation together with the GCC and Clang function `error` attribute (reached through `+__builtin_constant_p+`).
 Because it is driven by the optimizer, it is active only in optimized GCC or Clang builds, and only for values the optimizer can prove are constant.
@@ -22,7 +23,7 @@ See https://wg21.link/P4021[P4021] and https://github.com/jonnygrant/compile_ass
 
 == What Is Diagnosed
 
-The check fires only where the operation would otherwise fail at runtime (throw or terminate).
+The check covers only operations that would fail at runtime (throw or terminate) for the operand values that the optimizer sees.
 Policies that define a value for the boundary case, `saturate` (clamp), `checked` (returns an empty `std::optional`), and `overflow_tuple` (returns a `{value, flag}` pair), are intentionally left alone: for them the boundary is a documented result, not an error.
 
 [cols="2,3,3", options="header"]
@@ -72,12 +73,105 @@ u32 ok(u32 a, u32 b) { return a / b; }             // fine: runtime operands, no
 u8  ok_sat() { return saturating_add(u8{200}, u8{100}); } // fine: saturate defines this as 255
 ----
 
+[#ctc_optimizer_proofs]
+== What the Optimizer Can Prove
+
+The check asks the optimizer, not the source, whether an operation violates its precondition.
+It cannot tell a constant written in the source from a fact that the optimizer proved about one path, and it does not know whether that path ever runs.
+
+=== Comparisons Before the Operation
+
+A comparison can fix an operand on the path that it guards.
+At `-O2`, both GCC and Clang stop the build on the function below, although `den` is a runtime value:
+
+[source, c++]
+----
+i32 quotient(i32 num, i32 den)
+{
+    if (den == i32{0})
+    {
+        return num / den;   // build error: signed division by zero
+    }
+
+    return i32{1};
+}
+----
+
+The same applies to any operand that a comparison fixes to one value, for example a shift count after `count == u32{32}`.
+Do not perform the operation on the path where the precondition is known to fail.
+Either report the error there yourself, or let a `checked_` function report it:
+
+[source, c++]
+----
+i32 quotient(i32 num, i32 den)
+{
+    if (den == i32{0})
+    {
+        throw std::domain_error{"zero divisor"};
+    }
+
+    return num / den;                // fine: den is not known on this path
+}
+
+std::optional<i32> quotient_or_empty(i32 num, i32 den)
+{
+    return checked_div(num, den);    // fine: checked_div is never diagnosed
+}
+----
+
+A test of the error path performs the operation on runtime values without comparing them first, for example `BOOST_TEST_THROWS(num / den, std::domain_error)`.
+
+=== Guards the Optimizer Does Not Evaluate
+
+A guard protects an operation on constant operands only if the optimizer evaluates it at build time.
+The function below is a build error, although `enabled` is false when the program runs:
+
+[source, c++]
+----
+volatile bool enabled {false};
+
+u32 total()
+{
+    if (enabled)
+    {
+        return u32{4000000000U} + u32{4000000000U};   // build error: unsigned addition overflow
+    }
+
+    return u32{0};
+}
+----
+
+The usual overflow test can also be such a guard, because a 128-bit division is not always folded.
+In the function below the guard is false and the product is never computed, yet GCC at `-O2` stops the build:
+
+[source, c++]
+----
+i128 product_or_max()
+{
+    constexpr auto max {std::numeric_limits<i128>::max()};
+    const i128 a {boost::int128::int128{INT64_C(4611686018427387904), 0}};   // 2^126
+    const i128 b {3};
+    auto r {max};
+
+    if (a <= max / b)
+    {
+        r = a * b;                   // GCC -O2: signed multiplication overflow
+    }
+
+    return r;
+}
+----
+
+`checked_mul(a, b).value_or(max)` gives the same result and is never diagnosed.
+
 == Benefits
 
-* Bugs that would only show up on a specific runtime input are surfaced at build time, at the exact call site, with a message describing the violated precondition.
+* Bugs that would only show up on a specific runtime input are surfaced at build time, with a message describing the violated precondition.
+GCC also names the line of your code; for Clang see <<ctc_requirements_and_behavior>>.
 * There is no runtime cost. When the check does not fire, or the operands are not constant, it is removed entirely by the optimizer; the generated code is identical to a build without the feature.
 * No source changes are required. The checks live inside the library operations, so enabling the build flag is all that is needed.
 
+[#ctc_requirements_and_behavior]
 == Requirements and Behavior
 
 [NOTE]
@@ -88,14 +182,17 @@ The feature is a best-effort diagnostic layered on top of the existing runtime s
 * *Compiler and optimization.* GCC, or Clang 14 or later, with optimization enabled (`-O1` or higher). It is inert at `-O0` and on MSVC, and never changes program behavior. The mechanism uses the `error` function attribute, which earlier Clang lacks; enabling the feature on such a compiler (for example Clang 13) is a compile-time `#error` rather than a silent no-op.
 * *GCC* reports every case as a clean compile error that names the condition, and is the reference toolset for the diagnostic.
 * *Clang* (14 or later) catches the common cases (for example the default `throw_exception` operators), but is more conservative through deep call chains and may report a caught violation as a link error against an undefined `+_compile_assert_fail+` symbol rather than a compile error.
-* *Constant operands only.* Runtime values are never diagnosed; they take the normal runtime path.
+Its compile error names the line of the library header that holds the check, not the line of your code.
+Clang 23 adds your line when it is given `-fdiagnostics-show-inlining-chain`; with an older Clang, build the same file with GCC, whose `inlined from` notes lead to your line.
+* *Provable violations only.* An operation is diagnosed only when the optimizer proves at build time that it violates its precondition; otherwise it takes the normal runtime path.
+Runtime values can be proven too; see <<ctc_optimizer_proofs>>.
 * *Divide-by-zero and shift-past-width are the most portable.* They rest on direct constant comparisons that the optimizer folds on every supported compiler and architecture. Add, subtract and multiply overflow additionally depend on the optimizer folding `+__builtin_add_overflow+` (and its siblings) through the call chain. This works on the mainstream GCC and Clang targets (x86_64 and 32-bit Linux, Apple Silicon, and so on), but a few niche toolchains, for example Cygwin's gcc, do not perform that fold, so on those the arithmetic-overflow diagnostic may not fire.
 
 [CAUTION]
 ====
 Because the check fires on any provably constant violation, code that deliberately exercises a runtime error path with constant operands will fail to build with the feature on.
 A test such as `+BOOST_TEST_THROWS(x / u32{0}, std::domain_error)+` constructs a constant zero divisor, so it becomes a build error rather than a caught exception.
-Use runtime (non-constant) operands in such code, or enable the feature only for a dedicated build.
+Use runtime (non-constant) operands in such code and do not compare them with the failing value first, or enable the feature only for a dedicated build.
 It is intended for building application code or a curated CI job, not for the library's own test suite as-is.
 ====
 
