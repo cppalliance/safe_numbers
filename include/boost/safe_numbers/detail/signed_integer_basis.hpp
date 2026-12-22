@@ -2272,8 +2272,11 @@ struct signed_div_helper
 
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         // Divide-by-zero throws or exits under every policy that reaches this template
-        // (throw_exception, saturate, strict), so a constant zero divisor is always a bug.
-        BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed division by zero", rhs_basis);
+        // (throw_exception, saturate, strict), so a constant zero divisor is a bug. Handlers are exempt.
+        if constexpr (!is_user_handler_v<Policy>)
+        {
+            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed division by zero", rhs_basis);
+        }
 
         // min / -1 overflow is an error under throw_exception and strict; saturate returns max.
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
@@ -2567,8 +2570,11 @@ struct signed_mod_helper
 
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         // Modulo-by-zero throws or exits under every policy that reaches this template
-        // (throw_exception, saturate, strict), so a constant zero divisor is always a bug.
-        BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed modulo by zero");
+        // (throw_exception, saturate, strict), so a constant zero divisor is a bug. Handlers are exempt.
+        if constexpr (!is_user_handler_v<Policy>)
+        {
+            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed modulo by zero");
+        }
 
         // min % -1 overflow is an error under throw_exception and strict; saturate returns 0.
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
