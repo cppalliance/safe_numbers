@@ -701,6 +701,23 @@ void check_own_conversion(const Own value, const Bounded expected)
     BOOST_TEST(static_cast<Bounded>(int_or_own<Own>{value}) == expected);
 }
 
+// The bounds of the base are not the bounds of the target
+struct derived_from_percent : bounded_uint<0U, 100U>
+{
+    constexpr derived_from_percent() : bounded_uint<0U, 100U>{u8{static_cast<std::uint8_t>(90U)}} {}
+
+    constexpr operator int() const noexcept { return 44; }
+};
+
+using wide_bounds = bounded_uint<unsigned_wide{0U}, unsigned_wide{2U, 0U}>;
+
+struct derived_from_wide_bounds : wide_bounds
+{
+    constexpr derived_from_wide_bounds() : wide_bounds{u128{unsigned_wide{90U}}} {}
+
+    constexpr operator int() const noexcept { return 44; }
+};
+
 void test_own_conversions()
 {
     using percent = bounded_uint<0U, 100U>;
@@ -719,6 +736,10 @@ void test_own_conversions()
     check_own_conversion(i8{static_cast<std::int8_t>(-90)}, low);
 
     BOOST_TEST(percent{derived_from_basis{}} == ninety);
+    BOOST_TEST((bounded_uint<0U, 1'000U>{derived_from_percent{}} ==
+                bounded_uint<0U, 1'000U>{u16{static_cast<std::uint16_t>(90U)}}));
+    BOOST_TEST((u128{derived_from_wide_bounds{}} == u128{unsigned_wide{90U}}));
+    BOOST_TEST((u32{derived_from_wide_bounds{}} == u32{std::uint32_t{90U}}));
 
     // The basis type is still checked against the bounds
     const int_or_own<u8> over {u8{static_cast<std::uint8_t>(200U)}};

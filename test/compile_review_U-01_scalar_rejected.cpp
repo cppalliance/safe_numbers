@@ -225,6 +225,31 @@ static_assert(std::is_constructible_v<i32, deleted_wider&> && std::is_constructi
 static_assert(std::is_constructible_v<i32, protected_wider&> && std::is_constructible_v<i32, ambiguous_wider&>);
 static_assert(std::is_constructible_v<i32, wider_safe_type&> && std::is_constructible_v<u32, wider_safe_type&>);
 
+// A class derived from a library type is one: its own conversion is not used, so only what
+// the base allows compiles
+struct u8_with_int : u8 { operator int() const; };
+struct sat_u8_with_int : sat_u8 { operator int() const; };
+struct percent_with_int : bounded_uint<0U, 100U> { operator int() const; };
+struct private_u8_with_int : private u8 { operator int() const; };
+struct left_u8 : u8 {};
+struct right_u8 : u8 {};
+struct two_paths_with_int : left_u8, right_u8 { operator int() const; };
+struct both_signs_with_int : u8, i8 { operator int() const; };
+// Two bases of one template are not seen as a base, so the class is like any other
+struct two_widths_with_int : u8, u16 { operator int() const; };
+
+template <typename Argument, typename... Targets>
+inline constexpr bool none_from {((!std::is_constructible_v<Targets, Argument> &&
+                                   !std::is_constructible_v<Targets, const Argument&>) && ...)};
+
+static_assert(none_from<sat_u8_with_int, u8, u16, i32>);
+static_assert(none_from<u8_with_int, sat_u8, bounded_uint<0U, 1'000U>>);
+static_assert(none_from<percent_with_int, i32, bounded_int<-100, 100>>);
+static_assert(none_from<private_u8_with_int, u8, u16, i32, bounded_uint<0U, 100U>>);
+static_assert(none_from<two_paths_with_int, u8, u16, i32, bounded_uint<0U, 100U>>);
+static_assert(none_from<both_signs_with_int, u32, i32>);
+static_assert(std::is_constructible_v<u32, two_widths_with_int>);
+
 // Where only the wider function is callable, it is the natural type
 static_assert(std::is_constructible_v<i64, const nonconst_int_const_long&>);
 static_assert(std::is_constructible_v<i64, lref_int_const_long>);

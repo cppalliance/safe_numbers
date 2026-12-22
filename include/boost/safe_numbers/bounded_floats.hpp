@@ -166,7 +166,7 @@ public:
     // One that converts to this type or to basis_type is left to their constructors
     template <typename T>
         requires ((std::is_class_v<std::remove_cvref_t<T>> || std::is_union_v<std::remove_cvref_t<T>>) &&
-                  !detail::is_library_type_v<std::remove_cvref_t<T>> &&
+                  !detail::library_type_or_derived<std::remove_cvref_t<T>> &&
                   std::is_same_v<detail::implicit_arithmetic_t<T&&>, underlying_type> &&
                   detail::impl::keeps_value_in_every_form<std::remove_cvref_t<T>, underlying_type>() &&
                   !std::is_convertible_v<T&&, bounded_float> && !std::is_convertible_v<T&&, basis_type>)

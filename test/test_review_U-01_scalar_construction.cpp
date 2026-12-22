@@ -8,6 +8,7 @@
 // enumeration arguments are converted to one integer type first.
 
 #include <boost/safe_numbers/unsigned_integers.hpp>
+#include <boost/safe_numbers/bounded_integers.hpp>
 #include <boost/safe_numbers/signed_integers.hpp>
 #include <boost/core/lightweight_test.hpp>
 #include <array>
@@ -700,6 +701,95 @@ void check_own_conversions()
 }
 
 // ------------------------------
+// A class derived from a library type is one, so its own conversion is not used
+// ------------------------------
+
+struct derived_from_i8 : i8
+{
+    constexpr derived_from_i8() noexcept : i8{static_cast<std::int8_t>(-100)} {}
+
+    constexpr operator int() const noexcept { return 44; }
+};
+
+struct final_from_u8 final : u8
+{
+    constexpr final_from_u8() noexcept : u8{static_cast<std::uint8_t>(200U)} {}
+
+    constexpr operator int() const noexcept { return 44; }
+};
+
+struct derived_from_percent : bounded_uint<0U, 100U>
+{
+    constexpr derived_from_percent() : bounded_uint<0U, 100U>{u8{static_cast<std::uint8_t>(90U)}} {}
+
+    constexpr operator int() const noexcept { return 44; }
+};
+
+struct derived_from_signed_percent : bounded_int<-100, 100>
+{
+    constexpr derived_from_signed_percent() : bounded_int<-100, 100>{i8{static_cast<std::int8_t>(-90)}} {}
+
+    constexpr operator int() const noexcept { return 44; }
+};
+
+// The template arguments of these bases are class types
+struct derived_from_handler_u8 : basic_u8<wrap_handler>
+{
+    constexpr derived_from_handler_u8() noexcept : basic_u8<wrap_handler>{static_cast<std::uint8_t>(200U)} {}
+
+    constexpr operator int() const noexcept { return 44; }
+};
+
+using safe_type_bounds = bounded_uint<u8{static_cast<std::uint8_t>(0U)}, u8{static_cast<std::uint8_t>(100U)}>;
+
+struct derived_from_safe_bounds : safe_type_bounds
+{
+    constexpr derived_from_safe_bounds() : safe_type_bounds{u8{static_cast<std::uint8_t>(90U)}} {}
+
+    constexpr operator int() const noexcept { return 44; }
+};
+
+static_assert(!std::is_constructible_v<u16, derived_from_handler_u8>);
+
+// A strong typedef by inheritance, with no conversion of its own
+struct meters : u32
+{
+    using u32::u32;
+};
+
+static_assert(!std::is_convertible_v<meters, u64>);
+
+void check_derived_classes()
+{
+    const u8 byte {static_cast<std::uint8_t>(200U)};
+
+    check_own_conversion(derived_from_u8{}, byte);
+    check_own_conversion(derived_from_u8{}, u16{static_cast<std::uint16_t>(200U)});
+    check_own_conversion(derived_from_u8{}, u64{std::uint64_t{200U}});
+    check_own_conversion(derived_from_u8{}, i32{200});
+    check_own_conversion(final_from_u8{}, u16{static_cast<std::uint16_t>(200U)});
+    check_own_conversion(derived_from_i8{}, i32{-100});
+    check_own_conversion(derived_from_i64{}, u64{std::uint64_t{4294967340U}});
+    BOOST_TEST_THROWS(static_cast<void>(i32{derived_from_i64{}}), std::domain_error);
+    BOOST_TEST_THROWS(static_cast<void>(u32{derived_from_i8{}}), std::domain_error);
+
+    // From a bounded type, through the explicit operators of the base
+    check_own_conversion(derived_from_percent{}, u8{static_cast<std::uint8_t>(90U)});
+    check_own_conversion(derived_from_percent{}, u32{std::uint32_t{90U}});
+    check_own_conversion(derived_from_signed_percent{}, i8{static_cast<std::int8_t>(-90)});
+    check_own_conversion(derived_from_signed_percent{}, i64{std::int64_t{-90}});
+
+    check_own_conversion(derived_from_handler_u8{}, basic_u16<wrap_handler>{static_cast<std::uint16_t>(200U)});
+    check_own_conversion(derived_from_safe_bounds{}, u32{std::uint32_t{90U}});
+
+    const meters length {std::uint32_t{200U}};
+    BOOST_TEST(u32{length} == u32{std::uint32_t{200U}});
+    BOOST_TEST(u64{length} == u64{std::uint64_t{200U}});
+    BOOST_TEST_EQ(static_cast<std::uint32_t>(length), std::uint32_t{200U});
+    BOOST_TEST(static_cast<u8>(length) == byte);
+}
+
+// ------------------------------
 // Bit-fields, which only bind to a parameter taken by value or a const reference
 // ------------------------------
 
@@ -793,6 +883,7 @@ int main()
     check_stable_conversions();
     check_unbound_arguments();
     check_own_conversions();
+    check_derived_classes();
     check_bit_fields();
     check_messages();
 

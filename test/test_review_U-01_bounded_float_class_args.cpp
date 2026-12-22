@@ -221,6 +221,70 @@ void check_own_conversion(const Own value, const Target expected)
     BOOST_TEST((Target{constant} == expected));
 }
 
+// A class derived from a library type is one, so its own conversion is not used
+struct derived_from_f32 : f32
+{
+    constexpr derived_from_f32() : f32{9.0F} {}
+
+    constexpr operator double() const { return 44.0; }
+};
+
+struct derived_from_f64 : f64
+{
+    constexpr derived_from_f64() : f64{9.0} {}
+
+    constexpr operator float() const { return 44.0F; }
+};
+
+struct derived_from_bounded_float : float_target
+{
+    constexpr derived_from_bounded_float() : float_target{9.0F} {}
+
+    constexpr operator double() const { return 44.0; }
+};
+
+struct derived_from_f64_with_int : f64
+{
+    constexpr derived_from_f64_with_int() : f64{9.0} {}
+
+    constexpr operator int() const { return 44; }
+};
+
+// No conversion of its own: the value of the base is what arrives
+struct plain_from_f64 : f64
+{
+    constexpr plain_from_f64() : f64{9.0} {}
+};
+
+struct plain_from_bounded_float : float_target
+{
+    constexpr plain_from_bounded_float() : float_target{9.0F} {}
+};
+
+static_assert(!std::is_constructible_v<double_target, derived_from_f32>);
+static_assert(!std::is_constructible_v<double_target, const derived_from_f32&>);
+static_assert(!std::is_constructible_v<float_target, derived_from_f64>);
+static_assert(!std::is_constructible_v<float_target, const derived_from_f64&>);
+static_assert(!std::is_constructible_v<u8, derived_from_f64_with_int>);
+static_assert(!std::is_constructible_v<bounded_uint<0U, 100U>, derived_from_f64_with_int&>);
+
+void test_derived_classes()
+{
+    derived_from_bounded_float source {};
+    const derived_from_bounded_float constant {};
+
+    BOOST_TEST((double_target(source) == double_target{9.0}));
+    BOOST_TEST((double_target(constant) == double_target{9.0}));
+    BOOST_TEST((double_target{source} == double_target{9.0}));
+    BOOST_TEST((double_target{derived_from_bounded_float{}} == double_target{9.0}));
+    // Named objects: for a temporary, MSVC takes the deleted float_basis(T)
+    const derived_from_f64 derived {};
+    const plain_from_f64 plain {};
+    BOOST_TEST((double_target{derived} == double_target{9.0}));
+    BOOST_TEST((double_target{plain} == double_target{9.0}));
+    BOOST_TEST((double_target{plain_from_bounded_float{}} == double_target{9.0}));
+}
+
 void test_own_conversions()
 {
     check_own_conversion<float_target, float>(float_target{2.0F}, float_target{2.0F});
@@ -344,6 +408,7 @@ void test_wider_conversions() {}
 
 int main()
 {
+    test_derived_classes();
     test_own_conversions();
     test_accepted();
     test_wider_conversions();

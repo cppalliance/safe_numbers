@@ -663,6 +663,40 @@ struct is_integral_library_type<bounded_int<Min, Max>> : std::true_type {};
 
 } // namespace impl
 
+namespace impl {
+
+// Overload resolution prefers a library type base of the pointee over const void*
+auto library_base_probe(const void*) -> std::false_type;
+
+template <typename BasisType, auto ErrorPolicy>
+auto library_base_probe(const unsigned_integer_basis<BasisType, ErrorPolicy>*) -> std::true_type;
+
+template <typename BasisType, auto ErrorPolicy>
+auto library_base_probe(const signed_integer_basis<BasisType, ErrorPolicy>*) -> std::true_type;
+
+template <typename BasisType, auto ErrorPolicy>
+auto library_base_probe(const float_basis<BasisType, ErrorPolicy>*) -> std::true_type;
+
+template <auto Min, auto Max>
+auto library_base_probe(const bounded_uint<Min, Max>*) -> std::true_type;
+
+template <auto Min, auto Max>
+auto library_base_probe(const bounded_int<Min, Max>*) -> std::true_type;
+
+#if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
+template <auto Min, auto Max>
+auto library_base_probe(const bounded_float<Min, Max>*) -> std::true_type;
+#endif
+
+} // namespace impl
+
+// A library type or a class derived from one. A private or ambiguous base, or two bases of
+// different kinds, make the call ill-formed, which counts too. Two bases of one template do not
+template <typename T>
+concept library_type_or_derived =
+    std::is_class_v<T> &&
+    !requires(T* object) { { impl::library_base_probe(object) } -> std::same_as<std::false_type>; };
+
 template <typename T>
 inline constexpr bool is_library_type_v = impl::is_library_type<T>::value;
 
@@ -830,13 +864,13 @@ consteval auto keeps_value_in_every_form() noexcept -> bool
 template <typename T>
 using implicit_arithmetic_t = typename impl::implicit_arithmetic<T>::type;
 
-// A class or enumeration, other than a library type, that converts to an integer type. The
-// order matters: the conversion is only looked up for arguments that can qualify. The value must
-// not depend on how a class object is passed, see keeps_value_in_every_form
+// A class or enumeration that converts to an integer type and is not a library type or derived
+// from one. The order matters: the conversion is only looked up for arguments that can qualify.
+// The value must not depend on how a class object is passed, see keeps_value_in_every_form
 template <typename T>
 concept indirect_integer = !std::is_arithmetic_v<std::remove_cvref_t<T>> &&
                            !fundamental_integer<std::remove_cvref_t<T>> &&
-                           !is_library_type_v<std::remove_cvref_t<T>> &&
+                           !library_type_or_derived<std::remove_cvref_t<T>> &&
                            !impl::is_bool_enum_v<std::remove_cvref_t<T>> &&
                            fundamental_integer<implicit_arithmetic_t<T>> &&
                            impl::keeps_value_in_every_form<std::remove_cvref_t<T>, implicit_arithmetic_t<T>>();
