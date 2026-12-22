@@ -283,10 +283,11 @@ compile-fail compile_fail_review_K-38_shr_widen.cpp ;
 # C++26 CI job); compiles with the array backend elsewhere
 compile compile_review_K-39_std_simd_backend.cpp ;
 # A warning-free build without exceptions is a GCC and Clang matter: the MSVC library headers warn (C4530)
-compile compile_review_K-30_no_exceptions.cpp : <exception-handling>off <pch>off <toolset>msvc:<build>no ;
+compile compile_review_K-30_no_exceptions.cpp : <exception-handling>off <pch>off <toolset>msvc:<build>no <toolset>clang,<target-os>windows:<build>no ;
 # compile_assert. Clang 13 has no error attribute, so the feature is an #error there
 local ca-clang-only = <toolset>gcc:<build>no <toolset>msvc:<build>no <toolset>intel-linux:<build>no <toolset>clang-13:<build>no <target-os>windows:<build>no <target-os>cygwin:<build>no ;
-local ca-gcc-clang = <toolset>msvc:<build>no <toolset>intel-linux:<build>no <toolset>clang-13:<build>no ;
+local ca-gcc-clang = <toolset>msvc:<build>no <toolset>intel-linux:<build>no <toolset>clang-13:<build>no <toolset>clang,<target-os>windows:<build>no ;
+local ca-req-O1 = <optimization>off <cxxflags>-O1 <inlining>full <define>BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT <pch>off ;
 # Clang only: the operation is in a try block (GCC always rejected it)
 compile-fail compile_fail_review_K-26_clang_try_block_assert.cpp : $(ca-req) $(ca-clang-only) $(ca-no-sanitizer) ;
 compile-fail compile_fail_review_K-40_ca_u128_div_by_zero.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
@@ -297,7 +298,7 @@ compile-fail compile_fail_review_K-40_ca_i128_sub_overflow.cpp : $(ca-req) $(ca-
 compile-fail compile_fail_review_K-40_ca_i128_div_min.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
 # A valid constant operation is never rejected; -O1 folds less than -O3
 compile compile_review_K-40_ca_valid_constants.cpp : $(ca-req) $(ca-gcc-clang) ;
-compile compile_review_K-40_ca_valid_constants.cpp : <optimization>off <cxxflags>-O1 <inlining>full <define>BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT <pch>off $(ca-gcc-clang) : compile_review_K-40_ca_valid_constants_O1 ;
+compile compile_review_K-40_ca_valid_constants.cpp : $(ca-req-O1) $(ca-gcc-clang) : compile_review_K-40_ca_valid_constants_O1 ;
 # Clang only: GCC has compile_fail_ca_signed_div_min
 compile-fail compile_fail_review_K-41_ca_clang_min_div.cpp : $(ca-req) $(ca-clang-only) $(ca-no-sanitizer) ;
 run test_review_K-42_ca_handler_signed_division.cpp : : : $(ca-req) $(ca-gcc-clang) $(ca-no-sanitizer) ;
@@ -307,6 +308,9 @@ run test_review_K-46_ca_asan_abs_diff.cpp : : : $(ca-req) $(ca-gcc-clang) $(ca-n
 compile test_review_K-46_ca_asan_abs_diff.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <cxxflags>-fsanitize=address <target-os>windows:<build>no <target-os>cygwin:<build>no : test_review_K-46_ca_asan_abs_diff_asan ;
 # GCC 16 stopped inlining after the first violation in a function
 compile-fail compile_fail_review_K-47_ca_two_violations.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+# The forced inlining behind K-47 accepts every caller
+compile compile_review_K-47_ca_callers.cpp : $(ca-req) $(ca-gcc-clang) ;
+compile compile_review_K-47_ca_callers.cpp : $(ca-req-O1) $(ca-gcc-clang) : compile_review_K-47_ca_callers_O1 ;
 # Exercises the fix with GCC 11 to 13
 compile-fail compile_fail_review_K-48_ca_signed_add_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
 # The compile_assert macros themselves, with the feature off and on

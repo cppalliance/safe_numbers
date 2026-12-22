@@ -6,9 +6,12 @@
 #define BOOST_SAFE_NUMBERS_DETAIL_COMPILE_ASSERT_OPERANDS_HPP
 
 #include <boost/safe_numbers/detail/compile_assert.hpp>
+#include <boost/int128/int128.hpp>
 
 #ifndef BOOST_SAFE_NUMBERS_BUILD_MODULE
 #include <cstdint>
+#include <limits>
+#include <type_traits>
 #endif
 
 // The checks of the integer operators. A check fires only when its operands are constants and the
@@ -20,28 +23,99 @@
 //
 // __builtin_constant_p is always 0 for a 128-bit class object, so those are named by their two words.
 //
-// BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE marks every function between an operator and its check: they are
-// always inlined while the feature is active, so the operands reach the check as constants.
+// BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE marks the internal functions between an operator and its check:
+// they are always inlined while the feature is active, so the operands reach the check as constants.
+// BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC marks the functions a user calls. Only Clang needs the
+// attribute there. GCC would refuse to take their address at -O1, and would report run-time operands
+// in a caller that is compiled with optimize("O0").
 #ifdef BOOST_SAFE_NUMBERS_GCC_COMPILE_ASSERT
 
 #define BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_ATTRIBUTE __attribute__((__always_inline__))
 #define BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_ATTRIBUTE inline
 
-// True when both high words of two 128-bit values are set, so their product certainly overflows
+#ifdef __clang__
+#define BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE
+#else
+#define BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC
+#endif
+
+// Whether a + b, a - b and a * b fit in T, in plain arithmetic: GCC 13 and earlier fold the result of
+// an overflow builtin too late for __builtin_constant_p.
 namespace boost::safe_numbers::detail {
 
-template <typename T>
-BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr bool ca_high_words_set(const T& a, const T& b) noexcept
+template <typename T, typename Wide>
+BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr bool ca_in_range(const Wide value) noexcept
 {
-    if constexpr (sizeof(T) > sizeof(std::uint64_t))
+    if constexpr (std::numeric_limits<T>::is_signed)
     {
-        return a.high != 0U && b.high != 0U;
+        return value >= static_cast<Wide>(std::numeric_limits<T>::min()) && value <= static_cast<Wide>(std::numeric_limits<T>::max());
     }
     else
     {
-        static_cast<void>(a);
-        static_cast<void>(b);
-        return false;
+        return value <= static_cast<Wide>(std::numeric_limits<T>::max());
+    }
+}
+
+template <typename T>
+BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr bool ca_sum_fits(const T a, const T b) noexcept
+{
+    if constexpr (std::numeric_limits<T>::is_signed)
+    {
+        return b >= T{0} ? a <= std::numeric_limits<T>::max() - b : a >= std::numeric_limits<T>::min() - b;
+    }
+    else
+    {
+        return a <= std::numeric_limits<T>::max() - b;
+    }
+}
+
+template <typename T>
+BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr bool ca_difference_fits(const T a, const T b) noexcept
+{
+    if constexpr (std::numeric_limits<T>::is_signed)
+    {
+        return b >= T{0} ? a >= std::numeric_limits<T>::min() + b : a <= std::numeric_limits<T>::max() + b;
+    }
+    else
+    {
+        return a >= b;
+    }
+}
+
+// fits is the operator's own answer, used where no wider type is available
+template <typename T>
+BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr bool ca_product_fits(const T a, const T b, const bool fits) noexcept
+{
+    constexpr bool is_signed {std::numeric_limits<T>::is_signed};
+
+    if constexpr (sizeof(T) <= sizeof(std::uint32_t))
+    {
+        using wide = std::conditional_t<is_signed, std::int64_t, std::uint64_t>;
+        return ca_in_range<T>(static_cast<wide>(a) * static_cast<wide>(b));
+    }
+    #ifdef BOOST_INT128_HAS_INT128
+    else if constexpr (sizeof(T) == sizeof(std::uint64_t))
+    {
+        using wide = std::conditional_t<is_signed, int128::detail::builtin_i128, int128::detail::builtin_u128>;
+        return ca_in_range<T>(static_cast<wide>(a) * static_cast<wide>(b));
+    }
+    #endif
+    else if constexpr (sizeof(T) > sizeof(std::uint64_t) && !is_signed)
+    {
+        const bool one_word {a.high == 0U || b.high == 0U};
+
+        #ifdef BOOST_INT128_HAS_INT128
+        // With one operand in a single word, the product fits when its part above the low word does
+        using wide = int128::detail::builtin_u128;
+        const auto carry {(static_cast<wide>(a.low) * b.low) >> 64U};
+        return one_word && ca_in_range<std::uint64_t>(static_cast<wide>(a.high) * b.low + static_cast<wide>(b.high) * a.low + carry);
+        #else
+        return one_word && fits;
+        #endif
+    }
+    else
+    {
+        return fits;
     }
 }
 
@@ -83,6 +157,7 @@ BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr bool ca_high_words_set(const T& a,
 
 #define BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_ATTRIBUTE
 #define BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE
+#define BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC
 #define BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(condition, message, a)
 #define BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(condition, message, a, b)
 

@@ -164,7 +164,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto ipow(const T a, cons
 }
 
 BOOST_SAFE_NUMBERS_EXPORT template <detail::integral_library_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto abs_diff(const T a, const T b) -> T
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto abs_diff(const T a, const T b) -> T
 {
     return a > b ? a - b : b - a;
 }
@@ -234,7 +234,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE
 } // namespace detail
 
 BOOST_SAFE_NUMBERS_EXPORT template <detail::integral_library_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto div_ceil(const T a, const T b) -> T
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto div_ceil(const T a, const T b) -> T
 {
     using underlying_type = detail::underlying_type_t<T>;
 
@@ -281,7 +281,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE
 }
 
 BOOST_SAFE_NUMBERS_EXPORT template <detail::integral_library_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto next_multiple_of(const T a, const T b) -> T
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto next_multiple_of(const T a, const T b) -> T
 {
     using underlying_type = detail::underlying_type_t<T>;
 
