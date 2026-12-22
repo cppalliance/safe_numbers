@@ -199,13 +199,31 @@ static_assert(check_arguments<short_long_unsigned&, short_long_unsigned, int_llo
 static_assert(check_bounded<short_long_unsigned&>() && check_bounded<short_long_unsigned>());
 static_assert(check_bounded<int_llong_double&>() && check_bounded<int_llong_double>());
 
-// Accepted by design: a deleted, private, protected or explicit wider function is no implicit conversion
+// Only a volatile object selects the wider function, and one of the eight forms is volatile
+struct int_and_cv_long { operator int() const; operator long long() const volatile; };
+struct int_and_volatile_long { operator int(); operator long long() volatile; };
+
+static_assert(check_arguments<int_and_cv_long&, int_and_cv_long, const int_and_cv_long&,
+                              int_and_volatile_long&, int_and_volatile_long, const int_and_volatile_long&>());
+static_assert(check_bounded<int_and_cv_long&>() && check_bounded<int_and_cv_long>());
+static_assert(check_bounded<int_and_volatile_long&>() && check_bounded<int_and_volatile_long>());
+
+// Accepted by design: the one implicit arithmetic conversion truncates by itself. A wider one that
+// is explicit, deleted, private, protected, ambiguous through two bases, or to another safe type
+// is not an implicit arithmetic conversion
 struct deleted_wider { operator int(); operator long long() const = delete; };
 class private_wider { operator long long() const; public: operator int(); };
 class protected_wider { protected: operator long long() const; public: operator int(); };
+struct first_wide_base { operator long long() const; };
+struct second_wide_base { operator long long() const; };
+struct ambiguous_wider : first_wide_base, second_wide_base { operator int(); };
+struct wider_safe_type { operator int(); operator i64() const; };
 
 static_assert(std::is_constructible_v<i64, deleted_wider&> && std::is_constructible_v<i64, private_wider&>);
 static_assert(std::is_constructible_v<i64, protected_wider&>);
+static_assert(std::is_constructible_v<i32, deleted_wider&> && std::is_constructible_v<i32, private_wider&>);
+static_assert(std::is_constructible_v<i32, protected_wider&> && std::is_constructible_v<i32, ambiguous_wider&>);
+static_assert(std::is_constructible_v<i32, wider_safe_type&> && std::is_constructible_v<u32, wider_safe_type&>);
 
 // Where only the wider function is callable, it is the natural type
 static_assert(std::is_constructible_v<i64, const nonconst_int_const_long&>);

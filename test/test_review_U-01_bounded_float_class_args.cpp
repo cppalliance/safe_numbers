@@ -239,6 +239,22 @@ template <typename Argument>
 constexpr bool rejected {!std::is_constructible_v<double_target, Argument> &&
                          !std::is_constructible_v<float_target, Argument>};
 
+// Only a volatile object selects the wider function
+struct float_or_cv_double
+{
+    operator float() const;
+    operator double() const volatile;
+};
+
+struct float_or_volatile_member_double
+{
+    operator float();
+    operator double() volatile;
+};
+
+static_assert(rejected<float_or_cv_double&> && rejected<float_or_cv_double> && rejected<const float_or_cv_double&>);
+static_assert(rejected<float_or_volatile_member_double&> && rejected<float_or_volatile_member_double>);
+
 // A class with several conversions may round before the range check, so the caller names the type
 static_assert(rejected<float_or_double&>);
 static_assert(rejected<float_or_double>);

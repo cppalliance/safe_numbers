@@ -804,14 +804,18 @@ consteval auto form_keeps_value() noexcept -> bool
 }
 
 // How an object is passed can select another conversion function, and the class may truncate
-// in the narrower one. Explicit conversion functions take no part
+// in the narrower one. These are all eight forms (none, const, volatile and const volatile, as
+// lvalue and rvalue), so every non-template conversion function is the best match for one of
+// them and the check is complete for implicit arithmetic conversions. Explicit ones take no part
 template <typename Class, typename To>
 consteval auto keeps_value_in_every_form() noexcept -> bool
 {
     if constexpr (std::is_class_v<Class> || std::is_union_v<Class>)
     {
-        return form_keeps_value<Class&, To>() && form_keeps_value<const Class&, To>() &&
-               form_keeps_value<Class&&, To>() && form_keeps_value<const Class&&, To>();
+        return form_keeps_value<Class&, To>() && form_keeps_value<Class&&, To>() &&
+               form_keeps_value<const Class&, To>() && form_keeps_value<const Class&&, To>() &&
+               form_keeps_value<volatile Class&, To>() && form_keeps_value<volatile Class&&, To>() &&
+               form_keeps_value<const volatile Class&, To>() && form_keeps_value<const volatile Class&&, To>();
     }
     else
     {
