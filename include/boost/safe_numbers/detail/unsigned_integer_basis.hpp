@@ -2347,7 +2347,10 @@ struct shl_helper
             // The count alone, the value alone, and the pair only when neither explains the overflow
             BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(raw_rhs < digits, "unsigned left shift past type width", raw_rhs);
             BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(lhs_width < digits, "unsigned left shift past type width", raw_lhs);
-            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(!overflowed || raw_rhs >= digits || lhs_width >= digits, "unsigned left shift past type width", raw_lhs, raw_rhs);
+            // Evaluated on its own, without short circuits: GCC 13 does not fold one long test of a 128-bit
+            // shift, and Clang drops the location of a failure call it merges, which silences the report
+            [[maybe_unused]] const bool explained {static_cast<bool>((raw_rhs >= digits) | (lhs_width >= digits))};
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(explained || !overflowed, "unsigned left shift past type width", raw_lhs, raw_rhs);
         }
         #endif
 
