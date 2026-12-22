@@ -597,3 +597,49 @@ The three code follow-ups are Session 4 Wave 0 (remediation.md, Session 4).
 - G3 at 5292db38 plus the Wave 2 Jamfile lines: g++-16 496 pass, Apple clang 487 pass, 0 regressions, 17 new
   entries. `baseline/safe_numbers-5292db38-*`.
 - For CI: the little endian byte order functions are only proven by a big endian run (s390x container here).
+- Wave 2 G5: 501 argument expressions x 35 targets x 10 forms, no wrong stored value in an integer or bounded
+  target. Confirmed: enumeration arguments bound by reference (bit-fields, packed members, in-class static
+  const): fixed 56c72567, 714532a2; the debugger printers and safe type bounds: fixed 6dd18f9d. f32 and f64
+  took `({x})` through a conversion: fixed b1d3b250.
+
+## 2026-12-21 Session 4 Wave 3
+
+- A: K-38 fcb895ca, K-07 96a2a740, K-53 5631adb9, K-23 547b25a1 (red and green on real cl.exe), conversion
+  messages c2d010a4, one diagnostic per rejected comparison b4c356a4 (bounded 33ce45c0, float 6096c3a7).
+  C: docs for U-01 211b4792, K-31 7b43a060, K-07 3e3cce07 and page fixes.
+- G5: K-07, K-38, K-23, K-53 clean (6.0M shift checks, 10.0M multiplication checks, cl.exe 368k).
+- Orchestrator mistake, taken back: to restore `u32{j["count"]}` I had a class's conversion to exactly the
+  target type used unchecked (33f78298, e89ba7c8). A json-like class then truncates before the check (300 into
+  u8 and into bounded_uint<0, 100> gave 44). Removed by ee6cdcb5, 8dc1821b, 081a4ba6; the form is a compile
+  error. The same look found that the natural type probe could prefer a narrower conversion function on
+  const or ref qualifiers (since d71a2bb0): 6c3377bd rejects a class that offers a wider one.
+- G3 run sn-s4w3 on Apple clang is void: float_basis.hpp was edited during the run and Clang rejects a stale
+  precompiled header (195 false failures). Rerun sn-s4w3b at 6096c3a7: g++-16 503 pass, Apple clang 494 pass,
+  0 regressions. Rule: no header edit while b2 runs.
+- UBSan: 28 new or changed run tests, both compilers, clean (56c72567).
+- Linux arm64, whole suite at -O1 (927f1e2c, runner `$WT/_runs/s4-linux/run.py`): g++ 13.3 493 of 493;
+  clang++ 18.1.3 488 of 493. The five failures exist at 8a12c1a6 too: `__muloti4` link errors (fixed c8bba35d) and
+  an LLVM AArch64 bug with signed zeros (ledger).
+- Last changes: 6ce22282 (bounded_float rejects a class that offers a wider conversion), e92e6de7 (docs).
+- Final G3 at 6ce22282 (sn-s4end, no header edited during the run): g++-16 504 pass, Apple clang 495 pass (the
+  9 GCC-only compile-assert entries and the MSVC-only K-34 entry are not built), 0 regressions, no
+  compile-fail entry compiles. `baseline/safe_numbers-6ce22282-*`. Dependency checkouts unchanged since the
+  baseline (int128 9a890da, charconv e869922, core 172dba2, random 2bed229).
+
+## 2026-12-21 Session 4 end
+
+All ten Session 4 items (K-01, K-02, K-07, K-23, K-31, K-32, K-33, K-38, K-53, U-01) and the three Wave 0
+follow-ups are committed on `mythos_review`; nothing was pushed. Frozen worktrees left under `$WT`:
+sn-frozen, -w1, -w1r, -w2, -w3, -w3r, -final, -end (detached, `git worktree remove` when not needed).
+
+For Matt, rulings to confirm (all committed): (1) U-01 covers enumerations and class types; a class with
+several or a wider conversion does not compile (nlohmann::json: name the type); (2) `u8 a{{5}}` and
+`u128{{hi, lo}}` no longer compile; (3) character bounds such as `bounded_int<'a', 'z'>` no longer compile
+(K-02); (4) `shl<widen>` uses the bit width rule of `<<`; (5) sat_ and strict_ values compile as bounds, their
+policy is ignored; (6) `requires { a == b; }` is true for rejected pairs of different width, policy or bounds;
+(7) from_chars of a NaN into a bounded_float leaves ptr past the text.
+Needs CI: msvc-14.5 x86 (C4723, not reproduced as CI saw it; `test_review_U-01_bounded_ctor_values` at x64
+/O2), icpx on real hardware (SYCL runs), CUDA and SYCL paths of every new constructor, a big endian job for
+the little endian byte order functions. Needs Visual Studio: NATVIS with safe type bounds. Known and open:
+`test_simd_signed` crash on the windows-2025-vs2026 x86 runner.
+Session 5 inputs: ledger leads marked K-30 and Session 5.

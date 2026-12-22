@@ -269,6 +269,7 @@ compile-fail compile_fail_review_U-01_scalar_bool_bit_field_signed.cpp ;
 run test_review_U-01_bounded_ctor_wider_builtin.cpp ;
 run test_review_U-01_bounded_ctor_values.cpp ;
 run test_review_U-01_bounded_float_class_args.cpp ;
+run test_review_U-01_float_basis_construction.cpp ;
 compile-fail compile_fail_review_U-01_bounded_from_char.cpp ;
 compile-fail compile_fail_review_U-01_bounded_from_double.cpp ;
 compile-fail compile_fail_review_U-01_bounded_from_bool_bit_field.cpp ;
