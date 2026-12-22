@@ -21,7 +21,7 @@
 // any asserts that fire. (If changed to inline, GCC shows the inline function code instead)
 //
 // Note this relies upon an optimized compiler build, in -O0 builds, it "compiles out". It also
-// compiles out when AddressSanitizer is active.
+// compiles out when AddressSanitizer or HWAddressSanitizer is active.
 
 
 /**
@@ -34,8 +34,8 @@
  * @note compile_assert() is kept as a macro so GCC shows the line it's invoked as in
  * any asserts that fire. (If changed to inline, GCC shows the inline function code instead)
  *
- * @note This only works in an Optimized build; in -O0 builds, and under AddressSanitizer,
- * it "compiles out".
+ * @note This only works in an Optimized build; in -O0 builds, and under AddressSanitizer
+ * or HWAddressSanitizer, it "compiles out".
  *
  * @note Future work: The description isn't logged yet - never will be, just note
  * to the programmer to refer to when they look up the file and line number of the compiler
@@ -47,12 +47,12 @@
 #define BOOST_SAFE_NUMBERS_CA_MSG(...) BOOST_SAFE_NUMBERS_CA_MSG_(__VA_ARGS__, "")
 #define BOOST_SAFE_NUMBERS_CA_MSG_(expression, message, ...) message
 
-// Under AddressSanitizer, GCC 15 and 16 keep in memory a value they would otherwise fold, so a check
-// in code that never runs survives and stops the build. Every macro below is then inactive.
-#if defined(__SANITIZE_ADDRESS__)
+// Under AddressSanitizer or HWAddressSanitizer, GCC 15 and 16 keep in memory a value they would
+// otherwise fold, so a check in code that never runs stops the build. Every macro below is then inactive.
+#if defined(__SANITIZE_ADDRESS__) || defined(__SANITIZE_HWADDRESS__)
 #define BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER
 #elif defined(__has_feature)
-#if __has_feature(address_sanitizer)
+#if __has_feature(address_sanitizer) || __has_feature(hwaddress_sanitizer)
 #define BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER
 #endif
 #endif
