@@ -674,3 +674,16 @@ U-01; (10) `std::vector<u8>(v16.begin(), v16.end())` compiles now, range checked
 bypasses the checks since K-31; (12) K-53 uses one literal per width instead of `div_by_zero_msg`; (13) an infinite
 bound of a bounded_float keeps failbit on overflow. The subject of aafe364f is wrong (it is about the byte
 extent tests); agents' commits carry a Sonnet trailer. The docs were rendered with Asciidoctor, not built with Antora.
+
+## 2026-12-22 Session 5 preflight
+
+- HEAD fb75011c, tree clean. `sn-g3.sh sn-s5pre` against the Session 4 final baselines: 0 regressions, g++-16 504 pass,
+  Apple clang 495 pass, no compile-fail entry compiles. Dependency checkouts unchanged since the baseline.
+- New tool `bin/ca-sweep.py`: builds every test and example with the compile-assert feature on (b2 builds only a dozen
+  that way), so a CONST_P change that fires on run-time operands shows. Base at fb75011c in
+  `baseline/safe_numbers-fb75011c-ca-sweep-*`: g++-16 228 ok, 48 stopped by the feature; Apple clang 228 ok, 7 stopped,
+  41 with a surviving undefined symbol (K-26); 72 need SYCL or CUDA. Frozen worktree `$WT/sn-frozen-s5`.
+- Red at HEAD: K-26 and K-41 (Apple clang builds them), K-30 (both), K-40 and K-47 (g++-16 builds them), K-42 and K-43
+  (both stop them), K-46 (g++-16 with ASan stops it). K-48 needs GCC 11 to 13 (g++-16 rejects it already).
+- Upstream moved since Session 1: charconv develop c63ce6a (was e869922), decimal develop 68a883a0 (was a9b0e77c). The
+  other four are unchanged and none of the 23 branches is on a remote. Nothing rebased (owner action before the PRs).
