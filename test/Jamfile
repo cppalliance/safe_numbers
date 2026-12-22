@@ -174,11 +174,10 @@ compile-fail compile_fail_unsigned_unary_operators.cpp ;
 # at -O0 and with -fno-inline), so these force <optimization>speed <inlining>full
 # regardless of the variant.
 #
-# They are restricted to GCC, the only toolset where the diagnostic is a reliable clean
-# compile error: Clang catches fewer cases and surfaces some at link, Clang < 14 lacks the
-# 'error' attribute entirely, MSVC has no __builtin_constant_p, and the Intel (icpx)
-# toolset rejects the -ip flag that b2 passes for <optimization>speed. GCC coverage is
-# sufficient since it is the reference toolset for the feature.
+# Most are restricted to GCC, the reference toolset of the feature. Clang (14 and later) stops the
+# build as well, but folds fewer constants, so only the tests below that name it run there. MSVC has
+# no __builtin_constant_p, and the Intel (icpx) toolset rejects the -ip flag that b2 passes for
+# <optimization>speed.
 local ca-req = <optimization>speed <inlining>full <define>BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT <pch>off ;
 local ca-gcc-only = <toolset>clang:<build>no <toolset>msvc:<build>no <toolset>intel-linux:<build>no ;
 
@@ -192,10 +191,8 @@ local ca-no-sanitizer =
     <thread-sanitizer>on:<build>no     <thread-sanitizer>norecover:<build>no
     <leak-sanitizer>on:<build>no       <leak-sanitizer>norecover:<build>no ;
 
-# Add-overflow asserts through __builtin_add_overflow. It fires on mainstream gcc targets
-# (x86_64 and 32-bit Linux, etc.), but Cygwin's gcc does not fold that result through the
-# call chain, so this one test skips Cygwin. Divide-by-zero, shift-past-width and min/-1
-# assert on direct constant comparisons and fire on every gcc/arch.
+# Cygwin's gcc did not fold __builtin_add_overflow through the call chain, so the tests that need
+# a folded overflow result or a 128-bit operand skip it.
 compile-fail compile_fail_ca_unsigned_div_by_zero.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) ;
 compile-fail compile_fail_ca_unsigned_shl_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) ;
 compile-fail compile_fail_ca_unsigned_add_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
@@ -285,8 +282,64 @@ compile-fail compile_fail_review_K-38_shr_widen.cpp ;
 # Exercises the fix only with the std::simd backend (GCC 16, -std=c++26, x86-64, as the gcc-16
 # C++26 CI job); compiles with the array backend elsewhere
 compile compile_review_K-39_std_simd_backend.cpp ;
-# K-53 is about the text of a diagnostic, which b2 can not check: compare it by hand
+# A warning-free build without exceptions is a GCC and Clang matter: the MSVC library headers warn (C4530)
+compile compile_review_K-30_no_exceptions.cpp : <exception-handling>off <pch>off <toolset>msvc:<build>no ;
+# compile_assert. Clang 13 has no error attribute, so the feature is an #error there
+local ca-clang-only = <toolset>gcc:<build>no <toolset>msvc:<build>no <toolset>intel-linux:<build>no <toolset>clang-13:<build>no <target-os>windows:<build>no <target-os>cygwin:<build>no ;
+local ca-gcc-clang = <toolset>msvc:<build>no <toolset>intel-linux:<build>no <toolset>clang-13:<build>no ;
+# Clang only: the operation is in a try block (GCC always rejected it)
+compile-fail compile_fail_review_K-26_clang_try_block_assert.cpp : $(ca-req) $(ca-clang-only) $(ca-no-sanitizer) ;
+compile-fail compile_fail_review_K-40_ca_u128_div_by_zero.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+compile-fail compile_fail_review_K-40_ca_u128_add_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+compile-fail compile_fail_review_K-40_ca_u128_sub_underflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+compile-fail compile_fail_review_K-40_ca_u128_mul_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+compile-fail compile_fail_review_K-40_ca_i128_sub_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+compile-fail compile_fail_review_K-40_ca_i128_div_min.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+# A valid constant operation is never rejected; -O1 folds less than -O3
+compile compile_review_K-40_ca_valid_constants.cpp : $(ca-req) $(ca-gcc-clang) ;
+compile compile_review_K-40_ca_valid_constants.cpp : <optimization>off <cxxflags>-O1 <inlining>full <define>BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT <pch>off $(ca-gcc-clang) : compile_review_K-40_ca_valid_constants_O1 ;
+# Clang only: GCC has compile_fail_ca_signed_div_min
+compile-fail compile_fail_review_K-41_ca_clang_min_div.cpp : $(ca-req) $(ca-clang-only) $(ca-no-sanitizer) ;
+run test_review_K-42_ca_handler_signed_division.cpp : : : $(ca-req) $(ca-gcc-clang) $(ca-no-sanitizer) ;
+run test_review_K-43_ca_bounded_shift_count.cpp : : : $(ca-req) $(ca-gcc-clang) $(ca-no-sanitizer) ;
+run test_review_K-46_ca_asan_abs_diff.cpp : : : $(ca-req) $(ca-gcc-clang) $(ca-no-sanitizer) ;
+# The defect is a build error under AddressSanitizer (GCC 15 and 16), so this one does not need its run time library
+compile test_review_K-46_ca_asan_abs_diff.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <cxxflags>-fsanitize=address <target-os>windows:<build>no <target-os>cygwin:<build>no : test_review_K-46_ca_asan_abs_diff_asan ;
+# GCC 16 stopped inlining after the first violation in a function
+compile-fail compile_fail_review_K-47_ca_two_violations.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+# Exercises the fix with GCC 11 to 13
+compile-fail compile_fail_review_K-48_ca_signed_add_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+# The compile_assert macros themselves, with the feature off and on
+run test_compile_assert_macros.cpp ;
+run test_compile_assert_macros.cpp : : : $(ca-req) $(ca-gcc-clang) $(ca-no-sanitizer) : test_compile_assert_macros_on ;
+# K-53 and K-54 are about the text of a diagnostic, which b2 can not check: compare it by hand.
+# K-44 and K-45 are documented limits of compile_assert and have no test
 # compile-fail compile_fail_review_K-53_constexpr_div_message.cpp ;
+
+# Tests that wait for a fix in another library: uncomment each one when the branch named on the line
+# above it is in that library's develop
+# Boost.Charconv sn-k15-to-chars-short-buffer
+# run test_review_K-15_float_to_chars_overrun.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
+# Boost.Charconv sn-k16-hex-from-chars
+# run test_review_K-16_hex_from_chars.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
+# Boost.Int128 sn-k17-wide-extraction
+# run test_review_K-17_wide_extraction_128.cpp ;
+# Boost.Random sn-k18-uniform-int-lower-bound
+# run test_review_K-18_uniform_int_power_range.cpp ;
+# Boost.Charconv sn-k27-to-chars-exact-fit (stacked on sn-k15-to-chars-short-buffer)
+# run test_review_K-27_float_to_chars_exact_fit.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
+# Boost.Charconv sn-k28-hex-negative-subnormal
+# run test_review_K-28_hex_to_chars_negative_subnormal.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
+# Boost.Int128 sn-k29-extraction-putback (stacked on sn-k17-wide-extraction)
+# run test_review_K-29_extraction_128_putback.cpp ;
+# Boost.Int128 sn-k49-format-specs (stacked on sn-k50-format-width-overflow)
+# run test_review_K-49_format_128_specs.cpp ;
+# Boost.Int128 sn-k50-format-width-overflow
+# run test_review_K-50_format_width_overflow.cpp ;
+# Boost.Charconv sn-k52-constexpr-base2 (fails on Clang only without it)
+# compile compile_review_K-52_constexpr_to_chars_base2.cpp ;
+# Opt-in, also after Boost.Charconv sn-k51-precision-int-overflow: allocates 2 GiB and writes about 4 GiB of text
+# run test_review_K-51_to_chars_huge_precision.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
 
 run test_unsigned_saturating_addition.cpp ;
 run test_unsigned_comparisons.cpp ;
