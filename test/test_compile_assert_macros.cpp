@@ -8,7 +8,6 @@
 #include <boost/safe_numbers/detail/compile_assert.hpp>
 #include <boost/core/lightweight_test.hpp>
 #include <cstdint>
-#include <memory>
 #include <type_traits>
 
 // Without the define nothing is active, on MSVC too
@@ -20,6 +19,22 @@ namespace {
 
 int values[3] {1, 2, 3};
 int calls {0};
+int made {0};
+int destroyed {0};
+
+// A move only pointer like class. It points at static storage, which every build knows is not null
+struct handle
+{
+    int* target;
+
+    explicit handle(int* const pointer) noexcept : target {pointer} { ++made; }
+    handle(handle&& other) noexcept : target {other.target} { ++made; }
+    handle(const handle&) = delete;
+    ~handle() { ++destroyed; }
+
+    explicit operator bool() const noexcept { return target != nullptr; }
+    auto operator*() const noexcept -> int& { return *target; }
+};
 
 auto address() -> int*
 {
@@ -27,10 +42,10 @@ auto address() -> int*
     return &values[0];
 }
 
-auto owner() -> std::unique_ptr<int>
+auto owner() -> handle
 {
     ++calls;
-    return std::make_unique<int>(9);
+    return handle {&values[2]};
 }
 
 // Each expression macro gives back its operand with its own type
@@ -52,6 +67,13 @@ void test_operand_type()
     BOOST_TEST_EQ(*same, 4);
     BOOST_TEST_EQ(same_text, text);
     BOOST_TEST_EQ(same_byte, byte);
+
+    // A type without linkage is an operand like any other
+    struct local_type { int value; };
+    local_type item {6};
+    local_type* item_pointer {&item};
+    BOOST_TEST_EQ(BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(item_pointer)->value, 6);
+    BOOST_TEST_EQ(BOOST_SAFE_NUMBERS_COMPILE_ASSERT_PTR(true, item_pointer)->value, 6);
 }
 
 // NEVER_NULL evaluates its operand once
@@ -67,15 +89,18 @@ void test_single_evaluation()
     BOOST_TEST_EQ(result, &values[0]);
     BOOST_TEST_EQ(calls, 1);
 
-    // A class temporary is made once and destroyed once
+    // A class temporary is made once and every object made is destroyed once
     calls = 0;
-    const auto made {BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(owner())};
-    BOOST_TEST_EQ(*made, 9);
-    BOOST_TEST_EQ(calls, 1);
+    {
+        const auto result_handle {BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(owner())};
+        BOOST_TEST_EQ(*result_handle, 3);
+        BOOST_TEST_EQ(calls, 1);
+    }
+    BOOST_TEST_EQ(made, destroyed);
 
     // An lvalue operand is not copied
-    const auto kept {std::make_unique<int>(5)};
-    BOOST_TEST_EQ(*BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(kept), 5);
+    const handle kept {&values[1]};
+    BOOST_TEST_EQ(*BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(kept), 2);
 }
 
 } // namespace
