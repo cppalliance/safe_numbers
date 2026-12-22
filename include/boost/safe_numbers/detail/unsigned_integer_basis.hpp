@@ -9,7 +9,7 @@
 #include <boost/safe_numbers/detail/type_traits.hpp>
 #include <boost/safe_numbers/detail/throw_exception.hpp>
 #include <boost/int128/bit.hpp>
-#include <boost/safe_numbers/detail/compile_assert.hpp>
+#include <boost/safe_numbers/detail/compile_assert_operands.hpp>
 #include <boost/safe_numbers/overflow_policy.hpp>
 
 #ifndef BOOST_SAFE_NUMBERS_BUILD_MODULE
@@ -736,7 +736,7 @@ struct add_helper
                 #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
                 if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
                 {
-                    BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(!overflowed, "unsigned addition overflow", lhs_basis, rhs_basis);
+                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(!overflowed, "unsigned addition overflow", lhs_basis, rhs_basis);
                 }
                 #endif
 
@@ -758,7 +758,7 @@ struct add_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(!overflowed, "unsigned addition overflow", lhs_basis, rhs_basis);
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(!overflowed, "unsigned addition overflow", lhs_basis, rhs_basis);
         }
         #endif
 
@@ -1271,7 +1271,7 @@ struct sub_helper
                 #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
                 if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
                 {
-                    BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(!underflowed, "unsigned subtraction underflow");
+                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(!underflowed, "unsigned subtraction underflow", lhs_basis, rhs_basis);
                 }
                 #endif
 
@@ -1291,7 +1291,7 @@ struct sub_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(!underflowed, "unsigned subtraction underflow");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(!underflowed, "unsigned subtraction underflow", lhs_basis, rhs_basis);
         }
         #endif
 
@@ -1606,7 +1606,7 @@ struct mul_helper
                 #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
                 if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
                 {
-                    BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(!overflowed, "unsigned multiplication overflow");
+                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(!overflowed, "unsigned multiplication overflow", lhs_basis, rhs_basis);
                 }
                 #endif
 
@@ -1626,7 +1626,7 @@ struct mul_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(!overflowed, "unsigned multiplication overflow");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(!overflowed, "unsigned multiplication overflow", lhs_basis, rhs_basis);
         }
         #endif
 
@@ -1795,7 +1795,7 @@ struct div_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (!is_user_handler_v<Policy>)
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(divisor != 0U, "unsigned division by zero");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(divisor != 0U, "unsigned division by zero", divisor);
         }
         #endif
 
@@ -1850,7 +1850,7 @@ struct div_helper<overflow_policy::overflow_tuple, BasisType>
 
         // overflow_tuple divide-by-zero throws, so a constant zero divisor is a build error
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
-        BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(divisor != 0U, "unsigned division by zero");
+        BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(divisor != 0U, "unsigned division by zero", divisor);
         #endif
 
         if (divisor == 0U) [[unlikely]]
@@ -1999,7 +1999,7 @@ struct mod_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (!is_user_handler_v<Policy>)
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(divisor != 0U, "unsigned modulo by zero");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(divisor != 0U, "unsigned modulo by zero", divisor);
         }
         #endif
 
@@ -2054,7 +2054,7 @@ struct mod_helper<overflow_policy::overflow_tuple, BasisType>
 
         // overflow_tuple modulo-by-zero throws, so a constant zero divisor is a build error
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
-        BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(divisor != 0U, "unsigned modulo by zero");
+        BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(divisor != 0U, "unsigned modulo by zero", divisor);
         #endif
 
         if (divisor == 0U) [[unlikely]]
@@ -2343,7 +2343,10 @@ struct shl_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(!overflowed, "unsigned left shift past type width");
+            // The count or the value alone can be enough, so each is checked before the pair
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(raw_rhs < digits, "unsigned left shift past type width", raw_rhs);
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(lhs_width < digits, "unsigned left shift past type width", raw_lhs);
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(!overflowed, "unsigned left shift past type width", raw_lhs, raw_rhs);
         }
         #endif
 
@@ -2498,7 +2501,7 @@ struct shr_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(!overflowed, "unsigned right shift past type width");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(!overflowed, "unsigned right shift past type width", raw_rhs);
         }
         #endif
 

@@ -7,7 +7,7 @@
 
 #include <boost/safe_numbers/detail/config.hpp>
 #include <boost/safe_numbers/detail/type_traits.hpp>
-#include <boost/safe_numbers/detail/compile_assert.hpp>
+#include <boost/safe_numbers/detail/compile_assert_operands.hpp>
 #include <boost/safe_numbers/detail/rtz.hpp>
 #include <boost/safe_numbers/detail/num_digits.hpp>
 #include <boost/safe_numbers/bit.hpp>
@@ -218,7 +218,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bounded_div_ceil_raw
     const auto divisor {static_cast<underlying_type>(b)};
 
     #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
-    BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(divisor != static_cast<underlying_type>(0), "div_ceil divisor is zero");
+    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(divisor != static_cast<underlying_type>(0), "div_ceil divisor is zero", divisor);
     #endif
 
     const auto dividend {static_cast<underlying_type>(a)};
@@ -249,7 +249,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil(const T a, 
         if constexpr (!detail::is_user_handler_v<T::error_policy>)
         {
             const auto divisor {static_cast<underlying_type>(b)};
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(divisor != static_cast<underlying_type>(0), "div_ceil divisor is zero");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(divisor != static_cast<underlying_type>(0), "div_ceil divisor is zero", divisor);
             static_cast<void>(divisor); // used only by the assert; keep ENABLE + -O0 warning-clean
         }
         #endif

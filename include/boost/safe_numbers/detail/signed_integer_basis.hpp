@@ -7,7 +7,7 @@
 
 #include <boost/safe_numbers/detail/config.hpp>
 #include <boost/safe_numbers/detail/type_traits.hpp>
-#include <boost/safe_numbers/detail/compile_assert.hpp>
+#include <boost/safe_numbers/detail/compile_assert_operands.hpp>
 #include <boost/int128/bit.hpp>
 #include <boost/safe_numbers/detail/throw_exception.hpp>
 #include <boost/safe_numbers/overflow_policy.hpp>
@@ -778,7 +778,7 @@ struct signed_add_helper
                 #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
                 if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
                 {
-                    BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(status == signed_overflow_status::no_error, "signed addition overflow");
+                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(status == signed_overflow_status::no_error, "signed addition overflow", lhs_basis, rhs_basis);
                 }
                 #endif
 
@@ -800,7 +800,7 @@ struct signed_add_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(status == signed_overflow_status::no_error, "signed addition overflow");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(status == signed_overflow_status::no_error, "signed addition overflow", lhs_basis, rhs_basis);
         }
         #endif
 
@@ -1413,7 +1413,7 @@ struct signed_sub_helper
                 #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
                 if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
                 {
-                    BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(status == signed_overflow_status::no_error, "signed subtraction overflow");
+                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(status == signed_overflow_status::no_error, "signed subtraction overflow", lhs_basis, rhs_basis);
                 }
                 #endif
 
@@ -1435,7 +1435,7 @@ struct signed_sub_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(status == signed_overflow_status::no_error, "signed subtraction overflow");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(status == signed_overflow_status::no_error, "signed subtraction overflow", lhs_basis, rhs_basis);
         }
         #endif
 
@@ -2004,7 +2004,7 @@ struct signed_mul_helper
                 #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
                 if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
                 {
-                    BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(status == signed_overflow_status::no_error, "signed multiplication overflow");
+                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(status == signed_overflow_status::no_error, "signed multiplication overflow", lhs_basis, rhs_basis);
                 }
                 #endif
 
@@ -2026,7 +2026,7 @@ struct signed_mul_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(status == signed_overflow_status::no_error, "signed multiplication overflow");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(status == signed_overflow_status::no_error, "signed multiplication overflow", lhs_basis, rhs_basis);
         }
         #endif
 
@@ -2275,13 +2275,13 @@ struct signed_div_helper
         // (throw_exception, saturate, strict), so a constant zero divisor is a bug. Handlers are exempt.
         if constexpr (!is_user_handler_v<Policy>)
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed division by zero", rhs_basis);
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(rhs_basis != BasisType{0}, "signed division by zero", rhs_basis);
         }
 
         // min / -1 overflow is an error under throw_exception and strict; saturate returns max.
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(!(lhs_basis == std::numeric_limits<BasisType>::min() && rhs_basis == static_cast<BasisType>(-1)), "signed division overflow (min / -1)");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(!(lhs_basis == std::numeric_limits<BasisType>::min() && rhs_basis == static_cast<BasisType>(-1)), "signed division overflow (min / -1)", lhs_basis, rhs_basis);
         }
         #endif
 
@@ -2406,7 +2406,7 @@ struct signed_div_helper<overflow_policy::overflow_tuple, BasisType>
 
         // overflow_tuple divide-by-zero throws, so a constant zero divisor is a build error
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
-        BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed division by zero");
+        BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(rhs_basis != BasisType{0}, "signed division by zero", rhs_basis);
         #endif
 
         if (rhs_basis == BasisType{0}) [[unlikely]]
@@ -2573,13 +2573,13 @@ struct signed_mod_helper
         // (throw_exception, saturate, strict), so a constant zero divisor is a bug. Handlers are exempt.
         if constexpr (!is_user_handler_v<Policy>)
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed modulo by zero");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(rhs_basis != BasisType{0}, "signed modulo by zero", rhs_basis);
         }
 
         // min % -1 overflow is an error under throw_exception and strict; saturate returns 0.
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(!(lhs_basis == std::numeric_limits<BasisType>::min() && rhs_basis == static_cast<BasisType>(-1)), "signed modulo overflow (min % -1)");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(!(lhs_basis == std::numeric_limits<BasisType>::min() && rhs_basis == static_cast<BasisType>(-1)), "signed modulo overflow (min % -1)", lhs_basis, rhs_basis);
         }
         #endif
 
@@ -2708,7 +2708,7 @@ struct signed_mod_helper<overflow_policy::overflow_tuple, BasisType>
 
         // overflow_tuple modulo-by-zero throws, so a constant zero divisor is a build error
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
-        BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed modulo by zero");
+        BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(rhs_basis != BasisType{0}, "signed modulo by zero", rhs_basis);
         #endif
 
         if (rhs_basis == BasisType{0}) [[unlikely]]
