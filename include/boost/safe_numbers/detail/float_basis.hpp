@@ -598,11 +598,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_cmath_overflow(const char* c
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::overflow_error("Overflow detected in f32 <cmath> function"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 <cmath> function")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::overflow_error("Overflow detected in f64 <cmath> function"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 <cmath> function")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -622,11 +622,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_cmath_underflow(const char* 
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::underflow_error("Underflow detected in f32 <cmath> function"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 <cmath> function")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::underflow_error("Underflow detected in f64 <cmath> function"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 <cmath> function")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -646,11 +646,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_cmath_domain(const char* con
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Domain error detected in f32 <cmath> function"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Domain error detected in f32 <cmath> function")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Domain error detected in f64 <cmath> function"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Domain error detected in f64 <cmath> function")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -762,11 +762,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_overflow_add() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::overflow_error("Overflow detected in f32 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 addition")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::overflow_error("Overflow detected in f64 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 addition")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -784,11 +784,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_underflow_add() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::underflow_error("Underflow detected in f32 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 addition")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::underflow_error("Underflow detected in f64 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 addition")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -806,11 +806,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_nan_add() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Operation with NAN detected in f32 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 addition")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Operation with NAN detected in f64 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 addition")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -828,11 +828,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_invalid_add() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 addition")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 addition")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -905,11 +905,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::overflow_error("Overflow detected in f32 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 addition")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::overflow_error("Overflow detected in f64 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 addition")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -924,11 +924,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::underflow_error("Underflow detected in f32 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 addition")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::underflow_error("Underflow detected in f64 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 addition")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -943,11 +943,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Operation with NAN detected in f32 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 addition")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Operation with NAN detected in f64 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 addition")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -962,11 +962,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 addition")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 addition")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1055,11 +1055,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_overflow_sub() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::overflow_error("Overflow detected in f32 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 subtraction")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::overflow_error("Overflow detected in f64 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 subtraction")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1077,11 +1077,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_underflow_sub() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::underflow_error("Underflow detected in f32 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 subtraction")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::underflow_error("Underflow detected in f64 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 subtraction")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1099,11 +1099,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_nan_sub() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Operation with NAN detected in f32 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 subtraction")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Operation with NAN detected in f64 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 subtraction")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1121,11 +1121,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_invalid_sub() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 subtraction")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 subtraction")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1198,11 +1198,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::overflow_error("Overflow detected in f32 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 subtraction")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::overflow_error("Overflow detected in f64 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 subtraction")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1217,11 +1217,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::underflow_error("Underflow detected in f32 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 subtraction")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::underflow_error("Underflow detected in f64 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 subtraction")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1236,11 +1236,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Operation with NAN detected in f32 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 subtraction")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Operation with NAN detected in f64 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 subtraction")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1255,11 +1255,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 subtraction")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 subtraction")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1360,11 +1360,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_overflow_mul() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::overflow_error("Overflow detected in f32 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 multiplication")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::overflow_error("Overflow detected in f64 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 multiplication")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1382,11 +1382,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_underflow_mul() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::underflow_error("Underflow detected in f32 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 multiplication")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::underflow_error("Underflow detected in f64 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 multiplication")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1404,11 +1404,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_nan_mul() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Operation with NAN detected in f32 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 multiplication")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Operation with NAN detected in f64 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 multiplication")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1426,11 +1426,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_invalid_mul() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 multiplication")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1503,11 +1503,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::overflow_error("Overflow detected in f32 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 multiplication")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::overflow_error("Overflow detected in f64 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 multiplication")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1522,11 +1522,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::underflow_error("Underflow detected in f32 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 multiplication")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::underflow_error("Underflow detected in f64 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 multiplication")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1541,11 +1541,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Operation with NAN detected in f32 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 multiplication")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Operation with NAN detected in f64 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 multiplication")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1560,11 +1560,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 multiplication")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1682,11 +1682,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_overflow_div() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::overflow_error("Overflow detected in f32 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 division")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::overflow_error("Overflow detected in f64 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 division")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1704,11 +1704,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_underflow_div() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::underflow_error("Underflow detected in f32 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 division")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::underflow_error("Underflow detected in f64 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 division")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1726,11 +1726,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_nan_div() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Operation with NAN detected in f32 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 division")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Operation with NAN detected in f64 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 division")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1748,11 +1748,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_invalid_div() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 division")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1770,11 +1770,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_divbyzero_div() -> void
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Division by zero detected in f32 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero detected in f32 division")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Division by zero detected in f64 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero detected in f64 division")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1850,11 +1850,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::overflow_error("Overflow detected in f32 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 division")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::overflow_error("Overflow detected in f64 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 division")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1869,11 +1869,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::underflow_error("Underflow detected in f32 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 division")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::underflow_error("Underflow detected in f64 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 division")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1888,11 +1888,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Operation with NAN detected in f32 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 division")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Operation with NAN detected in f64 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 division")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1907,11 +1907,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 division")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1926,11 +1926,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Division by zero detected in f32 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero detected in f32 division")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Division by zero detected in f64 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero detected in f64 division")); // LCOV_EXCL_LINE
                     }
                 }
                 else

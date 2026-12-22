@@ -216,7 +216,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto convert_integer(const From value)
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
             if (std::is_constant_evaluated())
             {
-                throw std::domain_error(msg); // LCOV_EXCL_LINE
+                BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error(msg)); // LCOV_EXCL_LINE
             }
             else
             #endif
