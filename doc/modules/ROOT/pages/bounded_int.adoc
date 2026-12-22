@@ -116,6 +116,7 @@ const offset c {101U};             // Throws std::domain_error
 
 Floating point, character, and `_BitInt` arguments do not compile, and neither does `bool`, which a `static_assert` rejects.
 An enumeration or class type with an implicit conversion to one integer type is converted once and then checked like that integer.
+A class that also offers a floating point conversion or a wider integer conversion, even an explicit one, does not compile, because the narrower conversion could already have lost the value.
 The xref:unsigned_integers.adoc#unsigned_integers_construction[safe integer types] follow the same rules for which arguments are accepted.
 
 == Exception Behavior

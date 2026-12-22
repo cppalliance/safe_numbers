@@ -355,6 +355,8 @@ Nested braces do not compile either: write `u8{x}` instead of `pass:c[u8{{x}}]`,
 
 An enumeration or class type with an implicit conversion to one integer type is converted once, and the result is checked like that integer.
 A scoped enumeration, a class whose conversion is `explicit`, a class that converts to two different integer types, and a proxy of `bool` such as `std::vector<bool>::reference` do not compile.
+A class that also offers, even as an explicit conversion, a floating point conversion or an integer conversion with values that do not fit the type its implicit conversion picks does not compile either, because the narrower conversion could already have lost the value (`bool` and character conversions do not count).
+This can depend on the platform: an implicit `int` conversion next to an explicit `long` one is rejected where `long` is 64 bits.
 A type with a conversion template for the built-in types, such as `nlohmann::json`, therefore does not compile either: a conversion picked for you could truncate the value before the library sees it.
 Name a wide conversion and let the library check the value, as in `u32{j["count"].get<std::int64_t>()}`.
 
