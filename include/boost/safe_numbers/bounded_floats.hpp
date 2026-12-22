@@ -82,6 +82,36 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto checked_float_narrow(const From ra
 #  pragma warning(pop)
 #endif
 
+namespace impl {
+
+// True when Class offers From, explicit functions included, and From may hold a value that
+// Float can not
+template <typename Class, typename Float, typename From>
+consteval auto is_wider_than_float() noexcept -> bool
+{
+    if constexpr (std::is_floating_point_v<From>)
+    {
+        return !std::is_same_v<From, Float> && sizeof(From) >= sizeof(Float) && offers_conversion_v<Class, From>;
+    }
+    else if constexpr (fundamental_integer<From>)
+    {
+        constexpr auto value_bits {static_cast<int>(sizeof(From) * 8U) - (fundamental_signed_integral<From> ? 1 : 0)};
+        return value_bits > std::numeric_limits<Float>::digits && offers_conversion_v<Class, From>;
+    }
+    else
+    {
+        return false;
+    }
+}
+
+template <typename Class, typename Float, typename... Types>
+consteval auto has_wider_than_float(arithmetic_probe_set<Types...>) noexcept -> bool
+{
+    return (is_wider_than_float<Class, Float, Types>() || ...);
+}
+
+} // namespace impl
+
 } // namespace detail
 
 template <auto Min, auto Max>
@@ -162,10 +192,12 @@ public:
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(const T val) : bounded_float{basis_type{val}} {}
 
     // A class or union is accepted only when its implicit conversion picks exactly underlying_type
+    // and it offers no wider one: overload resolution can prefer the narrower function
     template <typename T>
         requires ((std::is_class_v<std::remove_cvref_t<T>> || std::is_union_v<std::remove_cvref_t<T>>) &&
                   !detail::is_library_type_v<std::remove_cvref_t<T>> &&
-                  std::is_same_v<detail::implicit_arithmetic_t<T&&>, underlying_type>)
+                  std::is_same_v<detail::implicit_arithmetic_t<T&&>, underlying_type> &&
+                  !detail::impl::has_wider_than_float<std::remove_cvref_t<T>, underlying_type>(detail::impl::arithmetic_probes{}))
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(T&& val)
         : bounded_float{implicit_underlying(std::forward<T>(val))} {}
 

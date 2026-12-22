@@ -326,6 +326,34 @@ struct json_like
     constexpr operator T() const { return static_cast<T>(value); }
 };
 
+// For a non const object the narrower function ranks first and would truncate the wider value
+// before the check, so these are rejected wherever it can be picked
+struct int_or_long_long
+{
+    long long value;
+    constexpr operator int() { return static_cast<int>(value); }
+    constexpr operator long long() const { return value; }
+};
+struct short_or_long_long
+{
+    long long value;
+    constexpr operator short() { return static_cast<short>(value); }
+    constexpr operator long long() const { return value; }
+};
+struct derived_int_or_long_long : int_or_long_long {};
+struct lvalue_int
+{
+    long long value;
+    constexpr operator int() & { return static_cast<int>(value); }
+    constexpr operator long long() const& { return value; }
+};
+struct rvalue_int
+{
+    long long value;
+    constexpr operator int() && { return static_cast<int>(value); }
+    constexpr operator long long() const& { return value; }
+};
+
 // The exact underlying type path also converts once
 struct counting_byte
 {
@@ -444,6 +472,28 @@ void test_unbindable_members()
     BOOST_TEST((signed_target(class_constant::value) == signed_target{50}));
 }
 
+// Where only the wider function can be called, its value is the one checked
+template <typename Wide>
+void check_const_source()
+{
+    const Wide inside {{50}};
+    const Wide outside {{(1LL << 32) + 50}};
+
+    BOOST_TEST((byte_target{inside} == byte_target{50}));
+    BOOST_TEST_THROWS(static_cast<void>(byte_target{outside}), std::domain_error);
+}
+
+void test_wider_conversions()
+{
+    check_const_source<int_or_long_long>();
+    check_const_source<short_or_long_long>();
+
+    const lvalue_int inside {50};
+    const rvalue_int outside {(1LL << 32) + 50};
+    BOOST_TEST((byte_target{inside} == byte_target{50}));
+    BOOST_TEST_THROWS(static_cast<void>(byte_target{outside}), std::domain_error);
+}
+
 // Constant evaluation: inside the domain it converts, outside it is not a constant expression
 template <typename Bounded, auto Value>
 struct construction_probe
@@ -534,6 +584,29 @@ static_assert(rejected<f32>);
 static_assert(rejected<f64>);
 static_assert(rejected<int*>);
 
+// Offering a wider conversion: rejected where the narrower function can be picked, checked where
+// only the wider one can be called
+template <typename Argument>
+constexpr bool all_targets {std::is_constructible_v<byte_target, Argument> &&
+                            std::is_constructible_v<signed_target, Argument> &&
+                            std::is_constructible_v<wide_target, Argument>};
+
+static_assert(rejected<int_or_long_long&>);
+static_assert(rejected<int_or_long_long>);
+static_assert(all_targets<const int_or_long_long&>);
+static_assert(rejected<short_or_long_long&>);
+static_assert(rejected<short_or_long_long>);
+static_assert(all_targets<const short_or_long_long&>);
+static_assert(rejected<derived_int_or_long_long&>);
+static_assert(rejected<derived_int_or_long_long>);
+static_assert(all_targets<const derived_int_or_long_long&>);
+static_assert(rejected<lvalue_int&>);
+static_assert(all_targets<lvalue_int>);
+static_assert(all_targets<const lvalue_int&>);
+static_assert(all_targets<rvalue_int&>);
+static_assert(rejected<rvalue_int>);
+static_assert(all_targets<const rvalue_int&>);
+
 #if defined(__clang__) && defined(__BITINT_MAXWIDTH__)
 #  pragma clang diagnostic push
 #  pragma clang diagnostic ignored "-Wbit-int-extension"
@@ -571,6 +644,7 @@ int main()
     test_indirect_arguments();
     test_bit_field_arguments();
     test_unbindable_members();
+    test_wider_conversions();
 
     BOOST_TEST_EQ(failures, 0);
 

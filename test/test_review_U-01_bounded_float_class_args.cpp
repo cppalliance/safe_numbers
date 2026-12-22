@@ -70,6 +70,56 @@ struct json_like
     constexpr operator T() const { return static_cast<T>(value); }
 };
 
+// For a non const object the narrower function ranks first and would hide the wider value
+struct float_or_double
+{
+    constexpr operator float() { return 1.0F; }
+    constexpr operator double() const { return 1e39; }
+};
+struct derived_float_or_double : float_or_double {};
+struct lvalue_float
+{
+    constexpr operator float() & { return 1.0F; }
+    constexpr operator double() const& { return 2.0; }
+};
+struct rvalue_float
+{
+    constexpr operator float() && { return 1.0F; }
+    constexpr operator double() const& { return 2.0; }
+};
+struct float_or_explicit_double
+{
+    constexpr operator float() const { return 1.0F; }
+    constexpr explicit operator double() const { return 1e39; }
+};
+struct double_or_long_double
+{
+    constexpr operator double() { return 1.0; }
+    constexpr operator long double() const { return 2.0L; }
+};
+
+// An integer conversion that the floating type can not hold counts in the same way
+struct float_or_int
+{
+    constexpr operator float() { return 16777216.0F; }
+    constexpr operator int() const { return 16777217; }
+};
+struct double_or_long_long
+{
+    constexpr operator double() { return 1.0; }
+    constexpr operator long long() const { return 2LL; }
+};
+struct float_or_short
+{
+    constexpr operator float() { return 3.0F; }
+    constexpr operator short() const { return 3; }
+};
+struct double_or_int
+{
+    constexpr operator double() { return 4.0; }
+    constexpr operator int() const { return 4; }
+};
+
 enum plain_enum { plain_value = 1 };
 enum byte_enum : unsigned char { byte_value = 1 };
 enum class scoped_enum { value = 1 };
@@ -112,6 +162,21 @@ void test_accepted()
     BOOST_TEST((bounded_uint<0U, 100U>{std::ref(byte_value)} == bounded_uint<0U, 100U>{44}));
 }
 
+void test_wider_conversions()
+{
+    float_or_short small {};
+    double_or_int medium {};
+    BOOST_TEST((float_target{small} == float_target{3.0F}));
+    BOOST_TEST((double_target{medium} == double_target{4.0}));
+
+    // Only the double function can be called on a const object, and its value is checked
+    const float_or_double constant {};
+    BOOST_TEST_THROWS(static_cast<void>(double_target{constant}), std::domain_error);
+
+    const lvalue_float lvalue {};
+    BOOST_TEST((double_target{lvalue} == double_target{2.0}));
+}
+
 static_assert(double_target{to_double{3.0}} == double_target{3.0});
 static_assert(!std::is_convertible_v<double, double_target>);
 static_assert(!std::is_convertible_v<to_double, double_target>);
@@ -123,6 +188,28 @@ constexpr bool rejected {!std::is_constructible_v<double_target, Argument> &&
                          !std::is_constructible_v<float_target, Argument>};
 
 // A class with several conversions may round before the range check, so the caller names the type
+static_assert(rejected<float_or_double&>);
+static_assert(rejected<float_or_double>);
+static_assert(rejected<derived_float_or_double&>);
+static_assert(rejected<derived_float_or_double>);
+static_assert(!std::is_constructible_v<float_target, const float_or_double&>);
+static_assert(!std::is_constructible_v<float_target, const derived_float_or_double&>);
+static_assert(std::is_constructible_v<double_target, const float_or_double&>);
+static_assert(rejected<lvalue_float&>);
+static_assert(std::is_constructible_v<double_target, lvalue_float>);
+static_assert(std::is_constructible_v<double_target, const lvalue_float&>);
+static_assert(!std::is_constructible_v<float_target, lvalue_float>);
+static_assert(rejected<rvalue_float>);
+static_assert(std::is_constructible_v<double_target, rvalue_float&>);
+static_assert(rejected<float_or_explicit_double&>);
+static_assert(rejected<double_or_long_double&>);
+static_assert(rejected<double_or_long_double>);
+static_assert(rejected<float_or_int&>);
+static_assert(rejected<float_or_int>);
+static_assert(rejected<double_or_long_long&>);
+static_assert(rejected<double_or_long_long>);
+static_assert(std::is_constructible_v<float_target, float_or_short&>);
+static_assert(std::is_constructible_v<double_target, double_or_int&>);
 static_assert(rejected<templated>);
 static_assert(rejected<json_like>);
 static_assert(rejected<boost::int128::int128>);
@@ -171,12 +258,14 @@ static_assert(!std::is_constructible_v<float_target, f64>);
 #else
 
 void test_accepted() {}
+void test_wider_conversions() {}
 
 #endif // BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
 
 int main()
 {
     test_accepted();
+    test_wider_conversions();
 
     return boost::report_errors();
 }
