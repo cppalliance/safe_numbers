@@ -709,6 +709,37 @@ struct derived_from_percent : bounded_uint<0U, 100U>
     constexpr operator int() const noexcept { return 44; }
 };
 
+// An explicit conversion function to the bounded type itself is used through the copy constructor
+template <typename Own>
+struct int_or_explicit
+{
+    Own value;
+
+    constexpr operator int() const noexcept { return 44; }
+    constexpr explicit operator Own() const noexcept { return value; }
+};
+
+template <typename Own>
+struct int_or_explicit_nonconst
+{
+    Own value;
+
+    constexpr operator int() const noexcept { return 44; }
+    constexpr explicit operator Own() noexcept { return value; }
+};
+
+template <typename Own>
+struct int_or_explicit_template
+{
+    Own value;
+
+    constexpr operator int() const noexcept { return 44; }
+
+    template <typename U>
+        requires std::is_same_v<U, Own>
+    constexpr explicit operator U() const noexcept { return value; }
+};
+
 using wide_bounds = bounded_uint<unsigned_wide{0U}, unsigned_wide{2U, 0U}>;
 
 struct derived_from_wide_bounds : wide_bounds
@@ -717,6 +748,53 @@ struct derived_from_wide_bounds : wide_bounds
 
     constexpr operator int() const noexcept { return 44; }
 };
+
+template <typename Bounded>
+void check_explicit_conversion(const Bounded expected, const Bounded from_int)
+{
+    int_or_explicit<Bounded> source {expected};
+    const int_or_explicit<Bounded> constant {expected};
+    int_or_explicit_nonconst<Bounded> mutable_source {expected};
+    const int_or_explicit_nonconst<Bounded> fixed_source {expected};
+
+    BOOST_TEST(Bounded(source) == expected);
+    BOOST_TEST(Bounded{source} == expected);
+    BOOST_TEST(Bounded(constant) == expected);
+    BOOST_TEST(Bounded{constant} == expected);
+    BOOST_TEST(static_cast<Bounded>(int_or_explicit<Bounded>{expected}) == expected);
+
+    BOOST_TEST(Bounded{mutable_source} == expected);
+    BOOST_TEST(Bounded{fixed_source} == from_int);
+
+    BOOST_TEST(Bounded{int_or_explicit_template<Bounded>{expected}} == expected);
+}
+
+struct stored_int_or_explicit_u8
+{
+    int number;
+    u8 value;
+
+    constexpr operator int() const noexcept { return number; }
+    constexpr explicit operator u8() const noexcept { return value; }
+};
+
+// An explicit conversion to basis_type is not one the basis_type constructor can use
+void test_explicit_conversions()
+{
+    using percent = bounded_uint<0U, 100U>;
+    using wide_signed = bounded_int<-5'000'000'000LL, 5'000'000'000LL>;
+
+    check_explicit_conversion(percent{u8{static_cast<std::uint8_t>(90U)}},
+                              percent{u8{static_cast<std::uint8_t>(44U)}});
+    check_explicit_conversion(wide_signed{i64{std::int64_t{4294967340LL}}}, wide_signed{i64{std::int64_t{44}}});
+
+    const u8 ninety {static_cast<std::uint8_t>(90U)};
+    BOOST_TEST(percent{int_or_explicit<u8>{ninety}} == percent{u8{static_cast<std::uint8_t>(44U)}});
+    // Read through volatile, so that MSVC does not see that the construction always throws (C4702)
+    const volatile int below {44};
+    const stored_int_or_explicit_u8 under {below, ninety};
+    BOOST_TEST_THROWS(static_cast<void>(bounded_uint<50U, 100U>{under}), std::domain_error);
+}
 
 void test_own_conversions()
 {
@@ -762,6 +840,7 @@ int main()
     test_unbindable_members();
     test_wider_conversions();
     test_own_conversions();
+    test_explicit_conversions();
 
     BOOST_TEST_EQ(failures, 0);
 

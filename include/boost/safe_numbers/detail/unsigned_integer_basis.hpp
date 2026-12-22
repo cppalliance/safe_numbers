@@ -82,11 +82,11 @@ public:
         noexcept(all_values_fit_v<implicit_arithmetic_t<T>, BasisType>)
         : unsigned_integer_basis{implicit_value<implicit_arithmetic_t<T>>(val)} {}
 
-    // A class that converts to this type itself is left to the copy constructor, which T&&
-    // would otherwise beat
+    // A class that converts to this type itself, also explicitly, is left to the copy
+    // constructor, which T&& would otherwise beat
     template <typename T>
         requires (!std::is_enum_v<std::remove_cvref_t<T>> && indirect_integer<T&&> &&
-                  !std::is_convertible_v<T&&, unsigned_integer_basis>)
+                  !converts_to_target<T&&, unsigned_integer_basis>)
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(T&& val)
         noexcept(std::is_nothrow_convertible_v<T&&, implicit_arithmetic_t<T&&>> &&
                  all_values_fit_v<implicit_arithmetic_t<T&&>, BasisType>)

@@ -163,13 +163,14 @@ public:
 
     // A class or union is accepted only when its implicit conversion picks exactly underlying_type
     // and the value does not depend on how the object is passed, see keeps_value_in_every_form.
-    // One that converts to this type or to basis_type is left to their constructors
+    // One that converts to this type, also explicitly, or implicitly to basis_type is left to
+    // their constructors
     template <typename T>
         requires ((std::is_class_v<std::remove_cvref_t<T>> || std::is_union_v<std::remove_cvref_t<T>>) &&
                   !detail::library_type_or_derived<std::remove_cvref_t<T>> &&
                   std::is_same_v<detail::implicit_arithmetic_t<T&&>, underlying_type> &&
                   detail::impl::keeps_value_in_every_form<std::remove_cvref_t<T>, underlying_type>() &&
-                  !std::is_convertible_v<T&&, bounded_float> && !std::is_convertible_v<T&&, basis_type>)
+                  !detail::converts_to_target<T&&, bounded_float> && !std::is_convertible_v<T&&, basis_type>)
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_float(T&& val)
         : bounded_float{implicit_underlying(std::forward<T>(val))} {}
 

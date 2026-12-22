@@ -647,7 +647,7 @@ struct derived_from_i64 : i64
     constexpr operator int() const noexcept { return 44; }
 };
 
-// Accepted by design: the one implicit arithmetic conversion truncates by itself
+// An i64 is built by the explicit conversion to i64, every other type from int
 struct int_explicit_i64
 {
     constexpr operator int() const noexcept { return 44; }
@@ -696,8 +696,128 @@ void check_own_conversions()
     BOOST_TEST(u8{std::ref(wrapped)} == wrapped);
     BOOST_TEST(u8(std::cref(wrapped)) == wrapped);
 
-    BOOST_TEST(i64{int_explicit_i64{}} == i64{std::int64_t{44}});
+    BOOST_TEST(i64{int_explicit_i64{}} == i64{std::int64_t{4294967340LL}});
     BOOST_TEST(u8{int_or_other_safe{}} == u8{static_cast<std::uint8_t>(44U)});
+}
+
+// ------------------------------
+// An explicit conversion function to the target is used through the copy constructor
+// ------------------------------
+
+template <typename Target>
+struct int_or_explicit
+{
+    Target value;
+
+    constexpr operator int() const noexcept { return 44; }
+    constexpr explicit operator Target() const noexcept { return value; }
+};
+
+template <typename Target>
+struct int_or_explicit_nonconst
+{
+    Target value;
+
+    constexpr operator int() const noexcept { return 44; }
+    constexpr explicit operator Target() noexcept { return value; }
+};
+
+template <typename Target>
+struct int_or_explicit_lvalue
+{
+    Target value;
+
+    constexpr operator int() const noexcept { return 44; }
+    constexpr explicit operator Target() & noexcept { return value; }
+};
+
+template <typename Target>
+struct int_or_explicit_rvalue
+{
+    Target value;
+
+    constexpr operator int() const noexcept { return 44; }
+    constexpr explicit operator Target() && noexcept { return value; }
+};
+
+template <typename Target>
+struct int_or_explicit_reference
+{
+    Target value;
+
+    constexpr operator int() const noexcept { return 44; }
+    constexpr explicit operator const Target&() const noexcept { return value; }
+};
+
+template <typename Target>
+struct int_or_explicit_template
+{
+    Target value;
+
+    constexpr operator int() const noexcept { return 44; }
+
+    template <typename U>
+    constexpr explicit operator U() const noexcept { return U{value}; }
+};
+
+// These have no conversion function to the target that can be called, so int is used
+struct int_or_deleted_i64
+{
+    constexpr operator int() const noexcept { return 44; }
+    explicit operator i64() const = delete;
+};
+
+struct int_or_explicit_other
+{
+    constexpr operator int() const noexcept { return 44; }
+    constexpr explicit operator u16() const noexcept { return u16{static_cast<std::uint16_t>(200U)}; }
+};
+
+// The expected values for a non-const lvalue, a const lvalue and an rvalue
+template <typename Target, typename Argument>
+void check_by_form(const Argument& prototype, const Target lvalue, const Target constant, const Target rvalue)
+{
+    Argument source {prototype};
+    const Argument fixed {prototype};
+
+    BOOST_TEST(Target(source) == lvalue);
+    BOOST_TEST(Target{source} == lvalue);
+    BOOST_TEST(static_cast<Target>(source) == lvalue);
+    BOOST_TEST(Target(fixed) == constant);
+    BOOST_TEST(Target{fixed} == constant);
+    BOOST_TEST(static_cast<Target>(fixed) == constant);
+    BOOST_TEST(Target(Argument{prototype}) == rvalue);
+    BOOST_TEST(Target{Argument{prototype}} == rvalue);
+    BOOST_TEST(static_cast<Target>(Argument{prototype}) == rvalue);
+}
+
+template <typename Target>
+void check_explicit_target(const typename Target::basis_type raw)
+{
+    const Target value {raw};
+    const Target from_int {static_cast<typename Target::basis_type>(44)};
+
+    check_by_form(int_or_explicit<Target>{value}, value, value, value);
+    check_by_form(int_or_explicit_nonconst<Target>{value}, value, from_int, value);
+    check_by_form(int_or_explicit_lvalue<Target>{value}, value, from_int, from_int);
+    check_by_form(int_or_explicit_rvalue<Target>{value}, from_int, from_int, value);
+    check_by_form(int_or_explicit_reference<Target>{value}, value, value, value);
+    check_by_form(int_or_explicit_template<Target>{value}, value, value, value);
+}
+
+void check_explicit_targets()
+{
+    check_explicit_target<u32>(std::uint32_t{100U});
+    check_explicit_target<i32>(std::int32_t{-100});
+    check_explicit_target<u64>(std::uint64_t{4294967340U});
+    check_explicit_target<i64>(std::int64_t{4294967340LL});
+    check_explicit_target<u128>(int128::uint128{1U, 44U});
+    check_explicit_target<i128>(int128::int128{4294967340LL});
+    check_explicit_target<sat_u32>(std::uint32_t{100U});
+    check_explicit_target<basic_u16<wrap_handler>>(static_cast<std::uint16_t>(100U));
+
+    BOOST_TEST(i64{int_or_deleted_i64{}} == i64{std::int64_t{44}});
+    BOOST_TEST(u8{int_or_explicit_other{}} == u8{static_cast<std::uint8_t>(44U)});
 }
 
 // ------------------------------
@@ -884,6 +1004,7 @@ int main()
     check_unbound_arguments();
     check_own_conversions();
     check_derived_classes();
+    check_explicit_targets();
     check_bit_fields();
     check_messages();
 

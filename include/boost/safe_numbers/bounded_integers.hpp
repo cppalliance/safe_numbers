@@ -192,11 +192,11 @@ public:
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const T val)
         : bounded_uint{detail::implicit_value<detail::implicit_arithmetic_t<T>>(val)} {}
 
-    // A class that converts to this type or to basis_type is left to their constructors, which
-    // T&& would otherwise beat
+    // A class that converts to this type, also explicitly, or implicitly to basis_type is left
+    // to their constructors, which T&& would otherwise beat
     template <typename T>
         requires (!std::is_enum_v<std::remove_cvref_t<T>> && detail::indirect_integer<T&&> &&
-                  !std::is_convertible_v<T&&, bounded_uint> && !std::is_convertible_v<T&&, basis_type>)
+                  !detail::converts_to_target<T&&, bounded_uint> && !std::is_convertible_v<T&&, basis_type>)
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(T&& val)
         : bounded_uint{detail::implicit_value<detail::implicit_arithmetic_t<T&&>>(std::forward<T>(val))} {}
 
@@ -859,11 +859,11 @@ public:
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(const T val)
         : bounded_int{detail::implicit_value<detail::implicit_arithmetic_t<T>>(val)} {}
 
-    // A class that converts to this type or to basis_type is left to their constructors, which
-    // T&& would otherwise beat
+    // A class that converts to this type, also explicitly, or implicitly to basis_type is left
+    // to their constructors, which T&& would otherwise beat
     template <typename T>
         requires (!std::is_enum_v<std::remove_cvref_t<T>> && detail::indirect_integer<T&&> &&
-                  !std::is_convertible_v<T&&, bounded_int> && !std::is_convertible_v<T&&, basis_type>)
+                  !detail::converts_to_target<T&&, bounded_int> && !std::is_convertible_v<T&&, basis_type>)
     BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(T&& val)
         : bounded_int{detail::implicit_value<detail::implicit_arithmetic_t<T&&>>(std::forward<T>(val))} {}
 

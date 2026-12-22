@@ -210,7 +210,7 @@ static_assert(check_bounded<int_and_volatile_long&>() && check_bounded<int_and_v
 
 // Accepted by design: the one implicit arithmetic conversion truncates by itself. A wider one that
 // is explicit, deleted, private, protected, ambiguous through two bases, or to another safe type
-// is not an implicit arithmetic conversion
+// is not an implicit arithmetic conversion. An explicit one to the target type itself is used
 struct deleted_wider { operator int(); operator long long() const = delete; };
 class private_wider { operator long long() const; public: operator int(); };
 class protected_wider { protected: operator long long() const; public: operator int(); };

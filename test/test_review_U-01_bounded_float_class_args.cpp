@@ -285,6 +285,51 @@ void test_derived_classes()
     BOOST_TEST((double_target{plain_from_bounded_float{}} == double_target{9.0}));
 }
 
+// An explicit conversion function to the bounded float itself is used through the copy constructor
+template <typename Own, typename Arithmetic>
+struct arithmetic_or_explicit
+{
+    Own value;
+
+    constexpr operator Arithmetic() const { return static_cast<Arithmetic>(1.0F); }
+    constexpr explicit operator Own() const { return value; }
+};
+
+template <typename Own, typename Arithmetic>
+struct arithmetic_or_explicit_nonconst
+{
+    Own value;
+
+    constexpr operator Arithmetic() const { return static_cast<Arithmetic>(1.0F); }
+    constexpr explicit operator Own() { return value; }
+};
+
+template <typename Target, typename Arithmetic>
+void check_explicit_conversion(const Target expected)
+{
+    arithmetic_or_explicit<Target, Arithmetic> source {expected};
+    const arithmetic_or_explicit<Target, Arithmetic> constant {expected};
+    arithmetic_or_explicit_nonconst<Target, Arithmetic> mutable_source {expected};
+    const arithmetic_or_explicit_nonconst<Target, Arithmetic> fixed_source {expected};
+
+    BOOST_TEST((Target(source) == expected));
+    BOOST_TEST((Target{source} == expected));
+    BOOST_TEST((Target(constant) == expected));
+    BOOST_TEST((Target{constant} == expected));
+    BOOST_TEST((Target{mutable_source} == expected));
+    BOOST_TEST((Target{fixed_source} == Target{static_cast<Arithmetic>(1.0F)}));
+}
+
+void test_explicit_conversions()
+{
+    check_explicit_conversion<float_target, float>(float_target{2.0F});
+    check_explicit_conversion<double_target, double>(double_target{2.0});
+
+    // An explicit conversion to basis_type is not one the basis_type constructor can use
+    const arithmetic_or_explicit<f64, double> basis {f64{2.0}};
+    BOOST_TEST((double_target{basis} == double_target{1.0}));
+}
+
 void test_own_conversions()
 {
     check_own_conversion<float_target, float>(float_target{2.0F}, float_target{2.0F});
@@ -408,6 +453,7 @@ void test_wider_conversions() {}
 
 int main()
 {
+    test_explicit_conversions();
     test_derived_classes();
     test_own_conversions();
     test_accepted();

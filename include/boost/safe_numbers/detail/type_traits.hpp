@@ -864,6 +864,20 @@ consteval auto keeps_value_in_every_form() noexcept -> bool
 template <typename T>
 using implicit_arithmetic_t = typename impl::implicit_arithmetic<T>::type;
 
+// True when T converts to To implicitly, or has a conversion function to To, explicit or not,
+// that an argument of type T can call. A class argument has two routes: such a function, which the
+// copy constructor calls and nothing else may replace, and an implicit arithmetic conversion, which
+// is range checked here and must not depend on how the object is passed
+template <typename T, typename To>
+concept converts_to_target =
+    std::is_convertible_v<T, To> ||
+    requires { std::declval<T>().operator To(); } ||
+    requires { std::declval<T>().operator const To(); } ||
+    requires { std::declval<T>().operator To&(); } ||
+    requires { std::declval<T>().operator const To&(); } ||
+    requires { std::declval<T>().operator To&&(); } ||
+    requires { std::declval<T>().operator const To&&(); };
+
 // A class or enumeration that converts to an integer type and is not a library type or derived
 // from one. The order matters: the conversion is only looked up for arguments that can qualify.
 // The value must not depend on how a class object is passed, see keeps_value_in_every_form
