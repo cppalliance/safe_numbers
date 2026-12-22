@@ -38,5 +38,11 @@ int main()
     BOOST_TEST(wrap_i32{10} / wrap_i32{0} == wrap_i32{10});
     BOOST_TEST(wrap_i32{10} % wrap_i32{0} == wrap_i32{10});
 
+    // div_ceil and next_multiple_of divide through the same operators
+    BOOST_TEST(div_ceil(wrap_u32{10U}, wrap_u32{0U}) == wrap_u32{10U});
+    BOOST_TEST(div_ceil(wrap_i32{10}, wrap_i32{0}) == wrap_i32{10});
+    BOOST_TEST(next_multiple_of(wrap_u32{10U}, wrap_u32{0U}) == wrap_u32{0U});
+    BOOST_TEST(next_multiple_of(wrap_i32{10}, wrap_i32{0}) == wrap_i32{0});
+
     return boost::report_errors();
 }

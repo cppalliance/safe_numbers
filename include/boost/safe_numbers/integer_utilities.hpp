@@ -244,11 +244,14 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil(const T a, 
     }
     else
     {
-        // div_ceil divides by b, so a constant zero divisor is always a bug
+        // div_ceil divides by b, so a constant zero divisor is a bug. Handler types are exempt.
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
-        const auto divisor {static_cast<underlying_type>(b)};
-        BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(divisor != static_cast<underlying_type>(0), "div_ceil divisor is zero");
-        static_cast<void>(divisor); // used only by the assert; keep ENABLE + -O0 warning-clean
+        if constexpr (!detail::is_user_handler_v<T::error_policy>)
+        {
+            const auto divisor {static_cast<underlying_type>(b)};
+            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(divisor != static_cast<underlying_type>(0), "div_ceil divisor is zero");
+            static_cast<void>(divisor); // used only by the assert; keep ENABLE + -O0 warning-clean
+        }
         #endif
 
         // The operator reports a zero divisor or MIN / -1 once, through the type's own policy.
