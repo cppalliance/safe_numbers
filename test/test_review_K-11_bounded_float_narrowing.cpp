@@ -16,6 +16,8 @@
 
 using namespace boost::safe_numbers;
 
+#if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
+
 int main()
 {
     constexpr auto finf {std::numeric_limits<float>::infinity()};
@@ -79,3 +81,10 @@ int main()
 
     return boost::report_errors();
 }
+
+#else
+
+// Clang before 18 has no floating point template arguments
+int main() {}
+
+#endif // BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
