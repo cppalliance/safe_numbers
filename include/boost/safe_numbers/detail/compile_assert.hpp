@@ -234,11 +234,6 @@ do { \
       BOOST_SAFE_NUMBERS_MERGE3(_compile_assert, BOOST_SAFE_NUMBERS_COMPILE_FILE, __LINE__)(); \
     } \
 } while (0)
-#else
-
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT(...)
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_ACTIVE
-
 #endif // defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT)
 #endif // defined(_MSC_VER)
 
