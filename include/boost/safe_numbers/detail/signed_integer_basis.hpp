@@ -122,31 +122,31 @@ public:
 
     // Same-type operators are hidden friends so that implicit conversions
     // (e.g. from std::reference_wrapper) work. Long bodies live in binary_*.
-    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(signed_integer_basis lhs, signed_integer_basis rhs)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE friend constexpr auto operator+(signed_integer_basis lhs, signed_integer_basis rhs)
         noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis
     {
         return binary_add(lhs, rhs);
     }
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator-(signed_integer_basis lhs, signed_integer_basis rhs)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE friend constexpr auto operator-(signed_integer_basis lhs, signed_integer_basis rhs)
         noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis
     {
         return binary_sub(lhs, rhs);
     }
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator*(signed_integer_basis lhs, signed_integer_basis rhs)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE friend constexpr auto operator*(signed_integer_basis lhs, signed_integer_basis rhs)
         noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis
     {
         return binary_mul(lhs, rhs);
     }
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator/(signed_integer_basis lhs, signed_integer_basis rhs)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE friend constexpr auto operator/(signed_integer_basis lhs, signed_integer_basis rhs)
         noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis
     {
         return binary_div(lhs, rhs);
     }
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator%(signed_integer_basis lhs, signed_integer_basis rhs)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE friend constexpr auto operator%(signed_integer_basis lhs, signed_integer_basis rhs)
         noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis
     {
         return binary_mod(lhs, rhs);
@@ -541,7 +541,7 @@ using make_unsigned_helper_t = typename make_unsigned_helper<T>::type;
 // Signed addition overflow only occurs when both operands share the same sign,
 // so the sign of lhs is sufficient to determine direction.
 template <fundamental_signed_integral T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto classify_signed_overflow(const T lhs) noexcept -> signed_overflow_status
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto classify_signed_overflow(const T lhs) noexcept -> signed_overflow_status
 {
     return lhs >= 0 ? signed_overflow_status::overflow : signed_overflow_status::underflow;
 }
@@ -549,7 +549,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto classify_signed_overflow(const T l
 #if BOOST_SAFE_NUMBERS_HAS_BUILTIN(__builtin_add_overflow)
 
 template <std::signed_integral T>
-auto signed_intrin_add(const T lhs, const T rhs, T& result) -> signed_overflow_status
+auto BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE signed_intrin_add(const T lhs, const T rhs, T& result) -> signed_overflow_status
 {
     if (__builtin_add_overflow(lhs, rhs, &result))
     {
@@ -562,7 +562,7 @@ auto signed_intrin_add(const T lhs, const T rhs, T& result) -> signed_overflow_s
 #elif defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X64_INTRIN) || defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X86_INTRIN)
 
 template <std::signed_integral T>
-auto signed_intrin_add(const T lhs, const T rhs, T& result) -> signed_overflow_status
+auto BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE signed_intrin_add(const T lhs, const T rhs, T& result) -> signed_overflow_status
 {
     using unsigned_t = std::make_unsigned_t<T>;
 
@@ -612,7 +612,7 @@ auto signed_intrin_add(const T lhs, const T rhs, T& result) -> signed_overflow_s
 #endif
 
 template <fundamental_signed_integral T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto signed_no_intrin_add(const T lhs, const T rhs, T& result) noexcept -> signed_overflow_status
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto signed_no_intrin_add(const T lhs, const T rhs, T& result) noexcept -> signed_overflow_status
 {
     using unsigned_t = make_unsigned_helper_t<T>;
     unsigned_t temp {};
@@ -646,7 +646,7 @@ struct signed_add_helper
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs)
         noexcept(policy_is_nothrow_arith<Policy, BasisType>())
         -> signed_integer_basis<BasisType, TypePolicy>
@@ -819,7 +819,7 @@ struct signed_add_helper<overflow_policy::overflow_tuple, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::pair<signed_integer_basis<BasisType, TypePolicy>, bool>
     {
@@ -843,7 +843,7 @@ struct signed_add_helper<overflow_policy::checked, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::optional<signed_integer_basis<BasisType, TypePolicy>>
     {
@@ -869,7 +869,7 @@ struct signed_add_helper<overflow_policy::widen, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
     {
         using promoted = signed_promoted_type<BasisType>;
@@ -882,7 +882,7 @@ struct signed_add_helper<overflow_policy::widen, BasisType>
 
 template <auto Policy, fundamental_signed_integral BasisType, auto TypePolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto add_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto add_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                       const signed_integer_basis<BasisType, TypePolicy> rhs)
     noexcept(policy_is_nothrow_arith<Policy, BasisType>())
 {
@@ -893,7 +893,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto binary_add(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto binary_add(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -1119,7 +1119,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("addition", operator+)
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 template <fundamental_signed_integral OtherBasisType, auto OtherPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator+=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto signed_integer_basis<BasisType, ErrorPolicy>::operator+=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis&
 {
     *this = *this + rhs;
@@ -1185,7 +1185,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto signed_underflow_sub_msg() noexcep
 #if BOOST_SAFE_NUMBERS_HAS_BUILTIN(__builtin_sub_overflow)
 
 template <std::signed_integral T>
-auto signed_intrin_sub(const T lhs, const T rhs, T& result) -> signed_overflow_status
+auto BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE signed_intrin_sub(const T lhs, const T rhs, T& result) -> signed_overflow_status
 {
     if (__builtin_sub_overflow(lhs, rhs, &result))
     {
@@ -1198,7 +1198,7 @@ auto signed_intrin_sub(const T lhs, const T rhs, T& result) -> signed_overflow_s
 #elif defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X64_INTRIN) || defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X86_INTRIN)
 
 template <std::signed_integral T>
-auto signed_intrin_sub(const T lhs, const T rhs, T& result) -> signed_overflow_status
+auto BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE signed_intrin_sub(const T lhs, const T rhs, T& result) -> signed_overflow_status
 {
     using unsigned_t = std::make_unsigned_t<T>;
 
@@ -1247,7 +1247,7 @@ auto signed_intrin_sub(const T lhs, const T rhs, T& result) -> signed_overflow_s
 #endif
 
 template <fundamental_signed_integral T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto signed_no_intrin_sub(const T lhs, const T rhs, T& result) noexcept -> signed_overflow_status
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto signed_no_intrin_sub(const T lhs, const T rhs, T& result) noexcept -> signed_overflow_status
 {
     using unsigned_t = make_unsigned_helper_t<T>;
     unsigned_t temp {};
@@ -1281,7 +1281,7 @@ struct signed_sub_helper
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs)
         noexcept(policy_is_nothrow_arith<Policy, BasisType>())
         -> signed_integer_basis<BasisType, TypePolicy>
@@ -1454,7 +1454,7 @@ struct signed_sub_helper<overflow_policy::overflow_tuple, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::pair<signed_integer_basis<BasisType, TypePolicy>, bool>
     {
@@ -1478,7 +1478,7 @@ struct signed_sub_helper<overflow_policy::checked, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::optional<signed_integer_basis<BasisType, TypePolicy>>
     {
@@ -1500,7 +1500,7 @@ struct signed_sub_helper<overflow_policy::checked, BasisType>
 
 template <auto Policy, fundamental_signed_integral BasisType, auto TypePolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto sub_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto sub_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                       const signed_integer_basis<BasisType, TypePolicy> rhs)
     noexcept(policy_is_nothrow_arith<Policy, BasisType>())
 {
@@ -1511,7 +1511,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto binary_sub(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto binary_sub(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -1584,7 +1584,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("subtraction", operator-)
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 template <fundamental_signed_integral OtherBasisType, auto OtherPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator-=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto signed_integer_basis<BasisType, ErrorPolicy>::operator-=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis&
 {
     *this = *this - rhs;
@@ -1658,7 +1658,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto signed_underflow_mul_msg() noexcep
 #if BOOST_SAFE_NUMBERS_HAS_BUILTIN(__builtin_mul_overflow)
 
 template <std::signed_integral T>
-auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_status
+auto BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_status
 {
     if (__builtin_mul_overflow(lhs, rhs, &result))
     {
@@ -1670,7 +1670,7 @@ auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_s
 
 #ifdef BOOST_SAFE_NUMBERS_HAS_INT128_SIGNED_INTRIN_MUL
 
-inline auto signed_intrin_mul(const int128::int128 lhs, const int128::int128 rhs, int128::int128& result) -> signed_overflow_status
+inline BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_ATTRIBUTE auto signed_intrin_mul(const int128::int128 lhs, const int128::int128 rhs, int128::int128& result) -> signed_overflow_status
 {
     __int128_t builtin_result;
     const auto overflow {__builtin_mul_overflow(static_cast<__int128_t>(lhs), static_cast<__int128_t>(rhs), &builtin_result)};
@@ -1689,7 +1689,7 @@ inline auto signed_intrin_mul(const int128::int128 lhs, const int128::int128 rhs
 #elif defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X64_INTRIN) || defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X86_INTRIN)
 
 template <std::signed_integral T>
-auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_status
+auto BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_status
 {
     if constexpr (std::is_same_v<T, std::int8_t> || std::is_same_v<T, std::int16_t>)
     {
@@ -1775,7 +1775,7 @@ auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_s
 #endif
 
 template <fundamental_signed_integral T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto signed_no_intrin_mul(const T lhs, const T rhs, T& result) noexcept -> signed_overflow_status
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto signed_no_intrin_mul(const T lhs, const T rhs, T& result) noexcept -> signed_overflow_status
 {
     if constexpr (std::is_same_v<T, int128::int128>)
     {
@@ -1868,7 +1868,7 @@ struct signed_mul_helper
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs)
         noexcept(policy_is_nothrow_arith<Policy, BasisType>())
         -> signed_integer_basis<BasisType, TypePolicy>
@@ -2045,7 +2045,7 @@ struct signed_mul_helper<overflow_policy::overflow_tuple, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::pair<signed_integer_basis<BasisType, TypePolicy>, bool>
     {
@@ -2069,7 +2069,7 @@ struct signed_mul_helper<overflow_policy::checked, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::optional<signed_integer_basis<BasisType, TypePolicy>>
     {
@@ -2095,7 +2095,7 @@ struct signed_mul_helper<overflow_policy::widen, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
     {
         using promoted = signed_promoted_type<BasisType>;
@@ -2108,7 +2108,7 @@ struct signed_mul_helper<overflow_policy::widen, BasisType>
 
 template <auto Policy, fundamental_signed_integral BasisType, auto TypePolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto mul_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto mul_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                       const signed_integer_basis<BasisType, TypePolicy> rhs)
     noexcept(policy_is_nothrow_arith<Policy, BasisType>())
 {
@@ -2119,7 +2119,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto binary_mul(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto binary_mul(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -2192,7 +2192,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("multiplication", operator*)
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 template <fundamental_signed_integral OtherBasisType, auto OtherPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator*=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto signed_integer_basis<BasisType, ErrorPolicy>::operator*=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis&
 {
     *this = *this * rhs;
@@ -2260,7 +2260,7 @@ struct signed_div_helper
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs)
         noexcept(policy_is_nothrow_div<Policy, BasisType>())
         -> signed_integer_basis<BasisType, TypePolicy>
@@ -2395,7 +2395,7 @@ struct signed_div_helper<overflow_policy::overflow_tuple, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs)
         -> std::pair<signed_integer_basis<BasisType, TypePolicy>, bool>
     {
@@ -2436,7 +2436,7 @@ struct signed_div_helper<overflow_policy::checked, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::optional<signed_integer_basis<BasisType, TypePolicy>>
     {
@@ -2467,7 +2467,7 @@ struct signed_div_helper<overflow_policy::checked, BasisType>
 
 template <auto Policy, fundamental_signed_integral BasisType, auto TypePolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto div_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto div_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                       const signed_integer_basis<BasisType, TypePolicy> rhs)
     noexcept(policy_equals<Policy>(overflow_policy::checked) || policy_is_nothrow_div<Policy, BasisType>())
 {
@@ -2478,7 +2478,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto binary_div(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto binary_div(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -2490,7 +2490,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("division", operator/)
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 template <fundamental_signed_integral OtherBasisType, auto OtherPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator/=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto signed_integer_basis<BasisType, ErrorPolicy>::operator/=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
     noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis&
 {
     *this = *this / rhs;
@@ -2558,7 +2558,7 @@ struct signed_mod_helper
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs)
         noexcept(policy_is_nothrow_div<Policy, BasisType>())
         -> signed_integer_basis<BasisType, TypePolicy>
@@ -2697,7 +2697,7 @@ struct signed_mod_helper<overflow_policy::overflow_tuple, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs)
         -> std::pair<signed_integer_basis<BasisType, TypePolicy>, bool>
     {
@@ -2738,7 +2738,7 @@ struct signed_mod_helper<overflow_policy::checked, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::optional<signed_integer_basis<BasisType, TypePolicy>>
     {
@@ -2769,7 +2769,7 @@ struct signed_mod_helper<overflow_policy::checked, BasisType>
 
 template <auto Policy, fundamental_signed_integral BasisType, auto TypePolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto mod_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto mod_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                       const signed_integer_basis<BasisType, TypePolicy> rhs)
     noexcept(policy_equals<Policy>(overflow_policy::checked) || policy_is_nothrow_div<Policy, BasisType>())
 {
@@ -2780,7 +2780,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto binary_mod(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto binary_mod(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -2792,7 +2792,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("modulo", operator%)
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 template <fundamental_signed_integral OtherBasisType, auto OtherPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator%=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto signed_integer_basis<BasisType, ErrorPolicy>::operator%=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
     noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis&
 {
     *this = *this % rhs;
@@ -2859,7 +2859,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto signed_underflow_dec_msg() noexcep
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator++()
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto signed_integer_basis<BasisType, ErrorPolicy>::operator++()
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis&
 {
     if (this->basis_ == std::numeric_limits<BasisType>::max()) [[unlikely]]
@@ -2889,7 +2889,7 @@ constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator++()
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator++(int)
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto signed_integer_basis<BasisType, ErrorPolicy>::operator++(int)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis
 {
     if (this->basis_ == std::numeric_limits<BasisType>::max()) [[unlikely]]
@@ -2925,7 +2925,7 @@ constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator++(int)
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator--()
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto signed_integer_basis<BasisType, ErrorPolicy>::operator--()
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis&
 {
     if (this->basis_ == std::numeric_limits<BasisType>::min()) [[unlikely]]
@@ -2955,7 +2955,7 @@ constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator--()
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator--(int)
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto signed_integer_basis<BasisType, ErrorPolicy>::operator--(int)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis
 {
     if (this->basis_ == std::numeric_limits<BasisType>::min()) [[unlikely]]
@@ -2995,7 +2995,7 @@ namespace boost::safe_numbers {
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto saturating_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto saturating_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                             const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -3006,7 +3006,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("saturating addition", saturat
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto saturating_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto saturating_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                             const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -3017,7 +3017,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("saturating subtraction", satu
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto saturating_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto saturating_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                             const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -3028,7 +3028,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("saturating multiplication", s
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto saturating_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto saturating_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                             const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -3039,7 +3039,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("saturating division", saturat
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto saturating_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto saturating_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                             const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -3054,7 +3054,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("saturating modulo", saturatin
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto overflowing_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto overflowing_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                              const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::signed_integer_basis<BasisType, ErrorPolicy>, bool>
 {
@@ -3065,7 +3065,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("overflowing addition", overfl
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto overflowing_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto overflowing_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                              const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::signed_integer_basis<BasisType, ErrorPolicy>, bool>
 {
@@ -3076,7 +3076,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("overflowing subtraction", ove
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto overflowing_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto overflowing_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                              const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::signed_integer_basis<BasisType, ErrorPolicy>, bool>
 {
@@ -3087,7 +3087,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("overflowing multiplication", 
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto overflowing_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto overflowing_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                              const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     -> std::pair<detail::signed_integer_basis<BasisType, ErrorPolicy>, bool>
 {
@@ -3098,7 +3098,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("overflowing division", overfl
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto overflowing_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto overflowing_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                              const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     -> std::pair<detail::signed_integer_basis<BasisType, ErrorPolicy>, bool>
 {
@@ -3113,7 +3113,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("overflowing modulo", overflow
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto checked_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto checked_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                          const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::optional<detail::signed_integer_basis<BasisType, ErrorPolicy>>
 {
@@ -3124,7 +3124,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("checked addition", checked_ad
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto checked_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto checked_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                          const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::optional<detail::signed_integer_basis<BasisType, ErrorPolicy>>
 {
@@ -3135,7 +3135,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("checked subtraction", checked
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto checked_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto checked_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                          const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::optional<detail::signed_integer_basis<BasisType, ErrorPolicy>>
 {
@@ -3146,7 +3146,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("checked multiplication", chec
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto checked_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto checked_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                          const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::optional<detail::signed_integer_basis<BasisType, ErrorPolicy>>
 {
@@ -3157,7 +3157,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("checked division", checked_di
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto checked_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto checked_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                          const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::optional<detail::signed_integer_basis<BasisType, ErrorPolicy>>
 {
@@ -3171,7 +3171,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("checked modulo", checked_mod)
 // ------------------------------
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto strict_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto strict_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -3181,7 +3181,7 @@ template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("strict addition", strict_add)
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto strict_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto strict_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -3191,7 +3191,7 @@ template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("strict subtraction", strict_sub)
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto strict_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto strict_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -3201,7 +3201,7 @@ template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("strict multiplication", strict_mul)
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto strict_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto strict_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -3211,7 +3211,7 @@ template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("strict division", strict_div)
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto strict_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto strict_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -3225,7 +3225,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("strict modulo", strict_mod)
 // ------------------------------
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto widening_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto widening_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                           const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
 {
     return detail::impl::add_impl<overflow_policy::widen>(lhs, rhs);
@@ -3234,7 +3234,7 @@ template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("widening add", widening_add)
 
 template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto widening_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto widening_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                           const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
 {
     return detail::impl::mul_impl<overflow_policy::widen>(lhs, rhs);
@@ -3247,7 +3247,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("widening mul", widening_mul)
 // ------------------------------
 
 template <overflow_policy Policy, detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                  const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(Policy != overflow_policy::throw_exception)
 {
@@ -3289,7 +3289,7 @@ template <overflow_policy Policy, detail::fundamental_signed_integral BasisType,
 }
 
 template <overflow_policy Policy, detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                  const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(Policy != overflow_policy::throw_exception)
 {
@@ -3327,7 +3327,7 @@ template <overflow_policy Policy, detail::fundamental_signed_integral BasisType,
 }
 
 template <overflow_policy Policy, detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                  const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(Policy != overflow_policy::throw_exception)
 {
@@ -3369,7 +3369,7 @@ template <overflow_policy Policy, detail::fundamental_signed_integral BasisType,
 }
 
 template <overflow_policy Policy, detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                  const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(Policy == overflow_policy::checked || Policy == overflow_policy::strict)
 {
@@ -3407,7 +3407,7 @@ template <overflow_policy Policy, detail::fundamental_signed_integral BasisType,
 }
 
 template <overflow_policy Policy, detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                  const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(Policy == overflow_policy::checked || Policy == overflow_policy::strict)
 {

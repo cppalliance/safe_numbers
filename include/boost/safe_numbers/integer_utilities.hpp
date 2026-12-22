@@ -164,7 +164,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto ipow(const T a, cons
 }
 
 template <detail::integral_library_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto abs_diff(const T a, const T b) -> T
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto abs_diff(const T a, const T b) -> T
 {
     return a > b ? a - b : b - a;
 }
@@ -174,7 +174,7 @@ namespace detail {
 // Ceiling quotient of two raw values. The divisor is not zero and the pair is not MIN / -1.
 // The quotient is rounded toward positive infinity for both signs.
 template <typename U>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil_raw(const U a, const U b) -> U
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto div_ceil_raw(const U a, const U b) -> U
 {
     const auto zero {static_cast<U>(0)};
     const auto one {static_cast<U>(1)};
@@ -194,7 +194,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil_raw(const U
 // True for the inputs on which the type's own operator/ reports an error: a zero divisor and,
 // for signed types, MIN / -1.
 template <typename U>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil_error_input(const U a, const U b) -> bool
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto div_ceil_error_input(const U a, const U b) -> bool
 {
     if constexpr (std::numeric_limits<U>::is_signed)
     {
@@ -211,7 +211,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil_error_input
 // [Min, Max], so they are raw values. The error inputs (zero divisor, MIN / -1) are reported
 // by the type's own operator/, which keeps the exception type and message of that operator.
 template <integral_library_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bounded_div_ceil_raw(const T a, const T b) -> underlying_type_t<T>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto bounded_div_ceil_raw(const T a, const T b) -> underlying_type_t<T>
 {
     using underlying_type = underlying_type_t<T>;
 
@@ -234,7 +234,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bounded_div_ceil_raw
 } // namespace detail
 
 template <detail::integral_library_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil(const T a, const T b) -> T
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto div_ceil(const T a, const T b) -> T
 {
     using underlying_type = detail::underlying_type_t<T>;
 
@@ -281,7 +281,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto div_ceil(const T a, 
 }
 
 template <detail::integral_library_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto next_multiple_of(const T a, const T b) -> T
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto next_multiple_of(const T a, const T b) -> T
 {
     using underlying_type = detail::underlying_type_t<T>;
 
