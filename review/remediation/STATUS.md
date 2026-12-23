@@ -818,28 +818,31 @@ rejected. Two CI failures found, reproduced here and fixed; the reviewer then re
 - bee2b743: the docs page names what can go unreported. d1e576c6: `jam-plan.py` reads features declared in `build.jam`.
 
 Checks that Session 5 had skipped. Run on 61b1195d; the header change of 24646a40 leaves the preprocessed 64-bit code the
-same on g++-16 and Apple Clang, feature on and off, so they hold for the tip:
+same on g++-16 and Apple Clang, feature on and off, so the 64-bit results hold for the tip:
 - Fire and miss matrix at -O3, 2582 cells each: g++-16, Apple Clang 21, Clang 23: 0 unintended. GCC 13.3: 2, GCC 12: 8,
   GCC 11: 10, all missed reports and the same cells as the last Session 5 run. Correction: the Session 5 entries say "two at
   most" and "all passed"; 2eacb4ae and later left six constant `i128` products unreported on GCC 11 and 12.
-- ASan and UBSan, whole suite, Apple Clang: 503 pass, 0 fail.
+- ASan and UBSan, whole suite, Apple Clang: 503 pass, 0 fail. At the tip also ASan with leak checks on Ubuntu 22.04 arm64, GCC 11,
+  real b2: 505 pass, 0 fail. Run that one for every new run test, since macOS has no leak check.
 - Violation files at -O3 and on Clang 23 against the session start: many gained; lost only products of two division results
   (`u128` on Apple Clang at -O3, `i128` and `u128` on Clang 23). Ledger section 5 now names the `u128` ones as well.
-- Documentation examples: as the page says; the 8 differences are the 32-bit products it lists.
+- Documentation examples, on 61b1195d and again at the tip: the same 405 lines, as the page says; the 8
+  differences are the 32-bit operations it lists.
 - MSVC (Compiler Explorer): `quick` and `test_review_K-30_runtime_is_not_constant` with 19.51 at /W4 /WX, x64 and x86; the
   latter also with 19.44 and /std:c++latest; one SIMD and three U-01 tests: all pass.
   `test_review_U-01_bounded_ctor_values` is too large for that service on x64 (the old headers fail there too).
 - Not on the list but touched by 61b1195d: the std::simd backend (GCC 16 x86-64, C++26, 22 files at -O0 and -O2) and the
   scalar SIMD kernels (12 runs): all pass.
 - G3 at 24646a40 and a537390c, C++20: g++-16 527 pass, Apple Clang 510 pass, 0 regressions. `safe_numbers-24646a40-*`.
-- 32 bit: the compile-assert tests on i686 GCC 11 to 14, 88 checks each, as expected.
+- 32 bit: the compile-assert tests on i686 GCC 11 to 16, 88 checks each, as expected (GCC 14 and later report the `literal` test at
+  -O3 only, so it is not built for 32 bit). Tools and image files: `$WT/_tools/landing`.
 
 Upstream branches. Correction to the Session 5 close: Matt had pushed `sn-remediation-all` of Int128, Int256 and Decimal on
 2026-12-22 and opened int128 558, int256 12 and decimal 1606 from it; Core `rotl-int-min` is on his fork without a PR.
 - The three PR branches got new commits on top, so a plain push fast-forwards. Develop is merged into Int128 and Decimal;
   Int256 lacks only the bot commit of the amalgamated header. Fixed: the `-fno-exceptions` jobs (unused parameter in
-  `format.hpp`, and tests with `try`), MSVC C4459 in the Int128 rotate test, the WebAssembly jobs (exceptions were off), and
-  the empty heading in the Int256 release notes that the bot reported.
+  `format.hpp`, and tests with `try`; also checked with {fmt} 12 on the host), MSVC C4459 in the Int128 rotate test, the
+  WebAssembly jobs (exceptions were off), and the empty heading in the Int256 release notes that the bot reported.
 - Host suites on current develop against the branches, two compilers and two standards each: 0 regressions in Int128, Int256,
   Decimal and Charconv. WebAssembly suites at C++20 pass (Int128 `check_cmake_version` fails only in this 1.92 checkout).
 - CI floor (10 configurations at -O3): Charconv and Int128 0 fail, 0 regressions. Not run for Int256 and Decimal.
