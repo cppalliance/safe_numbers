@@ -284,6 +284,8 @@ compile-fail compile_fail_review_K-38_shr_widen.cpp ;
 compile compile_review_K-39_std_simd_backend.cpp ;
 # A warning-free build without exceptions is a GCC and Clang matter: the MSVC library headers warn (C4530)
 compile compile_review_K-30_no_exceptions.cpp : <exception-handling>off <pch>off <toolset>msvc:<build>no <toolset>clang,<target-os>windows:<build>no ;
+# No violation returns a value without exceptions; exercises the fix with Clang 14, -std=c++2b and libstdc++ 12
+run test_review_K-30_no_exceptions_stops.cpp : : : <exception-handling>off <pch>off <toolset>msvc:<build>no <toolset>clang,<target-os>windows:<build>no ;
 # compile_assert. Clang 13 has no error attribute, so the feature is an #error there
 local ca-clang-only = <toolset>gcc:<build>no <toolset>msvc:<build>no <toolset>intel-linux:<build>no <toolset>clang-13:<build>no <target-os>windows:<build>no <target-os>cygwin:<build>no ;
 local ca-gcc-clang = <toolset>msvc:<build>no <toolset>intel-linux:<build>no <toolset>clang-13:<build>no <toolset>clang,<target-os>windows:<build>no ;

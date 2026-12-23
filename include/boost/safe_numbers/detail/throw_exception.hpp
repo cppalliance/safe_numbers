@@ -15,6 +15,7 @@
 
 #include <boost/throw_exception.hpp>
 #include <boost/config.hpp>
+#include <cstdlib>
 
 #endif // BOOST_SAFE_NUMBERS_BUILD_MODULE
 
@@ -45,14 +46,19 @@ void throw_exception_outlined(const char* const msg, const boost::source_locatio
 
 // Wraps the whole throw expression of a constant-evaluated branch, where a throw stops the build.
 // Without exceptions a throw does not compile, so a call to a function that is not constexpr stops
-// the build instead. These branches never run. Variadic, so that a comma can not split the argument.
+// the build instead. Variadic, so that a comma can not split the argument. Clang 14 with -std=c++2b and
+// libstdc++ 12 takes these branches at run time as well, so the function stops the program.
 #ifdef BOOST_NO_EXCEPTIONS
 
 namespace boost::safe_numbers::detail {
 
 [[noreturn]] BOOST_SAFE_NUMBERS_HOST_DEVICE inline void constant_evaluation_violation() noexcept
 {
+    #if defined(__CUDA_ARCH__) || defined(__SYCL_DEVICE_ONLY__)
     BOOST_SAFE_NUMBERS_UNREACHABLE;
+    #else
+    std::abort();
+    #endif
 }
 
 } // namespace boost::safe_numbers::detail
