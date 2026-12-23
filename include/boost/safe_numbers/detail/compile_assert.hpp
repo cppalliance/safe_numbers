@@ -47,13 +47,17 @@
 #define BOOST_SAFE_NUMBERS_CA_MSG(...) BOOST_SAFE_NUMBERS_CA_MSG_(__VA_ARGS__, "")
 #define BOOST_SAFE_NUMBERS_CA_MSG_(expression, message, ...) message
 
+// Every macro below is inactive where the mechanism can not work.
 // Under AddressSanitizer or HWAddressSanitizer, GCC 15 and 16 keep in memory a value they would
-// otherwise fold, so a check in code that never runs stops the build. Every macro below is then inactive.
-#if defined(__SANITIZE_ADDRESS__) || defined(__SANITIZE_HWADDRESS__)
-#define BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER
+// otherwise fold, so a check in code that never runs stops the build.
+// Device code can not call an undefined function, and GCC can not declare one in a named module.
+#if defined(__SANITIZE_ADDRESS__) || defined(__SANITIZE_HWADDRESS__) || defined(__CUDA_ARCH__) || defined(__SYCL_DEVICE_ONLY__)
+#define BOOST_SAFE_NUMBERS_CA_INACTIVE
+#elif defined(BOOST_SAFE_NUMBERS_BUILD_MODULE) && defined(__GNUC__) && !defined(__clang__)
+#define BOOST_SAFE_NUMBERS_CA_INACTIVE
 #elif defined(__has_feature)
 #if __has_feature(address_sanitizer) || __has_feature(hwaddress_sanitizer)
-#define BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER
+#define BOOST_SAFE_NUMBERS_CA_INACTIVE
 #endif
 #endif
 
@@ -68,7 +72,7 @@
 #error "BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT requires the 'error' function attribute, available on GCC and on Clang 14 or later."
 #endif
 
-#if defined(__OPTIMIZE__) && defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER)
+#if defined(__OPTIMIZE__) && defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_INACTIVE)
 #define BOOST_SAFE_NUMBERS_GCC_COMPILE_ASSERT
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_ACTIVE
 #endif
@@ -245,7 +249,7 @@ int stop_compile3() __attribute__ ((error("'compile_assert_scalar error detected
 
 
 #if defined(_MSC_VER)
-#if defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER)
+#if defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_INACTIVE)
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_ACTIVE
 #define BOOST_SAFE_NUMBERS_MSVC_COMPILE_ASSERT
 /* Requires makefile to pass the filename as a macro: cl /DCOMPILE_FILE=__FILE_msvc18_cpp_
@@ -266,7 +270,7 @@ do { \
       BOOST_SAFE_NUMBERS_MERGE3(_compile_assert, BOOST_SAFE_NUMBERS_COMPILE_FILE, __LINE__)(); \
     } \
 } while (0)
-#endif // defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER)
+#endif // defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_INACTIVE)
 #endif // defined(_MSC_VER)
 
 // PTR / NEVER_NULL / SCALAR are already defined for every non-GCC-active configuration
@@ -274,7 +278,7 @@ do { \
 // them for MSVC caused a C4005 macro-redefinition error under /WX (the PTR fallback differed).
 
 // Generic compiler support, via a missing symbol
-#if defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER)
+#if defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_INACTIVE)
 #if !defined(BOOST_SAFE_NUMBERS_COMPILE_ASSERT)
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_ACTIVE
 
@@ -286,7 +290,7 @@ do { \
         } \
     } while (0)
 #endif // !defined(compile_assert)
-#endif // defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_ADDRESS_SANITIZER)
+#endif // defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_INACTIVE)
 
 
 #ifndef BOOST_SAFE_NUMBERS_COMPILE_ASSERT
