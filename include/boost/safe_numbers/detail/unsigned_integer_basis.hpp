@@ -735,7 +735,7 @@ struct add_helper
                 #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
                 if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
                 {
-                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_sum_fits(lhs_basis, rhs_basis), "unsigned addition overflow", lhs_basis, rhs_basis);
+                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_sum_fits(lhs_basis, rhs_basis, !overflowed), "unsigned addition overflow", lhs_basis, rhs_basis);
                 }
                 #endif
 
@@ -757,7 +757,7 @@ struct add_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_sum_fits(lhs_basis, rhs_basis), "unsigned addition overflow", lhs_basis, rhs_basis);
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_sum_fits(lhs_basis, rhs_basis, !overflowed), "unsigned addition overflow", lhs_basis, rhs_basis);
         }
         #endif
 
@@ -1270,7 +1270,7 @@ struct sub_helper
                 #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
                 if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
                 {
-                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_difference_fits(lhs_basis, rhs_basis), "unsigned subtraction underflow", lhs_basis, rhs_basis);
+                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_difference_fits(lhs_basis, rhs_basis, !underflowed), "unsigned subtraction underflow", lhs_basis, rhs_basis);
                 }
                 #endif
 
@@ -1290,7 +1290,7 @@ struct sub_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_difference_fits(lhs_basis, rhs_basis), "unsigned subtraction underflow", lhs_basis, rhs_basis);
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_difference_fits(lhs_basis, rhs_basis, !underflowed), "unsigned subtraction underflow", lhs_basis, rhs_basis);
         }
         #endif
 

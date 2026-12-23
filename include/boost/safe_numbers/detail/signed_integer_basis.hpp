@@ -778,7 +778,7 @@ struct signed_add_helper
                 #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
                 if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
                 {
-                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_sum_fits(lhs_basis, rhs_basis), "signed addition overflow", lhs_basis, rhs_basis);
+                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_sum_fits(lhs_basis, rhs_basis, status == signed_overflow_status::no_error), "signed addition overflow", lhs_basis, rhs_basis);
                 }
                 #endif
 
@@ -800,7 +800,7 @@ struct signed_add_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_sum_fits(lhs_basis, rhs_basis), "signed addition overflow", lhs_basis, rhs_basis);
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_sum_fits(lhs_basis, rhs_basis, status == signed_overflow_status::no_error), "signed addition overflow", lhs_basis, rhs_basis);
         }
         #endif
 
@@ -1413,7 +1413,7 @@ struct signed_sub_helper
                 #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
                 if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
                 {
-                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_difference_fits(lhs_basis, rhs_basis), "signed subtraction overflow", lhs_basis, rhs_basis);
+                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_difference_fits(lhs_basis, rhs_basis, status == signed_overflow_status::no_error), "signed subtraction overflow", lhs_basis, rhs_basis);
                 }
                 #endif
 
@@ -1435,7 +1435,7 @@ struct signed_sub_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_difference_fits(lhs_basis, rhs_basis), "signed subtraction overflow", lhs_basis, rhs_basis);
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_difference_fits(lhs_basis, rhs_basis, status == signed_overflow_status::no_error), "signed subtraction overflow", lhs_basis, rhs_basis);
         }
         #endif
 

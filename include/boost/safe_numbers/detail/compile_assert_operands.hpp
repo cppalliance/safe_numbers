@@ -41,10 +41,12 @@
 
 // Whether a + b, a - b and a * b fit in T, in plain arithmetic on words of 64 bits or less: GCC 13 and
 // earlier fold the result of an overflow builtin, or of a 128-bit class, too late for __builtin_constant_p.
+// fits is the operator's own answer. It decides where the compiler folds it better than the arithmetic:
+// signed 128-bit sums and differences on Clang, and signed 128-bit products.
 namespace boost::safe_numbers::detail {
 
 template <typename T>
-BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr bool ca_sum_fits(const T a, const T b) noexcept
+BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr bool ca_sum_fits(const T a, const T b, [[maybe_unused]] const bool fits) noexcept
 {
     if constexpr (!std::numeric_limits<T>::is_signed)
     {
@@ -56,17 +58,21 @@ BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr bool ca_sum_fits(const T a, const 
     }
     else
     {
+        #ifdef __clang__
+        return fits;
+        #else
         // Overflow when both operands have the sign that the sum does not have
         const auto a_high {static_cast<std::uint64_t>(a.high)};
         const auto b_high {static_cast<std::uint64_t>(b.high)};
         const std::uint64_t low {a.low + b.low};
         const std::uint64_t high {a_high + b_high + static_cast<std::uint64_t>(low < a.low)};
         return (((a_high ^ high) & (b_high ^ high)) >> 63U) == 0U;
+        #endif
     }
 }
 
 template <typename T>
-BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr bool ca_difference_fits(const T a, const T b) noexcept
+BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr bool ca_difference_fits(const T a, const T b, [[maybe_unused]] const bool fits) noexcept
 {
     if constexpr (!std::numeric_limits<T>::is_signed)
     {
@@ -78,11 +84,15 @@ BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr bool ca_difference_fits(const T a,
     }
     else
     {
+        #ifdef __clang__
+        return fits;
+        #else
         // Overflow when the operands differ in sign and the difference has the sign of b
         const auto a_high {static_cast<std::uint64_t>(a.high)};
         const auto b_high {static_cast<std::uint64_t>(b.high)};
         const std::uint64_t high {a_high - b_high - static_cast<std::uint64_t>(a.low < b.low)};
         return (((a_high ^ b_high) & (a_high ^ high)) >> 63U) == 0U;
+        #endif
     }
 }
 
@@ -173,8 +183,7 @@ BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr bool ca_product_fits_words(const T
 
 #endif // BOOST_INT128_HAS_INT128
 
-// fits is the operator's own answer. It decides the signed 128-bit product, whose exact test is so
-// large that GCC would not inline the operator
+// The exact test of a signed 128-bit product is so large that GCC would not inline the operator
 template <typename T>
 BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr bool ca_product_fits(const T a, const T b, [[maybe_unused]] const bool fits) noexcept
 {

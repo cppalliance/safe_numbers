@@ -290,6 +290,7 @@ run test_review_K-30_no_exceptions_stops.cpp : : : <exception-handling>off <pch>
 local ca-clang-only = <toolset>gcc:<build>no <toolset>msvc:<build>no <toolset>intel-linux:<build>no <toolset>clang-13:<build>no <target-os>windows:<build>no <target-os>cygwin:<build>no ;
 local ca-gcc-clang = <toolset>msvc:<build>no <toolset>intel-linux:<build>no <toolset>clang-13:<build>no <toolset>clang,<target-os>windows:<build>no ;
 local ca-req-O1 = <optimization>off <cxxflags>-O1 <inlining>full <define>BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT <pch>off ;
+local ca-req-O2 = <optimization>off <cxxflags>-O2 <inlining>full <define>BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT <pch>off ;
 # Clang only: the operation is in a try block (GCC always rejected it)
 compile-fail compile_fail_review_K-26_clang_try_block_assert.cpp : $(ca-req) $(ca-clang-only) $(ca-no-sanitizer) ;
 compile-fail compile_fail_review_K-40_ca_u128_div_by_zero.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
@@ -298,6 +299,8 @@ compile-fail compile_fail_review_K-40_ca_u128_sub_underflow.cpp : $(ca-req) $(ca
 compile-fail compile_fail_review_K-40_ca_u128_mul_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
 compile-fail compile_fail_review_K-40_ca_i128_sub_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
 compile-fail compile_fail_review_K-40_ca_i128_div_min.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+# -O2 inlines less than -O3: the first one was not reported by Clang, the second one not by GCC 11
+compile-fail compile_fail_review_K-40_ca_i128_functor.cpp : $(ca-req-O2) $(ca-clang-only) $(ca-no-sanitizer) ;
 # A valid constant operation is never rejected; -O1 folds less than -O3
 compile compile_review_K-40_ca_valid_constants.cpp : $(ca-req) $(ca-gcc-clang) ;
 compile compile_review_K-40_ca_valid_constants.cpp : $(ca-req-O1) $(ca-gcc-clang) : compile_review_K-40_ca_valid_constants_O1 ;
