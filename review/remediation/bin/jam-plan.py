@@ -132,6 +132,7 @@ class Plan(object):
         self.toolset = toolset
         self.target_os = target_os
         self.features = {}       # name -> define
+        self.own_features = {}   # build.jam feature -> default value
         self.used_features = []
         self.ctbs = {}           # key -> id
         self.ctb_lines = []
@@ -158,6 +159,14 @@ class Plan(object):
                 m = pat.match(ln)
                 if m:
                     self.features[m.group(1)] = m.group(2)
+
+    def load_own_features(self):
+        """Features that the library declares in build.jam; the first value is the default."""
+        path = os.path.join(self.libroot, "build.jam")
+        if os.path.exists(path):
+            with open(path) as f:
+                for m in re.finditer(r"^feature\.feature\s+(\S+)\s*:\s*(\S+)", f.read(), re.M):
+                    self.own_features[m.group(1)] = m.group(2)
 
     def use_feature(self, name):
         if name not in self.features:
@@ -269,6 +278,7 @@ class Project(object):
         cur = self.flatten(items)
         state = {"link": "static", "rtti": "on", "exception-handling": "on",
                  "warnings": "on", "variant": "any"}
+        state.update(plan.own_features)
         for it in cur:
             if isinstance(it, str) and not COND_RE.match(it):
                 m = PROP_RE.match(it)
@@ -709,6 +719,7 @@ def main():
 
     plan = Plan(a.lib_root, a.boost, a.toolset, a.target_os)
     plan.load_feature_table()
+    plan.load_own_features()
     jf = a.jamfile or find_jamfile(plan.libroot)
     if jf is None:
         sys.stderr.write("jam-plan: no test Jamfile under %s\n" % plan.libroot)
