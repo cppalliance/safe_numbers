@@ -204,7 +204,7 @@ They are also inactive in the C++ module when GCC builds it.
 * *Function targets.* With Clang the operators are always inlined, so a function whose `target` attribute removes a feature of the build, for example `target("no-avx")` with `-mavx2`, can not use them.
 * *Provable violations only.* An operation is diagnosed only when the optimizer proves at build time that it violates its precondition; otherwise it takes the normal runtime path.
 Runtime values can be proven too; see <<ctc_optimizer_proofs>>.
-On 32-bit targets some 128-bit products can go unreported.
+On 32-bit targets some 128-bit operations can go unreported, and so can some `i128` products with GCC 11 and 12.
 * *Divide-by-zero and shift-past-width are the most portable.* They compare a value directly.
 Overflow of addition, subtraction and multiplication also needs the optimizer to fold the result of the operation.
 A few toolchains, for example Cygwin's GCC, do not always fold such a result or a 128-bit operand.
