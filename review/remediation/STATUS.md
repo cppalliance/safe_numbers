@@ -805,3 +805,54 @@ Added after the close:
 - Commit messages: 2eacb4ae says pairs where it means checks; some agent commits carry a Sonnet trailer. The session did
   not run at the effort the plan names (xhigh). The owner lists of the Session 1 to 4 closes still stand.
 - `$WT` holds about 49 GB of worktrees, overlays and run logs; nothing there was removed.
+
+## 2026-12-23 Landing session
+
+Review of c755dfd1 to 61b1195d (`snfix-review`): no wrong value, no lost run-time violation, no correct program newly
+rejected. Two CI failures found, reproduced here and fixed; the reviewer then read the fixes and found nothing blocking.
+- 24646a40 (K-40): 7a945089 always inlined the conversion helpers, and GCC 11 to 14 for i686 then missed u128 divisions by a
+  literal zero and `u128{1} - u128{2}` at -O1 and -O2. Forced inline only with `__int128` now. The Alpine i386 gate did not
+  show it because its GCC targets i586. New test `compile_fail_review_K-40_ca_u128_literal_div.cpp`.
+- a537390c (K-30): `test_review_K-30_no_exceptions_stops.cpp` leaks through `longjmp`, so ASan on Linux failed it. Not built
+  there now. macOS has no leak check, which is why the Apple Clang run was green.
+- bee2b743: the docs page names what can go unreported. d1e576c6: `jam-plan.py` reads features declared in `build.jam`.
+
+Checks that Session 5 had skipped. Run on 61b1195d; the header change of 24646a40 leaves the preprocessed 64-bit code the
+same on g++-16 and Apple Clang, feature on and off, so they hold for the tip:
+- Fire and miss matrix at -O3, 2582 cells each: g++-16, Apple Clang 21, Clang 23: 0 unintended. GCC 13.3: 2, GCC 12: 8,
+  GCC 11: 10, all missed reports and the same cells as the last Session 5 run. Correction: the Session 5 entries say "two at
+  most" and "all passed"; 2eacb4ae and later left six constant `i128` products unreported on GCC 11 and 12.
+- ASan and UBSan, whole suite, Apple Clang: 503 pass, 0 fail.
+- Violation files at -O3 and on Clang 23 against the session start: many gained; lost only products of two division results
+  (`u128` on Apple Clang at -O3, `i128` and `u128` on Clang 23). Ledger section 5 now names the `u128` ones as well.
+- Documentation examples: as the page says; the 8 differences are the 32-bit products it lists.
+- MSVC (Compiler Explorer): `quick` and `test_review_K-30_runtime_is_not_constant` with 19.51 at /W4 /WX, x64 and x86; the
+  latter also with 19.44 and /std:c++latest; one SIMD and three U-01 tests: all pass.
+  `test_review_U-01_bounded_ctor_values` is too large for that service on x64 (the old headers fail there too).
+- Not on the list but touched by 61b1195d: the std::simd backend (GCC 16 x86-64, C++26, 22 files at -O0 and -O2) and the
+  scalar SIMD kernels (12 runs): all pass.
+- G3 at 24646a40 and a537390c, C++20: g++-16 527 pass, Apple Clang 510 pass, 0 regressions. `safe_numbers-24646a40-*`.
+- 32 bit: the compile-assert tests on i686 GCC 11 to 14, 88 checks each, as expected.
+
+Upstream branches. Correction to the Session 5 close: Matt had pushed `sn-remediation-all` of Int128, Int256 and Decimal on
+2026-12-22 and opened int128 558, int256 12 and decimal 1606 from it; Core `rotl-int-min` is on his fork without a PR.
+- The three PR branches got new commits on top, so a plain push fast-forwards. Develop is merged into Int128 and Decimal;
+  Int256 lacks only the bot commit of the amalgamated header. Fixed: the `-fno-exceptions` jobs (unused parameter in
+  `format.hpp`, and tests with `try`), MSVC C4459 in the Int128 rotate test, the WebAssembly jobs (exceptions were off), and
+  the empty heading in the Int256 release notes that the bot reported.
+- Host suites on current develop against the branches, two compilers and two standards each: 0 regressions in Int128, Int256,
+  Decimal and Charconv. WebAssembly suites at C++20 pass (Int128 `check_cmake_version` fails only in this 1.92 checkout).
+- CI floor (10 configurations at -O3): Charconv and Int128 0 fail, 0 regressions. Not run for Int256 and Decimal.
+- Charconv: six branches rebased on c63ce6a, same patches; every defect is still on develop. Hashes in the ledger. The old
+  integration branch is kept as `sn-remediation-all-e869922`.
+- Core and Random develop have not moved: nothing to update.
+
+For Matt:
+1. Push: `mythos_review`, the three `sn-remediation-all` branches, the six Charconv branches, Random `sn-k18-...`.
+2. Charconv PR 327 by an outside contributor fixes the K-16 defect differently and conflicts with our branch.
+3. Int256 CI hits its 180 minute limit on develop too (ledger section 5), so PR 12 can stay red after the fixes.
+4. The Int256 release notes list the stream fixes under "Unreleased" and the format features under "v1.0.0".
+5. Decimal PR 1606: most Drone stages failed at `clone`, before any build. They need a new run.
+6. Without exceptions the four format tests are skipped as a whole, so valid specifications are only compiled there.
+7. Still open from Session 5: the commented Jamfile lines (after the upstream merges), clang-win, Cygwin and device runs,
+   REPORT.md 3.2, and the GCC 16.2 miscompile.
