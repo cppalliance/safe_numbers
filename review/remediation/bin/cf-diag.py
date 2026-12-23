@@ -5,7 +5,7 @@
 #   cf-diag.py <include dir> <gcc|clang> [--ca] > OUT
 #
 # One line per entry: name, number of errors, then every error text (paths and columns removed).
-# --ca also builds the compile_fail_ca_* entries (g++ only, -O3 with the compile-assert define).
+# --ca also builds the compile_fail_ca_* entries (g++ only, -O3 or the level of $(ca-req-ON), with the compile-assert define).
 import concurrent.futures
 import os
 import re
@@ -24,7 +24,8 @@ def main():
     for line in open(SN + "/test/Jamfile"):
         m = re.match(r"\s*compile-fail\s+(\S+\.cpp)", line)
         if m:
-            entries.append((m.group(1), "$(ca-req)" in line))
+            ca = re.search(r"\$\(ca-req(-O\d)?\)", line)
+            entries.append((m.group(1), (ca.group(1) or "-O3") if ca else ""))
 
     def build(entry):
         src, ca = entry
@@ -37,7 +38,7 @@ def main():
         else:
             cmd += ["-ferror-limit=0", "-fno-caret-diagnostics"]
         if ca:
-            cmd += ["-O3", "-finline-functions", "-DBOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT", "-S", "-o", "/dev/null"]
+            cmd += [ca, "-finline-functions", "-DBOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT", "-S", "-o", "/dev/null"]
         else:
             cmd += ["-fsyntax-only"]
         r = subprocess.run(cmd + [os.path.join(SN, "test", src)], capture_output=True, text=True, timeout=600)
