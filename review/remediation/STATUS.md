@@ -788,3 +788,20 @@ Session 5 close. All 55 rows of ledger section 3 are `committed`. Session 5 was 
 4. The 15 open questions of REPORT.md 3.2.
 5. Report the GCC 16.2 miscompile (`leads/gcc16_vrp_miscompile.cpp`) or not.
 6. The tests in `modules/Jamfile` include the headers and never import the module; only `quick_test.cpp` checks it.
+
+Added after the close:
+- More gates on 61b1195d, all clean: fire and miss matrix at -O2 on g++-16, Apple Clang 21 and Clang 23 (0 unintended of
+  2582 each); compile-assert tests on Clang 19 and 22 and x86-64 GCC 14; valid callers on those hosts, GCC 11, 12 and
+  Clang 14 (C++20 and 2b); violation files on Clang 14 and GCC 11 at -O2 (nothing lost against 25b2bf97; against the session
+  start the 14 `i128` products of ledger section 5).
+- Not reviewed: the eight commits c755dfd1 to 61b1195d answer G5 round 3 and were gated, but no reviewer has read them. The
+  "G5" of ledger rows K-26, K-30 and K-40 covers their commits up to 2eacb4ae.
+- Not run on 61b1195d: the matrix at -O3 and on GCC 11, 12 and 13.3, and the documentation examples (all passed on the same
+  headers without the last commit); the ASan and UBSan suite (last run before round 3); the violation files at -O3 and on
+  Clang 23; any MSVC build. `detail::is_constant_evaluated()` calls `__builtin_is_constant_evaluated()` on every compiler,
+  MSVC included, so the first MSVC CI run is the check of that.
+- The `safe_numbers-61b1195d-*` baselines name 3c758fcc with a dirty tree: they were taken just before the commit, with the
+  same headers and tests.
+- Commit messages: 2eacb4ae says pairs where it means checks; some agent commits carry a Sonnet trailer. The session did
+  not run at the effort the plan names (xhigh). The owner lists of the Session 1 to 4 closes still stand.
+- `$WT` holds about 49 GB of worktrees, overlays and run logs; nothing there was removed.
