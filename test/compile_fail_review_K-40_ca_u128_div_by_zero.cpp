@@ -11,6 +11,7 @@
 // Contract C.CA.DIAG.1 (compile_time_checks.adoc, What Is Diagnosed): a constant zero
 // divisor is a build error for u8 to u128, as
 // test/compile_fail_ca_unsigned_div_by_zero.cpp checks for the narrower types.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers/unsigned_integers.hpp>
 

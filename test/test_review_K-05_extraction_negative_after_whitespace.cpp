@@ -6,6 +6,7 @@
 // Finding L01-F1-02; reproducer review/verdicts/L01-F1-02/min.cpp.
 // Contract C.IO.IN.4 (Q-07): a negative number read into an unsigned target throws
 // std::domain_error (whitespace is skipped first when skipws is set); it is never stored modulo 2^N.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

@@ -7,6 +7,7 @@
 // reproducer review/verdicts/L01-F3-02/min.cpp.
 // Contract C.CHARCONV.FLOAT.1: the text names the value; the text of -x is "-" followed by the
 // text of +x.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/safe_numbers/charconv.hpp>

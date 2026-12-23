@@ -8,6 +8,7 @@
 // a representable gcd is returned with no undefined behavior (and is a constant expression); an
 // lcm that is not representable is reported, never returned. The report is std::overflow_error
 // on every policy form (plan 2.3). This file does not compile until the gcd part is fixed.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

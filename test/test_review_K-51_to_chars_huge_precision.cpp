@@ -7,6 +7,7 @@
 // review/verdicts/L01-F3-03/min.cpp.
 // Contract C.CHARCONV.FLOAT.1: with a buffer that holds the text, to_chars succeeds and writes the
 // exact text. This needs a buffer of 2 GiB or more; the test skips when it cannot allocate one.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/safe_numbers/charconv.hpp>

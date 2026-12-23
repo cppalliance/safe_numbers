@@ -9,6 +9,7 @@
 // review/verdicts/L04-F2-04/min.cpp.
 // Contract C.POLICY.WIDEN.2 (a) (Q-14): shr<overflow_policy::widen> must not compile, as sub, div
 // and mod with widen do not.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 

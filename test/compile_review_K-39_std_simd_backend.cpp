@@ -8,6 +8,7 @@
 // std::simd backend does not compile. Finding L08-F1-01; reproducer review/verdicts/L08-F1-01/min.cpp.
 // Contract C.SIMD.BACKEND.1 (simd.adoc): the std::simd backend is selected where available and
 // builds. On other targets the array backend is used and this test compiles today.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers/simd.hpp>
 

@@ -8,6 +8,7 @@
 // It returns the type widening_mul returns, computed by the checked left shift of the wider type,
 // so an operand that the wider type rejects throws std::overflow_error whatever the policy of
 // the operands is.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

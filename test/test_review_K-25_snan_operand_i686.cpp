@@ -10,6 +10,7 @@
 // with SSE2 math (-m32 -msse2 -mfpmath=sse) at -O0. Skipped under x87 math (FLT_EVAL_METHOD above
 // 0, or 32-bit x86 without SSE2 math), where hardware loads quiet a signaling NaN whatever the
 // library does.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

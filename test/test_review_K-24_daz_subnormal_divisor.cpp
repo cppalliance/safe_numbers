@@ -7,6 +7,7 @@
 // Contract C.FLOAT.DIV (verification.adoc:111, Q-03): with DAZ set, finite nonzero / subnormal is
 // reported as overflow (+inf) or underflow (-inf), not as a division by zero. Skipped where no
 // DAZ-only mode exists.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

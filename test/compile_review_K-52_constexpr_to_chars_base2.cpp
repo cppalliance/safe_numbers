@@ -8,6 +8,7 @@
 // buffer in base 2 when every bit is used, which Clang's constant evaluator rejects. Finding
 // L01-F1-04 (upstream charconv); reproducer review/verdicts/L01-F1-04/min.cpp.
 // Contract C.CHARCONV.TO.2 (charconv.adoc): integer to_chars is constexpr for every base.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/safe_numbers/charconv.hpp>

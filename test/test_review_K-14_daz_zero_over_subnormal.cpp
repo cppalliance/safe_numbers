@@ -10,6 +10,7 @@
 // std::domain_error; no input reaches undefined behavior. The same holds for the product of a
 // subnormal and an infinity. Reproduced with icpx, and on every compiler once K-24 made
 // is_true_zero a bit test.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

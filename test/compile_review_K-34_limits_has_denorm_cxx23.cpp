@@ -8,6 +8,7 @@
 // C++23 on. Finding L03-F4-04; reproducer review/verdicts/L03-F4-04/min.cpp.
 // Contract C.LIMITS.MEMBERS.1 (limits.adoc:68-70, :116-117): every documented member is present in
 // every supported language mode. The members are deprecated in C++23, so the warning is silenced.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <limits>

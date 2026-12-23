@@ -8,6 +8,7 @@
 // Contract C.CHARCONV.FLOAT.1: a buffer too small for the text gives errc::value_too_large and
 // nothing is written past last. The short buffer is the front of a larger one filled with '#',
 // so the library's writes stay inside the array and the test has no undefined behavior.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/safe_numbers/charconv.hpp>

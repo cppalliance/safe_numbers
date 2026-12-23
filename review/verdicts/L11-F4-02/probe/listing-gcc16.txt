@@ -1,6 +1,0 @@
-gcc-O2 -O1 page listing :62-73 (4 expected): rejected (4 compile-assert errors; 0 link)
-gcc-O2 -O2 page listing :62-73 (4 expected): rejected (4 compile-assert errors; 0 link)
-gcc-O2 -O3 page listing :62-73 (4 expected): rejected (4 compile-assert errors; 0 link)
-gcc-O2 -Os page listing :62-73 (4 expected): rejected (3 compile-assert errors; 0 link)
-gcc-O2 -Oz page listing :62-73 (4 expected): rejected (3 compile-assert errors; 0 link)
-gcc-O2 -Og page listing :62-73 (4 expected): BUILDS -> built 

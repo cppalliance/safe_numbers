@@ -8,6 +8,7 @@
 // with libc++, pipe with both libraries).
 // Contract C.IO.IN.1: "1,2" reads as 1, then ',' , then 2, with no badbit, as it does for u64.
 // The stream buffer below models a pipe: one character at a time and no putback area.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

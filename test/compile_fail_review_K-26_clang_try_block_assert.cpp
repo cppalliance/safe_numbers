@@ -12,6 +12,7 @@
 // Contract C.CA.NOCHANGE.1: with the macro, a diagnosed operation either stops the build or
 // behaves as without it. A shared library cannot be stopped at link time, so the only report that
 // holds for every link mode is a compile error. GCC always rejected this TU.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers/unsigned_integers.hpp>
 #include <cstdint>

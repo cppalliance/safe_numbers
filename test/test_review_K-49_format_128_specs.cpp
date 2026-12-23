@@ -7,6 +7,7 @@
 // review/verdicts/L02-F2-02/min.cpp, review/verdicts/L01-F3-04/min.cpp.
 // Contract C.FMT.SPEC.1 (format.adoc): the specifiers documented for the safe integers apply to
 // u128 and i128 as to u8 to u64. Runtime format strings keep today's failure a runtime one.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/safe_numbers/format.hpp>

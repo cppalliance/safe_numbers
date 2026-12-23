@@ -8,6 +8,7 @@
 // byteswap, to_be, from_be, to_be_bytes and from_be_bytes do not compile for i128. Finding
 // L02-F1-01; reproducer review/verdicts/L02-F1-01/min.cpp.
 // Contract C.BIT.BYTESWAP.1: byteswap is declared and works for every non-bounded integer type.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/safe_numbers/byte_conversions.hpp>

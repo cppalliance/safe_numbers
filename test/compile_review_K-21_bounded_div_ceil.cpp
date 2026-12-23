@@ -9,6 +9,7 @@
 // Contract C.UTIL.DIVCEIL.1: for bounded_uint the exact result is returned when it lies in
 // [Min, Max]. Today every call on a domain with Min >= 1 builds an out-of-domain intermediate,
 // so none of these is a constant expression.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <cstdint>

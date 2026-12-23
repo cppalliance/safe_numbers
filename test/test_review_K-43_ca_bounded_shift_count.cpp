@@ -9,6 +9,7 @@
 // review/verdicts/L06-F2-01/min.cpp.
 // Contract C.CA.SCOPE.1 (compile_time_checks.adoc): a known range is not enough for a
 // diagnosis; with the macro the program behaves as without it (the shift throws when executed).
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

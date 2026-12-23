@@ -1,5 +1,0 @@
-VIOLATION: basic_i32<wrapping_handler>{10} / {0} is not a constant expression with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT defined
-VIOLATION: basic_i32<wrapping_handler>{10} % {0} is not a constant expression with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT defined
-VIOLATION: basic_i8<wrapping_handler>{10} / {0} is not a constant expression with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT defined
-VIOLATION: basic_i128<wrapping_handler>{10} / {0} is not a constant expression with BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT defined
-VIOLATION: wrap_i32{10} / wrap_i32{0} in runtime code does not build: signed modulo by zero

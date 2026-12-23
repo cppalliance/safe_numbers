@@ -8,6 +8,7 @@
 // bool. Finding L03-F1-05; reproducer review/verdicts/L03-F1-05/min.cpp.
 // Contract C.API.BOOL.1 (design.adoc:244): constructing a safe integer from bool is a compile
 // error. This is the bounded_int twin of compile_fail_review_K-32_bounded_from_bool.cpp.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers/bounded_integers.hpp>
 

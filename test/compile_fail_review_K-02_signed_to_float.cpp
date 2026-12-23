@@ -12,6 +12,7 @@
 // is not part of the API and must not compile. Today it compiles and its range test evaluates
 // static_cast<std::int64_t>(FLT_MAX). The other rejected forms of the cluster (if (u8), bool,
 // char8_t, char16_t, char32_t targets, bounded_int<0.5, 1.5>, a _BitInt target) need one TU each.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers/signed_integers.hpp>
 

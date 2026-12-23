@@ -10,6 +10,7 @@
 // reproducer review/verdicts/L11-F4-03/min.cpp (linux-aarch64.sh for GCC 13.3).
 // Contract C.CA.DIAG.1 (compile_time_checks.adoc, overview.adoc): GCC 11 or later
 // reports a constant signed addition overflow.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers/signed_integers.hpp>
 #include <cstdint>

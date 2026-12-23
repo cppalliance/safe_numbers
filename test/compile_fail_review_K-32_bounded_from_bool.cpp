@@ -8,6 +8,7 @@
 // bool. Finding L03-F1-05; reproducer review/verdicts/L03-F1-05/min.cpp.
 // Contract C.API.BOOL.1 (design.adoc:244): constructing a safe integer from bool is a compile
 // error, as test/compile_fail_unsigned_construction_from_bool.cpp checks for u8 to u64.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers/bounded_integers.hpp>
 

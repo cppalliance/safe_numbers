@@ -7,6 +7,7 @@
 // random); reproducers review/verdicts/L02-F1-02/min.cpp, review/verdicts/L06-F1-02/min.cpp.
 // Contract C.UTIL.RANDOM.1: every draw v of uniform_int_distribution<T>{a, b} satisfies
 // a <= v <= b, and a default-constructed distribution of a bounded type draws inside its domain.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/safe_numbers/random.hpp>

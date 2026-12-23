@@ -7,6 +7,7 @@
 // review/verdicts/L01-F2-02/min.cpp.
 // Contract C.IO.IN.4 (Q-07): text that is not a number, or no text at all, sets the fail bit and
 // never throws; the target is not given a value that was not read.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

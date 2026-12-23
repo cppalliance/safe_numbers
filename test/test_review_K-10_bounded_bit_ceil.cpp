@@ -10,6 +10,7 @@
 // call never ends in std::terminate. A power of two that does not fit the underlying type is
 // std::overflow_error; a result outside [Min, Max] is std::domain_error (plan 2.3). Today the
 // first two checks fail and the last two terminate the process.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

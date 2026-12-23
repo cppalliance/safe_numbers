@@ -207,6 +207,10 @@ compile compile_ca_div_ceil_runtime.cpp : $(ca-req) $(ca-gcc-only) ;
 
 # ---------------------------------------------------------------------------
 # Regression tests from the adversarial review (review/triage/CLUSTERS.md), named by cluster
+# The review/ files that these tests name are in the git history only. This prints the commit that removed them:
+#   git log --full-history -1 --format=%h -- review/REPORT.md
+# and this prints a file as it was before that commit:
+#   git show <commit>^:review/triage/CLUSTERS.md
 run test_review_K-01_bounded_narrower_basis.cpp ;
 compile-fail compile_fail_review_K-02_signed_to_float.cpp ;
 compile-fail compile_fail_review_K-02_contextual_bool.cpp ;

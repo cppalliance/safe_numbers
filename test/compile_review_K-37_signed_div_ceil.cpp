@@ -7,6 +7,7 @@
 // Cluster K-37 (S3): div_ceil applies ^ to signed safe types, so div_ceil and next_multiple_of do
 // not compile for any signed type. Finding L09-F1-01; reproducer review/verdicts/L09-F1-01/min.cpp.
 // Contract C.UTIL.DIVCEIL.1 (d): the signed forms round the quotient toward positive infinity.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <cstdint>

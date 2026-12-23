@@ -8,6 +8,7 @@
 // nothing and leaves the target unmodified; a bounded target throws std::domain_error. It is
 // never stored reduced.
 // A bounded target also throws under a digit grouping locale, up to the 64-bit limit.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

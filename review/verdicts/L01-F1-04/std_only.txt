@@ -1,6 +1,0 @@
-gcc-O2 full build-rc=0 
-gcc-O2 control-only build-rc=0
-clang-O2 full build-rc=1 review/verdicts/L01-F1-04/std_only.cpp:12:13: note: cannot refer to element -1 of array of 8 elements in a constant expression
-clang-O2 control-only build-rc=0
-clang-fuzz full build-rc=1 review/verdicts/L01-F1-04/std_only.cpp:12:13: note: cannot refer to element -1 of array of 8 elements in a constant expression
-clang-fuzz control-only build-rc=0

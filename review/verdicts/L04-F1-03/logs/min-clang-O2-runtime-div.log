@@ -1,5 +1,0 @@
-Undefined symbols for architecture arm64:
-  "boost::safe_numbers::detail::impl::_compile_assert_fail_18()", referenced from:
-      _main in min-ab10ac.o
-ld: symbol(s) not found for architecture arm64
-clang++: error: linker command failed with exit code 1 (use -v to see invocation)

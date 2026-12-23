@@ -7,6 +7,7 @@
 // review/verdicts/L01-F2-05/min.cpp.
 // Contract C.CHARCONV.FLOAT.1: hex text is read as hexadecimal floating-point notation, so the
 // text to_chars writes reads back as the same value.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/safe_numbers/charconv.hpp>

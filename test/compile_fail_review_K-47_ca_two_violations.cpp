@@ -11,6 +11,7 @@
 // Contract C.CA.DIAG.1 (compile_time_checks.adoc, Requirements and Behavior): GCC at -O1 or
 // higher reports a constant zero divisor, and the page
 // says this exact test shape becomes a build error.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers/unsigned_integers.hpp>
 #include <boost/core/lightweight_test.hpp>

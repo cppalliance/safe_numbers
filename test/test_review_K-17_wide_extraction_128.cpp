@@ -7,6 +7,7 @@
 // reproducer review/verdicts/L01-F1-03/min.cpp.
 // Contract C.IO.IN.1: text that is not a number sets the fail bit; a number ends at the first
 // character that is not a digit.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

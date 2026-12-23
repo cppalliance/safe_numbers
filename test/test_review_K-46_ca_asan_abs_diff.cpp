@@ -10,6 +10,7 @@
 // review/verdicts/L05-F2-04/min.cpp.
 // Contract C.UTIL.ABSDIFF.1 and C.CA.SCOPE.1: abs_diff never errors, and an operation that is not
 // executed is not diagnosed.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

@@ -10,6 +10,7 @@
 // reproducer review/verdicts/L11-F4-01/min.cpp.
 // Contract C.CA.DIAG.1 (the bad_min example of compile_time_checks.adoc): a constant
 // i32{INT32_MIN} / i32{-1} is a build error on GCC and on Clang 14 or later.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers/signed_integers.hpp>
 #include <cstdint>

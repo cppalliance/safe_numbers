@@ -10,6 +10,7 @@
 // the one the type's own operator throws: std::domain_error for a zero divisor and
 // std::overflow_error for an overflow. Today the noexcept checks fail and the first throwing call
 // terminates the process.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

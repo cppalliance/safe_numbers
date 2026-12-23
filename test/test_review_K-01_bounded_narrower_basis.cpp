@@ -6,6 +6,7 @@
 // validating. Finding HX-01; reproducer review/verdicts/HX-01/min.cpp.
 // Contract C.BOUNDED.CONV.2: the target constructor throws std::domain_error when the value is
 // outside [Min2, Max2]; otherwise the value is preserved.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

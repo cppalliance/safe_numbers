@@ -7,6 +7,7 @@
 // Contract C.CMATH.INT.2 (Q-12 (a)): for a finite input whose rounded value is outside the range
 // of the result, the call never returns an integer other than the correctly rounded value without
 // reporting an error. The error is std::domain_error, as for NaN and infinity (plan 2.3).
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

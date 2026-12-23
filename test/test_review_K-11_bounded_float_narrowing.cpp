@@ -6,6 +6,7 @@
 // with no error. Finding L06-F3-04 (rows 4 and 5); reproducer review/verdicts/L06-F3-04/min.cpp.
 // Contract bounded_float.adoc:118: a narrowing conversion (f64 to f32) that overflows to infinity
 // is an error (std::overflow_error), also when the target is another bounded_float.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

@@ -11,6 +11,7 @@
 // throws std::overflow_error, which in a constant expression is a compile error. Before the fix GCC
 // passes 2^64 + 1 as 1 and the initializer is a valid constant. GCC's default -Woverflow warning
 // on the token is silenced below so that only a library diagnostic can make this test pass.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 

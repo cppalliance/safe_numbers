@@ -8,6 +8,7 @@
 // be used as bounds. Finding L06-F1-01; reproducer review/verdicts/L06-F1-01/min.cpp.
 // Contract C.BOUNDED.BOUNDTYPES.1 (Q-15): safe integer types are valid bounds of bounded_uint and
 // bounded_int.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <cstdint>

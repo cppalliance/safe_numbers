@@ -9,6 +9,7 @@
 // Contract C.API.NOEXCEPT (design proposal, examples/strict_arithmetic.cpp:36): the library builds
 // with -fno-exceptions, reporting errors through boost::throw_exception. Compile only, so no
 // boost::throw_exception definition is needed.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 

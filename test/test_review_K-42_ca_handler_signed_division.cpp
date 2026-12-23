@@ -8,6 +8,7 @@
 // handler exemption. Finding L04-F1-03; reproducer review/verdicts/L04-F1-03/min.cpp.
 // Contract C.CA.SCOPE.2 (compile_time_checks.adoc, policies.adoc): user handler types
 // are exempt; the handler defines the result (the wrapping handler returns the dividend).
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

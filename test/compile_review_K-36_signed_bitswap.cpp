@@ -8,6 +8,7 @@
 // L02-F1-03; reproducer review/verdicts/L02-F1-03/min.cpp.
 // Contract C.BIT.BITSWAP.1 (bit.adoc:174): bitswap is declared and works for every non-bounded
 // integer type.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <cstdint>

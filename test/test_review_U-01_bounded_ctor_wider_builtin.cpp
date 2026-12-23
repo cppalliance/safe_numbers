@@ -6,6 +6,7 @@
 // validator. It asserts the opposite of the Q-04 answer (a) in C.UINT.CTOR.2 and C.BOUNDED.CTOR.1:
 // a bounded type built from a wider builtin must range check the argument, not its truncation to
 // the basis type. It passes once that constructor rejects or range checks such arguments.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/core/lightweight_test.hpp>
 

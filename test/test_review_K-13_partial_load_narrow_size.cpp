@@ -8,6 +8,7 @@
 // lanes; partial_store writes min(size, N) lanes. The storage below holds 512 elements, so every
 // access the library makes stays in bounds and the test itself has no undefined behavior.
 // The count type is 8-bit, 16-bit, signed, unsigned, or wide; a negative count means no lanes.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers/simd.hpp>
 #include <boost/core/lightweight_test.hpp>

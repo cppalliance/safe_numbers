@@ -6,6 +6,7 @@
 // more. Finding L01-F3-01 (upstream int128); reproducer review/verdicts/L01-F3-01/min.cpp.
 // Contract C.FMT.SPEC.1: a width the builtin formatters reject gives std::format_error, as it
 // does for u64; the parser has no undefined behavior.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/safe_numbers/format.hpp>

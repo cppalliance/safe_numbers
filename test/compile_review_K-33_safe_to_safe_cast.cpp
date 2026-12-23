@@ -9,6 +9,7 @@
 // review/verdicts/L03-F4-01/min.cpp.
 // Contract C.CONV.SAFE2SAFE.1 (Q-17): a direct static_cast between two safe integer types
 // compiles in every direction (the value checks of C.CONV.UINT.1 and C.CONV.SINT.1 apply).
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 

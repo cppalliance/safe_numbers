@@ -10,6 +10,7 @@
 // octal and digit separators give the language value and an out of range token throws
 // std::overflow_error. A floating form throws std::invalid_argument from _u128 and _i128 and
 // does not compile on the other eight (compile_fail_review_K-06_*.cpp).
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>

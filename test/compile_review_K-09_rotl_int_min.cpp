@@ -10,6 +10,7 @@
 // Contract (Q-12 (a)): rotl and rotr are defined for every int count, as std::rotl and std::rotr
 // are. INT_MIN is a multiple of every width, so the result is the operand. Today these calls are
 // not constant expressions (signed overflow in -s).
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <climits>

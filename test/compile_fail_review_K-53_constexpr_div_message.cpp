@@ -9,6 +9,7 @@
 // zero", the runtime path throws "Unsigned uN division by zero". Finding L04-F2-01; reproducer
 // review/verdicts/L04-F2-01/min.cpp.
 // Contract C.UINT.DIV.MSG (DERIVED): one message per operation and width in both contexts.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers/unsigned_integers.hpp>
 

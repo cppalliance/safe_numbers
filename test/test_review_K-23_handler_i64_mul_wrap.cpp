@@ -9,6 +9,7 @@
 // multiplication is the wrapped product. Passes with GCC and Clang (builtin branch); meant to be
 // run with cl.exe x64 and x86, where the intrinsic branch is compiled.
 // The same is checked for every overflow of add, sub and mul on every width.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers/unsigned_integers.hpp>
 #include <boost/safe_numbers/signed_integers.hpp>

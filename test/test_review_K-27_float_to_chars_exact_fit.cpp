@@ -7,6 +7,7 @@
 // review/verdicts/L01-F2-04/min.cpp.
 // Contract C.CHARCONV.FLOAT.1: to_chars without a precision succeeds whenever the buffer holds the
 // shortest representation, as std::to_chars does.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/safe_numbers/charconv.hpp>

@@ -1,3 +1,0 @@
-clang-O2 SN_SHOW_DIAGNOSTIC build-rc=1 boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
-clang-fuzz SN_SHOW_DIAGNOSTIC build-rc=1 boost/charconv/detail/to_chars_integer_impl.hpp:394:21: note: cannot refer to element -1 of array of 8 elements in a constant expression
-gcc-O2 SN_SHOW_DIAGNOSTIC build-rc=0 

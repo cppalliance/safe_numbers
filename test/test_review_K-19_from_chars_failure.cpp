@@ -11,6 +11,7 @@
 // invalid_argument (it is not a number), while an infinity is result_out_of_range.
 // Note: test/test_unsigned_bounded_charconv.cpp and test/test_signed_bounded_charconv.cpp
 // asserted the throw before the fix and now expect result_out_of_range.
+// The review/ files are in the git history only; test/Jamfile says how to read them.
 
 #include <boost/safe_numbers.hpp>
 #include <boost/safe_numbers/charconv.hpp>
