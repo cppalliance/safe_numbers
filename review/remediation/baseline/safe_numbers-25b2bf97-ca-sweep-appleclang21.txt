@@ -64,6 +64,7 @@ test/compile_review_K-36_signed_bitswap.cpp	ok
 test/compile_review_K-37_signed_div_ceil.cpp	ok
 test/compile_review_K-39_std_simd_backend.cpp	ok
 test/compile_review_K-40_ca_valid_constants.cpp	ok
+test/compile_review_K-47_ca_callers.cpp	ok
 test/compile_review_K-52_constexpr_to_chars_base2.cpp	other | static assertion expression is not an integral constant expression
 test/compile_review_U-01_scalar_rejected.cpp	ok
 test/limits_link_1.cpp	ok

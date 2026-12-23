@@ -1,4 +1,4 @@
-tree: /Users/mattborland/Documents/sn-remediation/sn-frozen-s5w2
+tree: /Users/mattborland/Documents/sn-remediation/sn-frozen-s5w3
 K-01 | HX-01 | own | pass | pass
 K-19 | HX-02 | own | pass | pass
 K-30 | HX-03 | own | pass | pass
@@ -24,7 +24,7 @@ none | L02-F1-04 | own | build-error | build-error
 K-40 | L02-F2-01 | own | pass | pass
 K-49 | L02-F2-02 | upstream | VIOLATION  std::vformat("{:L}", u128): expected "1234567"; observed std::format_error "Unsupported format speci | VIOLATION  std::vformat("{:L}", u128): expected "1234567"; observed std::format_error "Unsupported format speci
 K-29 | L02-F2-03 | upstream | VIOLATION  std::ifstream on a FIFO, u128: read 112 of 5000 values, then eof=0 bad=1; the builtin reads 5000 val | VIOLATION  std::ifstream on a regular file, u128: read 497 of 5000 values, then eof=0 bad=1; the builtin reads
-K-45 | L02-F2-04 | own | pass | VIOLATION  case 1: the 128-bit form runs without error when built without the checks, and the 64-bit twin build
+K-45 | L02-F2-04 | own | VIOLATION  case 1: the 128-bit form runs without error when built without the checks, and the 64-bit twin build | VIOLATION  case 1: the 128-bit form runs without error when built without the checks, and the 64-bit twin build
 none | L02-F3-01 | own | pass | pass
 K-06 | L03-F1-01 | own | pass | pass
 K-22 | L03-F1-02 | own | pass | pass
@@ -75,7 +75,7 @@ none | L10-F4-02 | own | VIOLATION  form 1 (u32 += std::reference_wrapper<u32>) 
 none | L10-F4-03 | own | VIOLATION  form 1 (uniform_int_distribution<u32>::result_type) does not compile: the nested type does not exist | VIOLATION  form 1 (uniform_int_distribution<u32>::result_type) does not compile: the nested type does not exist
 none | L10-F4-04 | own | VIOLATION  <boost/safe_numbers.hpp> does not compile after function-like min and max macros are defined (as <wi | VIOLATION  <boost/safe_numbers.hpp> does not compile after function-like min and max macros are defined (as <wi
 K-41 | L11-F4-01 | own | pass | pass
-K-47 | L11-F4-02 | own | pass | pass
+K-47 | L11-F4-02 | own | VIOLATION  [C] -Og: a main with 1 constant violation(s) in try blocks (u32{10} / u32{0}, ...) built with the ma | pass
 K-48 | L11-F4-03 | own | pass | pass
 K-54 | L11-F4-04 | own | pass | VIOLATION  shape 1 (zero divisor on repro.cpp:21) is rejected, but the output does not name repro.cpp:21 and na
 K-24 | L12-F1-01 | own | pass | pass

@@ -709,10 +709,9 @@ Compile-time checks (K-26, K-40 to K-43, K-46 to K-48):
 K-30 (c98ddb1b): 240 throws in constant-evaluated branches go through one macro. `-E -P` with exceptions on is identical
 (host, module define, CUDA stubs, SYCL passes). K-53 text checked again: same file and line, message still quoted.
 
-Module (adf20d63, 57cad283): the global module fragment stages every header, and about 65 public names are exported that
-were not. Clang 23 builds the module at C++20 and C++23; 116 tests build through `import` (41 before; the others use
-`detail` names or need the test's own includes). GCC 16 stops inside Int128 (`boost/int128/charconv.hpp:114`, TU-local
-`int128_pow10`): upstream lead.
+Module (adf20d63, 57cad283, 9673970d): the global module fragment stages every header, and about 65 public names are
+exported that were not. Clang 23 and GCC 16 build the module and run `quick_test.cpp` at C++20 and C++23; with Clang 23,
+116 tests build through `import` (41 before; the others use `detail` names or need the test's own includes).
 
 Tests: 0db7fd23, e0d8ac98 (guards in the upstream-dependent tests). 7bfcce33: the K-11 and U-01 class argument tests did
 not build with Clang below 18; found by the first complete run of the suite with Clang 13.
@@ -725,10 +724,26 @@ Gates at 7bfcce33 or earlier with identical headers (ea4faaf8):
   GCC 13.3 with ASan and UBSan: new tests green.
 - CI toggle check: `quick` builds and `test_unsigned_division` fails with the feature on.
 - G4 from the plan: K-48 on GCC 13.3 arm64, K-39 on `gcc:16` amd64 at C++26 (-O0 and -O2, 45 of 45), K-14 with icpx 2026.1.
-- Findings table (`bin/findings-table.py`, `baseline/safe_numbers-f333d21a-findings.txt`), 83 findings: every fixed cluster
-  is green. Red as expected: upstream K-15 to K-18, K-27 to K-29, K-49 to K-52; documented K-44, K-45 (Clang only now),
+- Findings table (`bin/findings-table.py`, `baseline/safe_numbers-25b2bf97-findings.txt`), 83 findings: every fixed cluster
+  is green, except part C (-Og) of K-47 L11-F4-02 on GCC, a documented limit since 5fd21d6d. Red as expected: upstream K-15 to K-18, K-27 to K-29, K-49 to K-52; documented K-44, K-45,
   K-54. Red by a decision of an earlier session: K-07 L04-F2-03 (`shl<widen>` with a count of 200 throws), K-11 L06-F3-04
   rows 1 to 3 (not upheld by the validator). Red without a cluster: 14 findings behind the open questions
   of REPORT.md 3.2 and L04-F2-02 (rated uninteresting). The L02-F1-04 script stops at
   its setup check since U-01: `u64{-1}` and `u128{-1}` now throw at run time and are errors in constant evaluation, and
   floating point arguments are deleted, so its question is answered.
+
+G5 round 2 (2c7a350b..f333d21a): K-26, K-30, K-40 to K-43, K-46, K-48 and the exports clean. Found and fixed:
+- 5fd21d6d: forcing the operators and named functions inline made GCC reject correct code (run-time operands in a function
+  with `optimize("O0")`; the address of `div_ceil` or `next_multiple_of` at -O1). On GCC only internal helpers are forced
+  now. The overflow conditions are plain arithmetic on the operands, because GCC 11 to 13 fold the overflow builtins too
+  late once the operators are ordinary functions. Test `compile_review_K-47_ca_callers.cpp`: 19 errors before, none now.
+  Cost on GCC: fewer reports at -Os and none at -Og (both as before the session; forced inlining at -Og also rejected a
+  correct `a > b ? a - b : b - a`), and some missed 128-bit ones in files with hundreds of them.
+- 2eacb4ae: i128 sums and differences are decided on 64-bit words, and products too where the compiler has no `__int128`
+  (GCC 11, 12 and i386 had lost reports). The three conditions agree with `__int128` in 440 million checks (147 million
+  pairs; the commit message says pairs by mistake): every 8-bit
+  pair, and powers of two with neighbors plus random values at 16 to 128 bits, both compilers, -O1 to -O3, UBSan.
+  A first form of the product was miscompiled by GCC 16.2 (`leads/gcc16_vrp_miscompile.cpp`); the library avoids it.
+- 589162e6: the inactive expression macros put their operand in parentheses; a GCC 12 warning in NEVER_NULL.
+- 9673970d: the module fragment lacked `<boost/int128/charconv.hpp>`, which stopped GCC 16.
+- The clang-win CI job is excluded from the K-30 and valid-constants lines.
