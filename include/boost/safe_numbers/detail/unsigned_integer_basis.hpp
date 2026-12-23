@@ -667,7 +667,7 @@ struct add_helper
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
             // Saturation produces a defined value, so it must keep evaluating at
             // constant evaluation time instead of failing the build with a throw
-            if (std::is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
+            if (is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
             {
                 if constexpr (std::is_same_v<BasisType, std::uint8_t>)
                 {
@@ -728,7 +728,7 @@ struct add_helper
         {
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
 
-            if (!std::is_constant_evaluated())
+            if (!is_constant_evaluated())
             {
                 const bool overflowed {impl::unsigned_intrin_add(lhs_basis, rhs_basis, res)};
 
@@ -896,7 +896,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
     // so the throw is discarded where the operator is noexcept (GCC -Wterminate)
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::throw_exception))
     {
-        if (std::is_constant_evaluated())
+        if (is_constant_evaluated())
         {
             BasisType res {};
             if (impl::unsigned_no_intrin_add(static_cast<BasisType>(lhs), static_cast<BasisType>(rhs), res))
@@ -1205,7 +1205,7 @@ struct sub_helper
 
             // Saturation produces a defined value, so it must keep evaluating at
             // constant evaluation time instead of failing the build with a throw
-            if (std::is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
+            if (is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
             {
                 if constexpr (std::is_same_v<BasisType, std::uint8_t>)
                 {
@@ -1261,7 +1261,7 @@ struct sub_helper
         {
             #if (BOOST_SAFE_NUMBERS_HAS_BUILTIN(__builtin_sub_overflow) || BOOST_SAFE_NUMBERS_HAS_BUILTIN(_subborrow_u64) || defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X86_INTRIN)) && !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
 
-            if (!std::is_constant_evaluated())
+            if (!is_constant_evaluated())
             {
                 const bool underflowed {impl::unsigned_intrin_sub(lhs_basis, rhs_basis, res)};
 
@@ -1370,7 +1370,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::throw_exception))
     {
-        if (std::is_constant_evaluated())
+        if (is_constant_evaluated())
         {
             BasisType res {};
             if (impl::unsigned_no_intrin_sub(static_cast<BasisType>(lhs), static_cast<BasisType>(rhs), res))
@@ -1537,7 +1537,7 @@ struct mul_helper
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
             // Saturation produces a defined value, so it must keep evaluating at
             // constant evaluation time instead of failing the build with a throw
-            if (std::is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
+            if (is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
             {
                 if constexpr (std::is_same_v<BasisType, std::uint8_t>)
                 {
@@ -1596,7 +1596,7 @@ struct mul_helper
         {
             #if (BOOST_SAFE_NUMBERS_HAS_BUILTIN(__builtin_mul_overflow) || BOOST_SAFE_NUMBERS_HAS_BUILTIN(_umul128)) && !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
 
-            if (!std::is_constant_evaluated())
+            if (!is_constant_evaluated())
             {
                 const bool overflowed {impl::unsigned_intrin_mul(lhs_basis, rhs_basis, res)};
 
@@ -1722,7 +1722,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::throw_exception))
     {
-        if (std::is_constant_evaluated())
+        if (is_constant_evaluated())
         {
             BasisType res {};
             if (impl::no_intrin_mul(static_cast<BasisType>(lhs), static_cast<BasisType>(rhs), res))
@@ -1918,7 +1918,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
     // so both keep the clean constant evaluation diagnostic
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::throw_exception) || policy_equals<ErrorPolicy>(overflow_policy::saturate))
     {
-        if (std::is_constant_evaluated())
+        if (is_constant_evaluated())
         {
             const auto divisor {static_cast<BasisType>(rhs)};
             if (divisor == 0U) [[unlikely]]
@@ -2122,7 +2122,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
     // so both keep the clean constant evaluation diagnostic
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::throw_exception) || policy_equals<ErrorPolicy>(overflow_policy::saturate))
     {
-        if (std::is_constant_evaluated())
+        if (is_constant_evaluated())
         {
             const auto divisor {static_cast<BasisType>(rhs)};
             if (divisor == 0U) [[unlikely]]

@@ -215,7 +215,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr aut
             const auto msg {conversion_msg<From, To>(!is_negative_integer(value))};
 
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-            if (std::is_constant_evaluated())
+            if (is_constant_evaluated())
             {
                 BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error(msg)); // LCOV_EXCL_LINE
             }

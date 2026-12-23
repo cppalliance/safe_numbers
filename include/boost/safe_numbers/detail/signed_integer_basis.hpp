@@ -662,7 +662,7 @@ struct signed_add_helper
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
             // Saturation produces a defined value, so it must keep evaluating at
             // constant evaluation time instead of failing the build with a throw
-            if (std::is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
+            if (is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
             {
                 if (status == signed_overflow_status::overflow)
                 {
@@ -771,7 +771,7 @@ struct signed_add_helper
         {
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
 
-            if (!std::is_constant_evaluated())
+            if (!is_constant_evaluated())
             {
                 const auto status {impl::signed_intrin_add(lhs_basis, rhs_basis, result)};
 
@@ -903,7 +903,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
     // so the throw is discarded where the operator is noexcept (GCC -Wterminate)
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::throw_exception))
     {
-        if (std::is_constant_evaluated())
+        if (is_constant_evaluated())
         {
             BasisType res {};
             const auto status {impl::signed_no_intrin_add(static_cast<BasisType>(lhs), static_cast<BasisType>(rhs), res)};
@@ -1297,7 +1297,7 @@ struct signed_sub_helper
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
             // Saturation produces a defined value, so it must keep evaluating at
             // constant evaluation time instead of failing the build with a throw
-            if (std::is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
+            if (is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
             {
                 if (status == signed_overflow_status::overflow)
                 {
@@ -1406,7 +1406,7 @@ struct signed_sub_helper
         {
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
 
-            if (!std::is_constant_evaluated())
+            if (!is_constant_evaluated())
             {
                 const auto status {impl::signed_intrin_sub(lhs_basis, rhs_basis, result)};
 
@@ -1519,7 +1519,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::throw_exception))
     {
-        if (std::is_constant_evaluated())
+        if (is_constant_evaluated())
         {
             BasisType res {};
             const auto status {impl::signed_no_intrin_sub(static_cast<BasisType>(lhs), static_cast<BasisType>(rhs), res)};
@@ -1884,7 +1884,7 @@ struct signed_mul_helper
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
             // Saturation produces a defined value, so it must keep evaluating at
             // constant evaluation time instead of failing the build with a throw
-            if (std::is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
+            if (is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
             {
                 if (status == signed_overflow_status::overflow)
                 {
@@ -1997,7 +1997,7 @@ struct signed_mul_helper
         {
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
 
-            if (!std::is_constant_evaluated())
+            if (!is_constant_evaluated())
             {
                 const auto status {impl::signed_intrin_mul(lhs_basis, rhs_basis, result)};
 
@@ -2127,7 +2127,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::throw_exception))
     {
-        if (std::is_constant_evaluated())
+        if (is_constant_evaluated())
         {
             BasisType res {};
             const auto status {impl::signed_no_intrin_mul(static_cast<BasisType>(lhs), static_cast<BasisType>(rhs), res)};
@@ -2298,7 +2298,7 @@ struct signed_div_helper
             else
             {
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, std::int8_t>)
                     {
@@ -2354,7 +2354,7 @@ struct signed_div_helper
             else
             {
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, std::int8_t>)
                     {
@@ -2596,7 +2596,7 @@ struct signed_mod_helper
             else
             {
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, std::int8_t>)
                     {
@@ -2656,7 +2656,7 @@ struct signed_mod_helper
             else
             {
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, std::int8_t>)
                     {

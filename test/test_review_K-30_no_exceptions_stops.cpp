@@ -3,7 +3,7 @@
 // https://www.boost.org/LICENSE_1_0.txt
 //
 // Cluster K-30 follow-up: with exceptions disabled, no violation at run time may return a value.
-// Clang 14 with -std=c++2b and libstdc++ 12 takes the constant-evaluated branch at run time, and that
+// Clang 14 with -std=c++2b and libstdc++ 12 took the constant-evaluated branch at run time, and that
 // branch then returned the wrapped result. Every violation ends in boost::throw_exception or in std::abort.
 
 #include <boost/safe_numbers.hpp>

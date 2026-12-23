@@ -59,7 +59,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto checked_float_narrow(const From ra
         if (bits == inf_bits && !impl::constexpr_isinf(raw))
         {
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-            if (std::is_constant_evaluated())
+            if (detail::is_constant_evaluated())
             {
                 BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("bounded_float narrowing conversion overflow")); // LCOV_EXCL_LINE
             }
@@ -124,7 +124,7 @@ public:
         if (detail::impl::constexpr_isnan(raw))
         {
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-            if (std::is_constant_evaluated())
+            if (detail::is_constant_evaluated())
             {
                 BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_float NaN value")); // LCOV_EXCL_LINE
             }
@@ -141,7 +141,7 @@ public:
         if (raw < min_raw || raw > max_raw)
         {
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-            if (std::is_constant_evaluated())
+            if (detail::is_constant_evaluated())
             {
                 BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_float value out of range")); // LCOV_EXCL_LINE
             }

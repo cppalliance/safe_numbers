@@ -219,7 +219,7 @@ constexpr auto signed_add_lanes(const storage_t<B, N>& lhs, const storage_t<B, N
 {
 #if BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
     // Constant evaluation takes the vector form below
-    if (!std::is_constant_evaluated())
+    if (!is_constant_evaluated())
     {
         return signed_add_scalar<B, N>(lhs, rhs);
     }
@@ -244,7 +244,7 @@ constexpr auto signed_sub_lanes(const storage_t<B, N>& lhs, const storage_t<B, N
 {
 #if BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
     // Constant evaluation takes the vector form below
-    if (!std::is_constant_evaluated())
+    if (!is_constant_evaluated())
     {
         return signed_sub_scalar<B, N>(lhs, rhs);
     }
@@ -269,7 +269,7 @@ constexpr auto signed_mul_lanes(const storage_t<B, N>& lhs, const storage_t<B, N
 {
 #if BOOST_SAFE_NUMBERS_SIMD_SIGNED_SCALAR
     // Constant evaluation takes the vector form below
-    if (!std::is_constant_evaluated())
+    if (!is_constant_evaluated())
     {
         return signed_mul_scalar<B, N>(lhs, rhs);
     }
