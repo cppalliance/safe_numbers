@@ -74,7 +74,7 @@ u32 ok(u32 a, u32 b) { return a / b; }             // fine: nothing is known abo
 u8  ok_sat() { return saturating_add(u8{200}, u8{100}); } // fine: saturate defines this as 255
 ----
 
-A function with several violations gets one report for each.
+One build may not show every violation of a function, so fix what is reported and build again.
 
 [#ctc_optimizer_proofs]
 == What the Optimizer Can Prove
@@ -191,7 +191,7 @@ It is inert at `-O0` and on MSVC, and a build that succeeds without a report beh
 The mechanism uses the `error` function attribute, which earlier Clang lacks; enabling the feature on such a compiler (for example Clang 13) is a compile-time `#error` rather than a silent no-op.
 * *GCC* reports a violation as a compile error that names the precondition and, through its `inlined from` notes, your line.
 It is the reference toolset for the diagnostic.
-It can merge functions that become identical and report only one of them, so fix what is reported and build again.
+It can merge functions that become identical and then reports only one of them.
 * *Clang* (14 or later) also reports violations as compile errors, including inside `try` blocks, but folds fewer constants than GCC, above all for 128-bit types.
 Its compile error names the line of the library header that holds the check, not the line of your code.
 Clang 23 adds your line when it is given `-fdiagnostics-show-inlining-chain -g`; with an older Clang, build the same file with GCC.
@@ -199,6 +199,9 @@ With `-flto` Clang reports at link time, and a `-flto=thin` link of a shared lib
 * *Sanitizers.* No diagnostic is promised under a sanitizer.
 The checks are inactive under AddressSanitizer and HWAddressSanitizer.
 Under other sanitizers they stay on, but the instrumentation can hide a violation from the optimizer.
+* *Device code and modules.* The checks are inactive in CUDA and SYCL device code; host code in the same file is still checked.
+They are also inactive in the C++ module when GCC builds it.
+* *Function targets.* With Clang the operators are always inlined, so a function whose `target` attribute removes a feature of the build, for example `target("no-avx")` with `-mavx2`, can not use them.
 * *Provable violations only.* An operation is diagnosed only when the optimizer proves at build time that it violates its precondition; otherwise it takes the normal runtime path.
 Runtime values can be proven too; see <<ctc_optimizer_proofs>>.
 On 32-bit targets some 128-bit products can go unreported.
