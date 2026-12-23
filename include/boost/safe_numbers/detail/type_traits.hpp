@@ -6,6 +6,7 @@
 #define BOOST_SAFE_NUMBERS_DETAIL_TYPE_TRAITS_HPP
 
 #include <boost/safe_numbers/detail/config.hpp>
+#include <boost/safe_numbers/detail/compile_assert_operands.hpp>
 #include <boost/int128/int128.hpp>
 #include <boost/safe_numbers/overflow_policy.hpp>
 #include <boost/safe_numbers/detail/throw_exception.hpp>
@@ -79,7 +80,7 @@ inline constexpr bool all_values_fit_v {fundamental_signed_integral<From> == fun
     fundamental_signed_integral<To> && sizeof(From) < sizeof(To)};
 
 template <fundamental_integer T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto is_negative_integer(const T value) noexcept -> bool
+BOOST_SAFE_NUMBERS_HOST_DEVICE BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto is_negative_integer(const T value) noexcept -> bool
 {
     if constexpr (fundamental_signed_integral<T>)
     {
@@ -94,7 +95,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto is_negative_integer(const T value)
 
 // lhs < rhs by value
 template <fundamental_integer T, fundamental_integer U>
-BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto integer_less(const T lhs, const U rhs) noexcept -> bool
+BOOST_SAFE_NUMBERS_HOST_DEVICE BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto integer_less(const T lhs, const U rhs) noexcept -> bool
 {
     // Wide enough for the two's complement pattern of every value of both types
     using pattern_type = std::conditional_t<(sizeof(T) <= sizeof(std::uint64_t) && sizeof(U) <= sizeof(std::uint64_t)),
@@ -118,7 +119,7 @@ using limits_type_t = std::conditional_t<sizeof(T) != sizeof(int128::uint128), s
 
 // True when value is also a value of To
 template <fundamental_integer To, fundamental_integer From>
-BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto integer_fits(const From value) noexcept -> bool
+BOOST_SAFE_NUMBERS_HOST_DEVICE BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto integer_fits(const From value) noexcept -> bool
 {
     if constexpr (all_values_fit_v<From, To>)
     {
@@ -204,7 +205,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto conversion_msg(const bool overflow
 
 // value as a To, which throws std::domain_error when To can not hold it
 template <fundamental_integer To, fundamental_integer From>
-BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto convert_integer(const From value)
+BOOST_SAFE_NUMBERS_HOST_DEVICE BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto convert_integer(const From value)
     noexcept(all_values_fit_v<From, To>) -> To
 {
     if constexpr (!all_values_fit_v<From, To>)
