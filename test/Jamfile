@@ -302,7 +302,9 @@ compile-fail compile_fail_review_K-40_ca_i128_sub_overflow.cpp : $(ca-req) $(ca-
 compile-fail compile_fail_review_K-40_ca_i128_div_min.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
 # -O2 inlines less than -O3: the first one was not reported by Clang, the second one not by GCC 11
 compile-fail compile_fail_review_K-40_ca_i128_functor.cpp : $(ca-req-O2) $(ca-clang-only) $(ca-no-sanitizer) ;
-compile-fail compile_fail_review_K-40_ca_u128_literal.cpp : $(ca-req-O2) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+# GCC 14 for i686 reports this one at -O3 only
+compile-fail compile_fail_review_K-40_ca_u128_literal.cpp : $(ca-req-O2) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no <address-model>32:<build>no ;
+compile-fail compile_fail_review_K-40_ca_u128_literal_div.cpp : $(ca-req-O2) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
 # A valid constant operation is never rejected; -O1 folds less than -O3
 compile compile_review_K-40_ca_valid_constants.cpp : $(ca-req) $(ca-gcc-clang) ;
 compile compile_review_K-40_ca_valid_constants.cpp : $(ca-req-O1) $(ca-gcc-clang) : compile_review_K-40_ca_valid_constants_O1 ;

@@ -264,4 +264,11 @@ BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr bool ca_product_fits(const T a, co
 
 #endif // BOOST_SAFE_NUMBERS_GCC_COMPILE_ASSERT
 
+// The conversion helpers. 32-bit GCC reports fewer 128-bit violations when they are always inlined.
+#ifdef __SIZEOF_INT128__
+#define BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_CONVERSION BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE
+#else
+#define BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_CONVERSION
+#endif
+
 #endif // BOOST_SAFE_NUMBERS_DETAIL_COMPILE_ASSERT_OPERANDS_HPP
