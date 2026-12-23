@@ -747,3 +747,44 @@ G5 round 2 (2c7a350b..f333d21a): K-26, K-30, K-40 to K-43, K-46, K-48 and the ex
 - 589162e6: the inactive expression macros put their operand in parentheses; a GCC 12 warning in NEVER_NULL.
 - 9673970d: the module fragment lacked `<boost/int128/charconv.hpp>`, which stopped GCC 16.
 - The clang-win CI job is excluded from the K-30 and valid-constants lines.
+
+## 2026-12-22 Session 5 G5 round 3 (final integration review) and close
+
+Review of `bf074d6..25b2bf97`: no correct program breaks on GCC, no wrong answer of the helpers in 1.0 billion pairs, no
+new warning. Fixed, one commit each:
+- c755dfd1 (K-30): without exceptions, Clang 14 with `-std=c++2b` and libstdc++ 12 returned the wrapped value of a
+  violation. The branch now calls `std::abort`.
+- 28cb8ed9 (K-40): Clang at -O2 did not report constant `i128` sums and differences in function objects.
+- 7a945089 (K-40): GCC 11 at -O2 did not report `u128` operations on `int` literals.
+- 265fa956: the checks are inactive in CUDA and SYCL device code and in the GCC module, none of which could build them
+  (SYCL, GCC module) or only with 94 more warnings (nvcc).
+- 0bda44c7, 2a93a62b, 3c758fcc: a wrong sentence and two limits on the docs page, a stale test comment, `cf-diag.py`.
+- 61b1195d, found by the gates of the commits above: the cause of the first item. `std::is_constant_evaluated()` is true at
+  run time there (LLVM 55638), so violations also threw without a location and most compile-time checks were skipped. All
+  114 uses go through `detail::is_constant_evaluated()`, which uses the builtin. New run test: 41 failures before, 0 now.
+  Correction: the K-26 test was red in that configuration since 630e4339. Wave 1 and 2 had run Clang 14 at C++20 only,
+  and Drone runs `2b` as well.
+
+Left as recorded in ledger section 5: the `detail` basis types over `unsigned __int128`, some constant `i128` products on
+Clang, duplicate traits, the Clang `target` attribute limit.
+
+Gates on the headers of 61b1195d:
+- G3 host, C++20 and C++23: 0 regressions, g++-16 526 pass, Apple Clang 510 pass, no compile-fail entry compiles, same
+  diagnostics as before. The 4 and 20 entries that do not pass are excluded by design. Baselines `safe_numbers-61b1195d-*`.
+- Whole suite, Clang 14 `-std=c++2b`, release, Ubuntu 22.04 arm64: 509 pass, 0 fail. New tests, debug and release: Clang 13
+  and 14 (C++20 and 2b), GCC 11 and 12 all pass.
+- Compile-assert tests on i386 GCC 14, s390x GCC 13 and Clang 15 to 17: all as expected.
+- Module: Clang 23 and GCC 16 build it and run `quick_test.cpp`, feature off and on. nvcc 12.8 and icpx: feature on builds,
+  a host violation is still reported, no added warning.
+- Violation files against the session start: no report lost on Apple Clang and g++-16 at -O2. The first run of this
+  comparison checked no file on the host (BSD `xargs -I` limit); the script now fails when a file is missing.
+
+Session 5 close. All 55 rows of ledger section 3 are `committed`. Session 5 was the last one of the plan. For Matt:
+1. Nothing is pushed: `mythos_review` (origin has an older state of it) and the upstream `sn-*` branches need a push and
+   PRs. Charconv develop moved to c63ce6a and Decimal develop to 68a883a0, so recheck or rebase those branches first.
+2. Uncomment a line in `test/Jamfile` when its upstream fix is in develop: K-15 to K-18, K-27 to K-29, K-49 to K-52 (11
+   lines; K-51 needs 2 GiB, so it is opt-in).
+3. Only CI can check: MSVC (x86 C4723 is still open on develop), clang-win, Cygwin, CUDA and SYCL runs on a device.
+4. The 15 open questions of REPORT.md 3.2.
+5. Report the GCC 16.2 miscompile (`leads/gcc16_vrp_miscompile.cpp`) or not.
+6. The tests in `modules/Jamfile` include the headers and never import the module; only `quick_test.cpp` checks it.
