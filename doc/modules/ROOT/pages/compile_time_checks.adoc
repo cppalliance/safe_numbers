@@ -185,7 +185,8 @@ With the feature on, the internal helpers that hold a check are always inlined, 
 The feature is a best-effort diagnostic layered on top of the existing runtime safety, not a replacement for it. The runtime checks always apply; this only adds earlier detection for the constant cases the optimizer can prove.
 ====
 
-* *Compiler and optimization.* GCC, or Clang 14 or later, with optimization enabled (`-O1` or higher; `-O2` and `-O3` find the most, and `-Os` finds fewer).
+* *Compiler and optimization.* GCC, or Clang 14 or later, with optimization enabled (`-O1` or higher).
+With GCC, `-Os` finds fewer violations and `-Og` finds none.
 It is inert at `-O0` and on MSVC, and a build that succeeds without a report behaves as it does without the feature.
 The mechanism uses the `error` function attribute, which earlier Clang lacks; enabling the feature on such a compiler (for example Clang 13) is a compile-time `#error` rather than a silent no-op.
 * *GCC* reports a violation as a compile error that names the precondition and, through its `inlined from` notes, your line.
