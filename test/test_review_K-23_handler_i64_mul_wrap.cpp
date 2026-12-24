@@ -63,16 +63,16 @@ enum class side
     below
 };
 
+// MSVC reports the padding that the alignment of uint128 adds
+#ifdef _MSC_VER
+#  pragma warning(disable : 4324)
+#endif
+
 struct outcome
 {
     int128::uint128 wrapped;
     side left;
 };
-
-// MSVC reports the padding that the alignment of uint128 adds
-#ifdef _MSC_VER
-#  pragma warning(disable : 4324)
-#endif
 
 template <typename Basis>
 inline constexpr int width_of {static_cast<int>(sizeof(Basis)) * 8};

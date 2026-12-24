@@ -23,6 +23,7 @@ namespace boost::safe_numbers::detail {
 #ifdef _MSC_VER
 #  pragma warning(push)
 #  pragma warning(disable:4702) // Unreachable code is only true with exceptions enabled
+#  pragma warning(disable:4324) // The alignment of uint128 pads literal_parse_result on ARM64
 #endif
 
 // Value of a hexadecimal digit, or 16 when the character is not one (this also rejects '.', 'p', '+', '-').
