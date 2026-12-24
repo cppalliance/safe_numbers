@@ -47,6 +47,14 @@ inline constexpr bool msvc_arm64_workarounds {true};
 inline constexpr bool msvc_arm64_workarounds {false};
 #endif
 
+// MSVC 14.52 for x86 at /O2 turns the mask of x < 0 on signed bytes into sar r8, 7 and may
+// then copy it into esp or ebp, so the function loses its stack
+#if defined(_MSC_VER) && !defined(__clang__) && defined(_M_IX86)
+inline constexpr bool msvc_x86_workarounds {true};
+#else
+inline constexpr bool msvc_x86_workarounds {false};
+#endif
+
 // Builds the array {f(0), f(1), ..., f(N - 1)}
 template <typename R, std::size_t N, typename F>
 constexpr auto make_lanes(F f) -> std::array<R, N>
@@ -306,12 +314,26 @@ private:
         return array_vec{make_lanes<B, lanes>([&](const std::size_t i) { return f(lhs.lanes_[i], rhs.lanes_[i]); })};
     }
 
+    // The value to compare a lane by. The workaround maps signed bytes to unsigned ones of the
+    // same order, which never become the sign mask that MSVC gets wrong.
+    static constexpr auto compare_key(const B x) noexcept
+    {
+        if constexpr (msvc_x86_workarounds && std::is_same_v<B, std::int8_t>)
+        {
+            return static_cast<unsigned>(static_cast<std::uint8_t>(x)) ^ 0x80U;
+        }
+        else
+        {
+            return x;
+        }
+    }
+
     template <typename F>
     static constexpr auto compare(const array_vec& lhs, const array_vec& rhs, F f) noexcept -> mask_type
     {
         return mask_type{raw_lanes, make_lanes<mask_lane_type, lanes>([&](const std::size_t i)
         {
-            return mask_type::lane_of(f(lhs.lanes_[i], rhs.lanes_[i]));
+            return mask_type::lane_of(f(compare_key(lhs.lanes_[i]), compare_key(rhs.lanes_[i])));
         })};
     }
 
@@ -447,12 +469,12 @@ public:
 
     friend constexpr auto operator==(const array_vec& lhs, const array_vec& rhs) noexcept -> mask_type
     {
-        return compare(lhs, rhs, [](const B x, const B y) { return x == y; });
+        return compare(lhs, rhs, [](const auto x, const auto y) { return x == y; });
     }
 
     friend constexpr auto operator!=(const array_vec& lhs, const array_vec& rhs) noexcept -> mask_type
     {
-        return compare(lhs, rhs, [](const B x, const B y) { return x != y; });
+        return compare(lhs, rhs, [](const auto x, const auto y) { return x != y; });
     }
 
     #ifdef __clang__
@@ -463,22 +485,22 @@ public:
 
     friend constexpr auto operator<(const array_vec& lhs, const array_vec& rhs) noexcept -> mask_type
     {
-        return compare(lhs, rhs, [](const B x, const B y) { return x < y; });
+        return compare(lhs, rhs, [](const auto x, const auto y) { return x < y; });
     }
 
     friend constexpr auto operator<=(const array_vec& lhs, const array_vec& rhs) noexcept -> mask_type
     {
-        return compare(lhs, rhs, [](const B x, const B y) { return x <= y; });
+        return compare(lhs, rhs, [](const auto x, const auto y) { return x <= y; });
     }
 
     friend constexpr auto operator>(const array_vec& lhs, const array_vec& rhs) noexcept -> mask_type
     {
-        return compare(lhs, rhs, [](const B x, const B y) { return x > y; });
+        return compare(lhs, rhs, [](const auto x, const auto y) { return x > y; });
     }
 
     friend constexpr auto operator>=(const array_vec& lhs, const array_vec& rhs) noexcept -> mask_type
     {
-        return compare(lhs, rhs, [](const B x, const B y) { return x >= y; });
+        return compare(lhs, rhs, [](const auto x, const auto y) { return x >= y; });
     }
 };
 
