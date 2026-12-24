@@ -326,7 +326,23 @@ run test_review_K-46_ca_asan_abs_diff.cpp : : : $(ca-req) $(ca-gcc-clang) $(ca-n
 # The defect is a build error under AddressSanitizer (GCC 15 and 16), so this one does not need its run time library
 compile test_review_K-46_ca_asan_abs_diff.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <cxxflags>-fsanitize=address <target-os>windows:<build>no <target-os>cygwin:<build>no : test_review_K-46_ca_asan_abs_diff_asan ;
 # GCC 16 stopped inlining after the first violation in a function
-compile-fail compile_fail_review_K-47_ca_two_violations.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+# The counters of a coverage build hide both violations from GCC. Boost.CI passes --coverage as a plain flag
+rule ca-no-coverage ( properties * )
+{
+    local flags ;
+    for local p in $(properties)
+    {
+        if $(p:G) = <cxxflags>
+        {
+            flags += $(p:G=) ;
+        }
+    }
+    if [ MATCH "(--coverage)" : $(flags) ]
+    {
+        return <build>no ;
+    }
+}
+compile-fail compile_fail_review_K-47_ca_two_violations.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no <conditional>@ca-no-coverage ;
 # The forced inlining behind K-47 accepts every caller
 compile compile_review_K-47_ca_callers.cpp : $(ca-req) $(ca-gcc-clang) ;
 compile compile_review_K-47_ca_callers.cpp : $(ca-req-O1) $(ca-gcc-clang) : compile_review_K-47_ca_callers_O1 ;

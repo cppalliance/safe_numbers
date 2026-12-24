@@ -196,9 +196,9 @@ It can merge functions that become identical and then reports only one of them.
 Its compile error names the line of the library header that holds the check, not the line of your code.
 Clang 23 adds your line when it is given `-fdiagnostics-show-inlining-chain -g`; with an older Clang, build the same file with GCC.
 With `-flto` Clang reports at link time, and a `-flto=thin` link of a shared library can print the error and still succeed, so check the link output.
-* *Sanitizers.* No diagnostic is promised under a sanitizer.
+* *Sanitizers and coverage.* No diagnostic is promised under a sanitizer or in a coverage build (`--coverage`).
 The checks are inactive under AddressSanitizer and HWAddressSanitizer.
-Under other sanitizers they stay on, but the instrumentation can hide a violation from the optimizer.
+Under other sanitizers and with coverage they stay on, but the instrumentation can hide a violation from the optimizer.
 * *Device code and modules.* The checks are inactive in CUDA and SYCL device code; host code in the same file is still checked.
 They are also inactive in the C++ module when GCC builds it.
 * *Function targets.* With Clang the operators are always inlined, so a function whose `target` attribute removes a feature of the build, for example `target("no-avx")` with `-mavx2`, can not use them.
