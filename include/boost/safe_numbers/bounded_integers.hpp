@@ -66,7 +66,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto below_bound(const U value, const U
 
 } // namespace detail
 
-template <auto Min, auto Max>
+BOOST_SAFE_NUMBERS_EXPORT template <auto Min, auto Max>
     requires (detail::valid_bound<decltype(Min)> &&
               detail::valid_bound<decltype(Max)> &&
               detail::raw_value(Max) > detail::raw_value(Min))
@@ -92,7 +92,7 @@ private:
     {
         if constexpr (std::is_integral_v<underlying_type>)
         {
-            if (!std::is_constant_evaluated())
+            if (!detail::is_constant_evaluated())
             {
                 // The bounds are folded to constants first so the assumption is a pure
                 // comparison; a bound equal to the type's own limit is left out
@@ -140,9 +140,9 @@ public:
         if (val < min_val || val > max_val)
         {
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-            if (std::is_constant_evaluated())
+            if (detail::is_constant_evaluated())
             {
-                throw std::domain_error("bounded_uint value out of range"); // LCOV_EXCL_LINE
+                BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_uint value out of range")); // LCOV_EXCL_LINE
             }
             else
             #endif
@@ -154,7 +154,62 @@ public:
         basis_ = val;
     }
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const underlying_type val) : bounded_uint{basis_type{val}} {}
+    // Only underlying_type itself, not what converts to it. Without a default template argument
+    // nested braces can not convert to it either
+    template <typename T>
+        requires std::is_same_v<T, underlying_type>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const T val) : bounded_uint{basis_type{val}} {}
+
+    // Any other integer type is compared with the bounds by value, before it is narrowed
+    template <detail::fundamental_integer T>
+        requires (!std::is_same_v<T, underlying_type>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const T val)
+    {
+        constexpr auto min_raw {static_cast<underlying_type>(detail::raw_value(Min))};
+        constexpr auto max_raw {static_cast<underlying_type>(detail::raw_value(Max))};
+
+        if (detail::integer_less(val, min_raw) || detail::integer_less(max_raw, val))
+        {
+            #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
+            if (detail::is_constant_evaluated())
+            {
+                BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_uint value out of range")); // LCOV_EXCL_LINE
+            }
+            else
+            #endif
+            {
+                BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "bounded_uint value out of range");
+            }
+        }
+
+        basis_ = basis_type{static_cast<underlying_type>(val)};
+    }
+
+    // An enumeration or class type converts once, then its value is checked as that integer type.
+    // An enumeration is taken by value, so that a bit-field can be an argument
+    template <typename T>
+        requires (std::is_enum_v<T> && detail::indirect_integer<T>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(const T val)
+        : bounded_uint{detail::implicit_value<detail::implicit_arithmetic_t<T>>(val)} {}
+
+    // A class that converts to this type, also explicitly, or implicitly to basis_type is left
+    // to their constructors, which T&& would otherwise beat
+    template <typename T>
+        requires (!std::is_enum_v<std::remove_cvref_t<T>> && detail::indirect_integer<T&&> &&
+                  !detail::converts_to_target<T&&, bounded_uint> && !std::is_convertible_v<T&&, basis_type>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(T&& val)
+        : bounded_uint{detail::implicit_value<detail::implicit_arithmetic_t<T&&>>(std::forward<T>(val))} {}
+
+    // Floating and character types would be narrowed or reinterpreted
+    template <detail::non_integer_arithmetic T>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(T) = delete;
+
+    template <typename T>
+        requires std::is_same_v<T, bool>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_uint(T) noexcept
+    {
+        static_assert(detail::dependent_false<T>, "Construction from bool is not allowed");
+    }
 
     template <typename OtherBasis>
         requires (detail::is_unsigned_library_type_v<OtherBasis> || detail::is_fundamental_unsigned_integral_v<OtherBasis>)
@@ -169,9 +224,9 @@ public:
             if (raw > static_cast<detail::underlying_type_t<basis_type>>(std::numeric_limits<raw_other>::max()))
             {
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (detail::is_constant_evaluated())
                 {
-                    throw std::domain_error("bounded_uint conversion overflow"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_uint conversion overflow")); // LCOV_EXCL_LINE
                 }
                 else
                 #endif
@@ -184,7 +239,7 @@ public:
         }
         else
         {
-            return static_cast<OtherBasis>(raw);
+            return static_cast<OtherBasis>(static_cast<detail::underlying_type_t<OtherBasis>>(raw));
         }
     }
 
@@ -193,8 +248,30 @@ public:
     {
         assume_domain();
         using target_basis = typename bounded_uint<Min2, Max2>::basis_type;
-        const auto raw {static_cast<detail::underlying_type_t<basis_type>>(basis_)};
-        return bounded_uint<Min2, Max2>{static_cast<target_basis>(raw)};
+        using target_underlying = detail::underlying_type_t<target_basis>;
+        using source_underlying = detail::underlying_type_t<basis_type>;
+
+        // The range is tested in the wider of the two types, before any narrowing
+        using wide_type = std::conditional_t<(sizeof(source_underlying) >= sizeof(target_underlying)), source_underlying, target_underlying>;
+        constexpr auto min_raw {static_cast<wide_type>(static_cast<target_underlying>(detail::raw_value(Min2)))};
+        constexpr auto max_raw {static_cast<wide_type>(static_cast<target_underlying>(detail::raw_value(Max2)))};
+        const auto raw {static_cast<wide_type>(static_cast<source_underlying>(basis_))};
+
+        if (detail::out_of_bounds(raw, min_raw, max_raw))
+        {
+            #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
+            if (detail::is_constant_evaluated())
+            {
+                BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_uint value out of range")); // LCOV_EXCL_LINE
+            }
+            else
+            #endif
+            {
+                BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "bounded_uint value out of range");
+            }
+        }
+
+        return bounded_uint<Min2, Max2>{target_basis{static_cast<target_underlying>(raw)}};
     }
 
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] explicit constexpr operator basis_type() const noexcept { assume_domain(); return basis_; }
@@ -266,9 +343,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::add_op(con
     if (detail::impl::unsigned_no_intrin_add(lhs_raw, rhs_raw, res))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::overflow_error("bounded_uint addition overflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("bounded_uint addition overflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -280,9 +357,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::add_op(con
     if (detail::out_of_bounds(res, min_raw, max_raw))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_uint addition result out of range"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_uint addition result out of range")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -311,9 +388,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::sub_op(con
     if (detail::impl::unsigned_no_intrin_sub(lhs_raw, rhs_raw, res))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::underflow_error("bounded_uint subtraction underflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("bounded_uint subtraction underflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -325,9 +402,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::sub_op(con
     if (detail::out_of_bounds(res, min_raw, max_raw))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_uint subtraction result out of range"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_uint subtraction result out of range")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -356,9 +433,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::mul_op(con
     if (detail::impl::no_intrin_mul(lhs_raw, rhs_raw, res))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::overflow_error("bounded_uint multiplication overflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("bounded_uint multiplication overflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -370,9 +447,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::mul_op(con
     if (detail::out_of_bounds(res, min_raw, max_raw))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_uint multiplication result out of range"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_uint multiplication result out of range")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -400,9 +477,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::div_op(con
     if (rhs_raw == 0U) [[unlikely]]
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_uint division by zero"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_uint division by zero")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -424,9 +501,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::div_op(con
     if (detail::out_of_bounds(res, min_raw, max_raw))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_uint division result out of range"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_uint division result out of range")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -454,9 +531,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::mod_op(con
     if (rhs_raw == 0U) [[unlikely]]
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_uint modulo by zero"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_uint modulo by zero")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -478,9 +555,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::mod_op(con
     if (detail::out_of_bounds(res, min_raw, max_raw))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_uint modulo result out of range"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_uint modulo result out of range")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -546,9 +623,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::operator++
     if (detail::impl::unsigned_no_intrin_add(raw, static_cast<underlying>(1U), res))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::overflow_error("bounded_uint increment overflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("bounded_uint increment overflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -560,9 +637,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::operator++
     if (res > max_raw)
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_uint increment result out of range"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_uint increment result out of range")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -600,9 +677,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::operator--
     if (detail::impl::unsigned_no_intrin_sub(raw, static_cast<underlying>(1U), res))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::underflow_error("bounded_uint decrement underflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("bounded_uint decrement underflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -614,9 +691,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::operator--
     if (detail::below_bound(res, min_raw))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_uint decrement result out of range"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_uint decrement result out of range")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -648,7 +725,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_uint<Min, Max>::operator--
 
 namespace boost::safe_numbers {
 
-template <auto Min, auto Max>
+BOOST_SAFE_NUMBERS_EXPORT template <auto Min, auto Max>
     requires (detail::valid_signed_bound<decltype(Min)> &&
               detail::valid_signed_bound<decltype(Max)> &&
               detail::signed_raw_value(Max) > detail::signed_raw_value(Min))
@@ -682,7 +759,7 @@ private:
     {
         if constexpr (std::is_integral_v<underlying_type>)
         {
-            if (!std::is_constant_evaluated())
+            if (!detail::is_constant_evaluated())
             {
                 // The bounds are folded to constants first so the assumption is a pure
                 // comparison; a bound equal to the type's own limit is left out
@@ -730,9 +807,9 @@ public:
         if (val < min_val || val > max_val)
         {
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-            if (std::is_constant_evaluated())
+            if (detail::is_constant_evaluated())
             {
-                throw std::domain_error("bounded_int value out of range"); // LCOV_EXCL_LINE
+                BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_int value out of range")); // LCOV_EXCL_LINE
             }
             else
             #endif
@@ -744,7 +821,62 @@ public:
         basis_ = val;
     }
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(const underlying_type val) : bounded_int{basis_type{val}} {}
+    // Only underlying_type itself, not what converts to it. Without a default template argument
+    // nested braces can not convert to it either
+    template <typename T>
+        requires std::is_same_v<T, underlying_type>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(const T val) : bounded_int{basis_type{val}} {}
+
+    // Any other integer type is compared with the bounds by value, before it is narrowed
+    template <detail::fundamental_integer T>
+        requires (!std::is_same_v<T, underlying_type>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(const T val)
+    {
+        constexpr auto min_raw {static_cast<underlying_type>(detail::signed_raw_value(Min))};
+        constexpr auto max_raw {static_cast<underlying_type>(detail::signed_raw_value(Max))};
+
+        if (detail::integer_less(val, min_raw) || detail::integer_less(max_raw, val))
+        {
+            #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
+            if (detail::is_constant_evaluated())
+            {
+                BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_int value out of range")); // LCOV_EXCL_LINE
+            }
+            else
+            #endif
+            {
+                BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "bounded_int value out of range");
+            }
+        }
+
+        basis_ = basis_type{static_cast<underlying_type>(val)};
+    }
+
+    // An enumeration or class type converts once, then its value is checked as that integer type.
+    // An enumeration is taken by value, so that a bit-field can be an argument
+    template <typename T>
+        requires (std::is_enum_v<T> && detail::indirect_integer<T>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(const T val)
+        : bounded_int{detail::implicit_value<detail::implicit_arithmetic_t<T>>(val)} {}
+
+    // A class that converts to this type, also explicitly, or implicitly to basis_type is left
+    // to their constructors, which T&& would otherwise beat
+    template <typename T>
+        requires (!std::is_enum_v<std::remove_cvref_t<T>> && detail::indirect_integer<T&&> &&
+                  !detail::converts_to_target<T&&, bounded_int> && !std::is_convertible_v<T&&, basis_type>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(T&& val)
+        : bounded_int{detail::implicit_value<detail::implicit_arithmetic_t<T&&>>(std::forward<T>(val))} {}
+
+    // Floating and character types would be narrowed or reinterpreted
+    template <detail::non_integer_arithmetic T>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(T) = delete;
+
+    template <typename T>
+        requires std::is_same_v<T, bool>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr bounded_int(T) noexcept
+    {
+        static_assert(detail::dependent_false<T>, "Construction from bool is not allowed");
+    }
 
     template <typename OtherBasis>
         requires (detail::is_signed_library_type_v<OtherBasis> || detail::is_fundamental_signed_integral_v<OtherBasis>)
@@ -760,9 +892,9 @@ public:
                 raw < static_cast<detail::underlying_type_t<basis_type>>(std::numeric_limits<raw_other>::min()))
             {
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (detail::is_constant_evaluated())
                 {
-                    throw std::domain_error("bounded_int conversion overflow"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_int conversion overflow")); // LCOV_EXCL_LINE
                 }
                 else
                 #endif
@@ -775,7 +907,7 @@ public:
         }
         else
         {
-            return static_cast<OtherBasis>(raw);
+            return static_cast<OtherBasis>(static_cast<detail::underlying_type_t<OtherBasis>>(raw));
         }
     }
 
@@ -785,7 +917,28 @@ public:
         assume_domain();
         using target_basis = typename bounded_int<Min2, Max2>::basis_type;
         using target_underlying = detail::underlying_type_t<target_basis>;
-        const auto raw {static_cast<detail::underlying_type_t<basis_type>>(basis_)};
+        using source_underlying = detail::underlying_type_t<basis_type>;
+
+        // The range is tested in the wider of the two types, before any narrowing
+        using wide_type = std::conditional_t<(sizeof(source_underlying) >= sizeof(target_underlying)), source_underlying, target_underlying>;
+        constexpr auto min_raw {static_cast<wide_type>(static_cast<target_underlying>(detail::signed_raw_value(Min2)))};
+        constexpr auto max_raw {static_cast<wide_type>(static_cast<target_underlying>(detail::signed_raw_value(Max2)))};
+        const auto raw {static_cast<wide_type>(static_cast<source_underlying>(basis_))};
+
+        if (detail::out_of_bounds(raw, min_raw, max_raw))
+        {
+            #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
+            if (detail::is_constant_evaluated())
+            {
+                BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_int value out of range")); // LCOV_EXCL_LINE
+            }
+            else
+            #endif
+            {
+                BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "bounded_int value out of range");
+            }
+        }
+
         return bounded_int<Min2, Max2>{target_basis{static_cast<target_underlying>(raw)}};
     }
 
@@ -860,9 +1013,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::operator-()
     if (raw == std::numeric_limits<underlying>::min()) [[unlikely]]
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::overflow_error("bounded_int negation overflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("bounded_int negation overflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -897,9 +1050,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::add_op(cons
     if (status == detail::impl::signed_overflow_status::overflow)
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::overflow_error("bounded_int addition overflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("bounded_int addition overflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -910,9 +1063,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::add_op(cons
     else if (status == detail::impl::signed_overflow_status::underflow)
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::underflow_error("bounded_int addition underflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("bounded_int addition underflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -924,9 +1077,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::add_op(cons
     if (detail::out_of_bounds(res, min_raw, max_raw))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_int addition result out of range"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_int addition result out of range")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -960,9 +1113,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::sub_op(cons
     if (status == detail::impl::signed_overflow_status::overflow)
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::overflow_error("bounded_int subtraction overflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("bounded_int subtraction overflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -973,9 +1126,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::sub_op(cons
     else if (status == detail::impl::signed_overflow_status::underflow)
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::underflow_error("bounded_int subtraction underflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("bounded_int subtraction underflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -987,9 +1140,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::sub_op(cons
     if (detail::out_of_bounds(res, min_raw, max_raw))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_int subtraction result out of range"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_int subtraction result out of range")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -1023,9 +1176,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::mul_op(cons
     if (status == detail::impl::signed_overflow_status::overflow)
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::overflow_error("bounded_int multiplication overflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("bounded_int multiplication overflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -1036,9 +1189,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::mul_op(cons
     else if (status == detail::impl::signed_overflow_status::underflow)
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::underflow_error("bounded_int multiplication underflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("bounded_int multiplication underflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -1050,9 +1203,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::mul_op(cons
     if (detail::out_of_bounds(res, min_raw, max_raw))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_int multiplication result out of range"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_int multiplication result out of range")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -1084,9 +1237,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::div_op(cons
     if (rhs_raw == static_cast<underlying>(0)) [[unlikely]]
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_int division by zero"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_int division by zero")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -1099,9 +1252,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::div_op(cons
         rhs_raw == static_cast<underlying>(-1)) [[unlikely]]
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::overflow_error("bounded_int division overflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("bounded_int division overflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -1129,9 +1282,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::div_op(cons
     if (detail::out_of_bounds(res, min_raw, max_raw))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_int division result out of range"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_int division result out of range")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -1163,9 +1316,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::mod_op(cons
     if (rhs_raw == static_cast<underlying>(0)) [[unlikely]]
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_int modulo by zero"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_int modulo by zero")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -1178,9 +1331,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::mod_op(cons
         rhs_raw == static_cast<underlying>(-1)) [[unlikely]]
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::overflow_error("bounded_int modulo overflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("bounded_int modulo overflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -1208,9 +1361,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::mod_op(cons
     if (detail::out_of_bounds(res, min_raw, max_raw))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_int modulo result out of range"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_int modulo result out of range")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -1285,9 +1438,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::operator++(
     if (status != detail::impl::signed_overflow_status::no_error)
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::overflow_error("bounded_int increment overflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("bounded_int increment overflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -1299,9 +1452,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::operator++(
     if (res > max_raw)
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_int increment result out of range"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_int increment result out of range")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -1340,9 +1493,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::operator--(
     if (status != detail::impl::signed_overflow_status::no_error)
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::underflow_error("bounded_int decrement underflow"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("bounded_int decrement underflow")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -1354,9 +1507,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::operator--(
     if (detail::below_bound(res, min_raw))
     {
         #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-        if (std::is_constant_evaluated())
+        if (detail::is_constant_evaluated())
         {
-            throw std::domain_error("bounded_int decrement result out of range"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("bounded_int decrement result out of range")); // LCOV_EXCL_LINE
         }
         else
         #endif
@@ -1384,11 +1537,13 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto bounded_int<Min, Max>::operator--(
 
 // Mixed-bounds blocking for bounded_int
 
-#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP(OP_NAME, OP_SYMBOL)                                                              \
+// The static_assert is the error. The result type of a comparison is declared and its value
+// is usable where the call is, so that no second error follows
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP_RETURNING(OP_NAME, OP_SYMBOL, RESULT, ...)                                      \
 template <auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>                                                                          \
     requires (LHSMin != RHSMin || LHSMax != RHSMax)                                                                                     \
-constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                       \
-                         const boost::safe_numbers::bounded_int<RHSMin, RHSMax>)                                                        \
+constexpr RESULT OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                     \
+                           const boost::safe_numbers::bounded_int<RHSMin, RHSMax>)                                                      \
 {                                                                                                                                       \
     static_assert(boost::safe_numbers::detail::dependent_false<                                                                         \
                       boost::safe_numbers::bounded_int<LHSMin, LHSMax>,                                                                 \
@@ -1396,14 +1551,17 @@ constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<LHSMin, LHSMax>,
                   "Can not perform " OP_NAME " between bounded_int types with different bounds. "                                        \
                   "Both operands must have the same Min and Max.");                                                                      \
                                                                                                                                         \
-    return boost::safe_numbers::bounded_int<LHSMin, LHSMax>(                                                                            \
-        typename boost::safe_numbers::bounded_int<LHSMin, LHSMax>::basis_type{0});                                                      \
+    return __VA_ARGS__;                                                                                                                \
 }
+
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP(OP_NAME, OP_SYMBOL)                                                             \
+    BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP_RETURNING(OP_NAME, OP_SYMBOL, auto,                                                 \
+        boost::safe_numbers::bounded_int<LHSMin, LHSMax>(typename boost::safe_numbers::bounded_int<LHSMin, LHSMax>::basis_type{boost::safe_numbers::detail::underlying_type_t<boost::safe_numbers::bounded_int<LHSMin, LHSMax>>{0}}))
 
 namespace boost::safe_numbers {
 
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("comparison", operator<=>)
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("equality", operator==)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP_RETURNING("comparison", operator<=>, std::strong_ordering, std::strong_ordering::equal)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP_RETURNING("equality", operator==, bool, false)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("addition", operator+)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("subtraction", operator-)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("multiplication", operator*)
@@ -1413,6 +1571,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP("modulo", operator%)
 } // namespace boost::safe_numbers
 
 #undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP
+#undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_INT_OP_RETURNING
 
 // Bitwise operations blocking for bounded_int
 
@@ -1425,7 +1584,7 @@ constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_int<Min, Max>,      
                   "Can not perform " OP_NAME " between bounded_int types as the results would be non-sensical");               \
                                                                                                                                \
     return boost::safe_numbers::bounded_int<Min, Max>(                                                                         \
-        typename boost::safe_numbers::bounded_int<Min, Max>::basis_type{0});                                                   \
+        typename boost::safe_numbers::bounded_int<Min, Max>::basis_type{boost::safe_numbers::detail::underlying_type_t<boost::safe_numbers::bounded_int<Min, Max>>{0}}); \
 }
 
 namespace boost::safe_numbers {
@@ -1440,11 +1599,13 @@ BOOST_SAFE_NUMBERS_DEFINE_BOUNDED_INT_BITWISE_OP("left shift", operator<<)
 
 #undef BOOST_SAFE_NUMBERS_DEFINE_BOUNDED_INT_BITWISE_OP
 
-#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP(OP_NAME, OP_SYMBOL)                                                             \
+// The static_assert is the error. The result type of a comparison is declared and its value
+// is usable where the call is, so that no second error follows
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP_RETURNING(OP_NAME, OP_SYMBOL, RESULT, ...)                                     \
 template <auto LHSMin, auto LHSMax, auto RHSMin, auto RHSMax>                                                                          \
     requires (LHSMin != RHSMin || LHSMax != RHSMax)                                                                                     \
-constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                      \
-                         const boost::safe_numbers::bounded_uint<RHSMin, RHSMax>)                                                       \
+constexpr RESULT OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                    \
+                           const boost::safe_numbers::bounded_uint<RHSMin, RHSMax>)                                                     \
 {                                                                                                                                       \
     static_assert(boost::safe_numbers::detail::dependent_false<                                                                         \
                       boost::safe_numbers::bounded_uint<LHSMin, LHSMax>,                                                                \
@@ -1452,14 +1613,17 @@ constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<LHSMin, LHSMax>
                   "Can not perform " OP_NAME " between bounded_uint types with different bounds. "                                       \
                   "Both operands must have the same Min and Max.");                                                                      \
                                                                                                                                         \
-    return boost::safe_numbers::bounded_uint<LHSMin, LHSMax>(                                                                           \
-        typename boost::safe_numbers::bounded_uint<LHSMin, LHSMax>::basis_type{0});                                                     \
+    return __VA_ARGS__;                                                                                                                \
 }
+
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP(OP_NAME, OP_SYMBOL)                                                            \
+    BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP_RETURNING(OP_NAME, OP_SYMBOL, auto,                                                \
+        boost::safe_numbers::bounded_uint<LHSMin, LHSMax>(typename boost::safe_numbers::bounded_uint<LHSMin, LHSMax>::basis_type{boost::safe_numbers::detail::underlying_type_t<boost::safe_numbers::bounded_uint<LHSMin, LHSMax>>{0}}))
 
 namespace boost::safe_numbers {
 
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("comparison", operator<=>)
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("equality", operator==)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP_RETURNING("comparison", operator<=>, std::strong_ordering, std::strong_ordering::equal)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP_RETURNING("equality", operator==, bool, false)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("addition", operator+)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("subtraction", operator-)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("multiplication", operator*)
@@ -1474,6 +1638,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP("left shift", operator<<)
 } // namespace boost::safe_numbers
 
 #undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP
+#undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_BOUNDED_UINT_OP_RETURNING
 
 #define BOOST_SAFE_NUMBERS_DEFINE_BITWISE_OP(OP_NAME, OP_SYMBOL)                                                    \
 template <auto Min, auto Max>                                                                                       \
@@ -1484,7 +1649,7 @@ constexpr auto OP_SYMBOL(const boost::safe_numbers::bounded_uint<Min, Max>,     
                   "Can not perform " OP_NAME "between bounded_uint types as the results would be non-sensical");    \
                                                                                                                     \
     return boost::safe_numbers::bounded_uint<Min, Max>(                                                             \
-        typename boost::safe_numbers::bounded_uint<Min, Max>::basis_type{0});                                       \
+        typename boost::safe_numbers::bounded_uint<Min, Max>::basis_type{boost::safe_numbers::detail::underlying_type_t<boost::safe_numbers::bounded_uint<Min, Max>>{0}}); \
 }                                                                                                                   \
 
 namespace boost::safe_numbers {

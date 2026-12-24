@@ -18,14 +18,17 @@ The underlying storage type (`basis_type`) is automatically selected as the smal
 |===
 | Max Value Range | Selected `basis_type`
 
-| 0 -- 255                     | `u8`
-| 256 -- 65,535                | `u16`
-| 65,536 -- 4,294,967,295     | `u32`
-| 4,294,967,296 -- 2^64 - 1   | `u64`
-| 2^64 -- 2^128 - 1           | `u128`
+| 0 to 255                       | `u8`
+| 256 to 65,535                | `u16`
+| 65,536 to 4,294,967,295     | `u32`
+| 4,294,967,296 to 2^64 - 1   | `u64`
+| 2^64 to 2^128 - 1           | `u128`
 |===
 
-The template parameters `Min` and `Max` can be any non-`bool` unsigned type, including the library's own safe unsigned types (`u8`, `u16`, etc.) or built-in unsigned types (`std::uint8_t`, `unsigned int`, etc.).
+The template parameters `Min` and `Max` can be of any unsigned integer type, including the library's own safe unsigned types (`u8`, `u16`, etc.) or built-in unsigned types (`std::uint8_t`, `unsigned int`, etc.).
+The built-in types are the standard unsigned integer types and the 128-bit unsigned types: `bool`, character, and enumeration bounds do not compile.
+A bound may be of a safe type, as in `bounded_uint<u8{0}, u8{100}>`, and the two bounds may mix types, as in `bounded_uint<u8{0}, 100U>`.
+The types of the bounds are part of the type: `bounded_uint<0U, 100U>` and `bounded_uint<u8{0}, u8{100}>` are different types with the same `basis_type`.
 `Max` must be strictly greater than `Min`.
 
 [source,c++]
@@ -43,8 +46,18 @@ class bounded_uint
 public:
     using basis_type = /* smallest safe unsigned type that fits Max */;
 
-    // Construction
+    // Construction (throws std::domain_error if out of range)
     explicit constexpr bounded_uint(basis_type val);
+    explicit constexpr bounded_uint(underlying_type val);    // The built-in type of basis_type
+
+    template <fundamental_integer T>                        // Any other integer type
+    explicit constexpr bounded_uint(T val);
+
+    template <indirect_integer T>                           // Enumeration or class type
+    explicit constexpr bounded_uint(T&& val);
+
+    template <non_integer_arithmetic T>                     // Floating point, character, _BitInt
+    explicit constexpr bounded_uint(T) = delete;
 
     // Conversion to underlying types
     template <typename OtherBasis>
@@ -99,14 +112,26 @@ constexpr auto operator%(bounded_uint<Min, Max> lhs,
 
 === Construction
 
+A `bounded_uint` is constructed explicitly from a value of its `basis_type`, of the built-in type of `basis_type`, or of any other standard or 128-bit integer type.
+The argument itself is compared with `[Min, Max]` before it is narrowed, so a large value can not wrap into the range.
+A value outside `[Min, Max]` throws `std::domain_error`, and it is a compile error in a constant expression.
+There is no default constructor.
+
 [source,c++]
 ----
-explicit constexpr bounded_uint(basis_type val);
+using percent = bounded_uint<0U, 100U>;
+
+const percent a {100};             // OK
+const percent b {356};             // Throws std::domain_error, although 356 % 256 is 100
+const percent c {-1};              // Throws std::domain_error
+// const percent d {1.5};          // Compile error: floating point
 ----
 
-Constructs a `bounded_uint` from a value of the underlying `basis_type`.
-The value is default-initialized to `Min`.
-If `val` is less than `Min` or greater than `Max`, `std::domain_error` is thrown.
+Floating point, character, and `_BitInt` arguments do not compile, and neither does `bool`, which a `static_assert` rejects.
+An enumeration or class type with an implicit conversion to one integer type is converted once and then checked like that integer.
+A class that is ambiguous between arithmetic types, or whose conversion depends on how the object is passed (const, volatile, lvalue or rvalue) and does not always fit, does not compile, because the picked conversion could already have lost the value; explicit conversion functions to other types do not matter.
+A class with a conversion to the bounded type itself, explicit or not, or an implicit one to its `basis_type` uses that conversion, with a value of the basis type range checked, and a class derived from a safe type is treated as that safe type.
+The xref:unsigned_integers.adoc#unsigned_integers_construction[safe integer types] follow the same rules for which arguments are accepted.
 
 === Conversion to Underlying Types
 
@@ -117,6 +142,8 @@ explicit constexpr operator OtherBasis() const;
 ----
 
 Conversion to other unsigned integral types is explicit.
+The built-in targets are the standard unsigned integer types and the 128-bit unsigned types.
+`bool`, character, signed, and floating point targets do not compile, so `if (x)` does not either.
 Widening conversions always succeed.
 Narrowing conversions perform a runtime bounds check: if the value exceeds the maximum representable value of the target type, `std::domain_error` is thrown.
 
@@ -133,7 +160,8 @@ explicit constexpr operator bounded_uint<Min2, Max2>() const;
 ----
 
 Conversion to a `bounded_uint` with different bounds is explicit.
-The target type's constructor validates that the value falls within `[Min2, Max2]`, throwing `std::domain_error` if it does not.
+The value is checked against `[Min2, Max2]` before it is narrowed to the `basis_type` of the target.
+A value inside the range is preserved, and a value outside it throws `std::domain_error` (a compile error during constant evaluation).
 
 === Comparison Operators
 
@@ -144,7 +172,7 @@ friend constexpr auto operator<=>(bounded_uint lhs, bounded_uint rhs) noexcept
 ----
 
 Full three-way comparison is supported via `pass:[operator<=>]`, which returns `std::strong_ordering`.
-All comparison operators (`<`, `<=`, `>`, `>=`, `==`, `!=`) are available.
+All comparison operators (`<`, `pass:c[<=]`, `>`, `>=`, `==`, `!=`) are available.
 
 === Arithmetic Operators
 
@@ -173,11 +201,11 @@ constexpr auto operator%(bounded_uint<Min, Max> lhs,
 
 Arithmetic is performed on the underlying `basis_type` values.
 The result is then used to construct a new `bounded_uint`, which validates that it falls within `[Min, Max]`.
-If the result is out of bounds, the exception thrown depends on the underlying safe unsigned integer operation:
+A result that `basis_type` cannot represent throws the error of the underlying operation; a result that it can represent but that lies outside `[Min, Max]` throws `std::domain_error`:
 
-- `pass:[+]`: Throws `std::overflow_error` if the result exceeds `Max`
-- `-`: Throws `std::underflow_error` if the result would be below `Min`
-- `pass:[*]`: Throws `std::overflow_error` if the result exceeds `Max`
+- `pass:[+]`: Throws `std::overflow_error` if the sum exceeds the largest value of `basis_type`, otherwise `std::domain_error` if it exceeds `Max`
+- `-`: Throws `std::underflow_error` if the difference would be below zero, otherwise `std::domain_error` if it is below `Min`
+- `pass:[*]`: Throws `std::overflow_error` if the product exceeds the largest value of `basis_type`, otherwise `std::domain_error` if it is outside `[Min, Max]`
 - `/`: Throws `std::domain_error` if dividing by zero, or `std::domain_error` if the result falls outside `[Min, Max]`
 - `%`: Throws `std::domain_error` if the divisor is zero, or `std::domain_error` if the result falls outside `[Min, Max]`
 
@@ -203,12 +231,12 @@ constexpr auto operator--() -> bounded_uint&;
 constexpr auto operator--(int) -> bounded_uint;
 ----
 
-- `++` (pre/post): Adds one to the underlying value and validates the result. Throws `std::overflow_error` if the value is already at `Max`, or `std::domain_error` if the incremented value exceeds the upper bound.
-- `--` (pre/post): Subtracts one from the underlying value and validates the result. Throws `std::underflow_error` if the value is already at `Min`, or `std::domain_error` if the decremented value falls below the lower bound.
+- `++` (pre/post): Adds one to the underlying value and validates the result. Throws `std::overflow_error` if the value is the largest value of `basis_type`, otherwise `std::domain_error` if it is already at `Max`.
+- `--` (pre/post): Subtracts one from the underlying value and validates the result. Throws `std::underflow_error` if the value is zero, otherwise `std::domain_error` if it is already at `Min`.
 
 === Mixed-Bounds Operations
 
-Operations between `bounded_uint` types with different `Min` and `Max` values are compile-time errors.
+Operations between `bounded_uint` types whose `Min` or `Max` differ, in value or in type, are compile-time errors.
 To perform operations between different bounded types, explicitly convert to the same type first.
 
 == Constexpr Support

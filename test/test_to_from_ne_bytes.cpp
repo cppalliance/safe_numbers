@@ -169,6 +169,45 @@ void test_from_ne_bytes_dynamic_size_match()
     BOOST_TEST(result == val);
 }
 
+// =============================================================================
+// u128: known byte pattern, round trips and constant evaluation
+// =============================================================================
+
+constexpr auto u128_counting_value {u128{boost::int128::uint128{std::uint64_t{0x0102030405060708U}, std::uint64_t{0x090A0B0C0D0E0F10U}}}};
+constexpr std::array<std::byte, 16> u128_le_pattern {
+    std::byte{0x10}, std::byte{0x0F}, std::byte{0x0E}, std::byte{0x0D}, std::byte{0x0C}, std::byte{0x0B}, std::byte{0x0A}, std::byte{0x09},
+    std::byte{0x08}, std::byte{0x07}, std::byte{0x06}, std::byte{0x05}, std::byte{0x04}, std::byte{0x03}, std::byte{0x02}, std::byte{0x01}
+};
+constexpr std::array<std::byte, 16> u128_be_pattern {
+    std::byte{0x01}, std::byte{0x02}, std::byte{0x03}, std::byte{0x04}, std::byte{0x05}, std::byte{0x06}, std::byte{0x07}, std::byte{0x08},
+    std::byte{0x09}, std::byte{0x0A}, std::byte{0x0B}, std::byte{0x0C}, std::byte{0x0D}, std::byte{0x0E}, std::byte{0x0F}, std::byte{0x10}
+};
+
+constexpr auto is_little_endian {std::endian::native == std::endian::little};
+constexpr auto u128_native_pattern {is_little_endian ? u128_le_pattern : u128_be_pattern};
+constexpr auto u128_other_pattern {is_little_endian ? u128_be_pattern : u128_le_pattern};
+
+// The order that is not native has to reverse the native bytes
+constexpr auto u128_other_order_bytes() -> std::array<std::byte, 16>
+{
+    return is_little_endian ? to_be_bytes(u128_counting_value) : to_le_bytes(u128_counting_value);
+}
+
+static_assert(to_ne_bytes(u128_counting_value) == u128_native_pattern);
+static_assert(u128_other_order_bytes() == u128_other_pattern);
+static_assert(from_ne_bytes<u128>(std::span<const std::byte, 16>{u128_native_pattern}) == u128_counting_value);
+
+void test_u128_bytes()
+{
+    BOOST_TEST(to_ne_bytes(u128_counting_value) == u128_native_pattern);
+    BOOST_TEST(u128_other_order_bytes() == u128_other_pattern);
+    BOOST_TEST(from_ne_bytes<u128>(std::span<const std::byte, 16>{u128_native_pattern}) == u128_counting_value);
+
+    test_round_trip(u128{boost::int128::uint128{0U}});
+    test_round_trip(u128{~boost::int128::uint128{0U}});
+    test_round_trip(u128_counting_value);
+}
+
 int main()
 {
     test_to_ne_bytes_matches_platform();
@@ -177,6 +216,7 @@ int main()
     test_from_ne_bytes_matches_platform();
 
     test_round_trips();
+    test_u128_bytes();
 
     test_from_ne_bytes_dynamic_size_mismatch();
     test_from_ne_bytes_dynamic_size_match();

@@ -1,0 +1,16 @@
+// Copyright 2026 Matt Borland
+// Distributed under the Boost Software License, Version 1.0.
+// https://www.boost.org/LICENSE_1_0.txt
+//
+// This test MUST FAIL to compile.
+//
+// Unvalidated item U-01: a character does not construct a safe integer.
+
+#include <boost/safe_numbers/unsigned_integers.hpp>
+
+using namespace boost::safe_numbers;
+
+auto from_character()
+{
+    return u8{'a'};
+}

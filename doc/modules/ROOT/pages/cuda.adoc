@@ -174,7 +174,7 @@ This is the default mode because it guarantees a hard failure that cannot be sil
 
 | `untrapped`
 | Records the error in managed memory and returns without calling `__trap()`.
-The kernel completes normally — other threads may continue executing with potentially incorrect values.
+The kernel completes normally, and other threads may continue executing with potentially incorrect values.
 The error is detected on the host when `synchronize()` is called, which throws the appropriate exception.
 This mode preserves the CUDA context, allowing the `device_error_context` to be reused for subsequent kernel launches after catching the exception.
 |===
@@ -214,7 +214,7 @@ public:
 ----
 
 The `device_error_context` class manages a CUDA `__managed__` memory buffer used to capture errors from device code.
-When a safe_numbers operation detects an error on the GPU (overflow, underflow, domain error), the error details — file, line, thread ID, expression, and exception type — are written into this shared buffer.
+When a safe_numbers operation detects an error on the GPU (overflow, underflow, domain error), the error details (file, line, thread ID, expression, and exception type) are written into this shared buffer.
 The host then reads the buffer during `synchronize()` and throws the corresponding `std::exception`.
 
 Only *one* `device_error_context` may exist at a time.
@@ -291,14 +291,14 @@ If an error was captured by device code, the error state is cleared and the appr
 | `std::runtime_error`
 |===
 
-The error state is cleared *before* throwing, so after catching the exception the same context is immediately reusable — no manual `reset()` call is needed.
+The error state is cleared *before* throwing, so after catching the exception the same context is immediately reusable: no manual `reset()` call is needed.
 
 If no device error was captured but `cudaDeviceSynchronize()` returned a non-success status (e.g. from a `__trap()` in trapped mode), a `std::runtime_error` is thrown with the CUDA error string.
 
 == Choosing a Mode
 
 Use `trapped` (the default) when errors must halt execution immediately and silently continuing with wrong results is unacceptable.
-This is the safest option, but the CUDA context cannot be recovered — the process must exit.
+This is the safest option, but the CUDA context cannot be recovered: the process must exit.
 
 Use `untrapped` when you want to detect errors on the host and handle them gracefully (e.g. retry with different inputs, log and continue, or run a fallback path).
 Be aware that other threads in the kernel may continue executing with incorrect values between the point of error and kernel completion.
@@ -316,7 +316,7 @@ Be aware that other threads in the kernel may continue executing with incorrect 
     }
     catch (const std::runtime_error& e)
     {
-        // CUDA context is corrupted — log and terminate
+        // CUDA context is corrupted: log and terminate
         std::cerr << e.what() << std::endl;
         return EXIT_FAILURE;
     }
@@ -333,7 +333,7 @@ Be aware that other threads in the kernel may continue executing with incorrect 
     }
     catch (const std::overflow_error& e)
     {
-        // Context is still valid — can reuse for another launch
+        // Context is still valid: can reuse for another launch
         std::cerr << "Overflow detected: " << e.what() << std::endl;
     }
 }
@@ -341,9 +341,9 @@ Be aware that other threads in the kernel may continue executing with incorrect 
 
 == Examples
 
-* xref:examples.adoc#examples_cuda[CUDA Device Support] — demonstrates that all safe_numbers types and free functions work on a CUDA device.
-* xref:examples.adoc#examples_cuda_error_handling[CUDA Error Handling] — shows how to use `device_error_context` to catch device-side overflow on the host and recover gracefully.
-* xref:examples.adoc#examples_cuda_error_handling_without_error_context[CUDA Error Handling Without Error Context] — demonstrates what happens when an overflow occurs on the device *without* `device_error_context`: the CUDA context is irrecoverably corrupted and no further kernels can be launched.
+* xref:examples.adoc#examples_cuda[CUDA Device Support]: demonstrates that all safe_numbers types and free functions work on a CUDA device.
+* xref:examples.adoc#examples_cuda_error_handling[CUDA Error Handling]: shows how to use `device_error_context` to catch device-side overflow on the host and recover gracefully.
+* xref:examples.adoc#examples_cuda_error_handling_without_error_context[CUDA Error Handling Without Error Context]: demonstrates what happens when an overflow occurs on the device *without* `device_error_context`: the CUDA context is irrecoverably corrupted and no further kernels can be launched.
 
 == Deferred Error Reporting
 

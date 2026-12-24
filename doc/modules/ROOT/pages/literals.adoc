@@ -12,14 +12,17 @@ https://www.boost.org/LICENSE_1_0.txt
 
 The library provides user-defined literal suffixes for concise construction of safe numeric types.
 The literals are defined in the `boost::safe_numbers::literals` namespace.
-The behavior of each literal depends on the target type:
+The behavior of each literal depends on the target type.
 
-- For `_u8`, `_u16`, and `_u32`, the literal value is range-checked and throws `std::overflow_error` if the value exceeds the target type's maximum.
-- The `_u64` literal performs no range check since `unsigned long long` maps directly to `std::uint64_t` (statically verified).
-- The `_u128` literal accepts an integer-form token, parses the digit string, and throws `std::overflow_error` on overflow or `std::invalid_argument` on invalid input.
-- For `_i8`, `_i16`, `_i32`, and `_i64`, the literal magnitude is range-checked against the signed maximum and throws `std::overflow_error` if it exceeds it.
+All integer literals (`_u8` through `_u128` and `_i8` through `_i128`) see the token text and parse it with one shared `constexpr` parser, so every integer token form of the language is accepted and the value is never reduced modulo 2^64 by the compiler.
+`_u128` and `_i128` are raw literal operators taking `const char*`; the other eight are numeric literal operator templates over the characters of the token, so the token is parsed at compile time and a valid literal is folded to a constant when optimization is on.
+
+- A token may be decimal, hexadecimal (`0x` or `0X`), binary (`0b` or `0B`) or octal (a leading `0`), and may contain digit separators (`'`). The value is the language value: `0xFF_u8` is 255, `0b101_u8` is 5, `017_u8` is 15 and `1'000_u16` is 1000.
+- On `_u8` to `_u64` and `_i8` to `_i64`, a floating or malformed token, such as `1.5_u8`, `1e3_u32`, `.5_i8` or a hexadecimal floating form like `0x1p3_u16`, is a compile error (a `static_assert`) wherever the literal is evaluated, also when the value is only used at run time. Unevaluated uses such as `decltype(1.5_u8)`, `noexcept(1.5_u8)` or `requires { 1.5_u8; }` can compile.
+- `_u128` and `_i128` are raw operators and check the token when they are evaluated: at run time such a token throws `std::invalid_argument`, and in a constant expression it is a compile error.
+- A value above the target type's maximum throws `std::overflow_error`, however many digits the token has. This includes `_u64`, whose tokens of 2^64 or more are rejected as well.
+- For the signed literals the token is non-negative, so the range check is against the signed maximum.
   Negative values are formed by applying the wrapper's unary `operator-` to the positive literal: the expression `-42_i32` parses as `-(42_i32)`.
-- The `_i128` literal mirrors `_u128`: it parses an integer-form digit string into `int128` and throws on overflow or invalid input.
 - For `_f32` and `_f64`, the literal is taken as `long double` and range-checked against the target's maximum, throwing `std::overflow_error` on overflow.
 
 [source,c++]
@@ -28,16 +31,24 @@ The behavior of each literal depends on the target type:
 
 namespace boost::safe_numbers::literals {
 
-constexpr auto operator ""_u8(unsigned long long int val) -> u8;
-constexpr auto operator ""_u16(unsigned long long int val) -> u16;
-constexpr auto operator ""_u32(unsigned long long int val) -> u32;
-constexpr auto operator ""_u64(unsigned long long int val) noexcept -> u64;
+template <char... Cs>
+constexpr auto operator ""_u8() -> u8;
+template <char... Cs>
+constexpr auto operator ""_u16() -> u16;
+template <char... Cs>
+constexpr auto operator ""_u32() -> u32;
+template <char... Cs>
+constexpr auto operator ""_u64() -> u64;
 constexpr auto operator ""_u128(const char* str) -> u128;
 
-constexpr auto operator ""_i8(unsigned long long int val) -> i8;
-constexpr auto operator ""_i16(unsigned long long int val) -> i16;
-constexpr auto operator ""_i32(unsigned long long int val) -> i32;
-constexpr auto operator ""_i64(unsigned long long int val) -> i64;
+template <char... Cs>
+constexpr auto operator ""_i8() -> i8;
+template <char... Cs>
+constexpr auto operator ""_i16() -> i16;
+template <char... Cs>
+constexpr auto operator ""_i32() -> i32;
+template <char... Cs>
+constexpr auto operator ""_i64() -> i64;
 constexpr auto operator ""_i128(const char* str) -> i128;
 
 constexpr auto operator ""_f32(long double val) -> f32;
@@ -65,11 +76,11 @@ constexpr auto operator ""_f64(long double val) -> f64;
 
 | `_u64`
 | `u64`
-| No range check (direct conversion from `unsigned long long`)
+| Throws `std::overflow_error` if value > 18,446,744,073,709,551,615
 
 | `_u128`
 | `u128`
-| Parses digit string; throws `std::overflow_error` on overflow, `std::invalid_argument` on invalid input
+| Throws `std::overflow_error` if value > 2^128 - 1, `std::invalid_argument` on a floating or malformed token
 
 | `_i8`
 | `i8`
@@ -89,7 +100,7 @@ constexpr auto operator ""_f64(long double val) -> f64;
 
 | `_i128`
 | `i128`
-| Parses digit string; throws `std::overflow_error` on overflow, `std::invalid_argument` on invalid input
+| Throws `std::overflow_error` if magnitude > 2^127 - 1, `std::invalid_argument` on a floating or malformed token
 
 | `_f32`
 | `f32`
@@ -125,7 +136,8 @@ constexpr auto l {2.718281828459045_f64};
 ----
 
 Literals are `constexpr` and can be used in compile-time contexts.
-When used in a `constexpr` context, an out-of-range value produces a compile error rather than a runtime exception.
+When used in a `constexpr` context, an out-of-range value, or a floating token given to `_u128` or `_i128`, produces a compile error rather than a runtime exception.
+On the other integer literals an evaluated floating token does not compile, whether the value is used at run time or in a constant expression.
 
 == Negative Signed Literals
 

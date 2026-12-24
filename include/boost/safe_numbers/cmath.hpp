@@ -18,6 +18,7 @@
 #endif
 
 #include <cstdint>
+#include <limits>
 #include <type_traits>
 
 #endif // BOOST_SAFE_NUMBERS_BUILD_MODULE
@@ -33,7 +34,7 @@
 namespace boost::safe_numbers {
 
 #define BOOST_SAFE_NUMBERS_DETAIL_FLOAT_UNARY(fn)                                                       \
-template <detail::non_bounded_float_library_type T>                                                     \
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>                                                     \
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto fn(const T x) -> T                           \
 {                                                                                                       \
     using underlying_type = detail::underlying_type_t<T>;                                               \
@@ -42,7 +43,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto fn(const T x) -> T  
 }
 
 #define BOOST_SAFE_NUMBERS_DETAIL_FLOAT_BINARY(fn)                                                      \
-template <detail::non_bounded_float_library_type T>                                                     \
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>                                                     \
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto fn(const T x, const T y) -> T                \
 {                                                                                                       \
     using underlying_type = detail::underlying_type_t<T>;                                               \
@@ -112,7 +113,7 @@ BOOST_SAFE_NUMBERS_DETAIL_FLOAT_BINARY(copysign)
 BOOST_SAFE_NUMBERS_DETAIL_FLOAT_BINARY(nextafter)
 
 // Fused multiply-add
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto fma(const T x, const T y, const T z) -> T
 {
     using underlying_type = detail::underlying_type_t<T>;
@@ -123,7 +124,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto fma(const T x, const
 }
 
 // Scaling by a power of two (integer exponent input, floating-point result)
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto ldexp(const T x, const int exp) -> T
 {
     using underlying_type = detail::underlying_type_t<T>;
@@ -131,7 +132,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto ldexp(const T x, con
         BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::ldexp(static_cast<underlying_type>(x), exp), "ldexp")};
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto scalbn(const T x, const int exp) -> T
 {
     using underlying_type = detail::underlying_type_t<T>;
@@ -139,7 +140,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto scalbn(const T x, co
         BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::scalbn(static_cast<underlying_type>(x), exp), "scalbn")};
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto scalbln(const T x, const long exp) -> T
 {
     using underlying_type = detail::underlying_type_t<T>;
@@ -154,38 +155,38 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto scalbln(const T x, c
 // that needs to reason about infinities and NANs. They are genuinely constexpr
 // because they delegate to the library's own constexpr classification helpers.
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto isnan(const T x) noexcept -> bool
 {
     return detail::impl::constexpr_isnan(static_cast<detail::underlying_type_t<T>>(x));
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto isinf(const T x) noexcept -> bool
 {
     return detail::impl::constexpr_isinf(static_cast<detail::underlying_type_t<T>>(x));
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto isfinite(const T x) noexcept -> bool
 {
     const auto v {static_cast<detail::underlying_type_t<T>>(x)};
     return !detail::impl::constexpr_isinf(v) && !detail::impl::constexpr_isnan(v);
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto isnormal(const T x) noexcept -> bool
 {
     return detail::impl::constexpr_isnormal(static_cast<detail::underlying_type_t<T>>(x));
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto signbit(const T x) noexcept -> bool
 {
     return detail::impl::constexpr_signbit(static_cast<detail::underlying_type_t<T>>(x));
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto fpclassify(const T x) noexcept -> int
 {
     return detail::impl::constexpr_fpclassify(static_cast<detail::underlying_type_t<T>>(x));
@@ -194,7 +195,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto fpclassify(const T x
 // Non-signaling comparison predicates: ordered comparisons that return false
 // (rather than raising) when an operand is NAN.
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto isunordered(const T x, const T y) noexcept -> bool
 {
     using underlying_type = detail::underlying_type_t<T>;
@@ -202,35 +203,35 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto isunordered(const T 
            detail::impl::constexpr_isnan(static_cast<underlying_type>(y));
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto isgreater(const T x, const T y) noexcept -> bool
 {
     using underlying_type = detail::underlying_type_t<T>;
     return !isunordered(x, y) && static_cast<underlying_type>(x) > static_cast<underlying_type>(y);
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto isgreaterequal(const T x, const T y) noexcept -> bool
 {
     using underlying_type = detail::underlying_type_t<T>;
     return !isunordered(x, y) && static_cast<underlying_type>(x) >= static_cast<underlying_type>(y);
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto isless(const T x, const T y) noexcept -> bool
 {
     using underlying_type = detail::underlying_type_t<T>;
     return !isunordered(x, y) && static_cast<underlying_type>(x) < static_cast<underlying_type>(y);
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto islessequal(const T x, const T y) noexcept -> bool
 {
     using underlying_type = detail::underlying_type_t<T>;
     return !isunordered(x, y) && static_cast<underlying_type>(x) <= static_cast<underlying_type>(y);
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto islessgreater(const T x, const T y) noexcept -> bool
 {
     using underlying_type = detail::underlying_type_t<T>;
@@ -243,59 +244,105 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto islessgreater(const 
 // Integer-returning functions
 // ------------------------------
 // These return the safe integer type that matches the width of the std return
-// type. A non-finite input has an unspecified std result (and raises FE_INVALID),
-// so it is reported as a domain error instead. Not constexpr: the underlying std
-// functions are not constexpr in C++20/23.
+// type. A non-finite input, or a finite one whose rounded value does not fit i64,
+// has an unspecified std result (and raises FE_INVALID), so it is reported as a
+// domain error instead. Not constexpr: the underlying std functions are not
+// constexpr in C++20/23.
+//
+// lround and lrint delegate to llround and llrint: the result type is i64 and
+// long is 32 bits on Windows and 32-bit targets.
 
-template <detail::non_bounded_float_library_type T>
+namespace detail::impl {
+
+// True when the rounded value of the finite v lies in [INT64_MIN, INT64_MAX], in any rounding
+// mode. Below 2^63 every float or double is an integer (ulp >= 1), so rounding leaves the values
+// next to the limit unchanged and the test is the exact interval [-2^63, 2^63).
+template <typename F>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto fits_i64(const F v) noexcept -> bool
+{
+    static_assert(std::is_same_v<F, float> || std::is_same_v<F, double>, "ulp at 2^63 must be at least 1");
+
+    constexpr F limit {static_cast<F>(0x1p63)};
+    return v >= -limit && v < limit;
+}
+
+// llround of a finite v that fits_i64. From 2^(digits - 1) on every value is an integer already, so
+// it only converts: newlib (Cygwin) loses bits 32 to 41 of llround(double) above 2^52.
+template <typename F>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto llround_in_range(const F v) noexcept -> std::int64_t
+{
+    constexpr F integral_from {static_cast<F>(std::uint64_t{1} << (std::numeric_limits<F>::digits - 1))};
+
+    if (v >= integral_from || v <= -integral_from)
+    {
+        return static_cast<std::int64_t>(v);
+    }
+
+    return static_cast<std::int64_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::llround(v));
+}
+
+// ilogb of a subnormal v, taken from its bits as a multiple of denorm_min(), which is a normal value.
+// With DAZ set ilogb(v) itself may see a zero (Intel's math library does).
+template <typename F>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto ilogb_subnormal(const F v) noexcept -> std::int32_t
+{
+    constexpr auto denorm_exponent {std::numeric_limits<F>::min_exponent - std::numeric_limits<F>::digits};
+    const auto multiple {static_cast<F>(magnitude_bits(v))};
+
+    return static_cast<std::int32_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::ilogb(multiple) + denorm_exponent);
+}
+
+} // namespace detail::impl
+
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto lround(const T x) -> i64
 {
     using underlying_type = detail::underlying_type_t<T>;
     const auto v {static_cast<underlying_type>(x)};
-    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v))
+    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v) || !detail::impl::fits_i64(v))
     {
         detail::impl::throw_cmath_domain<underlying_type>("lround");
     }
-    return i64{static_cast<std::int64_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::lround(v))};
+    return i64{detail::impl::llround_in_range(v)};
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto llround(const T x) -> i64
 {
     using underlying_type = detail::underlying_type_t<T>;
     const auto v {static_cast<underlying_type>(x)};
-    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v))
+    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v) || !detail::impl::fits_i64(v))
     {
         detail::impl::throw_cmath_domain<underlying_type>("llround");
     }
-    return i64{static_cast<std::int64_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::llround(v))};
+    return i64{detail::impl::llround_in_range(v)};
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto lrint(const T x) -> i64
 {
     using underlying_type = detail::underlying_type_t<T>;
     const auto v {static_cast<underlying_type>(x)};
-    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v))
+    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v) || !detail::impl::fits_i64(v))
     {
         detail::impl::throw_cmath_domain<underlying_type>("lrint");
     }
-    return i64{static_cast<std::int64_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::lrint(v))};
+    return i64{static_cast<std::int64_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::llrint(v))};
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto llrint(const T x) -> i64
 {
     using underlying_type = detail::underlying_type_t<T>;
     const auto v {static_cast<underlying_type>(x)};
-    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v))
+    if (detail::impl::constexpr_isnan(v) || detail::impl::constexpr_isinf(v) || !detail::impl::fits_i64(v))
     {
         detail::impl::throw_cmath_domain<underlying_type>("llrint");
     }
     return i64{static_cast<std::int64_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::llrint(v))};
 }
 
-template <detail::non_bounded_float_library_type T>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto ilogb(const T x) -> i32
 {
     using underlying_type = detail::underlying_type_t<T>;
@@ -305,6 +352,12 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto ilogb(const T x) -> i32
     {
         detail::impl::throw_cmath_domain<underlying_type>("ilogb");
     }
+
+    if (cls == FP_SUBNORMAL)
+    {
+        return i32{detail::impl::ilogb_subnormal(v)};
+    }
+
     return i32{static_cast<std::int32_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::ilogb(v))};
 }
 

@@ -341,20 +341,26 @@ void test_multiple_bases()
 
 void test_from_chars_out_of_bounds()
 {
-    // Value above maximum but within basis type range should throw
+    // Value above maximum but within basis type range is reported as result_out_of_range
     {
         using type = bounded_int<-100, 100>;
         const char str[] = "120";
         auto val {type{i8{50}}};
-        BOOST_TEST_THROWS(from_chars(str, str + std::strlen(str), val), std::domain_error);
+        const auto before {val};
+        const auto r {from_chars(str, str + std::strlen(str), val)};
+        BOOST_TEST(r.ec == std::errc::result_out_of_range);
+        BOOST_TEST(val == before);
     }
 
-    // Value below minimum but within basis type range should throw
+    // Value below minimum but within basis type range is reported as result_out_of_range
     {
         using type = bounded_int<-100, 100>;
         const char str[] = "-120";
         auto val {type{i8{50}}};
-        BOOST_TEST_THROWS(from_chars(str, str + std::strlen(str), val), std::domain_error);
+        const auto before {val};
+        const auto r {from_chars(str, str + std::strlen(str), val)};
+        BOOST_TEST(r.ec == std::errc::result_out_of_range);
+        BOOST_TEST(val == before);
     }
 
     // Value above max for asymmetric range
@@ -362,7 +368,10 @@ void test_from_chars_out_of_bounds()
         using type = bounded_int<-50, 50>;
         const char str[] = "51";
         auto val {type{i8{0}}};
-        BOOST_TEST_THROWS(from_chars(str, str + std::strlen(str), val), std::domain_error);
+        const auto before {val};
+        const auto r {from_chars(str, str + std::strlen(str), val)};
+        BOOST_TEST(r.ec == std::errc::result_out_of_range);
+        BOOST_TEST(val == before);
     }
 
     // Value below min for asymmetric range
@@ -370,7 +379,10 @@ void test_from_chars_out_of_bounds()
         using type = bounded_int<-50, 50>;
         const char str[] = "-51";
         auto val {type{i8{0}}};
-        BOOST_TEST_THROWS(from_chars(str, str + std::strlen(str), val), std::domain_error);
+        const auto before {val};
+        const auto r {from_chars(str, str + std::strlen(str), val)};
+        BOOST_TEST(r.ec == std::errc::result_out_of_range);
+        BOOST_TEST(val == before);
     }
 
     // i16 range: value above max
@@ -378,7 +390,10 @@ void test_from_chars_out_of_bounds()
         using type = bounded_int<-1000, 1000>;
         const char str[] = "1001";
         auto val {type{i16{500}}};
-        BOOST_TEST_THROWS(from_chars(str, str + std::strlen(str), val), std::domain_error);
+        const auto before {val};
+        const auto r {from_chars(str, str + std::strlen(str), val)};
+        BOOST_TEST(r.ec == std::errc::result_out_of_range);
+        BOOST_TEST(val == before);
     }
 
     // i16 range: value below min
@@ -386,7 +401,10 @@ void test_from_chars_out_of_bounds()
         using type = bounded_int<-1000, 1000>;
         const char str[] = "-1001";
         auto val {type{i16{500}}};
-        BOOST_TEST_THROWS(from_chars(str, str + std::strlen(str), val), std::domain_error);
+        const auto before {val};
+        const auto r {from_chars(str, str + std::strlen(str), val)};
+        BOOST_TEST(r.ec == std::errc::result_out_of_range);
+        BOOST_TEST(val == before);
     }
 
     // i32 range: value above max
@@ -394,7 +412,10 @@ void test_from_chars_out_of_bounds()
         using type = bounded_int<-100000, 100000>;
         const char str[] = "100001";
         auto val {type{i32{50000}}};
-        BOOST_TEST_THROWS(from_chars(str, str + std::strlen(str), val), std::domain_error);
+        const auto before {val};
+        const auto r {from_chars(str, str + std::strlen(str), val)};
+        BOOST_TEST(r.ec == std::errc::result_out_of_range);
+        BOOST_TEST(val == before);
     }
 
     // i32 range: value below min
@@ -402,7 +423,10 @@ void test_from_chars_out_of_bounds()
         using type = bounded_int<-100000, 100000>;
         const char str[] = "-100001";
         auto val {type{i32{50000}}};
-        BOOST_TEST_THROWS(from_chars(str, str + std::strlen(str), val), std::domain_error);
+        const auto before {val};
+        const auto r {from_chars(str, str + std::strlen(str), val)};
+        BOOST_TEST(r.ec == std::errc::result_out_of_range);
+        BOOST_TEST(val == before);
     }
 }
 

@@ -7,7 +7,7 @@
 
 #include <boost/safe_numbers/detail/config.hpp>
 #include <boost/safe_numbers/detail/type_traits.hpp>
-#include <boost/safe_numbers/detail/compile_assert.hpp>
+#include <boost/safe_numbers/detail/compile_assert_operands.hpp>
 #include <boost/int128/bit.hpp>
 #include <boost/safe_numbers/detail/throw_exception.hpp>
 #include <boost/safe_numbers/overflow_policy.hpp>
@@ -52,15 +52,45 @@ public:
     // Exposed so that generic code and tests can query the type-level policy
     static constexpr auto error_policy {ErrorPolicy};
 
-private:
-
+    // Public only so that the type is structural (a bound of bounded types): not part of the API
     BasisType basis_ {0U};
-
-public:
 
     constexpr signed_integer_basis() noexcept = default;
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr signed_integer_basis(const BasisType val) noexcept : basis_{val} {}
+    // Only a deduced BasisType, so that nothing converts to it on the way in. A default
+    // template argument would let a braced list such as u8({flags[0]}) do that
+    template <typename T>
+        requires std::is_same_v<T, BasisType>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr signed_integer_basis(const T val) noexcept : basis_{val} {}
+
+    // Other integer types are range checked and throw std::domain_error whatever the policy is
+    template <fundamental_integer T>
+        requires (!std::is_same_v<T, BasisType>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr signed_integer_basis(const T val)
+        noexcept(all_values_fit_v<T, BasisType>)
+        : basis_{convert_integer<BasisType>(val)} {}
+
+    // Floating, character and _BitInt arguments are rejected
+    template <non_integer_arithmetic T>
+    explicit constexpr signed_integer_basis(T) = delete;
+
+    // A class or enumeration converts implicitly to one integer type, which is then used.
+    // An enumeration is taken by value, so that a bit-field can be an argument
+    template <typename T>
+        requires (std::is_enum_v<T> && indirect_integer<T>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr signed_integer_basis(const T val)
+        noexcept(all_values_fit_v<implicit_arithmetic_t<T>, BasisType>)
+        : signed_integer_basis{implicit_value<implicit_arithmetic_t<T>>(val)} {}
+
+    // A class that converts to this type itself, also explicitly, is left to the copy
+    // constructor, which T&& would otherwise beat
+    template <typename T>
+        requires (!std::is_enum_v<std::remove_cvref_t<T>> && indirect_integer<T&&> &&
+                  !converts_to_target<T&&, signed_integer_basis>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr signed_integer_basis(T&& val)
+        noexcept(std::is_nothrow_convertible_v<T&&, implicit_arithmetic_t<T&&>> &&
+                 all_values_fit_v<implicit_arithmetic_t<T&&>, BasisType>)
+        : signed_integer_basis{implicit_value<implicit_arithmetic_t<T&&>>(std::forward<T>(val))} {}
 
     template <typename T>
         requires std::is_same_v<T, bool>
@@ -68,6 +98,19 @@ public:
     {
         static_assert(dependent_false<T>, "Construction from bool is not allowed");
     }
+
+    // Conversion from another safe integer type with the same policy. A value that this type can
+    // not hold throws std::domain_error whatever the policy is
+    template <fundamental_unsigned_integral OtherBasis>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr signed_integer_basis(const unsigned_integer_basis<OtherBasis, ErrorPolicy> val)
+        noexcept(all_values_fit_v<OtherBasis, BasisType>)
+        : basis_{convert_integer<BasisType>(static_cast<OtherBasis>(val))} {}
+
+    template <fundamental_signed_integral OtherBasis>
+        requires (!std::is_same_v<OtherBasis, BasisType>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr signed_integer_basis(const signed_integer_basis<OtherBasis, ErrorPolicy> val)
+        noexcept(all_values_fit_v<OtherBasis, BasisType>)
+        : basis_{convert_integer<BasisType>(static_cast<OtherBasis>(val))} {}
 
     template <fundamental_signed_integral OtherBasis>
     BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] explicit constexpr operator OtherBasis() const;
@@ -79,31 +122,31 @@ public:
 
     // Same-type operators are hidden friends so that implicit conversions
     // (e.g. from std::reference_wrapper) work. Long bodies live in binary_*.
-    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator+(signed_integer_basis lhs, signed_integer_basis rhs)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC friend constexpr auto operator+(signed_integer_basis lhs, signed_integer_basis rhs)
         noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis
     {
         return binary_add(lhs, rhs);
     }
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator-(signed_integer_basis lhs, signed_integer_basis rhs)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC friend constexpr auto operator-(signed_integer_basis lhs, signed_integer_basis rhs)
         noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis
     {
         return binary_sub(lhs, rhs);
     }
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator*(signed_integer_basis lhs, signed_integer_basis rhs)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC friend constexpr auto operator*(signed_integer_basis lhs, signed_integer_basis rhs)
         noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis
     {
         return binary_mul(lhs, rhs);
     }
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator/(signed_integer_basis lhs, signed_integer_basis rhs)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC friend constexpr auto operator/(signed_integer_basis lhs, signed_integer_basis rhs)
         noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis
     {
         return binary_div(lhs, rhs);
     }
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] friend constexpr auto operator%(signed_integer_basis lhs, signed_integer_basis rhs)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC friend constexpr auto operator%(signed_integer_basis lhs, signed_integer_basis rhs)
         noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis
     {
         return binary_mod(lhs, rhs);
@@ -498,7 +541,7 @@ using make_unsigned_helper_t = typename make_unsigned_helper<T>::type;
 // Signed addition overflow only occurs when both operands share the same sign,
 // so the sign of lhs is sufficient to determine direction.
 template <fundamental_signed_integral T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto classify_signed_overflow(const T lhs) noexcept -> signed_overflow_status
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto classify_signed_overflow(const T lhs) noexcept -> signed_overflow_status
 {
     return lhs >= 0 ? signed_overflow_status::overflow : signed_overflow_status::underflow;
 }
@@ -506,7 +549,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto classify_signed_overflow(const T l
 #if BOOST_SAFE_NUMBERS_HAS_BUILTIN(__builtin_add_overflow)
 
 template <std::signed_integral T>
-auto signed_intrin_add(const T lhs, const T rhs, T& result) -> signed_overflow_status
+auto BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE signed_intrin_add(const T lhs, const T rhs, T& result) -> signed_overflow_status
 {
     if (__builtin_add_overflow(lhs, rhs, &result))
     {
@@ -519,7 +562,7 @@ auto signed_intrin_add(const T lhs, const T rhs, T& result) -> signed_overflow_s
 #elif defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X64_INTRIN) || defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X86_INTRIN)
 
 template <std::signed_integral T>
-auto signed_intrin_add(const T lhs, const T rhs, T& result) -> signed_overflow_status
+auto BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE signed_intrin_add(const T lhs, const T rhs, T& result) -> signed_overflow_status
 {
     using unsigned_t = std::make_unsigned_t<T>;
 
@@ -569,7 +612,7 @@ auto signed_intrin_add(const T lhs, const T rhs, T& result) -> signed_overflow_s
 #endif
 
 template <fundamental_signed_integral T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto signed_no_intrin_add(const T lhs, const T rhs, T& result) noexcept -> signed_overflow_status
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto signed_no_intrin_add(const T lhs, const T rhs, T& result) noexcept -> signed_overflow_status
 {
     using unsigned_t = make_unsigned_helper_t<T>;
     unsigned_t temp {};
@@ -603,7 +646,7 @@ struct signed_add_helper
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs)
         noexcept(policy_is_nothrow_arith<Policy, BasisType>())
         -> signed_integer_basis<BasisType, TypePolicy>
@@ -619,52 +662,52 @@ struct signed_add_helper
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
             // Saturation produces a defined value, so it must keep evaluating at
             // constant evaluation time instead of failing the build with a throw
-            if (std::is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
+            if (is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
             {
                 if (status == signed_overflow_status::overflow)
                 {
                     if constexpr (std::is_same_v<BasisType, std::int8_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i8 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i8 addition")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i16 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i16 addition")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i32 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i32 addition")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i64 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i64 addition")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::overflow_error("Overflow detected in i128 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i128 addition")); // LCOV_EXCL_LINE
                     }
                 }
                 else
                 {
                     if constexpr (std::is_same_v<BasisType, std::int8_t>)
                     {
-                        throw std::underflow_error("Underflow detected in i8 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i8 addition")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                     {
-                        throw std::underflow_error("Underflow detected in i16 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i16 addition")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                     {
-                        throw std::underflow_error("Underflow detected in i32 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i32 addition")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                     {
-                        throw std::underflow_error("Underflow detected in i64 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i64 addition")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::underflow_error("Underflow detected in i128 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i128 addition")); // LCOV_EXCL_LINE
                     }
                 }
             }
@@ -721,21 +764,21 @@ struct signed_add_helper
 
         // A constant operation that overflows is a build error under the error policies
         // (throw_exception, strict); saturate/checked/overflow_tuple return a defined value
-        // and are excluded. The assert reuses the status the runtime path already computes.
+        // and are excluded.
         #if BOOST_SAFE_NUMBERS_HAS_BUILTIN(__builtin_add_overflow) || defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X64_INTRIN) || defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X86_INTRIN)
 
         if constexpr (!std::is_same_v<BasisType, int128::int128>)
         {
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
 
-            if (!std::is_constant_evaluated())
+            if (!is_constant_evaluated())
             {
                 const auto status {impl::signed_intrin_add(lhs_basis, rhs_basis, result)};
 
                 #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
                 if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
                 {
-                    BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(status == signed_overflow_status::no_error, "signed addition overflow");
+                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_sum_fits(lhs_basis, rhs_basis, status == signed_overflow_status::no_error), "signed addition overflow", lhs_basis, rhs_basis);
                 }
                 #endif
 
@@ -757,7 +800,7 @@ struct signed_add_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(status == signed_overflow_status::no_error, "signed addition overflow");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_sum_fits(lhs_basis, rhs_basis, status == signed_overflow_status::no_error), "signed addition overflow", lhs_basis, rhs_basis);
         }
         #endif
 
@@ -776,7 +819,7 @@ struct signed_add_helper<overflow_policy::overflow_tuple, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::pair<signed_integer_basis<BasisType, TypePolicy>, bool>
     {
@@ -800,7 +843,7 @@ struct signed_add_helper<overflow_policy::checked, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::optional<signed_integer_basis<BasisType, TypePolicy>>
     {
@@ -826,7 +869,7 @@ struct signed_add_helper<overflow_policy::widen, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
     {
         using promoted = signed_promoted_type<BasisType>;
@@ -839,7 +882,7 @@ struct signed_add_helper<overflow_policy::widen, BasisType>
 
 template <auto Policy, fundamental_signed_integral BasisType, auto TypePolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto add_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto add_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                       const signed_integer_basis<BasisType, TypePolicy> rhs)
     noexcept(policy_is_nothrow_arith<Policy, BasisType>())
 {
@@ -850,7 +893,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto binary_add(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto binary_add(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -860,7 +903,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
     // so the throw is discarded where the operator is noexcept (GCC -Wterminate)
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::throw_exception))
     {
-        if (std::is_constant_evaluated())
+        if (is_constant_evaluated())
         {
             BasisType res {};
             const auto status {impl::signed_no_intrin_add(static_cast<BasisType>(lhs), static_cast<BasisType>(rhs), res)};
@@ -868,46 +911,46 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
             {
                 if constexpr (std::is_same_v<BasisType, std::int8_t>)
                 {
-                    throw std::overflow_error("Overflow detected in i8 addition"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i8 addition")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                 {
-                    throw std::overflow_error("Overflow detected in i16 addition"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i16 addition")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                 {
-                    throw std::overflow_error("Overflow detected in i32 addition"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i32 addition")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                 {
-                    throw std::overflow_error("Overflow detected in i64 addition"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i64 addition")); // LCOV_EXCL_LINE
                 }
                 else
                 {
-                    throw std::overflow_error("Overflow detected in i128 addition"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i128 addition")); // LCOV_EXCL_LINE
                 }
             }
             else if (status == impl::signed_overflow_status::underflow)
             {
                 if constexpr (std::is_same_v<BasisType, std::int8_t>)
                 {
-                    throw std::underflow_error("Underflow detected in i8 addition"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i8 addition")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                 {
-                    throw std::underflow_error("Underflow detected in i16 addition"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i16 addition")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                 {
-                    throw std::underflow_error("Underflow detected in i32 addition"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i32 addition")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                 {
-                    throw std::underflow_error("Underflow detected in i64 addition"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i64 addition")); // LCOV_EXCL_LINE
                 }
                 else
                 {
-                    throw std::underflow_error("Underflow detected in i128 addition"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i128 addition")); // LCOV_EXCL_LINE
                 }
             }
 
@@ -922,13 +965,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 } // namespace boost::safe_numbers::detail
 
-#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP(OP_NAME, OP_SYMBOL)                                                                                \
+// The static_assert is the error. The result type of a comparison is declared, so that a
+// rewritten operator does not fail on it first, and its value is usable where the call is
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP_RETURNING(OP_NAME, OP_SYMBOL, RESULT, ...)                                                         \
 template <boost::safe_numbers::detail::fundamental_signed_integral LHSBasis, auto LHSPolicy,                                                                                    \
           boost::safe_numbers::detail::fundamental_signed_integral RHSBasis, auto RHSPolicy>                                                                                    \
     requires (!std::is_same_v<LHSBasis, RHSBasis> || boost::safe_numbers::detail::policies_differ<LHSPolicy, RHSPolicy>())                                                                                                             \
 BOOST_SAFE_NUMBERS_HOST_DEVICE                                                                                                                                 \
-constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::signed_integer_basis<LHSBasis, LHSPolicy>,                                                                    \
-                         const boost::safe_numbers::detail::signed_integer_basis<RHSBasis, RHSPolicy>)                                                                    \
+constexpr RESULT OP_SYMBOL(const boost::safe_numbers::detail::signed_integer_basis<LHSBasis, LHSPolicy>,                                                                  \
+                           const boost::safe_numbers::detail::signed_integer_basis<RHSBasis, RHSPolicy>)                                                                  \
 {                                                                                                                                                              \
     if constexpr (std::is_same_v<LHSBasis, RHSBasis>)                                                                                                         \
     {                                                                                                                                                         \
@@ -1056,21 +1101,25 @@ constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::signed_integer_basis
         static_assert(boost::safe_numbers::detail::dependent_false<LHSBasis, RHSBasis>, "Can not perform " OP_NAME " on mixed width signed integer types");    \
     }                                                                                                                                                          \
                                                                                                                                                                \
-    return boost::safe_numbers::detail::signed_integer_basis<LHSBasis, LHSPolicy>(0);                                                                                    \
+    return __VA_ARGS__;                                                                                                                                      \
 }
+
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP(OP_NAME, OP_SYMBOL)                                                                                \
+    BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP_RETURNING(OP_NAME, OP_SYMBOL, auto,                                                                    \
+        boost::safe_numbers::detail::signed_integer_basis<LHSBasis, LHSPolicy>(LHSBasis{0}))
 
 
 namespace boost::safe_numbers::detail {
 
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("comparison", operator<=>)
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("equality", operator==)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP_RETURNING("comparison", operator<=>, std::strong_ordering, std::strong_ordering::equal)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP_RETURNING("equality", operator==, bool, false)
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("addition", operator+)
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 template <fundamental_signed_integral OtherBasisType, auto OtherPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator+=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto signed_integer_basis<BasisType, ErrorPolicy>::operator+=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis&
 {
     *this = *this + rhs;
@@ -1136,7 +1185,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto signed_underflow_sub_msg() noexcep
 #if BOOST_SAFE_NUMBERS_HAS_BUILTIN(__builtin_sub_overflow)
 
 template <std::signed_integral T>
-auto signed_intrin_sub(const T lhs, const T rhs, T& result) -> signed_overflow_status
+auto BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE signed_intrin_sub(const T lhs, const T rhs, T& result) -> signed_overflow_status
 {
     if (__builtin_sub_overflow(lhs, rhs, &result))
     {
@@ -1149,7 +1198,7 @@ auto signed_intrin_sub(const T lhs, const T rhs, T& result) -> signed_overflow_s
 #elif defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X64_INTRIN) || defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X86_INTRIN)
 
 template <std::signed_integral T>
-auto signed_intrin_sub(const T lhs, const T rhs, T& result) -> signed_overflow_status
+auto BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE signed_intrin_sub(const T lhs, const T rhs, T& result) -> signed_overflow_status
 {
     using unsigned_t = std::make_unsigned_t<T>;
 
@@ -1198,7 +1247,7 @@ auto signed_intrin_sub(const T lhs, const T rhs, T& result) -> signed_overflow_s
 #endif
 
 template <fundamental_signed_integral T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto signed_no_intrin_sub(const T lhs, const T rhs, T& result) noexcept -> signed_overflow_status
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto signed_no_intrin_sub(const T lhs, const T rhs, T& result) noexcept -> signed_overflow_status
 {
     using unsigned_t = make_unsigned_helper_t<T>;
     unsigned_t temp {};
@@ -1232,7 +1281,7 @@ struct signed_sub_helper
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs)
         noexcept(policy_is_nothrow_arith<Policy, BasisType>())
         -> signed_integer_basis<BasisType, TypePolicy>
@@ -1248,52 +1297,52 @@ struct signed_sub_helper
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
             // Saturation produces a defined value, so it must keep evaluating at
             // constant evaluation time instead of failing the build with a throw
-            if (std::is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
+            if (is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
             {
                 if (status == signed_overflow_status::overflow)
                 {
                     if constexpr (std::is_same_v<BasisType, std::int8_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i8 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i8 subtraction")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i16 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i16 subtraction")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i32 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i32 subtraction")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i64 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i64 subtraction")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::overflow_error("Overflow detected in i128 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i128 subtraction")); // LCOV_EXCL_LINE
                     }
                 }
                 else
                 {
                     if constexpr (std::is_same_v<BasisType, std::int8_t>)
                     {
-                        throw std::underflow_error("Underflow detected in i8 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i8 subtraction")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                     {
-                        throw std::underflow_error("Underflow detected in i16 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i16 subtraction")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                     {
-                        throw std::underflow_error("Underflow detected in i32 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i32 subtraction")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                     {
-                        throw std::underflow_error("Underflow detected in i64 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i64 subtraction")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::underflow_error("Underflow detected in i128 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i128 subtraction")); // LCOV_EXCL_LINE
                     }
                 }
             }
@@ -1350,21 +1399,21 @@ struct signed_sub_helper
 
         // A constant operation that overflows is a build error under the error policies
         // (throw_exception, strict); saturate/checked/overflow_tuple return a defined value
-        // and are excluded. The assert reuses the status the runtime path already computes.
+        // and are excluded.
         #if BOOST_SAFE_NUMBERS_HAS_BUILTIN(__builtin_sub_overflow) || defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X64_INTRIN) || defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X86_INTRIN)
 
         if constexpr (!std::is_same_v<BasisType, int128::int128>)
         {
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
 
-            if (!std::is_constant_evaluated())
+            if (!is_constant_evaluated())
             {
                 const auto status {impl::signed_intrin_sub(lhs_basis, rhs_basis, result)};
 
                 #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
                 if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
                 {
-                    BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(status == signed_overflow_status::no_error, "signed subtraction overflow");
+                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_difference_fits(lhs_basis, rhs_basis, status == signed_overflow_status::no_error), "signed subtraction overflow", lhs_basis, rhs_basis);
                 }
                 #endif
 
@@ -1386,7 +1435,7 @@ struct signed_sub_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(status == signed_overflow_status::no_error, "signed subtraction overflow");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_difference_fits(lhs_basis, rhs_basis, status == signed_overflow_status::no_error), "signed subtraction overflow", lhs_basis, rhs_basis);
         }
         #endif
 
@@ -1405,7 +1454,7 @@ struct signed_sub_helper<overflow_policy::overflow_tuple, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::pair<signed_integer_basis<BasisType, TypePolicy>, bool>
     {
@@ -1429,7 +1478,7 @@ struct signed_sub_helper<overflow_policy::checked, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::optional<signed_integer_basis<BasisType, TypePolicy>>
     {
@@ -1451,7 +1500,7 @@ struct signed_sub_helper<overflow_policy::checked, BasisType>
 
 template <auto Policy, fundamental_signed_integral BasisType, auto TypePolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto sub_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto sub_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                       const signed_integer_basis<BasisType, TypePolicy> rhs)
     noexcept(policy_is_nothrow_arith<Policy, BasisType>())
 {
@@ -1462,7 +1511,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto binary_sub(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto binary_sub(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -1470,7 +1519,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::throw_exception))
     {
-        if (std::is_constant_evaluated())
+        if (is_constant_evaluated())
         {
             BasisType res {};
             const auto status {impl::signed_no_intrin_sub(static_cast<BasisType>(lhs), static_cast<BasisType>(rhs), res)};
@@ -1478,46 +1527,46 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
             {
                 if constexpr (std::is_same_v<BasisType, std::int8_t>)
                 {
-                    throw std::overflow_error("Overflow detected in i8 subtraction"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i8 subtraction")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                 {
-                    throw std::overflow_error("Overflow detected in i16 subtraction"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i16 subtraction")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                 {
-                    throw std::overflow_error("Overflow detected in i32 subtraction"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i32 subtraction")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                 {
-                    throw std::overflow_error("Overflow detected in i64 subtraction"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i64 subtraction")); // LCOV_EXCL_LINE
                 }
                 else
                 {
-                    throw std::overflow_error("Overflow detected in i128 subtraction"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i128 subtraction")); // LCOV_EXCL_LINE
                 }
             }
             else if (status == impl::signed_overflow_status::underflow)
             {
                 if constexpr (std::is_same_v<BasisType, std::int8_t>)
                 {
-                    throw std::underflow_error("Underflow detected in i8 subtraction"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i8 subtraction")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                 {
-                    throw std::underflow_error("Underflow detected in i16 subtraction"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i16 subtraction")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                 {
-                    throw std::underflow_error("Underflow detected in i32 subtraction"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i32 subtraction")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                 {
-                    throw std::underflow_error("Underflow detected in i64 subtraction"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i64 subtraction")); // LCOV_EXCL_LINE
                 }
                 else
                 {
-                    throw std::underflow_error("Underflow detected in i128 subtraction"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i128 subtraction")); // LCOV_EXCL_LINE
                 }
             }
 
@@ -1535,7 +1584,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("subtraction", operator-)
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 template <fundamental_signed_integral OtherBasisType, auto OtherPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator-=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto signed_integer_basis<BasisType, ErrorPolicy>::operator-=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis&
 {
     *this = *this - rhs;
@@ -1598,17 +1647,18 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto signed_underflow_mul_msg() noexcep
     }
 }
 
-// clang lowers signed __builtin_mul_overflow on __int128 to __muloti4 (compiler-rt
-// only), which is missing when linking libgcc on clang-13. Limit the fast path to
-// GCC and clang >= 14; everything else uses signed_no_intrin_mul for int128.
-#if BOOST_SAFE_NUMBERS_HAS_BUILTIN(__builtin_mul_overflow) && defined(BOOST_INT128_HAS_INT128) && (!defined(__clang__) || __clang_major__ >= 14)
+// Before Clang 20 a signed __int128 __builtin_mul_overflow can call __muloti4, which only
+// compiler-rt has, so a libgcc link fails (AArch64 among others). The fast path is for GCC,
+// Clang 20, and Clang 14 on x86-64 or Apple; signed_no_intrin_mul serves the rest.
+#if BOOST_SAFE_NUMBERS_HAS_BUILTIN(__builtin_mul_overflow) && defined(BOOST_INT128_HAS_INT128) && \
+    (!defined(__clang__) || __clang_major__ >= 20 || (__clang_major__ >= 14 && (defined(__x86_64__) || defined(__APPLE__))))
 #  define BOOST_SAFE_NUMBERS_HAS_INT128_SIGNED_INTRIN_MUL
 #endif
 
 #if BOOST_SAFE_NUMBERS_HAS_BUILTIN(__builtin_mul_overflow)
 
 template <std::signed_integral T>
-auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_status
+auto BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_status
 {
     if (__builtin_mul_overflow(lhs, rhs, &result))
     {
@@ -1620,7 +1670,7 @@ auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_s
 
 #ifdef BOOST_SAFE_NUMBERS_HAS_INT128_SIGNED_INTRIN_MUL
 
-inline auto signed_intrin_mul(const int128::int128 lhs, const int128::int128 rhs, int128::int128& result) -> signed_overflow_status
+inline BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_ATTRIBUTE auto signed_intrin_mul(const int128::int128 lhs, const int128::int128 rhs, int128::int128& result) -> signed_overflow_status
 {
     __int128_t builtin_result;
     const auto overflow {__builtin_mul_overflow(static_cast<__int128_t>(lhs), static_cast<__int128_t>(rhs), &builtin_result)};
@@ -1639,7 +1689,7 @@ inline auto signed_intrin_mul(const int128::int128 lhs, const int128::int128 rhs
 #elif defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X64_INTRIN) || defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X86_INTRIN)
 
 template <std::signed_integral T>
-auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_status
+auto BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_status
 {
     if constexpr (std::is_same_v<T, std::int8_t> || std::is_same_v<T, std::int16_t>)
     {
@@ -1675,9 +1725,11 @@ auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_s
     }
     else if constexpr (std::is_same_v<T, std::int64_t>)
     {
+        // The low 64 bits of the product, which is what an overflow hands to a handler
+        result = static_cast<T>(static_cast<std::uint64_t>(lhs) * static_cast<std::uint64_t>(rhs));
+
         if (lhs == 0 || rhs == 0)
         {
-            result = 0;
             return signed_overflow_status::no_error;
         }
 
@@ -1687,7 +1739,6 @@ auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_s
             {
                 if (lhs > std::numeric_limits<T>::max() / rhs)
                 {
-                    result = 0;
                     return signed_overflow_status::overflow;
                 }
             }
@@ -1695,7 +1746,6 @@ auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_s
             {
                 if (rhs < std::numeric_limits<T>::min() / lhs)
                 {
-                    result = 0;
                     return signed_overflow_status::underflow;
                 }
             }
@@ -1706,7 +1756,6 @@ auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_s
             {
                 if (lhs < std::numeric_limits<T>::min() / rhs)
                 {
-                    result = 0;
                     return signed_overflow_status::underflow;
                 }
             }
@@ -1714,13 +1763,11 @@ auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_s
             {
                 if (lhs < std::numeric_limits<T>::max() / rhs)
                 {
-                    result = 0;
                     return signed_overflow_status::overflow;
                 }
             }
         }
 
-        result = static_cast<T>(lhs * rhs);
         return signed_overflow_status::no_error;
     }
 }
@@ -1728,7 +1775,7 @@ auto signed_intrin_mul(const T lhs, const T rhs, T& result) -> signed_overflow_s
 #endif
 
 template <fundamental_signed_integral T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto signed_no_intrin_mul(const T lhs, const T rhs, T& result) noexcept -> signed_overflow_status
+BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE auto signed_no_intrin_mul(const T lhs, const T rhs, T& result) noexcept -> signed_overflow_status
 {
     if constexpr (std::is_same_v<T, int128::int128>)
     {
@@ -1821,7 +1868,7 @@ struct signed_mul_helper
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs)
         noexcept(policy_is_nothrow_arith<Policy, BasisType>())
         -> signed_integer_basis<BasisType, TypePolicy>
@@ -1837,52 +1884,52 @@ struct signed_mul_helper
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
             // Saturation produces a defined value, so it must keep evaluating at
             // constant evaluation time instead of failing the build with a throw
-            if (std::is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
+            if (is_constant_evaluated() && !policy_equals<Policy>(overflow_policy::saturate) && !is_user_handler_v<Policy>)
             {
                 if (status == signed_overflow_status::overflow)
                 {
                     if constexpr (std::is_same_v<BasisType, std::int8_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i8 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i8 multiplication")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i16 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i16 multiplication")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i32 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i32 multiplication")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i64 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i64 multiplication")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::overflow_error("Overflow detected in i128 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i128 multiplication")); // LCOV_EXCL_LINE
                     }
                 }
                 else
                 {
                     if constexpr (std::is_same_v<BasisType, std::int8_t>)
                     {
-                        throw std::underflow_error("Underflow detected in i8 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i8 multiplication")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                     {
-                        throw std::underflow_error("Underflow detected in i16 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i16 multiplication")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                     {
-                        throw std::underflow_error("Underflow detected in i32 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i32 multiplication")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                     {
-                        throw std::underflow_error("Underflow detected in i64 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i64 multiplication")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::underflow_error("Underflow detected in i128 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i128 multiplication")); // LCOV_EXCL_LINE
                     }
                 }
             }
@@ -1939,7 +1986,7 @@ struct signed_mul_helper
 
         // A constant operation that overflows is a build error under the error policies
         // (throw_exception, strict); saturate/checked/overflow_tuple return a defined value
-        // and are excluded. The assert reuses the status the runtime path already computes.
+        // and are excluded.
         #if BOOST_SAFE_NUMBERS_HAS_BUILTIN(__builtin_mul_overflow) || defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X64_INTRIN) || defined(BOOST_SAFENUMBERS_HAS_WINDOWS_X86_INTRIN)
 
         // Route int128 through the intrin path only where the signed 128-bit
@@ -1950,14 +1997,14 @@ struct signed_mul_helper
         {
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
 
-            if (!std::is_constant_evaluated())
+            if (!is_constant_evaluated())
             {
                 const auto status {impl::signed_intrin_mul(lhs_basis, rhs_basis, result)};
 
                 #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
                 if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
                 {
-                    BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(status == signed_overflow_status::no_error, "signed multiplication overflow");
+                    BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_product_fits(lhs_basis, rhs_basis, status == signed_overflow_status::no_error), "signed multiplication overflow", lhs_basis, rhs_basis);
                 }
                 #endif
 
@@ -1979,7 +2026,7 @@ struct signed_mul_helper
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(status == signed_overflow_status::no_error, "signed multiplication overflow");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(ca_product_fits(lhs_basis, rhs_basis, status == signed_overflow_status::no_error), "signed multiplication overflow", lhs_basis, rhs_basis);
         }
         #endif
 
@@ -1998,7 +2045,7 @@ struct signed_mul_helper<overflow_policy::overflow_tuple, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::pair<signed_integer_basis<BasisType, TypePolicy>, bool>
     {
@@ -2022,7 +2069,7 @@ struct signed_mul_helper<overflow_policy::checked, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::optional<signed_integer_basis<BasisType, TypePolicy>>
     {
@@ -2048,7 +2095,7 @@ struct signed_mul_helper<overflow_policy::widen, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
     {
         using promoted = signed_promoted_type<BasisType>;
@@ -2061,7 +2108,7 @@ struct signed_mul_helper<overflow_policy::widen, BasisType>
 
 template <auto Policy, fundamental_signed_integral BasisType, auto TypePolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto mul_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto mul_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                       const signed_integer_basis<BasisType, TypePolicy> rhs)
     noexcept(policy_is_nothrow_arith<Policy, BasisType>())
 {
@@ -2072,7 +2119,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto binary_mul(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto binary_mul(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -2080,7 +2127,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::throw_exception))
     {
-        if (std::is_constant_evaluated())
+        if (is_constant_evaluated())
         {
             BasisType res {};
             const auto status {impl::signed_no_intrin_mul(static_cast<BasisType>(lhs), static_cast<BasisType>(rhs), res)};
@@ -2088,46 +2135,46 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
             {
                 if constexpr (std::is_same_v<BasisType, std::int8_t>)
                 {
-                    throw std::overflow_error("Overflow detected in i8 multiplication"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i8 multiplication")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                 {
-                    throw std::overflow_error("Overflow detected in i16 multiplication"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i16 multiplication")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                 {
-                    throw std::overflow_error("Overflow detected in i32 multiplication"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i32 multiplication")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                 {
-                    throw std::overflow_error("Overflow detected in i64 multiplication"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i64 multiplication")); // LCOV_EXCL_LINE
                 }
                 else
                 {
-                    throw std::overflow_error("Overflow detected in i128 multiplication"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i128 multiplication")); // LCOV_EXCL_LINE
                 }
             }
             else if (status == impl::signed_overflow_status::underflow)
             {
                 if constexpr (std::is_same_v<BasisType, std::int8_t>)
                 {
-                    throw std::underflow_error("Underflow detected in i8 multiplication"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i8 multiplication")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                 {
-                    throw std::underflow_error("Underflow detected in i16 multiplication"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i16 multiplication")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                 {
-                    throw std::underflow_error("Underflow detected in i32 multiplication"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i32 multiplication")); // LCOV_EXCL_LINE
                 }
                 else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                 {
-                    throw std::underflow_error("Underflow detected in i64 multiplication"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i64 multiplication")); // LCOV_EXCL_LINE
                 }
                 else
                 {
-                    throw std::underflow_error("Underflow detected in i128 multiplication"); // LCOV_EXCL_LINE
+                    BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in i128 multiplication")); // LCOV_EXCL_LINE
                 }
             }
 
@@ -2145,7 +2192,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("multiplication", operator*)
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 template <fundamental_signed_integral OtherBasisType, auto OtherPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator*=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto signed_integer_basis<BasisType, ErrorPolicy>::operator*=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis&
 {
     *this = *this * rhs;
@@ -2213,7 +2260,7 @@ struct signed_div_helper
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs)
         noexcept(policy_is_nothrow_div<Policy, BasisType>())
         -> signed_integer_basis<BasisType, TypePolicy>
@@ -2225,13 +2272,16 @@ struct signed_div_helper
 
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         // Divide-by-zero throws or exits under every policy that reaches this template
-        // (throw_exception, saturate, strict), so a constant zero divisor is always a bug.
-        BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed division by zero", rhs_basis);
+        // (throw_exception, saturate, strict), so a constant zero divisor is a bug. Handlers are exempt.
+        if constexpr (!is_user_handler_v<Policy>)
+        {
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(rhs_basis != BasisType{0}, "signed division by zero", rhs_basis);
+        }
 
         // min / -1 overflow is an error under throw_exception and strict; saturate returns max.
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(!(lhs_basis == std::numeric_limits<BasisType>::min() && rhs_basis == static_cast<BasisType>(-1)), "signed division overflow (min / -1)");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(!(lhs_basis == std::numeric_limits<BasisType>::min() && rhs_basis == static_cast<BasisType>(-1)), "signed division overflow (min / -1)", lhs_basis, rhs_basis);
         }
         #endif
 
@@ -2248,27 +2298,27 @@ struct signed_div_helper
             else
             {
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, std::int8_t>)
                     {
-                        throw std::domain_error("Division by zero in i8 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero in i8 division")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                     {
-                        throw std::domain_error("Division by zero in i16 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero in i16 division")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                     {
-                        throw std::domain_error("Division by zero in i32 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero in i32 division")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                     {
-                        throw std::domain_error("Division by zero in i64 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero in i64 division")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Division by zero in i128 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero in i128 division")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -2304,27 +2354,27 @@ struct signed_div_helper
             else
             {
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, std::int8_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i8 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i8 division")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i16 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i16 division")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i32 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i32 division")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i64 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i64 division")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::overflow_error("Overflow detected in i128 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i128 division")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -2345,7 +2395,7 @@ struct signed_div_helper<overflow_policy::overflow_tuple, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs)
         -> std::pair<signed_integer_basis<BasisType, TypePolicy>, bool>
     {
@@ -2356,7 +2406,7 @@ struct signed_div_helper<overflow_policy::overflow_tuple, BasisType>
 
         // overflow_tuple divide-by-zero throws, so a constant zero divisor is a build error
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
-        BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed division by zero");
+        BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(rhs_basis != BasisType{0}, "signed division by zero", rhs_basis);
         #endif
 
         if (rhs_basis == BasisType{0}) [[unlikely]]
@@ -2386,7 +2436,7 @@ struct signed_div_helper<overflow_policy::checked, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::optional<signed_integer_basis<BasisType, TypePolicy>>
     {
@@ -2417,7 +2467,7 @@ struct signed_div_helper<overflow_policy::checked, BasisType>
 
 template <auto Policy, fundamental_signed_integral BasisType, auto TypePolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto div_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto div_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                       const signed_integer_basis<BasisType, TypePolicy> rhs)
     noexcept(policy_equals<Policy>(overflow_policy::checked) || policy_is_nothrow_div<Policy, BasisType>())
 {
@@ -2428,7 +2478,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto binary_div(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto binary_div(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -2440,7 +2490,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("division", operator/)
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 template <fundamental_signed_integral OtherBasisType, auto OtherPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator/=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto signed_integer_basis<BasisType, ErrorPolicy>::operator/=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
     noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis&
 {
     *this = *this / rhs;
@@ -2508,7 +2558,7 @@ struct signed_mod_helper
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs)
         noexcept(policy_is_nothrow_div<Policy, BasisType>())
         -> signed_integer_basis<BasisType, TypePolicy>
@@ -2520,13 +2570,16 @@ struct signed_mod_helper
 
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
         // Modulo-by-zero throws or exits under every policy that reaches this template
-        // (throw_exception, saturate, strict), so a constant zero divisor is always a bug.
-        BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed modulo by zero");
+        // (throw_exception, saturate, strict), so a constant zero divisor is a bug. Handlers are exempt.
+        if constexpr (!is_user_handler_v<Policy>)
+        {
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(rhs_basis != BasisType{0}, "signed modulo by zero", rhs_basis);
+        }
 
         // min % -1 overflow is an error under throw_exception and strict; saturate returns 0.
         if constexpr (policy_equals<Policy>(overflow_policy::throw_exception) || policy_equals<Policy>(overflow_policy::strict))
         {
-            BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(!(lhs_basis == std::numeric_limits<BasisType>::min() && rhs_basis == static_cast<BasisType>(-1)), "signed modulo overflow (min % -1)");
+            BOOST_SAFE_NUMBERS_DETAIL_ASSERT_BINARY(!(lhs_basis == std::numeric_limits<BasisType>::min() && rhs_basis == static_cast<BasisType>(-1)), "signed modulo overflow (min % -1)", lhs_basis, rhs_basis);
         }
         #endif
 
@@ -2543,27 +2596,27 @@ struct signed_mod_helper
             else
             {
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, std::int8_t>)
                     {
-                        throw std::domain_error("Division by zero in i8 modulo"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero in i8 modulo")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                     {
-                        throw std::domain_error("Division by zero in i16 modulo"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero in i16 modulo")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                     {
-                        throw std::domain_error("Division by zero in i32 modulo"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero in i32 modulo")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                     {
-                        throw std::domain_error("Division by zero in i64 modulo"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero in i64 modulo")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Division by zero in i128 modulo"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero in i128 modulo")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -2603,27 +2656,27 @@ struct signed_mod_helper
             else
             {
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, std::int8_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i8 modulo"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i8 modulo")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int16_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i16 modulo"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i16 modulo")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int32_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i32 modulo"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i32 modulo")); // LCOV_EXCL_LINE
                     }
                     else if constexpr (std::is_same_v<BasisType, std::int64_t>)
                     {
-                        throw std::overflow_error("Overflow detected in i64 modulo"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i64 modulo")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::overflow_error("Overflow detected in i128 modulo"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in i128 modulo")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -2644,7 +2697,7 @@ struct signed_mod_helper<overflow_policy::overflow_tuple, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs)
         -> std::pair<signed_integer_basis<BasisType, TypePolicy>, bool>
     {
@@ -2655,7 +2708,7 @@ struct signed_mod_helper<overflow_policy::overflow_tuple, BasisType>
 
         // overflow_tuple modulo-by-zero throws, so a constant zero divisor is a build error
         #ifdef BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT
-        BOOST_SAFE_NUMBERS_COMPILE_ASSERT_CONST_P(rhs_basis != BasisType{0}, "signed modulo by zero");
+        BOOST_SAFE_NUMBERS_DETAIL_ASSERT_UNARY(rhs_basis != BasisType{0}, "signed modulo by zero", rhs_basis);
         #endif
 
         if (rhs_basis == BasisType{0}) [[unlikely]]
@@ -2685,7 +2738,7 @@ struct signed_mod_helper<overflow_policy::checked, BasisType>
 {
     template <auto TypePolicy>
     BOOST_SAFE_NUMBERS_HOST_DEVICE
-    [[nodiscard]] static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
+    [[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE static constexpr auto apply(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                               const signed_integer_basis<BasisType, TypePolicy> rhs) noexcept
         -> std::optional<signed_integer_basis<BasisType, TypePolicy>>
     {
@@ -2716,7 +2769,7 @@ struct signed_mod_helper<overflow_policy::checked, BasisType>
 
 template <auto Policy, fundamental_signed_integral BasisType, auto TypePolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto mod_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto mod_impl(const signed_integer_basis<BasisType, TypePolicy> lhs,
                                       const signed_integer_basis<BasisType, TypePolicy> rhs)
     noexcept(policy_equals<Policy>(overflow_policy::checked) || policy_is_nothrow_div<Policy, BasisType>())
 {
@@ -2727,7 +2780,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto binary_mod(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE constexpr auto binary_mod(const signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -2739,7 +2792,7 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("modulo", operator%)
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 template <fundamental_signed_integral OtherBasisType, auto OtherPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator%=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto signed_integer_basis<BasisType, ErrorPolicy>::operator%=(const signed_integer_basis<OtherBasisType, OtherPolicy> rhs)
     noexcept(policy_is_nothrow_div<ErrorPolicy, BasisType>()) -> signed_integer_basis&
 {
     *this = *this % rhs;
@@ -2806,7 +2859,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto signed_underflow_dec_msg() noexcep
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator++()
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto signed_integer_basis<BasisType, ErrorPolicy>::operator++()
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis&
 {
     if (this->basis_ == std::numeric_limits<BasisType>::max()) [[unlikely]]
@@ -2836,7 +2889,7 @@ constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator++()
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator++(int)
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto signed_integer_basis<BasisType, ErrorPolicy>::operator++(int)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis
 {
     if (this->basis_ == std::numeric_limits<BasisType>::max()) [[unlikely]]
@@ -2872,7 +2925,7 @@ constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator++(int)
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator--()
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto signed_integer_basis<BasisType, ErrorPolicy>::operator--()
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis&
 {
     if (this->basis_ == std::numeric_limits<BasisType>::min()) [[unlikely]]
@@ -2902,7 +2955,7 @@ constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator--()
 
 template <fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator--(int)
+constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto signed_integer_basis<BasisType, ErrorPolicy>::operator--(int)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> signed_integer_basis
 {
     if (this->basis_ == std::numeric_limits<BasisType>::min()) [[unlikely]]
@@ -2940,9 +2993,9 @@ constexpr auto signed_integer_basis<BasisType, ErrorPolicy>::operator--(int)
 
 namespace boost::safe_numbers {
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto saturating_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto saturating_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                             const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -2951,9 +3004,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("saturating addition", saturating_add)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto saturating_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto saturating_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                             const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -2962,9 +3015,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("saturating subtraction", saturating_sub)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto saturating_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto saturating_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                             const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -2973,9 +3026,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("saturating multiplication", saturating_mul)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto saturating_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto saturating_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                             const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -2984,9 +3037,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("saturating division", saturating_div)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto saturating_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto saturating_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                             const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -2999,9 +3052,9 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("saturating modulo", saturatin
 // Overflowing Math
 // ------------------------------
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto overflowing_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto overflowing_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                              const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::signed_integer_basis<BasisType, ErrorPolicy>, bool>
 {
@@ -3010,9 +3063,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("overflowing addition", overflowing_add)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto overflowing_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto overflowing_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                              const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::signed_integer_basis<BasisType, ErrorPolicy>, bool>
 {
@@ -3021,9 +3074,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("overflowing subtraction", overflowing_sub)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto overflowing_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto overflowing_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                              const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::signed_integer_basis<BasisType, ErrorPolicy>, bool>
 {
@@ -3032,9 +3085,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("overflowing multiplication", overflowing_mul)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto overflowing_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto overflowing_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                              const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     -> std::pair<detail::signed_integer_basis<BasisType, ErrorPolicy>, bool>
 {
@@ -3043,9 +3096,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("overflowing division", overflowing_div)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto overflowing_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto overflowing_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                              const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     -> std::pair<detail::signed_integer_basis<BasisType, ErrorPolicy>, bool>
 {
@@ -3058,9 +3111,9 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("overflowing modulo", overflow
 // Checked Math
 // ------------------------------
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto checked_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto checked_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                          const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::optional<detail::signed_integer_basis<BasisType, ErrorPolicy>>
 {
@@ -3069,9 +3122,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("checked addition", checked_add)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto checked_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto checked_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                          const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::optional<detail::signed_integer_basis<BasisType, ErrorPolicy>>
 {
@@ -3080,9 +3133,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("checked subtraction", checked_sub)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto checked_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto checked_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                          const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::optional<detail::signed_integer_basis<BasisType, ErrorPolicy>>
 {
@@ -3091,9 +3144,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("checked multiplication", checked_mul)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto checked_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto checked_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                          const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::optional<detail::signed_integer_basis<BasisType, ErrorPolicy>>
 {
@@ -3102,9 +3155,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("checked division", checked_div)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE
-[[nodiscard]] constexpr auto checked_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+[[nodiscard]] BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC constexpr auto checked_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                          const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::optional<detail::signed_integer_basis<BasisType, ErrorPolicy>>
 {
@@ -3117,8 +3170,8 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("checked modulo", checked_mod)
 // Strict Math
 // ------------------------------
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto strict_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto strict_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -3127,8 +3180,8 @@ template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("strict addition", strict_add)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto strict_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto strict_sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -3137,8 +3190,8 @@ template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("strict subtraction", strict_sub)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto strict_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto strict_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -3147,8 +3200,8 @@ template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("strict multiplication", strict_mul)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto strict_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto strict_div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -3157,8 +3210,8 @@ template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("strict division", strict_div)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto strict_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto strict_mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                         const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> detail::signed_integer_basis<BasisType, ErrorPolicy>
 {
@@ -3171,8 +3224,8 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("strict modulo", strict_mod)
 // Widening Math
 // ------------------------------
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto widening_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto widening_add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                           const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
 {
     return detail::impl::add_impl<overflow_policy::widen>(lhs, rhs);
@@ -3180,8 +3233,8 @@ template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("widening add", widening_add)
 
-template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto widening_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+BOOST_SAFE_NUMBERS_EXPORT template <detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto widening_mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                           const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs) noexcept
 {
     return detail::impl::mul_impl<overflow_policy::widen>(lhs, rhs);
@@ -3193,8 +3246,8 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP("widening mul", widening_mul)
 // Generic policy-parameterized functions
 // ------------------------------
 
-template <overflow_policy Policy, detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+BOOST_SAFE_NUMBERS_EXPORT template <overflow_policy Policy, detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto add(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                  const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(Policy != overflow_policy::throw_exception)
 {
@@ -3235,8 +3288,8 @@ template <overflow_policy Policy, detail::fundamental_signed_integral BasisType,
     }
 }
 
-template <overflow_policy Policy, detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+BOOST_SAFE_NUMBERS_EXPORT template <overflow_policy Policy, detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto sub(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                  const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(Policy != overflow_policy::throw_exception)
 {
@@ -3273,8 +3326,8 @@ template <overflow_policy Policy, detail::fundamental_signed_integral BasisType,
     }
 }
 
-template <overflow_policy Policy, detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+BOOST_SAFE_NUMBERS_EXPORT template <overflow_policy Policy, detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto mul(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                  const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(Policy != overflow_policy::throw_exception)
 {
@@ -3315,8 +3368,8 @@ template <overflow_policy Policy, detail::fundamental_signed_integral BasisType,
     }
 }
 
-template <overflow_policy Policy, detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+BOOST_SAFE_NUMBERS_EXPORT template <overflow_policy Policy, detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto div(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                  const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(Policy == overflow_policy::checked || Policy == overflow_policy::strict)
 {
@@ -3353,8 +3406,8 @@ template <overflow_policy Policy, detail::fundamental_signed_integral BasisType,
     }
 }
 
-template <overflow_policy Policy, detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
-[[nodiscard]] constexpr auto mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
+BOOST_SAFE_NUMBERS_EXPORT template <overflow_policy Policy, detail::fundamental_signed_integral BasisType, auto ErrorPolicy>
+[[nodiscard]] constexpr BOOST_SAFE_NUMBERS_DETAIL_CA_INLINE_PUBLIC auto mod(const detail::signed_integer_basis<BasisType, ErrorPolicy> lhs,
                                  const detail::signed_integer_basis<BasisType, ErrorPolicy> rhs)
     noexcept(Policy == overflow_policy::checked || Policy == overflow_policy::strict)
 {
@@ -3394,5 +3447,6 @@ template <overflow_policy Policy, detail::fundamental_signed_integral BasisType,
 } // namespace boost::safe_numbers
 
 #undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP
+#undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_SIGNED_INTEGER_OP_RETURNING
 
 #endif //BOOST_SAFE_NUMBERS_SIGNED_INTEGER_BASIS_HPP

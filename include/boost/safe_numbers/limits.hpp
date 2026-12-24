@@ -19,6 +19,22 @@
 
 #endif // ifdef BOOST_SAFE_NUMBERS_BUILD_MODULE
 
+// has_denorm and has_denorm_loss are deprecated in C++23 but remain members of std::numeric_limits.
+// They are kept in every language mode and the deprecation warning is silenced around them.
+#if defined(__clang__)
+#  define BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_BEGIN _Pragma("clang diagnostic push") _Pragma("clang diagnostic ignored \"-Wdeprecated-declarations\"")
+#  define BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_END _Pragma("clang diagnostic pop")
+#elif defined(__GNUC__)
+#  define BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_BEGIN _Pragma("GCC diagnostic push") _Pragma("GCC diagnostic ignored \"-Wdeprecated-declarations\"")
+#  define BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_END _Pragma("GCC diagnostic pop")
+#elif defined(_MSC_VER)
+#  define BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_BEGIN __pragma(warning(push)) __pragma(warning(disable : 4996))
+#  define BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_END __pragma(warning(pop))
+#else
+#  define BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_BEGIN
+#  define BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_END
+#endif
+
 namespace boost::safe_numbers::detail {
 
 template <typename T>
@@ -34,10 +50,10 @@ struct numeric_limits_impl
     static constexpr bool has_quiet_NaN = std::numeric_limits<basis_type>::has_quiet_NaN;
     static constexpr bool has_signaling_NaN = std::numeric_limits<basis_type>::has_signaling_NaN;
 
-    #if ((!defined(_MSC_VER) && (__cplusplus <= 202002L)) || (defined(_MSC_VER) && (_MSVC_LANG <= 202002L)))
+    BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_BEGIN
     static constexpr std::float_denorm_style has_denorm = std::numeric_limits<basis_type>::has_denorm;
     static constexpr bool has_denorm_loss = std::numeric_limits<basis_type>::has_denorm_loss;
-    #endif
+    BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_END
 
     static constexpr std::float_round_style round_style = std::numeric_limits<basis_type>::round_style;
     static constexpr bool is_iec559 = std::numeric_limits<basis_type>::is_iec559;
@@ -101,10 +117,10 @@ public:
     static constexpr bool has_quiet_NaN = std::numeric_limits<underlying_type>::has_quiet_NaN;
     static constexpr bool has_signaling_NaN = std::numeric_limits<underlying_type>::has_signaling_NaN;
 
-    #if ((!defined(_MSC_VER) && (__cplusplus <= 202002L)) || (defined(_MSC_VER) && (_MSVC_LANG <= 202002L)))
+    BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_BEGIN
     static constexpr std::float_denorm_style has_denorm = std::numeric_limits<underlying_type>::has_denorm;
     static constexpr bool has_denorm_loss = std::numeric_limits<underlying_type>::has_denorm_loss;
-    #endif
+    BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_END
 
     static constexpr std::float_round_style round_style = std::numeric_limits<underlying_type>::round_style;
     static constexpr bool is_iec559 = std::numeric_limits<underlying_type>::is_iec559;
@@ -121,8 +137,20 @@ public:
     static constexpr bool traps = std::numeric_limits<underlying_type>::traps;
     static constexpr bool tinyness_before = std::numeric_limits<underlying_type>::tinyness_before;
 
-    static constexpr type min() { return type{static_cast<underlying_type>(boost::safe_numbers::detail::raw_value(Min))}; }
-    static constexpr type max() { return type{static_cast<underlying_type>(boost::safe_numbers::detail::raw_value(Max))}; }
+    // The bound is folded to a constant first: Clang aligns the object of a class type template argument to 8 bytes
+    // only, so an unoptimized read of a 128-bit bound from it faults on x86-64
+    static constexpr type min()
+    {
+        constexpr auto bound {static_cast<underlying_type>(boost::safe_numbers::detail::raw_value(Min))};
+        return type{bound};
+    }
+
+    static constexpr type max()
+    {
+        constexpr auto bound {static_cast<underlying_type>(boost::safe_numbers::detail::raw_value(Max))};
+        return type{bound};
+    }
+
     static constexpr type lowest() { return min(); }
     static constexpr type epsilon() { return min(); }
     static constexpr type round_error() { return min(); }
@@ -147,10 +175,10 @@ public:
     static constexpr bool has_quiet_NaN = std::numeric_limits<underlying_type>::has_quiet_NaN;
     static constexpr bool has_signaling_NaN = std::numeric_limits<underlying_type>::has_signaling_NaN;
 
-    #if ((!defined(_MSC_VER) && (__cplusplus <= 202002L)) || (defined(_MSC_VER) && (_MSVC_LANG <= 202002L)))
+    BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_BEGIN
     static constexpr std::float_denorm_style has_denorm = std::numeric_limits<underlying_type>::has_denorm;
     static constexpr bool has_denorm_loss = std::numeric_limits<underlying_type>::has_denorm_loss;
-    #endif
+    BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_END
 
     static constexpr std::float_round_style round_style = std::numeric_limits<underlying_type>::round_style;
     static constexpr bool is_iec559 = std::numeric_limits<underlying_type>::is_iec559;
@@ -167,8 +195,18 @@ public:
     static constexpr bool traps = std::numeric_limits<underlying_type>::traps;
     static constexpr bool tinyness_before = std::numeric_limits<underlying_type>::tinyness_before;
 
-    static constexpr type min() { return type{static_cast<underlying_type>(boost::safe_numbers::detail::signed_raw_value(Min))}; }
-    static constexpr type max() { return type{static_cast<underlying_type>(boost::safe_numbers::detail::signed_raw_value(Max))}; }
+    static constexpr type min()
+    {
+        constexpr auto bound {static_cast<underlying_type>(boost::safe_numbers::detail::signed_raw_value(Min))};
+        return type{bound};
+    }
+
+    static constexpr type max()
+    {
+        constexpr auto bound {static_cast<underlying_type>(boost::safe_numbers::detail::signed_raw_value(Max))};
+        return type{bound};
+    }
+
     static constexpr type lowest() { return min(); }
     static constexpr type epsilon() { return min(); }
     static constexpr type round_error() { return min(); }
@@ -195,10 +233,10 @@ public:
     static constexpr bool has_quiet_NaN = false;
     static constexpr bool has_signaling_NaN = false;
 
-    #if ((!defined(_MSC_VER) && (__cplusplus <= 202002L)) || (defined(_MSC_VER) && (_MSVC_LANG <= 202002L)))
+    BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_BEGIN
     static constexpr std::float_denorm_style has_denorm = std::numeric_limits<underlying_type>::has_denorm;
     static constexpr bool has_denorm_loss = std::numeric_limits<underlying_type>::has_denorm_loss;
-    #endif
+    BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_END
 
     static constexpr std::float_round_style round_style = std::numeric_limits<underlying_type>::round_style;
     static constexpr bool is_iec559 = false;
@@ -215,8 +253,18 @@ public:
     static constexpr bool traps = std::numeric_limits<underlying_type>::traps;
     static constexpr bool tinyness_before = std::numeric_limits<underlying_type>::tinyness_before;
 
-    static constexpr type min() { return type{static_cast<underlying_type>(boost::safe_numbers::detail::float_raw_value(Min))}; }
-    static constexpr type max() { return type{static_cast<underlying_type>(boost::safe_numbers::detail::float_raw_value(Max))}; }
+    static constexpr type min()
+    {
+        constexpr auto bound {static_cast<underlying_type>(boost::safe_numbers::detail::float_raw_value(Min))};
+        return type{bound};
+    }
+
+    static constexpr type max()
+    {
+        constexpr auto bound {static_cast<underlying_type>(boost::safe_numbers::detail::float_raw_value(Max))};
+        return type{bound};
+    }
+
     static constexpr type lowest() { return min(); }
     static constexpr type epsilon() { return min(); }
     static constexpr type round_error() { return min(); }
@@ -233,5 +281,8 @@ public:
 #endif
 
 } // namespace std
+
+#undef BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_BEGIN
+#undef BOOST_SAFE_NUMBERS_LIMITS_DEPRECATED_END
 
 #endif // BOOST_SAFE_NUMBERS_LIMITS_HPP

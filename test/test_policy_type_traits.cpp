@@ -197,7 +197,7 @@ void test_comparisons()
     BOOST_TEST(sat_u8{1U} < sat_u8{2U});
     BOOST_TEST(sat_u8{2U} == sat_u8{2U});
     BOOST_TEST(strict_i8{std::int8_t{-1}} < strict_i8{std::int8_t{1}});
-    static_assert(noexcept(sat_u8{1U} == sat_u8{2U}));
+    static_assert(noexcept(sat_u8{std::uint8_t{1U}} == sat_u8{std::uint8_t{2U}}));
 }
 
 int main()

@@ -74,7 +74,7 @@ The matrix below compares Boost.SafeNumbers against the closest pass:[C++] libra
 | Explicit only.
 
 | *Compile-time-only verified construction (`consteval`)*
-| Yes: `consteval` constructors and arithmetic, `constexpr` conversions and comparisons.
+| `constexpr` constructors, arithmetic, conversions, and comparisons; a fault in a constant expression is a compile error.
 | `constexpr`-capable; the default policy dispatches checks at runtime.
 | `constexpr`-friendly; bound tracking is a compile-time computation.
 | `constexpr`-capable.
@@ -109,7 +109,7 @@ The matrix below compares Boost.SafeNumbers against the closest pass:[C++] libra
 [NOTE]
 ====
 Compile-time integer range and overflow safety is well-established prior art: Boost.SafeNumerics, `bounded::integer`, and `type_safe` all track bounds or reject unsafe conversions, and Ada/SPARK and Rust provide strong integer typing at the language level.
-What distinguishes Boost.SafeNumbers in the table above is the combination of `consteval`-enforced types, fundamental operations whose algorithms are proven correct in Why3, and usability from CUDA device code in a single header-only pass:[C++]20 library.
+What distinguishes Boost.SafeNumbers in the table above is the combination of faults that are compile errors in constant expressions, fundamental operations whose algorithms are proven correct in Why3, and usability from CUDA device code in a single header-only pass:[C++]20 library.
 ====
 
 Sources for the compared projects:
@@ -158,7 +158,7 @@ The remainder of this page compares Boost.SafeNumbers and Boost.SafeNumerics in 
 | With the default `native` promotion policy, operands are promoted following pass:[C++] integer promotion rules. For small types like `uint8_t`, this means overflow is absorbed silently (e.g. `safe<uint8_t>(255) + safe<uint8_t>(1)` produces 256 as an `int`).
 
 | *Construction*
-| Explicit only. Construction from `bool` is a compile-time error.
+| Explicit only. An integer that the type can not hold throws `std::domain_error`. Construction from `bool`, a floating point type, or a character type is a compile-time error, and so is conversion to `bool`.
 | Implicit construction from built-in types is allowed, including from `bool`.
 
 | *Overflow policies*
@@ -178,7 +178,7 @@ The remainder of this page compares Boost.SafeNumbers and Boost.SafeNumerics in 
 | Allowed with `native` promotion: promotes to signed `int` and negates (e.g. `-safe<uint8_t>(5)` produces `-5`).
 
 | *Narrowing conversions*
-| Explicit `static_cast` required. Throws `std::domain_error` if the value does not fit.
+| Explicit `static_cast` required, to a built-in integer type or to another non-bounded safe integer type with the same error policy. Throws `std::domain_error` if the value does not fit. `bool`, character, and floating point targets do not compile.
 | Both implicit and explicit narrowing throw `std::system_error` if the value does not fit.
 
 | *Bounded / range-constrained types*
@@ -224,11 +224,11 @@ safe_numerics implicit: u8 = 200 -> 200
 safe_numerics from bool: 1
 
 --- Overflow on addition ---
-safe_numbers threw: Overflow detected in unsigned addition
+safe_numbers threw: Overflow detected in u8 addition
 safe_numerics: 256
 
 --- Underflow on subtraction ---
-safe_numbers threw: Underflow detected in unsigned subtraction
+safe_numbers threw: Underflow detected in u8 subtraction
 safe_numerics: -1
 
 --- Alternative policies (SafeNumbers) ---
@@ -247,16 +247,16 @@ safe_numerics: safe<u8>(200) + 100 = 300
 safe_numerics: -5u = -5
 
 --- Narrowing conversions ---
-safe_numbers narrowing threw: Overflow in conversion to smaller type
+safe_numbers narrowing threw: Overflow in u32 to u8 conversion
 safe_numerics implicit narrowing threw: converted unsigned value too large: positive overflow error
 safe_numerics explicit narrowing threw: converted unsigned value too large: positive overflow error
 
 --- Bounded / range-constrained types ---
-safe_numbers bounded(150) threw: Construction from value outside the bounds
+safe_numbers bounded(150) threw: bounded_uint value out of range
 safe_numerics range(150) threw: converted signed value too large: positive overflow error
 safe_numbers bounded: 60 + 30 = 90
 safe_numerics range: 60 + 30 = 90
-safe_numbers bounded 60+50 threw: Construction from value outside the bounds
+safe_numbers bounded 60+50 threw: bounded_uint addition result out of range
 safe_numerics range: 60 + 50 = 110
 ----
 ====

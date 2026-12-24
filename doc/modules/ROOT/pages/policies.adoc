@@ -37,7 +37,7 @@ enum class overflow_policy
     overflow_tuple,  // Wrap and return a flag indicating overflow
     checked,         // Return std::nullopt on overflow/underflow
     strict,          // Call std::exit(EXIT_FAILURE) on error
-    widen,           // Promote to the next wider type (add/mul only)
+    widen,           // Promote to the next wider type (add, mul, and shl only)
 };
 
 } // namespace boost::safe_numbers
@@ -74,9 +74,9 @@ enum class overflow_policy
 | Yes
 
 | `widen`
-| Promotes to next wider type (add/mul only)
-| N/A (only add/mul supported)
-| Yes
+| Promotes to next wider type (`add`, `mul`, and `shl` only); `shl` can still throw
+| N/A (no division)
+| Add/Mul: Yes, Shl: No
 |===
 
 [#policies_type_level]
@@ -103,7 +103,8 @@ class float_basis;
 An operator on a policy-carrying type behaves exactly like the corresponding named free function: `sat_u8 + sat_u8` is `saturating_add`, `strict_i32 / strict_i32` is `strict_div`, and so on.
 This includes the edge cases: division and modulo by zero still throw `std::domain_error` under `saturate`, and `sat_i8{-128} / sat_i8{-1}` clamps to `127`.
 Increment, decrement, compound assignment, and (for signed types) unary minus follow the policy as well.
-Conversions and stream extraction always throw regardless of the policy.
+Construction from an integer and conversions always throw regardless of the policy.
+Stream extraction ignores the policy too: a number outside the range of a non-bounded type sets the stream's fail bit, and a leading `-` on an unsigned type throws (see xref:iostream.adoc[Stream I/O]).
 
 Only policies whose result is the operand type can live in the type.
 `overflow_tuple`, `checked`, and `widen` change the result type of every operation, so requesting them as a type-level policy is a compile error that points you at the `overflowing_*`, `checked_*`, and `widening_*` free functions.
@@ -192,7 +193,7 @@ Behavioral notes:
 
 * `noexcept` of every operator follows the handler: a `noexcept` `on_error` makes the arithmetic `noexcept`.
 * A handler that returns a value works in constant expressions; one that throws makes a constant-evaluated error a compile error, exactly like the throwing policy.
-* Handler-typed values do not mix with other policies or other handlers, and the compile-time overflow checks (xref:compile_time_checks.adoc[]) do not fire for handler types since their results are defined by the handler.
+* Handler-typed values do not mix with other policies or other handlers, and the compile-time checks (xref:compile_time_checks.adoc[]) do not fire for handler types since their results are defined by the handler.
 * On CUDA and SYCL devices the handler is called directly, so it must be usable in device code (a `constexpr` handler generally is).
 * Handlers work with every width, including the 128-bit types.
 
@@ -238,12 +239,14 @@ A generic call such as `add<overflow_policy::throw_exception>(sat_a, sat_b)` fol
 
 === Behavioral Notes
 
-* `noexcept` follows the policy: `sat_u8` addition is `noexcept`, its division is not (division by zero still throws), and every `strict` operation is `noexcept` because termination is not an exception.
+* The policy does not apply to construction or conversion: a value that the type can not hold throws `std::domain_error`, also for `sat_` and `strict_` types, and a user handler is not called. In a constant expression it is a compile error.
+* `noexcept` follows the policy: `sat_u8` addition is `noexcept`, its division is not (division by zero still throws), and every `strict` arithmetic operation is `noexcept` because termination is not an exception.
 * Saturating overflow is a defined value, so it works in constant expressions: `constexpr sat_u8 x {sat_u8{255} + sat_u8{1}};` yields `255`.
   Under `throw_exception` and `strict` the same expression remains a compile error.
 * `strict` types are host only: `std::exit` has no meaning in CUDA or SYCL kernels, so using them in device code fails to compile.
   The `throw_exception` and `saturate` types work on device, where throwing reports through the device error machinery as usual.
 * The compile-time overflow checks (see xref:compile_time_checks.adoc[]) fire for `throw_exception` and `strict` types and are automatically excluded for `saturate` types, whose results are always defined.
+  A constant zero divisor is still reported for them.
 * The active policy is queryable as a static member: `sat_u8::error_policy == overflow_policy::saturate`.
 
 == Named Arithmetic Functions
@@ -390,7 +393,21 @@ Both functions are `noexcept`.
 == Named Shift Functions
 
 The same policy variants available for arithmetic operations are also available for shift operations.
-The `widen` policy is not supported for shifts.
+[#policies_widening_shl]
+Of the shifts only `shl` has a widening form, `shl<overflow_policy::widen>`.
+There is no named `widening_shl`, and `shr<overflow_policy::widen>` does not compile.
+
+`shl<overflow_policy::widen>(lhs, rhs)` converts both operands to the next wider type and applies the checked `<<` of that type.
+Unlike `widening_add` and `widening_mul` it can therefore fail: it throws `std::overflow_error` when `bit_width(lhs) + rhs >= D`, where `D` is the number of digits of the wider type, and it is not `noexcept`.
+As for `<<`, a result that would use the top bit of the type is rejected too.
+This holds whatever the policy of the operands is: `shl<overflow_policy::widen>` of two `sat_u8` values returns `sat_u16` and still throws.
+During constant evaluation it is a compile error, and `u128` operands do not compile.
+
+[source,c++]
+----
+const auto a {shl<overflow_policy::widen>(u8{255}, u8{4})};    // u16{4080}
+const auto b {shl<overflow_policy::widen>(u8{255}, u8{8})};    // Throws std::overflow_error: 8 + 8 >= 16
+----
 
 === Overflow Conditions
 
@@ -453,7 +470,7 @@ constexpr T strict_shr(T lhs, T rhs) noexcept;
 - `strict_shl`: Returns the shifted value; calls `std::exit(EXIT_FAILURE)` on overflow
 - `strict_shr`: Returns the shifted value; calls `std::exit(EXIT_FAILURE)` when the shift amount is >= the type width
 
-All shift policy functions are `noexcept`.
+All named shift policy functions are `noexcept`.
 
 == Generic Policy-Parameterized Arithmetic
 
@@ -482,7 +499,7 @@ constexpr auto shr(T lhs, T rhs);
 ----
 
 These functions accept an `overflow_policy` as a template parameter and dispatch to the corresponding named function.
-The `widen` policy is not supported for `shl` or `shr`.
+The `widen` policy is not supported for `shr`; for `shl` see xref:policies.adoc#policies_widening_shl[the widening left shift].
 The return type depends on the policy:
 
 |===
@@ -504,7 +521,7 @@ The return type depends on the policy:
 | `T`
 
 | `overflow_policy::widen`
-| Next wider unsigned integer type (add/mul only)
+| Next wider unsigned integer type (`add`, `mul`, and `shl` only)
 |===
 
 This allows writing generic code parameterized on the overflow policy:
@@ -559,9 +576,13 @@ The default operators and some named functions throw exceptions on error:
 | `std::underflow_error`
 | Value is zero
 
-| `<<`, `<<=`
+| `<<`, `pass:c[<<=]`
 | `std::overflow_error`
 | `bit_width(lhs) + rhs >= digits`
+
+| `shl<overflow_policy::widen>`
+| `std::overflow_error`
+| `bit_width(lhs) + rhs >=` digits of the wider type
 
 | `>>`, `>>=`
 | `std::overflow_error`

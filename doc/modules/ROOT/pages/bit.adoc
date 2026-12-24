@@ -37,11 +37,16 @@ See https://en.cppreference.com/w/cpp/numeric/has_single_bit.html[`std::has_sing
 [source,c++]
 ----
 template <unsigned_library_type UnsignedInt>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_ceil(UnsignedInt x) noexcept -> UnsignedInt;
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_ceil(UnsignedInt x) noexcept(!is_bounded_type_v<UnsignedInt>) -> UnsignedInt;
 ----
 
 Returns the smallest power of two not less than `x`.
-Undefined behavior if the result is not representable in the underlying type.
+For the non-bounded types the function is `noexcept` and the behavior is undefined if the result is not representable in the underlying type.
+For a `bounded_uint` the function is not `noexcept` and reports both failures to the caller:
+
+* a power of two that does not fit the underlying type throws `std::overflow_error` (for example `bit_ceil` of a `bounded_uint<0, 200>` holding 150, where 256 does not fit `std::uint8_t`);
+* a result that fits the underlying type but lies outside `[Min, Max]` throws `std::domain_error`, from the bounded constructor.
+
 See https://en.cppreference.com/w/cpp/numeric/bit_ceil.html[`std::bit_ceil`].
 
 === bit_floor
@@ -49,11 +54,12 @@ See https://en.cppreference.com/w/cpp/numeric/bit_ceil.html[`std::bit_ceil`].
 [source,c++]
 ----
 template <unsigned_library_type UnsignedInt>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_floor(UnsignedInt x) noexcept -> UnsignedInt;
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_floor(UnsignedInt x) noexcept(!is_bounded_type_v<UnsignedInt>) -> UnsignedInt;
 ----
 
 Returns the largest power of two not greater than `x`.
 Returns zero if `x` is zero.
+For a `bounded_uint` the function is not `noexcept`: a result outside `[Min, Max]` throws `std::domain_error`, from the bounded constructor.
 See https://en.cppreference.com/w/cpp/numeric/bit_floor.html[`std::bit_floor`].
 
 === bit_width
@@ -78,6 +84,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto rotl(UnsignedInt x, 
 ----
 
 Computes the result of bitwise left-rotating `x` by `s` positions.
+`s` may be any `int`, including `INT_MIN`, negative values (which rotate the other way) and values greater than or equal to the bit width of `x`; the result is the same as `std::rotl`.
 See https://en.cppreference.com/w/cpp/numeric/rotl.html[`std::rotl`].
 
 NOTE: `rotl` is not available for `bounded_uint` types. Bit rotation can produce values outside the valid bounded range, making the operation semantically meaningless for bounded integers.
@@ -91,6 +98,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto rotr(UnsignedInt x, 
 ----
 
 Computes the result of bitwise right-rotating `x` by `s` positions.
+`s` may be any `int`, including `INT_MIN`, negative values (which rotate the other way) and values greater than or equal to the bit width of `x`; the result is the same as `std::rotr`.
 See https://en.cppreference.com/w/cpp/numeric/rotr.html[`std::rotr`].
 
 NOTE: `rotr` is not available for `bounded_uint` types. Bit rotation can produce values outside the valid bounded range, making the operation semantically meaningless for bounded integers.
@@ -163,6 +171,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto byteswap(Int x) noex
 ----
 
 Reverses the bytes of `x`.
+Signed types, including `i128` and the policy forms of every integer type, are swapped as the unsigned type of the same width, so the result is the byte reversal of the two's-complement representation.
+`to_be`, `from_be`, `to_be_bytes` and `from_be_bytes` work for the same types.
 See https://en.cppreference.com/w/cpp/numeric/byteswap.html[`std::byteswap`].
 
 NOTE: `byteswap` is not available for `bounded_uint` types. Byte reversal can produce values outside the valid bounded range, making the operation semantically meaningless for bounded integers.
@@ -177,6 +187,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bitswap(Int x) noexc
 
 Reverses all bits of `x`.
 This performs a full bit-reversal: for an N-bit integer, bit 0 becomes bit N-1, bit 1 becomes bit N-2, and so on.
+Signed types, including `i128` and the policy forms, are reversed as the unsigned type of the same width, so the result is the bit reversal of the two's-complement representation (`bitswap(i8{-2})` is `127`).
 Implemented using a lookup-table approach that reverses each byte individually and then reverses the byte order.
 
 NOTE: `bitswap` is not available for `bounded_uint` types. Bit reversal can produce values outside the valid bounded range, making the operation semantically meaningless for bounded integers.

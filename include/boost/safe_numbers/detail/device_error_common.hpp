@@ -33,14 +33,14 @@ namespace boost::safe_numbers {
 // the kernel via __trap() while untrapped defers to the host. SYCL has no
 // recoverable device trap, so under SYCL it is always deferred (trapped degrades
 // to untrapped); the enum is retained for source-level symmetry with CUDA.
-enum class device_exception_mode : unsigned
+BOOST_SAFE_NUMBERS_EXPORT enum class device_exception_mode : unsigned
 {
     trapped,
     untrapped,
 };
 
-inline constexpr auto trapped = device_exception_mode::trapped;
-inline constexpr auto untrapped = device_exception_mode::untrapped;
+BOOST_SAFE_NUMBERS_EXPORT inline constexpr auto trapped = device_exception_mode::trapped;
+BOOST_SAFE_NUMBERS_EXPORT inline constexpr auto untrapped = device_exception_mode::untrapped;
 
 namespace detail {
 

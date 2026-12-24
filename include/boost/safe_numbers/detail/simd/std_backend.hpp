@@ -68,7 +68,7 @@ constexpr auto select_lanes(const typename V::mask_type& m, const V& a, const V&
     {
         if constexpr (!std::is_void_v<bits_type>)
         {
-            if (!std::is_constant_evaluated())
+            if (!is_constant_evaluated())
             {
                 return std::bit_cast<V>(std::simd::select(static_cast<typename bits_type::mask_type>(m), std::bit_cast<bits_type>(a), std::bit_cast<bits_type>(b)));
             }
