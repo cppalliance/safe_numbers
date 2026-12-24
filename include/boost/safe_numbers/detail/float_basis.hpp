@@ -479,27 +479,77 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto constexpr_issignalin
     }
 }
 
-// Bit-pattern test for true zero, used in IEEE 754 error classification. It reads the
-// stored bits, so a subnormal is never mistaken for zero whatever the DAZ/FTZ state is.
-// At run time the bits pass through a volatile: LLVM otherwise folds the integer test back
+// The stored bits of val, for tests that must not depend on the DAZ/FTZ state.
+// At run time the bits pass through a volatile: LLVM otherwise folds an integer test back
 // into a float compare against 0.0, which DAZ hardware evaluates with subnormals as zero.
 // Only the CUDA and SYCL device passes skip it, so host code in those TUs keeps the guard.
 template <compatible_float_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto is_true_zero(const T val) noexcept -> bool
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto stored_bits(const T val) noexcept
 {
     using bit_type = std::conditional_t<std::is_same_v<T, float>, std::uint32_t, std::uint64_t>;
-    constexpr bit_type sign_mask {bit_type{1} << (std::numeric_limits<bit_type>::digits - 1)};
 
     #if !defined(__CUDA_ARCH__) && !defined(__SYCL_DEVICE_ONLY__)
     if (!is_constant_evaluated())
     {
         volatile bit_type stored {std::bit_cast<bit_type>(val)};
         const bit_type bits {stored};
-        return static_cast<bit_type>(bits & ~sign_mask) == bit_type{0};
+        return bits;
     }
     #endif
 
-    return static_cast<bit_type>(std::bit_cast<bit_type>(val) & ~sign_mask) == bit_type{0};
+    return std::bit_cast<bit_type>(val);
+}
+
+// The stored bits of val without the sign: the multiple of denorm_min() that a subnormal is
+template <compatible_float_type T>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto magnitude_bits(const T val) noexcept
+{
+    const auto bits {stored_bits(val)};
+    using bit_type = std::remove_const_t<decltype(bits)>;
+    constexpr bit_type sign_mask {bit_type{1} << (std::numeric_limits<bit_type>::digits - 1)};
+
+    return static_cast<bit_type>(bits & ~sign_mask);
+}
+
+// Bit-pattern test for true zero, used in IEEE 754 error classification. It reads the
+// stored bits, so a subnormal is never mistaken for zero whatever the DAZ/FTZ state is.
+template <compatible_float_type T>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto is_true_zero(const T val) noexcept -> bool
+{
+    return magnitude_bits(val) == 0U;
+}
+
+// Sign and magnitude as one signed integer, which orders every val that is not a NaN as its value
+// does (both zeros are 0) whatever the DAZ/FTZ state is.
+template <compatible_float_type T>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto ordered_bits(const T val) noexcept
+{
+    using signed_type = std::conditional_t<std::is_same_v<T, float>, std::int32_t, std::int64_t>;
+    const auto magnitude {static_cast<signed_type>(magnitude_bits(val))};
+
+    return std::bit_cast<signed_type>(val) < 0 ? static_cast<signed_type>(-magnitude) : magnitude;
+}
+
+// True when val, which is not a NaN, is outside [lo, hi]. DAZ hardware compares a subnormal as
+// zero, so next to a bound that is zero or subnormal the bits decide.
+template <compatible_float_type T>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto outside_domain(const T val, const T lo, const T hi) noexcept -> bool
+{
+    if (val < lo || val > hi)
+    {
+        return true;
+    }
+
+    constexpr auto smallest {std::numeric_limits<T>::min()};
+    const auto tiny_bound {constexpr_abs(lo) < smallest || constexpr_abs(hi) < smallest};
+
+    if (tiny_bound && constexpr_abs(val) < smallest)
+    {
+        const auto key {ordered_bits(val)};
+        return key < ordered_bits(lo) || key > ordered_bits(hi);
+    }
+
+    return false;
 }
 
 template <compatible_float_type T>

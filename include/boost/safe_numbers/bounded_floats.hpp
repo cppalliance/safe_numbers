@@ -138,7 +138,7 @@ public:
         constexpr auto min_raw {static_cast<underlying_type>(detail::float_raw_value(Min))};
         constexpr auto max_raw {static_cast<underlying_type>(detail::float_raw_value(Max))};
 
-        if (raw < min_raw || raw > max_raw)
+        if (detail::impl::outside_domain(raw, min_raw, max_raw))
         {
             #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
             if (detail::is_constant_evaluated())

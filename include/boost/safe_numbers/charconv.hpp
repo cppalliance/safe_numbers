@@ -65,7 +65,7 @@ struct charconv_domain<bounded_int<Min, Max>>
 
 #if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
 
-// A NaN fails both compares, so it is outside the domain.
+// A NaN is outside the domain.
 template <auto Min, auto Max>
 struct charconv_domain<bounded_float<Min, Max>>
 {
@@ -73,7 +73,10 @@ struct charconv_domain<bounded_float<Min, Max>>
 
     static constexpr auto contains(const value_type v) noexcept -> bool
     {
-        return v >= static_cast<value_type>(float_raw_value(Min)) && v <= static_cast<value_type>(float_raw_value(Max));
+        constexpr auto lo {static_cast<value_type>(float_raw_value(Min))};
+        constexpr auto hi {static_cast<value_type>(float_raw_value(Max))};
+
+        return !impl::constexpr_isnan(v) && !impl::outside_domain(v, lo, hi);
     }
 };
 

@@ -177,5 +177,25 @@ int main()
     BOOST_TEST_EQ(class_with_daz([&] { return static_cast<int>(static_cast<std::int32_t>(ilogb(f64{d_tiny}))); }), -1074);
     BOOST_TEST_EQ(class_with_daz([&] { return static_cast<int>(static_cast<std::int32_t>(ilogb(f32{f_tiny}))); }), -149);
 
+    volatile double d_large_sub {0x0.fffffffffffffp-1022};
+    volatile float f_large_sub {-0x0.fffffep-126F};
+    BOOST_TEST_EQ(class_with_daz([&] { return static_cast<int>(static_cast<std::int32_t>(ilogb(f64{d_large_sub}))); }), -1023);
+    BOOST_TEST_EQ(class_with_daz([&] { return static_cast<int>(static_cast<std::int32_t>(ilogb(f32{f_large_sub}))); }), -127);
+
+#if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
+    // A domain check next to a bound that is zero or subnormal sees the value of a subnormal
+    using from_zero = bounded_float<0.0, 100.0>;
+    using to_zero = bounded_float<-100.0F, 0.0F>;
+    using from_tiny = bounded_float<std::numeric_limits<double>::denorm_min(), 1.0>;
+
+    BOOST_TEST_EQ(outcome_with_daz([&] { return from_zero{f64{-d_tiny}}; }), 3);
+    BOOST_TEST_EQ(outcome_with_daz([&] { return from_zero{f64{d_tiny}}; }), 0);
+    BOOST_TEST_EQ(outcome_with_daz([&] { return from_zero{f64{-0.0}}; }), 0);
+    BOOST_TEST_EQ(outcome_with_daz([&] { return to_zero{f32{f_tiny}}; }), 3);
+    BOOST_TEST_EQ(outcome_with_daz([&] { return to_zero{f32{-f_tiny}}; }), 0);
+    BOOST_TEST_EQ(outcome_with_daz([&] { return from_tiny{f64{0.0}}; }), 3);
+    BOOST_TEST_EQ(outcome_with_daz([&] { return from_tiny{f64{d_tiny}}; }), 0);
+#endif
+
     return boost::report_errors();
 }

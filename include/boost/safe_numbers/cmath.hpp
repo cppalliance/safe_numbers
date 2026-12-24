@@ -281,6 +281,17 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto llround_in_range(const F v) no
     return static_cast<std::int64_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::llround(v));
 }
 
+// ilogb of a subnormal v, taken from its bits as a multiple of denorm_min(), which is a normal value.
+// With DAZ set ilogb(v) itself may see a zero (Intel's math library does).
+template <typename F>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto ilogb_subnormal(const F v) noexcept -> std::int32_t
+{
+    constexpr auto denorm_exponent {std::numeric_limits<F>::min_exponent - std::numeric_limits<F>::digits};
+    const auto multiple {static_cast<F>(magnitude_bits(v))};
+
+    return static_cast<std::int32_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::ilogb(multiple) + denorm_exponent);
+}
+
 } // namespace detail::impl
 
 BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
@@ -341,6 +352,12 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto ilogb(const T x) -> i32
     {
         detail::impl::throw_cmath_domain<underlying_type>("ilogb");
     }
+
+    if (cls == FP_SUBNORMAL)
+    {
+        return i32{detail::impl::ilogb_subnormal(v)};
+    }
+
     return i32{static_cast<std::int32_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::ilogb(v))};
 }
 

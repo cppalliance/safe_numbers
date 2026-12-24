@@ -10,6 +10,10 @@
 #include <boost/safe_numbers/detail/throw_exception.hpp>
 #include <boost/int128/iostream.hpp>
 
+#if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
+#  include <boost/safe_numbers/detail/float_basis.hpp>
+#endif
+
 #ifndef BOOST_SAFE_NUMBERS_BUILD_MODULE
 
 #include <iostream>
@@ -90,8 +94,7 @@ void extract_bounded_float(std::basic_istream<charT, traits>& is, bounded_float<
     constexpr auto largest {std::numeric_limits<underlying_type>::max()};
 
     // Invalid text leaves 0; libc++ also fails on underflow and leaves the subnormal value
-    const auto nonzero {temp > underlying_type{0} || temp < underlying_type{0}};
-    const auto outside {nonzero && (temp < min_raw || temp > max_raw)};
+    const auto outside {!impl::is_true_zero(temp) && impl::outside_domain(temp, min_raw, max_raw)};
 
     // libstdc++ stores the largest finite value on overflow, which a bound may equal
     const auto above {temp >= largest && max_raw <= largest};
