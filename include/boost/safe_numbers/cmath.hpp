@@ -18,6 +18,7 @@
 #endif
 
 #include <cstdint>
+#include <limits>
 #include <type_traits>
 
 #endif // BOOST_SAFE_NUMBERS_BUILD_MODULE
@@ -265,6 +266,21 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto fits_i64(const F v) 
     return v >= -limit && v < limit;
 }
 
+// llround of a finite v that fits_i64. From 2^(digits - 1) on every value is an integer already, so
+// it only converts: newlib (Cygwin) loses bits 32 to 41 of llround(double) above 2^52.
+template <typename F>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto llround_in_range(const F v) noexcept -> std::int64_t
+{
+    constexpr F integral_from {static_cast<F>(std::uint64_t{1} << (std::numeric_limits<F>::digits - 1))};
+
+    if (v >= integral_from || v <= -integral_from)
+    {
+        return static_cast<std::int64_t>(v);
+    }
+
+    return static_cast<std::int64_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::llround(v));
+}
+
 } // namespace detail::impl
 
 BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
@@ -276,7 +292,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto lround(const T x) -> i64
     {
         detail::impl::throw_cmath_domain<underlying_type>("lround");
     }
-    return i64{static_cast<std::int64_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::llround(v))};
+    return i64{detail::impl::llround_in_range(v)};
 }
 
 BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>
@@ -288,7 +304,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] auto llround(const T x) -> i64
     {
         detail::impl::throw_cmath_domain<underlying_type>("llround");
     }
-    return i64{static_cast<std::int64_t>(BOOST_SAFE_NUMBERS_DETAIL_CMATH_NS::llround(v))};
+    return i64{detail::impl::llround_in_range(v)};
 }
 
 BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_float_library_type T>

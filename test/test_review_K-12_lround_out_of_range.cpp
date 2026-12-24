@@ -54,6 +54,15 @@ int main()
         BOOST_TEST_EQ(lrint(f64{top_in}), i64{below_max});
         BOOST_TEST_EQ(llrint(f64{top_in}), i64{below_max});
 
+        // From 2^52 on every double is an integer; below it llround still rounds
+        const volatile double last_half {0x1.fffffffffffffp51};
+        const volatile double first_odd {0x1.0000000000001p52};
+        BOOST_TEST_EQ(lround(f64{last_half}), i64{INT64_C(4503599627370496)});
+        BOOST_TEST_EQ(llround(f64{-last_half}), i64{INT64_C(-4503599627370496)});
+        BOOST_TEST_EQ(lround(f64{first_odd}), i64{INT64_C(4503599627370497)});
+        BOOST_TEST_EQ(llround(f64{-first_odd}), i64{INT64_C(-4503599627370497)});
+        BOOST_TEST_EQ(llround(f64{-top_in}), i64{-below_max});
+
         BOOST_TEST_EQ(lround(f64{bottom}), i64{std::numeric_limits<std::int64_t>::min()});
         BOOST_TEST_EQ(llround(f64{bottom}), i64{std::numeric_limits<std::int64_t>::min()});
         BOOST_TEST_EQ(lrint(f64{bottom}), i64{std::numeric_limits<std::int64_t>::min()});
