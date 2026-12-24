@@ -137,8 +137,20 @@ public:
     static constexpr bool traps = std::numeric_limits<underlying_type>::traps;
     static constexpr bool tinyness_before = std::numeric_limits<underlying_type>::tinyness_before;
 
-    static constexpr type min() { return type{static_cast<underlying_type>(boost::safe_numbers::detail::raw_value(Min))}; }
-    static constexpr type max() { return type{static_cast<underlying_type>(boost::safe_numbers::detail::raw_value(Max))}; }
+    // The bound is folded to a constant first: Clang aligns the object of a class type template argument to 8 bytes
+    // only, so an unoptimized read of a 128-bit bound from it faults on x86-64
+    static constexpr type min()
+    {
+        constexpr auto bound {static_cast<underlying_type>(boost::safe_numbers::detail::raw_value(Min))};
+        return type{bound};
+    }
+
+    static constexpr type max()
+    {
+        constexpr auto bound {static_cast<underlying_type>(boost::safe_numbers::detail::raw_value(Max))};
+        return type{bound};
+    }
+
     static constexpr type lowest() { return min(); }
     static constexpr type epsilon() { return min(); }
     static constexpr type round_error() { return min(); }
@@ -183,8 +195,18 @@ public:
     static constexpr bool traps = std::numeric_limits<underlying_type>::traps;
     static constexpr bool tinyness_before = std::numeric_limits<underlying_type>::tinyness_before;
 
-    static constexpr type min() { return type{static_cast<underlying_type>(boost::safe_numbers::detail::signed_raw_value(Min))}; }
-    static constexpr type max() { return type{static_cast<underlying_type>(boost::safe_numbers::detail::signed_raw_value(Max))}; }
+    static constexpr type min()
+    {
+        constexpr auto bound {static_cast<underlying_type>(boost::safe_numbers::detail::signed_raw_value(Min))};
+        return type{bound};
+    }
+
+    static constexpr type max()
+    {
+        constexpr auto bound {static_cast<underlying_type>(boost::safe_numbers::detail::signed_raw_value(Max))};
+        return type{bound};
+    }
+
     static constexpr type lowest() { return min(); }
     static constexpr type epsilon() { return min(); }
     static constexpr type round_error() { return min(); }
@@ -231,8 +253,18 @@ public:
     static constexpr bool traps = std::numeric_limits<underlying_type>::traps;
     static constexpr bool tinyness_before = std::numeric_limits<underlying_type>::tinyness_before;
 
-    static constexpr type min() { return type{static_cast<underlying_type>(boost::safe_numbers::detail::float_raw_value(Min))}; }
-    static constexpr type max() { return type{static_cast<underlying_type>(boost::safe_numbers::detail::float_raw_value(Max))}; }
+    static constexpr type min()
+    {
+        constexpr auto bound {static_cast<underlying_type>(boost::safe_numbers::detail::float_raw_value(Min))};
+        return type{bound};
+    }
+
+    static constexpr type max()
+    {
+        constexpr auto bound {static_cast<underlying_type>(boost::safe_numbers::detail::float_raw_value(Max))};
+        return type{bound};
+    }
+
     static constexpr type lowest() { return min(); }
     static constexpr type epsilon() { return min(); }
     static constexpr type round_error() { return min(); }
