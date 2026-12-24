@@ -16,13 +16,27 @@
 
 using namespace boost::safe_numbers;
 
+// longjmp of 64-bit Windows unwinds the stack with SEH, which fails with STATUS_BAD_STACK in an
+// optimized MinGW build. The builtins of GCC only restore the registers
+#ifdef __MINGW64__
+#  define SET_STOP_POINT(buffer) __builtin_setjmp(buffer)
+#  define GO_TO_STOP_POINT(buffer) __builtin_longjmp(buffer, 1)
+#else
+#  define SET_STOP_POINT(buffer) setjmp(buffer)
+#  define GO_TO_STOP_POINT(buffer) std::longjmp(buffer, 1)
+#endif
+
 namespace {
 
+#ifdef __MINGW64__
+void* stopped[5];
+#else
 std::jmp_buf stopped;
+#endif
 
 extern "C" void on_abort(int)
 {
-    std::longjmp(stopped, 1);
+    GO_TO_STOP_POINT(stopped);
 }
 
 } // namespace
@@ -31,12 +45,12 @@ namespace boost {
 
 BOOST_NORETURN void throw_exception(const std::exception&)
 {
-    std::longjmp(stopped, 1);
+    GO_TO_STOP_POINT(stopped);
 }
 
 BOOST_NORETURN void throw_exception(const std::exception&, const boost::source_location&)
 {
-    std::longjmp(stopped, 1);
+    GO_TO_STOP_POINT(stopped);
 }
 
 } // namespace boost
@@ -46,7 +60,7 @@ namespace {
 template <typename Operation>
 bool stops(const Operation operation)
 {
-    if (setjmp(stopped) == 0)
+    if (SET_STOP_POINT(stopped) == 0)
     {
         operation();
         return false;
