@@ -8,6 +8,12 @@
 // outside [Min2, Max2]; otherwise the value is preserved.
 // The review/ files are in the git history only; test/Jamfile says how to read them.
 
+// Code after a literal or conversion that always throws is unreachable. MSVC takes the warning state
+// at the end of the generated function, so this comes before the includes
+#ifdef _MSC_VER
+#  pragma warning(disable : 4702)
+#endif
+
 #include <boost/safe_numbers.hpp>
 #include <boost/core/lightweight_test.hpp>
 #include <cstdint>

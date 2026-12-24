@@ -141,19 +141,23 @@ run test_limits.cpp ;
 run limits_link_1.cpp limits_link_2.cpp limits_link_3.cpp ;
 compile-fail compile_fail_unsigned_construction_from_bool.cpp ;
 run test_unsigned_streaming.cpp ;
-run test_unsigned_literals.cpp ;
+# Each run test of an oversized literal disables MSVC C4702 before its includes
+run test_unsigned_literals.cpp
+  : : : <toolset>msvc:<pch>off ;
 compile-fail compile_fail_unsigned_literals.cpp ;
 compile-fail compile_fail_unsigned_literals_u16.cpp ;
 compile-fail compile_fail_unsigned_literals_u32.cpp ;
 compile-fail compile_fail_unsigned_literals_u64.cpp ;
 compile-fail compile_fail_unsigned_literals_u128.cpp ;
-run test_signed_literals.cpp ;
+run test_signed_literals.cpp
+  : : : <toolset>msvc:<pch>off ;
 compile-fail compile_fail_signed_literals.cpp ;
 compile-fail compile_fail_signed_literals_i16.cpp ;
 compile-fail compile_fail_signed_literals_i32.cpp ;
 compile-fail compile_fail_signed_literals_i64.cpp ;
 compile-fail compile_fail_signed_literals_i128.cpp ;
-run test_literals.cpp ;
+run test_literals.cpp
+  : : : <toolset>msvc:<pch>off ;
 run test_device_error_mapping.cpp ;
 run test_unsigned_subtraction.cpp ;
 run test_unsigned_multiplication.cpp ;
@@ -211,7 +215,7 @@ compile compile_ca_div_ceil_runtime.cpp : $(ca-req) $(ca-gcc-only) ;
 #   git log --full-history -1 --format=%h -- review/REPORT.md
 # and this prints a file as it was before that commit:
 #   git show <commit>^:review/triage/CLUSTERS.md
-run test_review_K-01_bounded_narrower_basis.cpp ;
+run test_review_K-01_bounded_narrower_basis.cpp : : : <toolset>msvc:<pch>off ;
 compile-fail compile_fail_review_K-02_signed_to_float.cpp ;
 compile-fail compile_fail_review_K-02_contextual_bool.cpp ;
 compile-fail compile_fail_review_K-02_fractional_bounds.cpp ;
@@ -220,7 +224,7 @@ run test_review_K-03_extraction_failure_assigns.cpp ;
 run test_review_K-04_extraction_8bit_range.cpp ;
 run test_review_K-04_bounded_float_overflow.cpp ;
 run test_review_K-05_extraction_negative_after_whitespace.cpp ;
-run test_review_K-06_u128_literal_tokens.cpp ;
+run test_review_K-06_u128_literal_tokens.cpp : : : <toolset>msvc:<pch>off ;
 compile-fail compile_fail_review_K-06_float_literal_u8.cpp ;
 compile-fail compile_fail_review_K-06_float_literal_u16.cpp ;
 compile-fail compile_fail_review_K-06_exponent_literal_u32.cpp ;
