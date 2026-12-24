@@ -28,6 +28,11 @@
 
 using namespace boost::safe_numbers;
 
+// The tests for a control bit are constant on a target that has none
+#ifdef _MSC_VER
+#  pragma warning(disable : 4127)
+#endif
+
 namespace {
 
 // Denormals-are-zero for inputs only: aarch64 FPCR.FIZ (FEAT_AFP), x86 MXCSR.DAZ
