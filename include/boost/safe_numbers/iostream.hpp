@@ -10,10 +10,6 @@
 #include <boost/safe_numbers/detail/throw_exception.hpp>
 #include <boost/int128/iostream.hpp>
 
-#if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
-#  include <boost/safe_numbers/detail/float_basis.hpp>
-#endif
-
 #ifndef BOOST_SAFE_NUMBERS_BUILD_MODULE
 
 #include <iostream>
@@ -21,8 +17,15 @@
 #include <limits>
 #include <locale>
 #include <utility>
+#include <version>
 
 #endif // ifdef BOOST_SAFE_NUMBERS_BUILD_MODULE
+
+// The float types need std::bit_cast, the integers do not
+#if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT && (defined(BOOST_SAFE_NUMBERS_BUILD_MODULE) || defined(__cpp_lib_bit_cast))
+#  define BOOST_SAFE_NUMBERS_DETAIL_STREAM_BOUNDED_FLOAT
+#  include <boost/safe_numbers/detail/float_basis.hpp>
+#endif
 
 namespace boost::safe_numbers::detail {
 
@@ -70,7 +73,7 @@ void extract_bounded_integer(std::basic_istream<charT, traits>& is, LibType& v)
     BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::domain_error, "Value read from the stream is outside the range of the bounded safe integer");
 }
 
-#if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
+#ifdef BOOST_SAFE_NUMBERS_DETAIL_STREAM_BOUNDED_FLOAT
 
 // Reads a bounded_float into v. A number the standard extractor fails on throws std::domain_error
 // when it is too large for the underlying type, or left a nonzero value outside the domain. It keeps
@@ -107,7 +110,7 @@ void extract_bounded_float(std::basic_istream<charT, traits>& is, bounded_float<
     }
 }
 
-#endif // BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
+#endif // BOOST_SAFE_NUMBERS_DETAIL_STREAM_BOUNDED_FLOAT
 
 // Reads a value and assigns it only when the extraction succeeded. Leading whitespace is skipped
 // (when skipws is set) before the unsigned negative guard looks at the first character.
@@ -135,7 +138,7 @@ auto operator>>(std::basic_istream<charT, traits>& is, LibType& v) -> std::basic
     {
         extract_bounded_integer(is, v);
     }
-    #if BOOST_SAFE_NUMBERS_HAS_BOUNDED_FLOAT
+    #ifdef BOOST_SAFE_NUMBERS_DETAIL_STREAM_BOUNDED_FLOAT
     else if constexpr (is_bounded_type_v<LibType> && std::is_floating_point_v<underlying_type>)
     {
         extract_bounded_float(is, v);
@@ -225,5 +228,7 @@ BOOST_SAFE_NUMBERS_EXPORT using detail::operator<<;
 BOOST_SAFE_NUMBERS_EXPORT using detail::operator>>;
 
 } // namespace boost::safe_numbers
+
+#undef BOOST_SAFE_NUMBERS_DETAIL_STREAM_BOUNDED_FLOAT
 
 #endif // BOOST_SAFE_NUMBERS_IOSTREAM_HPP
