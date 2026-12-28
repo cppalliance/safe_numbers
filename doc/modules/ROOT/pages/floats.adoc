@@ -157,7 +157,7 @@ friend constexpr auto operator<=>(float_basis lhs, float_basis rhs) noexcept
 ----
 
 Three-way comparison is supported via `pass:[operator<=>]`, which returns `std::partial_ordering` because floating-point values are not totally ordered.
-All comparison operators (`<`, `<=`, `>`, `>=`, `==`, `!=`) are available.
+All comparison operators (`<`, `pass:c[<=]`, `>`, `>=`, `==`, `!=`) are available.
 A comparison involving NaN yields `std::partial_ordering::unordered`, so every relational test against a NaN value is `false`, exactly as for the built-in types.
 Equality is defined explicitly rather than via a defaulted operator so that the `-Wfloat-equal` diagnostic stays contained within the library and does not leak into user code.
 

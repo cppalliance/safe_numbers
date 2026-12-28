@@ -55,11 +55,36 @@ public:
 
     // Construction
     BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr unsigned_integer_basis() noexcept = default;
-    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(BasisType val) noexcept;
+    // Only BasisType itself: stored unchecked
+    template <typename T>
+        requires std::is_same_v<T, BasisType>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(T val) noexcept;
+
+    // Any other standard or 128-bit integer type: range checked
+    template <fundamental_integer T>
+        requires (!std::is_same_v<T, BasisType>)
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(T val) noexcept(/* every value fits */);
+
+    // Floating point, character, and _BitInt types
+    template <non_integer_arithmetic T>
+    explicit constexpr unsigned_integer_basis(T) = delete;
+
+    // An enumeration or class type that converts implicitly to one integer type
+    template <indirect_integer T>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(T&& val);
 
     template <typename T>
         requires std::is_same_v<T, bool>
-    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(T) noexcept = delete; // bool prohibited
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(T) noexcept; // static_assert: bool is not allowed
+
+    // Conversion from another safe integer type with the same policy
+    template <unsigned_integral OtherBasis>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE
+    explicit constexpr unsigned_integer_basis(unsigned_integer_basis<OtherBasis, ErrorPolicy> val) noexcept(/* every value fits */);
+
+    template <signed_integral OtherBasis>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE
+    explicit constexpr unsigned_integer_basis(signed_integer_basis<OtherBasis, ErrorPolicy> val) noexcept(/* every value fits */);
 
     // Conversion to underlying types
     template <unsigned_integral OtherBasis>
@@ -290,6 +315,8 @@ constexpr auto shr(T lhs, T rhs);
 } // namespace boost::safe_numbers
 ----
 
+The class also has a public data member `basis_`, only because a type that serves as a template argument (a bound of a bounded type) requires it; `basis_` is not part of the API.
+
 == Operator Behavior
 
 === Default Construction
@@ -301,14 +328,40 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr unsigned_integer_basis() noexcept = def
 
 Values are default-initialized to zero.
 
-=== Construction from Underlying Type
+[#unsigned_integers_construction]
+=== Construction from Integers
+
+Construction of a safe integer is always explicit.
+A value of the underlying `basis_type` is stored as is, and that constructor is `noexcept`.
+
+Every other standard integer type and the 128-bit integer types are accepted too, and the value is checked.
+A value that the type can not hold throws `std::domain_error` under every error policy.
+The constructor is `noexcept` when the type holds every value of the argument type.
+
+Braces therefore do not reject a narrowing argument as they do for built-in types.
+`u8{300}` compiles and throws `std::domain_error` at run time, and it is a compile error in a constant expression.
 
 [source,c++]
 ----
-BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(BasisType val) noexcept;
+const u8 a {std::uint8_t{200}};    // The basis type: unchecked and noexcept
+const u8 b {200};                  // int: checked, and 200 fits
+const u8 c {300};                  // Throws std::domain_error
+// constexpr u8 d {300};           // Compile error: does not fit
+// const u8 e {1.5};               // Compile error: floating point
 ----
 
-Construction from the underlying type is explicit to prevent accidental conversions.
+Floating point, character, and `_BitInt` arguments do not compile, and neither does `bool`.
+Nested braces do not compile either: write `u8{x}` instead of `pass:c[u8{{x}}]`, and `u128{boost::int128::uint128{hi, lo}}` instead of `pass:c[u128{{hi, lo}}]`.
+
+An enumeration or class type with an implicit conversion to one integer type is converted once, and the result is checked like that integer.
+A scoped enumeration, a class whose only conversion is an `explicit` one to another type, and a proxy of `bool` such as `std::vector<bool>::reference` do not compile.
+Neither does a class that is ambiguous between two arithmetic types, such as one with both `operator int() const` and `operator bool() const`.
+Where the conversion that is picked depends on how the object is passed (const, volatile, lvalue or rvalue), every choice must give a type whose values all fit the one picked for the argument, because the value could otherwise already be lost.
+Explicit conversion functions to other types do not matter, and a truncation inside a class's only implicit conversion can not be detected.
+A class with a conversion to the safe type itself, explicit or not, uses that one instead.
+A class derived from a safe type is treated as that safe type, so conversions to built-in types that it adds are not used to construct a safe type.
+A type with a conversion template for the built-in types, such as `nlohmann::json`, therefore does not compile either: a conversion picked for you could truncate the value before the library sees it.
+Name a wide conversion and let the library check the value, as in `u32{j["count"].get<std::int64_t>()}`.
 
 === Construction from bool
 
@@ -316,10 +369,14 @@ Construction from the underlying type is explicit to prevent accidental conversi
 ----
 template <typename T>
     requires std::is_same_v<T, bool>
-BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(T) noexcept = delete;
+BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr unsigned_integer_basis(T) noexcept
+{
+    static_assert(dependent_false<T>, "Construction from bool is not allowed");
+}
 ----
 
 Constructing from `bool` is a compile-time error.
+The constructor is not deleted: it exists so that its `static_assert` can report the reason.
 
 === Conversion to Underlying Types
 
@@ -329,10 +386,50 @@ template <unsigned_integral OtherBasis>
 BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr operator OtherBasis() const;
 ----
 
-Conversion to other unsigned integral types is explicit.
-Widening conversions (e.g., `u8` to `u16`) always succeed.
-Narrowing conversions (e.g., `u32` to `u16`) perform a runtime bounds check: if the value exceeds the maximum representable value of the target type, `std::domain_error` is thrown.
+Conversion to a built-in integer type is explicit.
+The built-in targets are the standard unsigned integer types (`unsigned char` through `unsigned long long`) and the 128-bit types `uint128` and, where the compiler has it, `unsigned pass:[__int128]`.
+`bool`, the character types, the signed integer types, and the floating point types are not targets, so `static_cast<bool>(x)`, `static_cast<double>(x)`, and `if (x)` do not compile.
+
+Widening conversions (e.g., `u8` to `std::uint16_t`) always succeed.
+Narrowing conversions (e.g., `u32` to `std::uint16_t`) perform a runtime bounds check: if the value exceeds the maximum representable value of the target type, `std::domain_error` is thrown under every error policy.
 This allows safe narrowing when the value is known to fit at runtime.
+During constant evaluation a value that does not fit is a compile error.
+
+[#unsigned_integers_conversions]
+=== Conversion Between Safe Integer Types
+
+The non-bounded safe integer types, `u8` to `u128`, `i8` to `i128`, and their forms with another error policy, convert explicitly to each other when both have the same policy.
+The two types may have any width and either signedness.
+The conversion is `noexcept` when the target holds every value of the source: a target of the same signedness that is at least as wide, or a signed target that is wider than an unsigned source.
+Every other conversion checks the value and throws `std::domain_error` if the target can not hold it.
+This is the same under every error policy: a `sat_` type does not clamp, a `strict_` type does not terminate, and a user handler is not called.
+During constant evaluation such a value is a compile error.
+
+[source,c++]
+----
+const u16 a {300U};
+
+const auto b {static_cast<u32>(a)};    // OK, noexcept: every u16 is a u32
+const auto c {static_cast<i32>(a)};    // OK, noexcept: every u16 is an i32
+const auto d {static_cast<u8>(a)};     // Throws std::domain_error
+----
+
+The conversions are explicit, so arithmetic and comparisons between two different safe types still do not compile.
+
+Two types with different error policies have no conversion between them.
+Go through a built-in integer type instead, and the constructor checks the value:
+
+[source,c++]
+----
+const u32 wide {100U};
+
+// auto x {static_cast<sat_u16>(wide)};                     // Compile error: different policies
+const sat_u16 narrow {static_cast<std::uint16_t>(wide)};    // OK
+
+// The signedness can change on the way
+const i32 value {-1};
+const sat_u32 other {static_cast<std::int32_t>(value)};    // Throws std::domain_error
+----
 
 === Comparison Operators
 
@@ -344,7 +441,7 @@ friend constexpr auto operator<=>(unsigned_integer_basis lhs, unsigned_integer_b
 ----
 
 Full three-way comparison is supported via `pass:[operator<=>]`, which returns `std::strong_ordering`.
-All comparison operators (`<`, `<=`, `>`, `>=`, `==`, `!=`) are available.
+All comparison operators (`<`, `pass:c[<=]`, `>`, `>=`, `==`, `!=`) are available.
 
 === Arithmetic Operators
 
@@ -511,7 +608,10 @@ The behavior of each policy on shift overflow:
 | Calls `std::exit(EXIT_FAILURE)`
 |===
 
-All shift policy functions are `noexcept`.
+All named shift policy functions are `noexcept`.
+
+A left shift also has a widening form, `shl<overflow_policy::widen>`, which returns the next wider type and can throw `std::overflow_error`.
+See xref:policies.adoc#policies_widening_shl[the widening left shift].
 
 === Compound Bitwise Assignment Operators
 
@@ -526,7 +626,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto operator>>=(unsigned_integer_basis
 
 Compound bitwise assignment operators delegate to the corresponding bitwise operators and follow the same exception behavior.
 `&=`, `|=`, and `^=` are `noexcept`.
-`<<=` and `>>=` throw `std::overflow_error` under the same conditions as `<<` and `>>`.
+`pass:c[<<=]` and `>>=` throw `std::overflow_error` under the same conditions as `<<` and `>>`.
 
 === Increment and Decrement Operators
 

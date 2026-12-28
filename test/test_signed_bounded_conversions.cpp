@@ -146,7 +146,7 @@ void test_cross_bounded_throws()
 
 void test_cross_bounded_wider_to_narrower()
 {
-    // [−200, 200] (i16 basis) → [−50, 50] (i8 basis): value 25 fits
+    // [-200, 200] (i16 basis) to [-50, 50] (i8 basis): value 25 fits
     constexpr bounded_int<-200, 200> a {i16{25}};
     const auto b {static_cast<bounded_int<-50, 50>>(a)};
     const bounded_int<-50, 50> expected {i8{25}};
@@ -155,7 +155,7 @@ void test_cross_bounded_wider_to_narrower()
 
 void test_cross_bounded_wider_to_narrower_throws()
 {
-    // [−200, 200] (i16 basis) → [−50, 50] (i8 basis): value 100 exceeds target max
+    // [-200, 200] (i16 basis) to [-50, 50] (i8 basis): value 100 exceeds target max
     constexpr bounded_int<-200, 200> a {i16{100}};
     BOOST_TEST_THROWS((static_cast<bounded_int<-50, 50>>(a)), std::domain_error);
 }

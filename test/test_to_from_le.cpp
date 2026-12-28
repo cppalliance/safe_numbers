@@ -205,6 +205,11 @@ void test_known_byte_patterns()
             const auto val = u8{0xAB};
             BOOST_TEST(to_le(val) == val);
         }
+
+        {
+            const auto val = u128{boost::int128::uint128{std::uint64_t{0x0102030405060708U}, std::uint64_t{0x090A0B0C0D0E0F10U}}};
+            BOOST_TEST(to_le(val) == val);
+        }
     }
     else
     {
@@ -227,6 +232,13 @@ void test_known_byte_patterns()
         {
             const auto val = u64{0x0102030405060708ULL};
             const auto expected = u64{0x0807060504030201ULL};
+            BOOST_TEST(to_le(val) == expected);
+        }
+
+        // u128: every byte differs, so the reversed order is visible
+        {
+            const auto val = u128{boost::int128::uint128{std::uint64_t{0x0102030405060708U}, std::uint64_t{0x090A0B0C0D0E0F10U}}};
+            const auto expected = u128{boost::int128::uint128{std::uint64_t{0x100F0E0D0C0B0A09U}, std::uint64_t{0x0807060504030201U}}};
             BOOST_TEST(to_le(val) == expected);
         }
 
@@ -274,12 +286,14 @@ int main()
     test_to_le_matches_byteswap<u16>();
     test_to_le_matches_byteswap<u32>();
     test_to_le_matches_byteswap<u64>();
+    test_to_le_matches_byteswap<u128>();
 
     // from_le == to_le (self-inverse property)
     test_from_le_equals_to_le<u8>();
     test_from_le_equals_to_le<u16>();
     test_from_le_equals_to_le<u32>();
     test_from_le_equals_to_le<u64>();
+    test_from_le_equals_to_le<u128>();
 
     // Double application is identity
     test_double_to_le_is_identity<u8>();
@@ -296,6 +310,7 @@ int main()
     test_le_be_relationship<u16>();
     test_le_be_relationship<u32>();
     test_le_be_relationship<u64>();
+    test_le_be_relationship<u128>();
 
     return boost::report_errors();
 }

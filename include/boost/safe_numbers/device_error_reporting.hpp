@@ -41,7 +41,7 @@ namespace boost::safe_numbers {
 // state that device_error_context::synchronize() rethrows from, and on the
 // host it throws immediately. The individual error categories are not
 // preserved; a deferred error always surfaces as overflow.
-class deferred_errors
+BOOST_SAFE_NUMBERS_EXPORT class deferred_errors
 {
 public:
     BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr void accumulate(const bool had_error) noexcept

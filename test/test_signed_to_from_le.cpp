@@ -240,6 +240,11 @@ void test_known_byte_patterns()
             const auto val = i8{static_cast<std::int8_t>(-1)};
             BOOST_TEST(to_le(val) == val);
         }
+
+        {
+            const auto val = i128{boost::int128::int128{std::int64_t{0x0102030405060708}, std::uint64_t{0x090A0B0C0D0E0F10U}}};
+            BOOST_TEST(to_le(val) == val);
+        }
     }
     else
     {
@@ -262,6 +267,13 @@ void test_known_byte_patterns()
         {
             const auto val = i8{static_cast<std::int8_t>(-42)};
             BOOST_TEST(to_le(val) == val);
+        }
+
+        // i128: every byte differs, so the reversed order is visible
+        {
+            const auto val = i128{boost::int128::int128{std::int64_t{0x0102030405060708}, std::uint64_t{0x090A0B0C0D0E0F10U}}};
+            const auto expected = i128{boost::int128::int128{std::int64_t{0x100F0E0D0C0B0A09}, std::uint64_t{0x0807060504030201U}}};
+            BOOST_TEST(to_le(val) == expected);
         }
     }
 }
@@ -296,26 +308,28 @@ int main()
     test_round_trip<i16>();
     test_round_trip<i32>();
     test_round_trip<i64>();
-    // i128 skipped: boost::core::byteswap does not support int128
+    test_round_trip<i128>();
 
     // to_le matches byteswap on big-endian, identity on little-endian
     test_to_le_matches_byteswap<i8>();
     test_to_le_matches_byteswap<i16>();
     test_to_le_matches_byteswap<i32>();
     test_to_le_matches_byteswap<i64>();
+    test_to_le_matches_byteswap<i128>();
 
     // from_le == to_le (self-inverse property)
     test_from_le_equals_to_le<i8>();
     test_from_le_equals_to_le<i16>();
     test_from_le_equals_to_le<i32>();
     test_from_le_equals_to_le<i64>();
+    test_from_le_equals_to_le<i128>();
 
     // Double application is identity
     test_double_to_le_is_identity<i8>();
     test_double_to_le_is_identity<i16>();
     test_double_to_le_is_identity<i32>();
     test_double_to_le_is_identity<i64>();
-    // i128 skipped: boost::core::byteswap does not support int128
+    test_double_to_le_is_identity<i128>();
 
     // Known byte patterns
     test_known_byte_patterns();
@@ -325,6 +339,7 @@ int main()
     test_le_be_relationship<i16>();
     test_le_be_relationship<i32>();
     test_le_be_relationship<i64>();
+    test_le_be_relationship<i128>();
 
     return boost::report_errors();
 }

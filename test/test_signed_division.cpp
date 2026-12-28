@@ -88,7 +88,7 @@ void test_valid_division()
     boost::random::uniform_int_distribution<basis_type> dist {std::numeric_limits<basis_type>::min(),
                                                               std::numeric_limits<basis_type>::max()};
 
-    // Non-zero denominator distribution: [-max, -1] ∪ [1, max]
+    // Non-zero denominator distribution: [-max, -1] and [1, max]
     boost::random::uniform_int_distribution<basis_type> nonzero_dist {basis_type{1},
                                                                        std::numeric_limits<basis_type>::max()};
 

@@ -96,7 +96,7 @@ __host__ __device__ inline void report_device_error(
 
 #ifdef __CUDACC__
 
-class device_error_context
+BOOST_SAFE_NUMBERS_EXPORT class device_error_context
 {
 public:
 

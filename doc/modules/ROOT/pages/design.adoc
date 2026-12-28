@@ -38,9 +38,22 @@ There are also no implicit conversions between safe types and builtin types even
 This is a deliberate departure from pass:[C++]'s usual implicit promotion and conversion rules, which are a major source of arithmetic bugs.
 The cost is slightly more verbose code at type boundaries; the benefit is that every conversion is visible and intentional.
 
+Two non-bounded safe integer types with the same error policy convert with `static_cast`, of any width and either signedness.
+The conversion is `noexcept` when no value can be lost, and otherwise throws `std::domain_error` for a value that the target can not hold.
+See xref:unsigned_integers.adoc#unsigned_integers_conversions[Conversion Between Safe Integer Types].
+
+Construction is explicit too.
+A safe integer stores a value of its underlying type as is, and it checks a value of any other integer type, throwing `std::domain_error` when it can not hold it.
+So `u8{300}` is not rejected by the narrowing rule of braces: it throws at run time and does not compile in a constant expression.
+See xref:unsigned_integers.adoc#unsigned_integers_construction[Construction from Integers].
+
 We also do not allow any mixed-width operation between safe types (e.g., `u32 + u64` or `u16 < u32`).
 This includes both arithmetic operations and comparisons.
 Again, the programmer must be explicit in their intent.
+
+Between two safe types that differ only in width, policy, or bounds, the comparison and binary arithmetic operators exist only to report this error.
+A `requires` expression therefore does not detect that they are rejected: it is satisfied by a comparison, and testing an arithmetic operator that way is itself a compile error.
+`std::equality_comparable_with` and `std::totally_ordered_with` are `false` for such a pair.
 
 === Fail as Early as Possible
 
@@ -181,7 +194,9 @@ To see these yourself see the xref:examples.adoc#examples_basic_usage_stacktrace
 
 === Floating-Point Safety
 
-The same principles extend to the floating-point types `f32` and `f64`, which wrap `float` and `double` as concrete, named types under the identical rules on explicit conversion and disallowed mixed-width operations: `f32 + f64` is a compile-time error, and construction from any type other than the exact underlying type is rejected.
+The same principles extend to the floating-point types `f32` and `f64`, which wrap `float` and `double` as concrete, named types with the same rules on implicit conversion and mixed-width operations: there are no implicit conversions and `f32 + f64` is a compile-time error.
+Construction differs: the integer types accept any integer type and check the value, while `f32` and `f64` reject every type other than the exact underlying type.
+Unlike the integer types, `f32` and `f64` have no conversion between each other, not even an explicit one.
 What changes is the failure model.
 Integer overflow is a silent wrap that the library must detect, whereas IEEE 754 arithmetic never traps and always yields a value, saturating to a signed infinity on range escape and producing a NaN on an undefined form.
 The safe floating-point types therefore do not detect a wrap: they run the native operation and classify its IEEE 754 result, turning saturation to positive or negative infinity into `std::overflow_error` or `std::underflow_error`, and the invalid operations, a NaN operand, and division by zero into `std::domain_error`.
@@ -243,9 +258,11 @@ The library intentionally prohibits several operations that are legal in pass:[C
 In pass:[C++], `true + true == 2`, which is rarely the intended behavior.
 Constructing a safe integer from `bool` is a compile-time error with a `static_assert` message stating this.
 
+**Construction from floating point or character types**: `u8{1.5}` and `u8{'a'}` do not compile, so nothing is truncated or reinterpreted on the way in.
+
 **Mixed-width arithmetic**: Adding a `u8` to a `u32` is a compile-time error.
 In pass:[C++], the narrower operand would be implicitly promoted, which hides the fact that two different-sized values are being combined.
-The library requires an explicit conversion so the programmer acknowledges the width difference.
+The library requires an explicit conversion, such as `static_cast<u32>(a) + b`, so the programmer acknowledges the width difference.
 
 **Unary minus on unsigned types**: In pass:[C++], `-x` on an unsigned value performs modular negation, producing a large positive number.
 This is almost never intentional.
@@ -255,6 +272,9 @@ We overload and recommend the use of `std::numeric_limits::max()` instead.
 
 **Implicit conversions to and from builtin types**: All conversions between safe types and builtin types require an explicit cast.
 This prevents accidental loss of safety guarantees when passing values across API boundaries.
+
+**Conversion of a safe integer to `bool`, to a character type, or to a floating point type**: This does not compile, not even with `static_cast`, so a safe integer can not be tested with `if (x)`.
+The built-in targets of a safe integer are the standard integer types and the 128-bit integer types of its own signedness.
 
 == Performance Considerations
 

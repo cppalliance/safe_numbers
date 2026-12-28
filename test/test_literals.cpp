@@ -2,6 +2,12 @@
 // Distributed under the Boost Software License, Version 1.0.
 // https://www.boost.org/LICENSE_1_0.txt
 
+// Code after a literal or conversion that always throws is unreachable. MSVC takes the warning state
+// at the end of the generated function, so this comes before the includes
+#ifdef _MSC_VER
+#  pragma warning(disable : 4702)
+#endif
+
 #ifdef BOOST_SAFE_NUMBERS_BUILD_MODULE
 
 import boost.safe_numbers;
@@ -89,8 +95,7 @@ void test<u32>()
 template <>
 void test<u64>()
 {
-    // _u64 is noexcept: unsigned long long covers the whole range, so there is
-    // no overflow branch to exercise.
+    // u64 holds every unsigned long long; a token of 2^64 or more throws std::overflow_error
     constexpr auto ct {42_u64};
     static_assert(ct == u64{42u}, "compile-time _u64");
     BOOST_TEST_EQ(ct, u64{42u});
@@ -106,7 +111,7 @@ void test<u64>()
 template <>
 void test<u128>()
 {
-    // _u128 takes the raw digit string (const char*) and parses with from_chars.
+    // _u128 takes the raw token (const char*) and parses it with the shared literal parser.
     constexpr auto ct {42_u128};
     static_assert(ct == u128{42u}, "compile-time _u128");
     BOOST_TEST_EQ(ct, u128{42u});
@@ -122,15 +127,11 @@ void test<u128>()
     const auto rt {42_u128};
     BOOST_TEST_EQ(rt, u128{42u});
 
-    // Runtime EDOM branch: UINT128_MAX+1 (2^128) overflows from_chars.
+    // Runtime overflow branch: UINT128_MAX+1 (2^128).
     BOOST_TEST_THROWS(340282366920938463463374607431768211456_u128, std::overflow_error);
 
-    // Runtime EINVAL branch ("Invalid conversion from literal"). A raw integer
-    // token cannot carry non-digit junk, and "junk"_u128 will not compile (there
-    // is no string-literal overload); even operator""_u128("junk") parses zero
-    // digits and returns 0 rather than failing. The EINVAL path is reached only
-    // by an empty string or a string carrying a sign, which we feed by calling
-    // the literal operator directly.
+    // Invalid token branch: "junk"_u128 does not compile (no string literal overload),
+    // so call the operator directly. Text that is not an integer token throws.
     BOOST_TEST_THROWS(operator""_u128(""), std::invalid_argument);
     BOOST_TEST_THROWS(operator""_u128("-1"), std::invalid_argument);
     BOOST_TEST_THROWS(operator""_u128("+1"), std::invalid_argument);
@@ -266,13 +267,11 @@ void test<i128>()
     const auto rt_neg {-42_i128};
     BOOST_TEST_EQ(rt_neg, i128{-42});
 
-    // Runtime EDOM branch: INT128_MAX+1 (2^127) overflows from_chars.
+    // Runtime overflow branch: INT128_MAX+1 (2^127).
     BOOST_TEST_THROWS(170141183460469231731687303715884105728_i128, std::overflow_error);
 
-    // Runtime EINVAL branch ("Invalid conversion from literal"). As with _u128,
-    // "junk"_i128 will not compile and operator""_i128("junk") parses zero digits
-    // and returns 0; the EINVAL path is reached only by an empty or sign-only
-    // string, fed by calling the literal operator directly.
+    // Runtime invalid token branch. As with _u128, "junk"_i128 will not compile,
+    // and the operator called directly throws for text that is not a token.
     BOOST_TEST_THROWS(operator""_i128(""), std::invalid_argument);
     BOOST_TEST_THROWS(operator""_i128("-"), std::invalid_argument);
 }

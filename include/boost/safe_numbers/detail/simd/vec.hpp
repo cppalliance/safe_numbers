@@ -747,6 +747,8 @@ consteval auto check_static_extent() noexcept -> bool
     return true;
 }
 
+// Returns min(n, lanes), or 0 for a negative n. The comparison is made in std::uintmax_t,
+// so a count type narrower than the lane count never wraps the lane count.
 template <typename R>
 constexpr auto clamp_count(const R n, const int lanes) noexcept -> int
 {
@@ -758,7 +760,7 @@ constexpr auto clamp_count(const R n, const int lanes) noexcept -> int
         }
     }
 
-    return n < static_cast<R>(lanes) ? static_cast<int>(n) : lanes;
+    return static_cast<std::uintmax_t>(n) < static_cast<std::uintmax_t>(lanes) ? static_cast<int>(n) : lanes;
 }
 
 } // namespace impl

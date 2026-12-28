@@ -119,6 +119,17 @@ inline constexpr auto dependent_false {false};
 
 #endif // GPU backends
 
+namespace boost::safe_numbers::detail {
+
+// std::is_constant_evaluated by way of the builtin. With Clang 14, -std=c++2b and libstdc++ 12
+// the library function returns true at run time as well: https://github.com/llvm/llvm-project/issues/55638
+[[nodiscard]] BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto is_constant_evaluated() noexcept -> bool
+{
+    return __builtin_is_constant_evaluated();
+}
+
+} // namespace boost::safe_numbers::detail
+
 // BOOST_SAFE_NUMBERS_ASSUME(cond) hands an invariant the library has already established
 // to the optimizer, which can then delete downstream checks the invariant makes
 // impossible. The condition is never evaluated for its side effects. It is a no-op on

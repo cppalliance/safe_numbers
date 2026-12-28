@@ -11,7 +11,7 @@ https://www.boost.org/LICENSE_1_0.txt
 == Description
 
 The library provides overloads of standard `<numeric>` algorithms for safe integer types.
-These operate on the non-bounded types (`u8`, `u16`, `u32`, `u64`, `u128`).
+These operate on the non-bounded integer types: the unsigned types (`u8` to `u128`), the signed types (`i8` to `i128`) and their saturating, strict and handler forms.
 
 [source,c++]
 ----
@@ -25,21 +25,31 @@ Computes the greatest common divisor of two integers using the Euclidean algorit
 [source,c++]
 ----
 template <non_bounded_integral_library_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto gcd(const T m, const T n) noexcept -> T;
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto gcd(const T m, const T n) -> T;
 ----
 
 Returns the greatest common divisor of `m` and `n`.
-Delegates to `std::gcd` on the underlying hardware type, or to `int128::gcd` for 128-bit types.
+The computation works on the unsigned magnitudes `|m|` and `|n|`, using `std::gcd` on the unsigned type of the same width, or `int128::gcd` for 128-bit types.
+The minimum value of a signed type is therefore a valid operand: its magnitude `2^(N-1)` is held in the unsigned type, so `gcd(i32{INT_MIN}, i32{6})` is `2`.
 
 === Parameters
 
-* `m` -- The first value.
-* `n` -- The second value.
+* `m`: The first value.
+* `n`: The second value.
 
 === Return Value
 
 The greatest common divisor of `m` and `n`, as the same safe integer type `T`.
+The result is never negative.
 If both `m` and `n` are zero, returns zero.
+
+=== Errors
+
+The function is not `noexcept`.
+For a signed type the result has the magnitude `2^(N-1)` when one operand is the minimum value and the other is zero or the minimum value as well (`gcd(i8{-128}, i8{0})`), which does not fit `T`.
+In that case the function throws `std::overflow_error`.
+Every other result fits, and the unsigned types never report an error.
+The error is `std::overflow_error` on every policy form: the saturating, strict and handler types do not saturate, terminate or call their handler here.
 
 === Complexity
 
@@ -52,21 +62,28 @@ Computes the least common multiple of two integers.
 [source,c++]
 ----
 template <non_bounded_integral_library_type T>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto lcm(const T m, const T n) noexcept -> T;
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto lcm(const T m, const T n) -> T;
 ----
 
 Returns the least common multiple of `m` and `n`.
-Delegates to `std::lcm` on the underlying hardware type, or to `int128::lcm` for 128-bit types.
+The computation works on the unsigned magnitudes, as `gcd` does, and evaluates `(|m| / gcd) * |n|` with an explicit overflow check, so no standard library precondition is violated.
 
 === Parameters
 
-* `m` -- The first value.
-* `n` -- The second value.
+* `m`: The first value.
+* `n`: The second value.
 
 === Return Value
 
 The least common multiple of `m` and `n`, as the same safe integer type `T`.
+The result is never negative.
 If either `m` or `n` is zero, returns zero.
+
+=== Errors
+
+The function is not `noexcept`.
+If the least common multiple does not fit `T` (`lcm(u32{65536U}, u32{65537U})`, or any signed operand whose result exceeds the maximum, which includes `lcm(i8{-128}, i8{1})`), the function throws `std::overflow_error`.
+The error is `std::overflow_error` on every policy form, as for `gcd`; it is never replaced by a saturated or wrapped value.
 
 === Complexity
 
@@ -88,8 +105,8 @@ Delegates to `std::midpoint` on the underlying hardware type, or to `int128::mid
 
 === Parameters
 
-* `a` -- The first value. The result rounds towards this value.
-* `b` -- The second value.
+* `a`: The first value. The result rounds towards this value.
+* `b`: The second value.
 
 === Return Value
 

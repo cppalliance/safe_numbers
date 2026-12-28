@@ -26,8 +26,8 @@ int main()
     constexpr std::uint32_t unsafe_value_from_typedef {static_cast<u32::basis_type>(safe_value)};
 
     // The conversions are all completely constexpr
-    // Invalid conversions such as narrowing will result in compile errors
-    // instead of run-time error
+    // A value that does not fit the target is a compile error in a constant expression,
+    // and throws std::domain_error at run time
     if constexpr (unsafe_value == unsafe_value_from_typedef)
     {
        std::cout << "Builtin Value: " << unsafe_value << '\n';

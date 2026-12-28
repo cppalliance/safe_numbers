@@ -2,6 +2,12 @@
 // Distributed under the Boost Software License, Version 1.0.
 // https://www.boost.org/LICENSE_1_0.txt
 
+// Code after a literal or conversion that always throws is unreachable. MSVC takes the warning state
+// at the end of the generated function, so this comes before the includes
+#ifdef _MSC_VER
+#  pragma warning(disable : 4702)
+#endif
+
 #ifdef BOOST_SAFE_NUMBERS_BUILD_MODULE
 
 import boost.safe_numbers;

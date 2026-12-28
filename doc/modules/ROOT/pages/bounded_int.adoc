@@ -12,6 +12,9 @@ https://www.boost.org/LICENSE_1_0.txt
 
 `bounded_int<Min, Max>` is a compile-time bounded signed integer type that enforces value constraints at both compile time and runtime.
 The bounds `Min` and `Max` are non-type template parameters of any signed integer type (including the library's `i8`, `i16`, etc.).
+Among the built-in types these are the standard and 128-bit signed integer types: `bool`, character, floating point, and enumeration bounds do not compile.
+A bound may be of a safe type, as in `bounded_int<i8{-10}, i8{10}>`, and the two bounds may mix types, as in `pass:c[bounded_int<-10, i64{10}>]`.
+The types of the bounds are part of the type: `pass:c[bounded_int<-10, 10>]` and `bounded_int<i8{-10}, i8{10}>` are different types with the same `basis_type`.
 
 The underlying storage type (`basis_type`) is automatically selected as the smallest signed safe integer type that can represent the full `[Min, Max]` range:
 
@@ -43,7 +46,16 @@ public:
 
     // Construction (throws std::domain_error if out of range)
     explicit constexpr bounded_int(basis_type val);
-    explicit constexpr bounded_int(underlying_type val);
+    explicit constexpr bounded_int(underlying_type val);    // The built-in type of basis_type
+
+    template <fundamental_integer T>                        // Any other integer type
+    explicit constexpr bounded_int(T val);
+
+    template <indirect_integer T>                           // Enumeration or class type
+    explicit constexpr bounded_int(T&& val);
+
+    template <non_integer_arithmetic T>                     // Floating point, character, _BitInt
+    explicit constexpr bounded_int(T) = delete;
 
     // Conversions
     template <SignedType T>
@@ -85,6 +97,29 @@ public:
 } // namespace boost::safe_numbers
 ----
 
+== Construction
+
+A `bounded_int` is constructed explicitly from a value of its `basis_type`, of the built-in type of `basis_type`, or of any other standard or 128-bit integer type.
+The argument itself is compared with `[Min, Max]` before it is narrowed, so a large value can not wrap into the range.
+A value outside `[Min, Max]` throws `std::domain_error`, and it is a compile error in a constant expression.
+There is no default constructor.
+
+[source,c++]
+----
+using offset = bounded_int<-100, 100>;
+
+const offset a {-100};             // OK
+const offset b {356LL};            // Throws std::domain_error, although 356 wraps to 100 in 8 bits
+const offset c {101U};             // Throws std::domain_error
+// const offset d {1.5};           // Compile error: floating point
+----
+
+Floating point, character, and `_BitInt` arguments do not compile, and neither does `bool`, which a `static_assert` rejects.
+An enumeration or class type with an implicit conversion to one integer type is converted once and then checked like that integer.
+A class that is ambiguous between arithmetic types, or whose conversion depends on how the object is passed (const, volatile, lvalue or rvalue) and does not always fit, does not compile, because the picked conversion could already have lost the value; explicit conversion functions to other types do not matter.
+A class with a conversion to the bounded type itself, explicit or not, or an implicit one to its `basis_type` uses that conversion, with a value of the basis type range checked, and a class derived from a safe type is treated as that safe type.
+The xref:unsigned_integers.adoc#unsigned_integers_construction[safe integer types] follow the same rules for which arguments are accepted.
+
 == Exception Behavior
 
 |===
@@ -103,9 +138,29 @@ public:
 | Modulo `min % -1` overflow | `std::overflow_error`
 | Negation of type minimum | `std::overflow_error`
 | Negation result outside bounds | `std::domain_error`
-| Increment result exceeds Max | `std::domain_error`
-| Decrement result below Min | `std::domain_error`
+| Increment of the largest value of `basis_type` | `std::overflow_error`
+| Increment of Max, when Max is below that value | `std::domain_error`
+| Decrement of the smallest value of `basis_type` | `std::underflow_error`
+| Decrement of Min, when Min is above that value | `std::domain_error`
 |===
+
+== Conversion to Underlying Types
+
+The built-in targets of a conversion from a `bounded_int` are the standard signed integer types and the 128-bit signed integer types.
+`bool`, character, unsigned, and floating point targets do not compile, so `if (x)` does not either.
+A conversion to a type that can not hold the value throws `std::domain_error`.
+
+== Conversion to Other Bounded Types
+
+[source,c++]
+----
+template <auto Min2, auto Max2>
+explicit constexpr operator bounded_int<Min2, Max2>() const;
+----
+
+Conversion to a `bounded_int` with different bounds is explicit.
+The value is checked against `[Min2, Max2]` before it is narrowed to the `basis_type` of the target.
+A value inside the range is preserved, and a value outside it throws `std::domain_error` (a compile error during constant evaluation).
 
 == Domain Assumptions on Conversion
 
@@ -114,7 +169,7 @@ The checks of the bounded type itself are unaffected.
 
 == Mixed-Width Operations
 
-Operations between `bounded_int` types with different bounds are compile-time errors:
+Operations between `bounded_int` types whose bounds differ, in value or in type, are compile-time errors:
 
 [source,c++]
 ----

@@ -4,9 +4,7 @@
 
 // This test MUST FAIL to compile: a constant addition that overflows is a build
 // error under the default (throw_exception) policy when the compile_assert feature
-// is enabled in an optimized build. The check reuses the same overflow result the
-// runtime path computes (__builtin_add_overflow on gcc/clang), so it fires at both
-// -O2 and -O3.
+// is enabled in an optimized build, at -O2 as well as at -O3.
 
 #include <boost/safe_numbers/unsigned_integers.hpp>
 

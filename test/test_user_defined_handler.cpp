@@ -226,7 +226,7 @@ void test_custom_exception()
     }
     BOOST_TEST(caught);
 
-    static_assert(!noexcept(throw_u8{1U} + throw_u8{1U}));
+    static_assert(!noexcept(throw_u8{std::uint8_t{1U}} + throw_u8{std::uint8_t{1U}}));
 }
 
 void test_float_handlers()
@@ -257,7 +257,7 @@ void test_noexcept_and_free_functions()
     static_assert(noexcept(w + w));
     static_assert(noexcept(w / w));
     static_assert(noexcept(w << w));
-    static_assert(noexcept(++wrap_u8{0U}));
+    static_assert(noexcept(++wrap_u8{std::uint8_t{0U}}));
 
     // The named families accept handler types and preserve them
     const auto sat_res {saturating_add(wrap_u8{255U}, wrap_u8{1U})};

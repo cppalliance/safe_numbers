@@ -29,6 +29,9 @@
 
 namespace boost::safe_numbers::detail {
 
+// Reads basis_ without calling the by-value conversion operator (see below)
+struct float_basis_access;
+
 template <compatible_float_type BasisType, auto ErrorPolicy>
 class float_basis
 {
@@ -56,11 +59,17 @@ private:
 
     BasisType basis_ {};
 
+    friend struct float_basis_access;
+
 public:
 
     constexpr float_basis() noexcept = default;
 
-    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr float_basis(const BasisType val) noexcept : basis_{val} {}
+    // Only a deduced BasisType, so that nothing converts to it on the way in. A default
+    // template argument would let a braced list such as f32({value}) do that
+    template <typename T>
+        requires std::is_same_v<T, BasisType>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE explicit constexpr float_basis(const T val) noexcept : basis_{val} {}
 
     // Reject construction from any non-basis type
     // This eliminates any potential narrowing
@@ -141,6 +150,19 @@ public:
         noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis
     {
         return binary_div(lhs, rhs);
+    }
+};
+
+// The operators read their operands through this accessor, not through the by-value conversion
+// operator: on 32-bit x86 a float returned by value goes through an x87 register, which quiets a
+// signaling NaN in builds that keep the call. A reference read is a plain load.
+struct float_basis_access
+{
+    template <compatible_float_type BasisType, auto ErrorPolicy>
+    BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] static constexpr auto get(const float_basis<BasisType, ErrorPolicy>& val) noexcept
+        -> const BasisType&
+    {
+        return val.basis_;
     }
 };
 
@@ -457,40 +479,84 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto constexpr_issignalin
     }
 }
 
-// Bit-pattern test for true zero, used in IEEE 754 error classification where
-// a subnormal must not be confused with zero, such as with optimized builds on the Intel Compiler.
-// Defined before its users so they can avoid an unguarded -Wfloat-equal comparison.
-#ifdef __clang__
-#  pragma clang diagnostic push
-#  pragma clang diagnostic ignored "-Wfloat-equal"
-#elif defined(__GNUC__)
-#  pragma GCC diagnostic push
-#  pragma GCC diagnostic ignored "-Wfloat-equal"
-#endif
+// The stored bits of val, for tests that must not depend on the DAZ/FTZ state.
+// At run time the bits pass through a volatile: LLVM otherwise folds an integer test back
+// into a float compare against 0.0, which DAZ hardware evaluates with subnormals as zero.
+// Only the CUDA and SYCL device passes skip it, so host code in those TUs keeps the guard.
+template <compatible_float_type T>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto stored_bits(const T val) noexcept
+{
+    using bit_type = std::conditional_t<std::is_same_v<T, float>, std::uint32_t, std::uint64_t>;
 
+    #if !defined(__CUDA_ARCH__) && !defined(__SYCL_DEVICE_ONLY__)
+    if (!is_constant_evaluated())
+    {
+        volatile bit_type stored {std::bit_cast<bit_type>(val)};
+        const bit_type bits {stored};
+        return bits;
+    }
+    #endif
+
+    return std::bit_cast<bit_type>(val);
+}
+
+// The stored bits of val without the sign: the multiple of denorm_min() that a subnormal is
+template <compatible_float_type T>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto magnitude_bits(const T val) noexcept
+{
+    const auto bits {stored_bits(val)};
+    using bit_type = std::remove_const_t<decltype(bits)>;
+    constexpr bit_type sign_mask {bit_type{1} << (std::numeric_limits<bit_type>::digits - 1)};
+
+    return static_cast<bit_type>(bits & ~sign_mask);
+}
+
+// Bit-pattern test for true zero, used in IEEE 754 error classification. It reads the
+// stored bits, so a subnormal is never mistaken for zero whatever the DAZ/FTZ state is.
 template <compatible_float_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto is_true_zero(const T val) noexcept -> bool
 {
-#if defined(__INTEL_COMPILER) || defined(__INTEL_LLVM_COMPILER)
-    using bit_type = std::conditional_t<std::is_same_v<T, float>, std::uint32_t, std::uint64_t>;
-    constexpr bit_type sign_mask {bit_type{1} << (std::numeric_limits<bit_type>::digits - 1)};
-    const auto bits {std::bit_cast<bit_type>(val)};
-    return static_cast<bit_type>(bits & ~sign_mask) == bit_type{0};
-#else
-    return val == T{};
-#endif
+    return magnitude_bits(val) == 0U;
 }
 
-#ifdef __clang__
-#  pragma clang diagnostic pop
-#elif defined(__GNUC__)
-#  pragma GCC diagnostic pop
-#endif
+// Sign and magnitude as one signed integer, which orders every val that is not a NaN as its value
+// does (both zeros are 0) whatever the DAZ/FTZ state is.
+template <compatible_float_type T>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto ordered_bits(const T val) noexcept
+{
+    using signed_type = std::conditional_t<std::is_same_v<T, float>, std::int32_t, std::int64_t>;
+    const auto magnitude {static_cast<signed_type>(magnitude_bits(val))};
+
+    return std::bit_cast<signed_type>(val) < 0 ? static_cast<signed_type>(-magnitude) : magnitude;
+}
+
+// True when val, which is not a NaN, is outside [lo, hi]. DAZ hardware compares a subnormal as
+// zero, so next to a bound that is zero or subnormal the bits decide.
+template <compatible_float_type T>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto outside_domain(const T val, const T lo, const T hi) noexcept -> bool
+{
+    if (val < lo || val > hi)
+    {
+        return true;
+    }
+
+    constexpr auto smallest {std::numeric_limits<T>::min()};
+    const auto tiny_bound {constexpr_abs(lo) < smallest || constexpr_abs(hi) < smallest};
+
+    if (tiny_bound && constexpr_abs(val) < smallest)
+    {
+        const auto key {ordered_bits(val)};
+        return key < ordered_bits(lo) || key > ordered_bits(hi);
+    }
+
+    return false;
+}
 
 template <compatible_float_type T>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto constexpr_isnormal(const T val) noexcept -> bool
 {
-    return !(is_true_zero(val) || constexpr_isinf(val) || constexpr_isnan(val) || constexpr_abs(val) < std::numeric_limits<T>::min());
+    // Zero already satisfies abs(val) < min(), so no separate zero test is needed
+    return !(constexpr_isinf(val) || constexpr_isnan(val) || constexpr_abs(val) < std::numeric_limits<T>::min());
 }
 
 template <compatible_float_type T>
@@ -578,15 +644,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_cmath_overflow(const char* const op) -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::overflow_error("Overflow detected in f32 <cmath> function"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 <cmath> function")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::overflow_error("Overflow detected in f64 <cmath> function"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 <cmath> function")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -602,15 +668,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_cmath_underflow(const char* const op) -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::underflow_error("Underflow detected in f32 <cmath> function"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 <cmath> function")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::underflow_error("Underflow detected in f64 <cmath> function"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 <cmath> function")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -626,15 +692,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_cmath_domain(const char* const op) -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Domain error detected in f32 <cmath> function"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Domain error detected in f32 <cmath> function")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Domain error detected in f64 <cmath> function"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Domain error detected in f64 <cmath> function")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -742,15 +808,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_overflow_add() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::overflow_error("Overflow detected in f32 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 addition")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::overflow_error("Overflow detected in f64 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 addition")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -764,15 +830,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_underflow_add() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::underflow_error("Underflow detected in f32 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 addition")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::underflow_error("Underflow detected in f64 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 addition")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -786,15 +852,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_nan_add() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Operation with NAN detected in f32 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 addition")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Operation with NAN detected in f64 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 addition")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -808,15 +874,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_invalid_add() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 addition")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 addition"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 addition")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -840,8 +906,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                                         const float_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis<BasisType, ErrorPolicy>
 {
-    const auto lhs_basis {static_cast<BasisType>(lhs)};
-    const auto rhs_basis {static_cast<BasisType>(rhs)};
+    const auto lhs_basis {float_basis_access::get(lhs)};
+    const auto rhs_basis {float_basis_access::get(rhs)};
 
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::saturate))
     {
@@ -885,15 +951,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::overflow:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::overflow_error("Overflow detected in f32 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 addition")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::overflow_error("Overflow detected in f64 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 addition")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -904,15 +970,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::underflow:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::underflow_error("Underflow detected in f32 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 addition")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::underflow_error("Underflow detected in f64 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 addition")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -923,15 +989,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::nan_op:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Operation with NAN detected in f32 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 addition")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Operation with NAN detected in f64 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 addition")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -942,15 +1008,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::invalid_op:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 addition")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 addition"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 addition")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1035,15 +1101,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_overflow_sub() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::overflow_error("Overflow detected in f32 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 subtraction")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::overflow_error("Overflow detected in f64 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 subtraction")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1057,15 +1123,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_underflow_sub() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::underflow_error("Underflow detected in f32 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 subtraction")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::underflow_error("Underflow detected in f64 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 subtraction")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1079,15 +1145,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_nan_sub() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Operation with NAN detected in f32 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 subtraction")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Operation with NAN detected in f64 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 subtraction")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1101,15 +1167,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_invalid_sub() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 subtraction")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 subtraction"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 subtraction")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1133,8 +1199,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                                         const float_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis<BasisType, ErrorPolicy>
 {
-    const auto lhs_basis {static_cast<BasisType>(lhs)};
-    const auto rhs_basis {static_cast<BasisType>(rhs)};
+    const auto lhs_basis {float_basis_access::get(lhs)};
+    const auto rhs_basis {float_basis_access::get(rhs)};
 
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::saturate))
     {
@@ -1178,15 +1244,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::overflow:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::overflow_error("Overflow detected in f32 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 subtraction")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::overflow_error("Overflow detected in f64 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 subtraction")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1197,15 +1263,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::underflow:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::underflow_error("Underflow detected in f32 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 subtraction")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::underflow_error("Underflow detected in f64 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 subtraction")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1216,15 +1282,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::nan_op:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Operation with NAN detected in f32 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 subtraction")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Operation with NAN detected in f64 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 subtraction")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1235,15 +1301,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::invalid_op:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 subtraction")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 subtraction"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 subtraction")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1323,7 +1389,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto checked_float_multip
         return res > 0 ? error_category::overflow : error_category::underflow;
     }
 
-    BOOST_SAFE_NUMBERS_UNREACHABLE; // LCOV_EXCL_LINE
+    // A NAN from operands that are not NAN is an invalid operation. Only DAZ hardware
+    // reaches this: a subnormal operand is read as zero while is_true_zero sees the bits.
+    return error_category::invalid_op;
 }
 
 #ifdef __clang__
@@ -1338,15 +1406,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_overflow_mul() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::overflow_error("Overflow detected in f32 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 multiplication")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::overflow_error("Overflow detected in f64 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 multiplication")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1360,15 +1428,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_underflow_mul() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::underflow_error("Underflow detected in f32 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 multiplication")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::underflow_error("Underflow detected in f64 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 multiplication")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1382,15 +1450,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_nan_mul() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Operation with NAN detected in f32 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 multiplication")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Operation with NAN detected in f64 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 multiplication")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1404,15 +1472,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_invalid_mul() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 multiplication"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 multiplication")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1436,8 +1504,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                                         const float_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis<BasisType, ErrorPolicy>
 {
-    const auto lhs_basis {static_cast<BasisType>(lhs)};
-    const auto rhs_basis {static_cast<BasisType>(rhs)};
+    const auto lhs_basis {float_basis_access::get(lhs)};
+    const auto rhs_basis {float_basis_access::get(rhs)};
 
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::saturate))
     {
@@ -1481,15 +1549,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::overflow:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::overflow_error("Overflow detected in f32 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 multiplication")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::overflow_error("Overflow detected in f64 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 multiplication")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1500,15 +1568,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::underflow:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::underflow_error("Underflow detected in f32 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 multiplication")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::underflow_error("Underflow detected in f64 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 multiplication")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1519,15 +1587,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::nan_op:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Operation with NAN detected in f32 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 multiplication")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Operation with NAN detected in f64 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 multiplication")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1538,15 +1606,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::invalid_op:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 multiplication")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 multiplication"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 multiplication")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1622,10 +1690,11 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto checked_float_divisi
     }
 
     // Section 7.3: divideByZero is signaled when a finite non-zero dividend
-    // is divided by zero.
+    // is divided by zero, which yields an infinity.
     // The 0/0 case was already handled above as invalid_op,
     // and inf/0 falls through to the section 6.1 infinity classification below.
-    if (is_true_zero(rhs) && !constexpr_isinf(lhs) && !constexpr_isnan(lhs))
+    // Under DAZ a subnormal dividend over zero is 0/0 to the hardware: a NAN, so not this case.
+    if (is_true_zero(rhs) && !constexpr_isinf(lhs) && !constexpr_isnan(lhs) && constexpr_isinf(res))
     {
         return error_category::divide_by_zero;
     }
@@ -1642,7 +1711,9 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto checked_float_divisi
         return res > 0 ? error_category::overflow : error_category::underflow;
     }
 
-    BOOST_SAFE_NUMBERS_UNREACHABLE; // LCOV_EXCL_LINE
+    // A NAN from operands that are not NAN is an invalid operation. Only DAZ hardware
+    // reaches this: a subnormal operand is read as zero while is_true_zero sees the bits.
+    return error_category::invalid_op;
 }
 
 #ifdef __clang__
@@ -1657,15 +1728,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_overflow_div() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::overflow_error("Overflow detected in f32 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 division")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::overflow_error("Overflow detected in f64 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 division")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1679,15 +1750,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_underflow_div() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::underflow_error("Underflow detected in f32 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 division")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::underflow_error("Underflow detected in f64 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 division")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1701,15 +1772,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_nan_div() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Operation with NAN detected in f32 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 division")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Operation with NAN detected in f64 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 division")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1723,15 +1794,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_invalid_div() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 division")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1745,15 +1816,15 @@ template <compatible_float_type BasisType>
 BOOST_SAFE_NUMBERS_HOST_DEVICE constexpr auto throw_divbyzero_div() -> void
 {
     #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-    if (std::is_constant_evaluated())
+    if (is_constant_evaluated())
     {
         if constexpr (std::is_same_v<BasisType, float>)
         {
-            throw std::domain_error("Division by zero detected in f32 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero detected in f32 division")); // LCOV_EXCL_LINE
         }
         else
         {
-            throw std::domain_error("Division by zero detected in f64 division"); // LCOV_EXCL_LINE
+            BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero detected in f64 division")); // LCOV_EXCL_LINE
         }
     }
     else
@@ -1777,8 +1848,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                                         const float_basis<BasisType, ErrorPolicy> rhs)
     noexcept(policy_is_nothrow_arith<ErrorPolicy, BasisType>()) -> float_basis<BasisType, ErrorPolicy>
 {
-    const auto lhs_basis {static_cast<BasisType>(lhs)};
-    const auto rhs_basis {static_cast<BasisType>(rhs)};
+    const auto lhs_basis {float_basis_access::get(lhs)};
+    const auto rhs_basis {float_basis_access::get(rhs)};
 
     if constexpr (policy_equals<ErrorPolicy>(overflow_policy::saturate))
     {
@@ -1825,15 +1896,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::overflow:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::overflow_error("Overflow detected in f32 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f32 division")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::overflow_error("Overflow detected in f64 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::overflow_error("Overflow detected in f64 division")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1844,15 +1915,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::underflow:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::underflow_error("Underflow detected in f32 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f32 division")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::underflow_error("Underflow detected in f64 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::underflow_error("Underflow detected in f64 division")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1863,15 +1934,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::nan_op:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Operation with NAN detected in f32 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f32 division")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Operation with NAN detected in f64 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Operation with NAN detected in f64 division")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1882,15 +1953,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::invalid_op:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f32 division")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Invalid operation (IEEE 754-2008 section 7.2) detected in f64 division")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1901,15 +1972,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
                 break;
             case impl::error_category::divide_by_zero:
                 #if !defined(BOOST_SAFE_NUMBERS_HAS_GPU_SUPPORT)
-                if (std::is_constant_evaluated())
+                if (is_constant_evaluated())
                 {
                     if constexpr (std::is_same_v<BasisType, float>)
                     {
-                        throw std::domain_error("Division by zero detected in f32 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero detected in f32 division")); // LCOV_EXCL_LINE
                     }
                     else
                     {
-                        throw std::domain_error("Division by zero detected in f64 division"); // LCOV_EXCL_LINE
+                        BOOST_SAFE_NUMBERS_CONSTEXPR_THROW(throw std::domain_error("Division by zero detected in f64 division")); // LCOV_EXCL_LINE
                     }
                 }
                 else
@@ -1937,13 +2008,15 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE
 // clear diagnostic, mirroring the unsigned integer mixed-type guard. Defined
 // outside the namespace so the generated operators are plain free functions.
 
-#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP(OP_NAME, OP_SYMBOL)                                                                                      \
+// The static_assert is the error. The result type of a comparison is declared, so that a
+// rewritten operator does not fail on it first, and its value is usable where the call is
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP_RETURNING(OP_NAME, OP_SYMBOL, RESULT, ...)                                                               \
 template <boost::safe_numbers::detail::compatible_float_type LHSBasis, auto LHSPolicy,                                                                                    \
           boost::safe_numbers::detail::compatible_float_type RHSBasis, auto RHSPolicy>                                                                                    \
     requires (!std::is_same_v<LHSBasis, RHSBasis> || boost::safe_numbers::detail::policies_differ<LHSPolicy, RHSPolicy>())                                                                                                        \
 BOOST_SAFE_NUMBERS_HOST_DEVICE                                                                                                                            \
-constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::float_basis<LHSBasis, LHSPolicy>,                                                                        \
-                         const boost::safe_numbers::detail::float_basis<RHSBasis, RHSPolicy>)                                                                        \
+constexpr RESULT OP_SYMBOL(const boost::safe_numbers::detail::float_basis<LHSBasis, LHSPolicy>,                                                                      \
+                           const boost::safe_numbers::detail::float_basis<RHSBasis, RHSPolicy>)                                                                      \
 {                                                                                                                                                         \
     if constexpr (std::is_same_v<LHSBasis, RHSBasis>)                                                                                                     \
     {                                                                                                                                                     \
@@ -1978,13 +2051,17 @@ constexpr auto OP_SYMBOL(const boost::safe_numbers::detail::float_basis<LHSBasis
         static_assert(boost::safe_numbers::detail::dependent_false<LHSBasis, RHSBasis>, "Can not perform " OP_NAME " on mixed floating point types");     \
     }                                                                                                                                                     \
                                                                                                                                                           \
-    return boost::safe_numbers::detail::float_basis<LHSBasis, LHSPolicy>{LHSBasis{0}};                                                                               \
+    return __VA_ARGS__;                                                                                                                                   \
 }
+
+#define BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP(OP_NAME, OP_SYMBOL)                                                                                      \
+    BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP_RETURNING(OP_NAME, OP_SYMBOL, auto,                                                                          \
+        boost::safe_numbers::detail::float_basis<LHSBasis, LHSPolicy>{LHSBasis{0}})
 
 namespace boost::safe_numbers::detail {
 
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("comparison", operator<=>)
-BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("equality", operator==)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP_RETURNING("comparison", operator<=>, std::partial_ordering, std::partial_ordering::equivalent)
+BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP_RETURNING("equality", operator==, bool, false)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("addition", operator+)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("subtraction", operator-)
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("multiplication", operator*)
@@ -2023,45 +2100,45 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto nonfinite_result(con
 // operator would have thrown. The branch-free form keeps loops vectorizable:
 // accumulate the flags in an unsigned value and test once at a boundary.
 
-template <detail::compatible_float_type BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::compatible_float_type BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto overflowing_add(const detail::float_basis<BasisType, ErrorPolicy> lhs,
                                                                             const detail::float_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::float_basis<BasisType, ErrorPolicy>, bool>
 {
-    const auto res {static_cast<BasisType>(static_cast<BasisType>(lhs) + static_cast<BasisType>(rhs))};
+    const auto res {static_cast<BasisType>(detail::float_basis_access::get(lhs) + detail::float_basis_access::get(rhs))};
     return std::make_pair(detail::float_basis<BasisType, ErrorPolicy>{res}, detail::impl::nonfinite_result(res));
 }
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("overflowing addition", overflowing_add)
 
-template <detail::compatible_float_type BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::compatible_float_type BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto overflowing_sub(const detail::float_basis<BasisType, ErrorPolicy> lhs,
                                                                             const detail::float_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::float_basis<BasisType, ErrorPolicy>, bool>
 {
-    const auto res {static_cast<BasisType>(static_cast<BasisType>(lhs) - static_cast<BasisType>(rhs))};
+    const auto res {static_cast<BasisType>(detail::float_basis_access::get(lhs) - detail::float_basis_access::get(rhs))};
     return std::make_pair(detail::float_basis<BasisType, ErrorPolicy>{res}, detail::impl::nonfinite_result(res));
 }
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("overflowing subtraction", overflowing_sub)
 
-template <detail::compatible_float_type BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::compatible_float_type BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto overflowing_mul(const detail::float_basis<BasisType, ErrorPolicy> lhs,
                                                                             const detail::float_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::float_basis<BasisType, ErrorPolicy>, bool>
 {
-    const auto res {static_cast<BasisType>(static_cast<BasisType>(lhs) * static_cast<BasisType>(rhs))};
+    const auto res {static_cast<BasisType>(detail::float_basis_access::get(lhs) * detail::float_basis_access::get(rhs))};
     return std::make_pair(detail::float_basis<BasisType, ErrorPolicy>{res}, detail::impl::nonfinite_result(res));
 }
 
 BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("overflowing multiplication", overflowing_mul)
 
-template <detail::compatible_float_type BasisType, auto ErrorPolicy>
+BOOST_SAFE_NUMBERS_EXPORT template <detail::compatible_float_type BasisType, auto ErrorPolicy>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto overflowing_div(const detail::float_basis<BasisType, ErrorPolicy> lhs,
                                                                             const detail::float_basis<BasisType, ErrorPolicy> rhs) noexcept
     -> std::pair<detail::float_basis<BasisType, ErrorPolicy>, bool>
 {
-    const auto res {static_cast<BasisType>(static_cast<BasisType>(lhs) / static_cast<BasisType>(rhs))};
+    const auto res {static_cast<BasisType>(detail::float_basis_access::get(lhs) / detail::float_basis_access::get(rhs))};
     return std::make_pair(detail::float_basis<BasisType, ErrorPolicy>{res}, detail::impl::nonfinite_result(res));
 }
 
@@ -2074,5 +2151,6 @@ BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP("overflowing division", overflowing_div
 } // namespace boost::safe_numbers
 
 #undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP
+#undef BOOST_SAFE_NUMBERS_DEFINE_MIXED_FLOAT_OP_RETURNING
 
 #endif // BOOST_SAFE_NUMBERS_DETAIL_FLOAT_BASIS_HPP

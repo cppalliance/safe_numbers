@@ -8,11 +8,13 @@
 
 #include <boost/safe_numbers/detail/unsigned_integer_basis.hpp>
 #include <boost/safe_numbers/detail/type_traits.hpp>
+#include <boost/safe_numbers/detail/throw_exception.hpp>
 #include <boost/int128/bit.hpp>
 
 #ifndef BOOST_SAFE_NUMBERS_BUILD_MODULE
 
 #include <array>
+#include <stdexcept>
 
 #if (defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__))
 
@@ -53,10 +55,24 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto has_single_bit(const
     #endif
 }
 
+// Plain types keep the precondition of std::bit_ceil and stay noexcept. A bounded type reports
+// a power of two that does not fit the underlying type (std::overflow_error) and a result
+// outside [Min, Max] (std::domain_error, from the bounded constructor).
 BOOST_SAFE_NUMBERS_EXPORT template <detail::unsigned_library_type UnsignedInt>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_ceil(const UnsignedInt x) noexcept -> UnsignedInt
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_ceil(const UnsignedInt x) noexcept(!detail::is_bounded_type_v<UnsignedInt>) -> UnsignedInt
 {
     using underlying_type = detail::underlying_type_t<UnsignedInt>;
+
+    if constexpr (detail::is_bounded_type_v<UnsignedInt>)
+    {
+        // The largest power of two of the underlying type; a larger x has no representable ceiling
+        constexpr auto largest {static_cast<underlying_type>(static_cast<underlying_type>(1U) << (sizeof(underlying_type) * 8U - 1U))};
+
+        if (static_cast<underlying_type>(x) > largest)
+        {
+            BOOST_SAFE_NUMBERS_THROW_EXCEPTION(std::overflow_error, "bit_ceil result is not representable in the underlying type");
+        }
+    }
 
     // u128 must not go through boost::core::bit_ceil: that path materializes
     // __uint128_t, which SYCL's spir64 device target rejects
@@ -86,7 +102,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_ceil(const Unsig
 }
 
 BOOST_SAFE_NUMBERS_EXPORT template <detail::unsigned_library_type UnsignedInt>
-BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_floor(const UnsignedInt x) noexcept -> UnsignedInt
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_floor(const UnsignedInt x) noexcept(!detail::is_bounded_type_v<UnsignedInt>) -> UnsignedInt
 {
     using underlying_type = detail::underlying_type_t<UnsignedInt>;
 
@@ -133,25 +149,40 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bit_width(const Unsi
     #endif
 }
 
+namespace detail {
+
+// Reduces a rotate count of any int value modulo the width of T in unsigned
+// arithmetic. The result is in [0, width) and rotl or rotr of it equals the
+// std::rotl or std::rotr result for the original count.
+template <typename T>
+BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto reduce_rotate_count(const int s) noexcept -> int
+{
+    constexpr auto mask {static_cast<unsigned>(sizeof(T) * 8U - 1U)};
+    return static_cast<int>(static_cast<unsigned>(s) & mask);
+}
+
+} // namespace detail
+
 BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_unsigned_library_type UnsignedInt>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto rotl(const UnsignedInt x, const int s) noexcept -> UnsignedInt
 {
     using underlying_type = detail::underlying_type_t<UnsignedInt>;
+    const auto count {detail::reduce_rotate_count<underlying_type>(s)};
 
     #if !(defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__))
 
     using boost::core::rotl;
-    return UnsignedInt{rotl(static_cast<underlying_type>(x), s)};
+    return UnsignedInt{rotl(static_cast<underlying_type>(x), count)};
 
     #else
 
     if constexpr (std::is_same_v<detail::underlying_type_t<UnsignedInt>, int128::uint128>)
     {
-        return UnsignedInt{boost::int128::rotl(static_cast<underlying_type>(x), s)};
+        return UnsignedInt{boost::int128::rotl(static_cast<underlying_type>(x), count)};
     }
     else
     {
-        return UnsignedInt{cuda::std::rotl(static_cast<underlying_type>(x), s)};
+        return UnsignedInt{cuda::std::rotl(static_cast<underlying_type>(x), count)};
     }
 
     #endif
@@ -161,21 +192,22 @@ BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_unsigned_library_type Un
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto rotr(const UnsignedInt x, const int s) noexcept -> UnsignedInt
 {
     using underlying_type = detail::underlying_type_t<UnsignedInt>;
+    const auto count {detail::reduce_rotate_count<underlying_type>(s)};
 
     #if !(defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__))
 
     using boost::core::rotr;
-    return UnsignedInt{rotr(static_cast<underlying_type>(x), s)};
+    return UnsignedInt{rotr(static_cast<underlying_type>(x), count)};
 
     #else
 
     if constexpr (std::is_same_v<detail::underlying_type_t<UnsignedInt>, int128::uint128>)
     {
-        return UnsignedInt{boost::int128::rotr(static_cast<underlying_type>(x), s)};
+        return UnsignedInt{boost::int128::rotr(static_cast<underlying_type>(x), count)};
     }
     else
     {
-        return UnsignedInt{cuda::std::rotr(static_cast<underlying_type>(x), s)};
+        return UnsignedInt{cuda::std::rotr(static_cast<underlying_type>(x), count)};
     }
 
     #endif
@@ -301,8 +333,8 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto popcount(const Unsig
     #endif
 }
 
-// NVCC 12 does not have byteswap builtin, only 13+
-#if (defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__))
+// NVCC 12 does not have byteswap builtin, only 13+. SYCL devices use the same portable forms.
+#if (defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__)) || defined(BOOST_SAFE_NUMBERS_ENABLE_SYCL)
 
 namespace detail {
 
@@ -333,25 +365,55 @@ constexpr auto byteswap_impl(const std::uint64_t x) noexcept
 
 #endif
 
+namespace detail {
+
+// The unsigned type of the same width, including the 128-bit types
+template <typename T>
+struct bit_unsigned
+{
+    using type = std::make_unsigned_t<T>;
+};
+
+template <>
+struct bit_unsigned<int128::int128>
+{
+    using type = int128::uint128;
+};
+
+template <>
+struct bit_unsigned<int128::uint128>
+{
+    using type = int128::uint128;
+};
+
+template <typename T>
+using bit_unsigned_t = typename bit_unsigned<T>::type;
+
+} // namespace detail
+
 BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_integral_library_type Int>
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto byteswap(const Int x) noexcept -> Int
 {
     using underlying_type = detail::underlying_type_t<Int>;
 
+    // Signed types, int128 included, are swapped as the unsigned type of the same width
+    using swap_type = detail::bit_unsigned_t<underlying_type>;
+    const auto raw {static_cast<swap_type>(static_cast<underlying_type>(x))};
+
     #if !(defined(BOOST_SAFE_NUMBERS_ENABLE_CUDA) && defined(__CUDACC__)) && !defined(BOOST_SAFE_NUMBERS_ENABLE_SYCL)
 
     using boost::core::byteswap;
-    return Int{byteswap(static_cast<underlying_type>(x))};
+    return Int{static_cast<underlying_type>(byteswap(raw))};
 
     #else
 
-    if constexpr (std::is_same_v<detail::underlying_type_t<Int>, int128::uint128>)
+    if constexpr (std::is_same_v<swap_type, int128::uint128>)
     {
-        return Int{boost::int128::byteswap(static_cast<underlying_type>(x))};
+        return Int{static_cast<underlying_type>(boost::int128::byteswap(raw))};
     }
     else
     {
-        return Int{detail::byteswap_impl(static_cast<underlying_type>(x))};
+        return Int{static_cast<underlying_type>(detail::byteswap_impl(raw))};
     }
 
     #endif
@@ -421,7 +483,11 @@ BOOST_SAFE_NUMBERS_EXPORT template <detail::non_bounded_integral_library_type In
 BOOST_SAFE_NUMBERS_HOST_DEVICE [[nodiscard]] constexpr auto bitswap(Int x) noexcept -> Int
 {
     using underlying_type = detail::underlying_type_t<Int>;
-    return static_cast<Int>(detail::bitswap_impl(static_cast<underlying_type>(x)));
+
+    // Signed types, int128 included, are reversed as the unsigned type of the same width
+    using swap_type = detail::bit_unsigned_t<underlying_type>;
+    const auto raw {static_cast<swap_type>(static_cast<underlying_type>(x))};
+    return static_cast<Int>(static_cast<underlying_type>(detail::bitswap_impl(raw)));
 }
 
 } // namespace boost::safe_numbers

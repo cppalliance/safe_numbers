@@ -141,11 +141,23 @@ run test_limits.cpp ;
 run limits_link_1.cpp limits_link_2.cpp limits_link_3.cpp ;
 compile-fail compile_fail_unsigned_construction_from_bool.cpp ;
 run test_unsigned_streaming.cpp ;
-run test_unsigned_literals.cpp ;
+# Each run test of an oversized literal disables MSVC C4702 before its includes
+run test_unsigned_literals.cpp
+  : : : <toolset>msvc:<pch>off ;
 compile-fail compile_fail_unsigned_literals.cpp ;
-run test_signed_literals.cpp ;
+compile-fail compile_fail_unsigned_literals_u16.cpp ;
+compile-fail compile_fail_unsigned_literals_u32.cpp ;
+compile-fail compile_fail_unsigned_literals_u64.cpp ;
+compile-fail compile_fail_unsigned_literals_u128.cpp ;
+run test_signed_literals.cpp
+  : : : <toolset>msvc:<pch>off ;
 compile-fail compile_fail_signed_literals.cpp ;
-run test_literals.cpp ;
+compile-fail compile_fail_signed_literals_i16.cpp ;
+compile-fail compile_fail_signed_literals_i32.cpp ;
+compile-fail compile_fail_signed_literals_i64.cpp ;
+compile-fail compile_fail_signed_literals_i128.cpp ;
+run test_literals.cpp
+  : : : <toolset>msvc:<pch>off ;
 run test_device_error_mapping.cpp ;
 run test_unsigned_subtraction.cpp ;
 run test_unsigned_multiplication.cpp ;
@@ -166,11 +178,10 @@ compile-fail compile_fail_unsigned_unary_operators.cpp ;
 # at -O0 and with -fno-inline), so these force <optimization>speed <inlining>full
 # regardless of the variant.
 #
-# They are restricted to GCC, the only toolset where the diagnostic is a reliable clean
-# compile error: Clang catches fewer cases and surfaces some at link, Clang < 14 lacks the
-# 'error' attribute entirely, MSVC has no __builtin_constant_p, and the Intel (icpx)
-# toolset rejects the -ip flag that b2 passes for <optimization>speed. GCC coverage is
-# sufficient since it is the reference toolset for the feature.
+# Most are restricted to GCC, the reference toolset of the feature. Clang (14 and later) stops the
+# build as well, but folds fewer constants, so only the tests below that name it run there. MSVC has
+# no __builtin_constant_p, and the Intel (icpx) toolset rejects the -ip flag that b2 passes for
+# <optimization>speed.
 local ca-req = <optimization>speed <inlining>full <define>BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT <pch>off ;
 local ca-gcc-only = <toolset>clang:<build>no <toolset>msvc:<build>no <toolset>intel-linux:<build>no ;
 
@@ -184,10 +195,8 @@ local ca-no-sanitizer =
     <thread-sanitizer>on:<build>no     <thread-sanitizer>norecover:<build>no
     <leak-sanitizer>on:<build>no       <leak-sanitizer>norecover:<build>no ;
 
-# Add-overflow asserts through __builtin_add_overflow. It fires on mainstream gcc targets
-# (x86_64 and 32-bit Linux, etc.), but Cygwin's gcc does not fold that result through the
-# call chain, so this one test skips Cygwin. Divide-by-zero, shift-past-width and min/-1
-# assert on direct constant comparisons and fire on every gcc/arch.
+# Cygwin's gcc did not fold __builtin_add_overflow through the call chain, so the tests that need
+# a folded overflow result or a 128-bit operand skip it.
 compile-fail compile_fail_ca_unsigned_div_by_zero.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) ;
 compile-fail compile_fail_ca_unsigned_shl_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) ;
 compile-fail compile_fail_ca_unsigned_add_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
@@ -197,6 +206,179 @@ compile-fail compile_fail_ca_div_ceil_zero.cpp : $(ca-req) $(ca-gcc-only) $(ca-n
 
 compile compile_ca_saturating_add.cpp : $(ca-req) $(ca-gcc-only) ;
 compile compile_ca_checked_div_by_zero.cpp : $(ca-req) $(ca-gcc-only) ;
+# div_ceil and next_multiple_of on run-time operands must not trip the division asserts (K-20, K-37)
+compile compile_ca_div_ceil_runtime.cpp : $(ca-req) $(ca-gcc-only) ;
+
+# ---------------------------------------------------------------------------
+# Regression tests from the adversarial review (review/triage/CLUSTERS.md), named by cluster
+# The review/ files that these tests name are in the git history only. This prints the commit that removed them:
+#   git log --full-history -1 --format=%h -- review/REPORT.md
+# and this prints a file as it was before that commit:
+#   git show <commit>^:review/triage/CLUSTERS.md
+run test_review_K-01_bounded_narrower_basis.cpp : : : <toolset>msvc:<pch>off ;
+compile-fail compile_fail_review_K-02_signed_to_float.cpp ;
+compile-fail compile_fail_review_K-02_contextual_bool.cpp ;
+compile-fail compile_fail_review_K-02_fractional_bounds.cpp ;
+compile compile_review_K-02_conversion_targets.cpp ;
+run test_review_K-03_extraction_failure_assigns.cpp ;
+run test_review_K-04_extraction_8bit_range.cpp ;
+run test_review_K-04_bounded_float_overflow.cpp ;
+run test_review_K-05_extraction_negative_after_whitespace.cpp ;
+run test_review_K-06_u128_literal_tokens.cpp : : : <toolset>msvc:<pch>off ;
+compile-fail compile_fail_review_K-06_float_literal_u8.cpp ;
+compile-fail compile_fail_review_K-06_float_literal_u16.cpp ;
+compile-fail compile_fail_review_K-06_exponent_literal_u32.cpp ;
+compile-fail compile_fail_review_K-06_hex_float_literal_u64.cpp ;
+compile-fail compile_fail_review_K-06_float_literal_i8.cpp ;
+compile-fail compile_fail_review_K-06_exponent_literal_i16.cpp ;
+compile-fail compile_fail_review_K-06_exponent_literal_i32.cpp ;
+compile-fail compile_fail_review_K-06_float_literal_i64.cpp ;
+run test_review_K-07_shl_widen.cpp ;
+compile-fail compile_fail_review_K-07_shl_widen_u128.cpp ;
+run test_review_K-08_gcd_lcm_preconditions.cpp ;
+compile compile_review_K-09_rotl_int_min.cpp ;
+run test_review_K-10_bounded_bit_ceil.cpp ;
+run test_review_K-11_bounded_float_narrowing.cpp ;
+run test_review_K-12_lround_out_of_range.cpp ;
+run test_review_K-13_partial_load_narrow_size.cpp ;
+# Needs a DAZ-only mode (x86 MXCSR.DAZ, aarch64 FPCR.FIZ) to exercise the fix; skips elsewhere
+run test_review_K-14_daz_zero_over_subnormal.cpp : : : <pch>off ;
+run test_review_K-19_from_chars_failure.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
+run test_review_K-20_utilities_noexcept.cpp ;
+compile compile_review_K-21_bounded_div_ceil.cpp ;
+# An integer literal token beyond the target range must be a compile error in a constant expression
+compile-fail compile_fail_review_K-22_literal_beyond_u64.cpp ;
+# Exercises the fix only with cl.exe x64 and x86 (Windows intrinsic branch)
+run test_review_K-23_handler_i64_mul_wrap.cpp ;
+# Needs a DAZ-only mode (x86 MXCSR.DAZ, aarch64 FPCR.FIZ) to exercise the fix; skips elsewhere
+run test_review_K-24_daz_subnormal_divisor.cpp : : : <pch>off ;
+# Exercises the fix only on 32-bit x86 with SSE2 math at -O0 (variant=debug address-model=32
+# cxxflags="-msse2 -mfpmath=sse" on an x86 host); passes on 64-bit targets either way
+run test_review_K-25_snan_operand_i686.cpp ;
+compile compile_review_K-31_safe_type_bounds.cpp ;
+run test_review_K-31_safe_type_bound_behavior.cpp ;
+compile-fail compile_fail_review_K-32_bounded_from_bool.cpp ;
+compile-fail compile_fail_review_K-32_bounded_int_from_bool.cpp ;
+compile compile_review_K-33_safe_to_safe_cast.cpp ;
+run test_review_K-33_safe_to_safe_values.cpp ;
+compile-fail compile_fail_review_K-33_mixed_width_add.cpp ;
+compile-fail compile_fail_review_K-33_mixed_width_compare.cpp ;
+compile-fail compile_fail_review_K-33_mixed_width_compound.cpp ;
+run test_review_U-01_scalar_construction.cpp ;
+compile compile_review_U-01_scalar_rejected.cpp ;
+compile-fail compile_fail_review_U-01_scalar_character.cpp ;
+compile-fail compile_fail_review_U-01_scalar_floating.cpp ;
+compile-fail compile_fail_review_U-01_scalar_bool_proxy.cpp ;
+compile-fail compile_fail_review_U-01_scalar_bool_bit_field.cpp ;
+compile-fail compile_fail_review_U-01_scalar_bool_bit_field_signed.cpp ;
+run test_review_U-01_bounded_ctor_wider_builtin.cpp ;
+run test_review_U-01_bounded_ctor_values.cpp ;
+run test_review_U-01_bounded_float_class_args.cpp ;
+run test_review_U-01_float_basis_construction.cpp ;
+compile-fail compile_fail_review_U-01_bounded_from_char.cpp ;
+compile-fail compile_fail_review_U-01_bounded_from_double.cpp ;
+compile-fail compile_fail_review_U-01_bounded_from_bool_bit_field.cpp ;
+# C++23 or later. msvc.jam has no 23 mapping, so MSVC builds the second entry at latest; Clang 13 to 16
+# reject -std=c++23 and do not build it
+compile compile_review_K-34_limits_has_denorm_cxx23.cpp : <cxxstd>23 <toolset>msvc:<build>no <toolset>clang-13:<build>no <toolset>clang-14:<build>no <toolset>clang-15:<build>no <toolset>clang-16:<build>no <pch>off ;
+compile compile_review_K-34_limits_has_denorm_cxx23.cpp : <cxxstd>latest <toolset>gcc:<build>no <toolset>clang:<build>no <toolset>intel:<build>no <pch>off : compile_review_K-34_limits_has_denorm_msvc ;
+# Exercises the fix only where Core has no 128-bit byteswap (no __int128: MSVC, 32-bit targets)
+compile compile_review_K-35_i128_byteswap.cpp ;
+compile compile_review_K-36_signed_bitswap.cpp ;
+compile compile_review_K-37_signed_div_ceil.cpp ;
+compile-fail compile_fail_review_K-38_shr_widen.cpp ;
+# Exercises the fix only with the std::simd backend (GCC 16, -std=c++26, x86-64, as the gcc-16
+# C++26 CI job); compiles with the array backend elsewhere
+compile compile_review_K-39_std_simd_backend.cpp ;
+# A warning-free build without exceptions is a GCC and Clang matter: the MSVC library headers warn (C4530)
+compile compile_review_K-30_no_exceptions.cpp : <exception-handling>off <pch>off <toolset>msvc:<build>no <toolset>clang,<target-os>windows:<build>no ;
+# Both failed with Clang 14, -std=c++2b and libstdc++ 12
+run test_review_K-30_runtime_is_not_constant.cpp ;
+# The test leaves boost::throw_exception with longjmp, so the message leaks and LeakSanitizer reports it
+local no-leak-check = <address-sanitizer>on:<build>no <address-sanitizer>norecover:<build>no <leak-sanitizer>on:<build>no <leak-sanitizer>norecover:<build>no ;
+run test_review_K-30_no_exceptions_stops.cpp : : : <exception-handling>off <pch>off <toolset>msvc:<build>no <toolset>clang,<target-os>windows:<build>no $(no-leak-check) ;
+# compile_assert. Clang 13 has no error attribute, so the feature is an #error there
+local ca-clang-only = <toolset>gcc:<build>no <toolset>msvc:<build>no <toolset>intel-linux:<build>no <toolset>clang-13:<build>no <target-os>windows:<build>no <target-os>cygwin:<build>no ;
+local ca-gcc-clang = <toolset>msvc:<build>no <toolset>intel-linux:<build>no <toolset>clang-13:<build>no <toolset>clang,<target-os>windows:<build>no ;
+local ca-req-O1 = <optimization>off <cxxflags>-O1 <inlining>full <define>BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT <pch>off ;
+local ca-req-O2 = <optimization>off <cxxflags>-O2 <inlining>full <define>BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT <pch>off ;
+# Clang only: the operation is in a try block (GCC always rejected it)
+compile-fail compile_fail_review_K-26_clang_try_block_assert.cpp : $(ca-req) $(ca-clang-only) $(ca-no-sanitizer) ;
+compile-fail compile_fail_review_K-40_ca_u128_div_by_zero.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+compile-fail compile_fail_review_K-40_ca_u128_add_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+compile-fail compile_fail_review_K-40_ca_u128_sub_underflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+compile-fail compile_fail_review_K-40_ca_u128_mul_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+compile-fail compile_fail_review_K-40_ca_i128_sub_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+compile-fail compile_fail_review_K-40_ca_i128_div_min.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+# -O2 inlines less than -O3: the first one was not reported by Clang, the second one not by GCC 11
+compile-fail compile_fail_review_K-40_ca_i128_functor.cpp : $(ca-req-O2) $(ca-clang-only) $(ca-no-sanitizer) ;
+# GCC 14 and later for i686 report this one at -O3 only
+compile-fail compile_fail_review_K-40_ca_u128_literal.cpp : $(ca-req-O2) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no <address-model>32:<build>no ;
+compile-fail compile_fail_review_K-40_ca_u128_literal_div.cpp : $(ca-req-O2) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+# A valid constant operation is never rejected; -O1 folds less than -O3
+compile compile_review_K-40_ca_valid_constants.cpp : $(ca-req) $(ca-gcc-clang) ;
+compile compile_review_K-40_ca_valid_constants.cpp : $(ca-req-O1) $(ca-gcc-clang) : compile_review_K-40_ca_valid_constants_O1 ;
+# Clang only: GCC has compile_fail_ca_signed_div_min
+compile-fail compile_fail_review_K-41_ca_clang_min_div.cpp : $(ca-req) $(ca-clang-only) $(ca-no-sanitizer) ;
+run test_review_K-42_ca_handler_signed_division.cpp : : : $(ca-req) $(ca-gcc-clang) $(ca-no-sanitizer) ;
+run test_review_K-43_ca_bounded_shift_count.cpp : : : $(ca-req) $(ca-gcc-clang) $(ca-no-sanitizer) ;
+run test_review_K-46_ca_asan_abs_diff.cpp : : : $(ca-req) $(ca-gcc-clang) $(ca-no-sanitizer) ;
+# The defect is a build error under AddressSanitizer (GCC 15 and 16), so this one does not need its run time library
+compile test_review_K-46_ca_asan_abs_diff.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <cxxflags>-fsanitize=address <target-os>windows:<build>no <target-os>cygwin:<build>no : test_review_K-46_ca_asan_abs_diff_asan ;
+# GCC 16 stopped inlining after the first violation in a function
+# The counters of a coverage build hide both violations from GCC. Boost.CI passes --coverage as a plain flag
+rule ca-no-coverage ( properties * )
+{
+    local flags ;
+    for local p in $(properties)
+    {
+        if $(p:G) = <cxxflags>
+        {
+            flags += $(p:G=) ;
+        }
+    }
+    if [ MATCH "(--coverage)" : $(flags) ]
+    {
+        return <build>no ;
+    }
+}
+compile-fail compile_fail_review_K-47_ca_two_violations.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no <conditional>@ca-no-coverage ;
+# The forced inlining behind K-47 accepts every caller
+compile compile_review_K-47_ca_callers.cpp : $(ca-req) $(ca-gcc-clang) ;
+compile compile_review_K-47_ca_callers.cpp : $(ca-req-O1) $(ca-gcc-clang) : compile_review_K-47_ca_callers_O1 ;
+# Exercises the fix with GCC 11 to 13
+compile-fail compile_fail_review_K-48_ca_signed_add_overflow.cpp : $(ca-req) $(ca-gcc-only) $(ca-no-sanitizer) <target-os>cygwin:<build>no ;
+# The compile_assert macros themselves, with the feature off and on
+run test_compile_assert_macros.cpp ;
+run test_compile_assert_macros.cpp : : : $(ca-req) $(ca-gcc-clang) $(ca-no-sanitizer) : test_compile_assert_macros_on ;
+# K-53 and K-54 are about the text of a diagnostic, which b2 can not check: compare it by hand.
+# K-44 and K-45 are documented limits of compile_assert and have no test
+# compile-fail compile_fail_review_K-53_constexpr_div_message.cpp ;
+
+# Tests that wait for a fix in another library: uncomment each one when the branch named on the line
+# above it is in that library's develop
+# Boost.Charconv sn-k15-to-chars-short-buffer
+# run test_review_K-15_float_to_chars_overrun.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
+# Boost.Charconv sn-k16-hex-from-chars
+# run test_review_K-16_hex_from_chars.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
+# Boost.Int128 sn-k17-wide-extraction
+# run test_review_K-17_wide_extraction_128.cpp ;
+# Boost.Random sn-k18-uniform-int-lower-bound
+# run test_review_K-18_uniform_int_power_range.cpp ;
+# Boost.Charconv sn-k27-to-chars-exact-fit (stacked on sn-k15-to-chars-short-buffer)
+# run test_review_K-27_float_to_chars_exact_fit.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
+# Boost.Charconv sn-k28-hex-negative-subnormal
+# run test_review_K-28_hex_to_chars_negative_subnormal.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
+# Boost.Int128 sn-k29-extraction-putback (stacked on sn-k17-wide-extraction)
+# run test_review_K-29_extraction_128_putback.cpp ;
+# Boost.Int128 sn-k49-format-specs (stacked on sn-k50-format-width-overflow)
+# run test_review_K-49_format_128_specs.cpp ;
+# Boost.Int128 sn-k50-format-width-overflow
+# run test_review_K-50_format_width_overflow.cpp ;
+# Boost.Charconv sn-k52-constexpr-base2 (fails on Clang only without it)
+# compile compile_review_K-52_constexpr_to_chars_base2.cpp ;
+# Opt-in, also after Boost.Charconv sn-k51-precision-int-overflow: allocates 2 GiB and writes about 4 GiB of text
+# run test_review_K-51_to_chars_huge_precision.cpp : : : <library>/boost/charconv//boost_charconv <pch>off ;
 
 run test_unsigned_saturating_addition.cpp ;
 run test_unsigned_comparisons.cpp ;
@@ -303,6 +485,10 @@ run test_bounded_float_fmt_format.cpp ;
 run test_bounded_float_limits.cpp ;
 run test_bounded_limits.cpp ;
 compile-fail compile_fail_bounded_float_mixed_ops.cpp ;
+compile compile_bounded_float_construction_types.cpp ;
+compile-fail compile_fail_bounded_float_from_bool.cpp ;
+compile-fail compile_fail_bounded_float_from_int.cpp ;
+compile-fail compile_fail_bounded_float_from_double.cpp ;
 
 # simd::vec, from the opt-in header boost/safe_numbers/simd.hpp. Each run test also
 # builds through a *_array wrapper that forces the portable std::array backend, so the
@@ -372,6 +558,7 @@ run test_signed_to_from_le.cpp ;
 run test_signed_to_from_be_bytes.cpp ;
 run test_signed_to_from_le_bytes.cpp ;
 run test_signed_to_from_ne_bytes.cpp ;
+run test_signed_byte_conversions.cpp ;
 
 # Byte conversion tests
 run test_to_from_be.cpp ;

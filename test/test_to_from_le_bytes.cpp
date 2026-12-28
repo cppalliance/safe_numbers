@@ -193,6 +193,29 @@ void test_from_le_bytes_dynamic_size_match()
     BOOST_TEST(val == u32{0x01020304U});
 }
 
+// =============================================================================
+// u128: known byte pattern, round trips and constant evaluation
+// =============================================================================
+
+constexpr auto u128_counting_value {u128{boost::int128::uint128{std::uint64_t{0x0102030405060708U}, std::uint64_t{0x090A0B0C0D0E0F10U}}}};
+constexpr std::array<std::byte, 16> u128_le_pattern {
+    std::byte{0x10}, std::byte{0x0F}, std::byte{0x0E}, std::byte{0x0D}, std::byte{0x0C}, std::byte{0x0B}, std::byte{0x0A}, std::byte{0x09},
+    std::byte{0x08}, std::byte{0x07}, std::byte{0x06}, std::byte{0x05}, std::byte{0x04}, std::byte{0x03}, std::byte{0x02}, std::byte{0x01}
+};
+
+static_assert(to_le_bytes(u128_counting_value) == u128_le_pattern);
+static_assert(from_le_bytes<u128>(std::span<const std::byte, 16>{u128_le_pattern}) == u128_counting_value);
+
+void test_u128_bytes()
+{
+    BOOST_TEST(to_le_bytes(u128_counting_value) == u128_le_pattern);
+    BOOST_TEST(from_le_bytes<u128>(std::span<const std::byte, 16>{u128_le_pattern}) == u128_counting_value);
+
+    test_round_trip(u128{boost::int128::uint128{0U}});
+    test_round_trip(u128{~boost::int128::uint128{0U}});
+    test_round_trip(u128_counting_value);
+}
+
 int main()
 {
     test_to_le_bytes_u8();
@@ -208,6 +231,7 @@ int main()
     test_from_le_bytes_zero();
 
     test_round_trips();
+    test_u128_bytes();
 
     test_from_le_bytes_dynamic_size_mismatch();
     test_from_le_bytes_dynamic_size_match();

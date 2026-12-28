@@ -115,7 +115,7 @@ BOOST_SAFE_NUMBERS_HOST_DEVICE inline void report_device_error(
 // methods are host-only and never called from device code, so the device pass
 // parses but does not codegen them) so that host code referencing it parses on
 // the device pass too.
-class device_error_context
+BOOST_SAFE_NUMBERS_EXPORT class device_error_context
 {
     sycl::queue queue_;
     [[maybe_unused]] device_exception_mode mode_ {device_exception_mode::untrapped};

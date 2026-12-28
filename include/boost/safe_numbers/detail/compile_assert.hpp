@@ -20,7 +20,8 @@
 // compile_assert() is kept as a macro so GCC shows the line it's invoked as in
 // any asserts that fire. (If changed to inline, GCC shows the inline function code instead)
 //
-// Note this relies upon an optimized compiler build, in -O0 builds, it "compiles out"
+// Note this relies upon an optimized compiler build, in -O0 builds, it "compiles out". It also
+// compiles out when AddressSanitizer or HWAddressSanitizer is active.
 
 
 /**
@@ -33,7 +34,8 @@
  * @note compile_assert() is kept as a macro so GCC shows the line it's invoked as in
  * any asserts that fire. (If changed to inline, GCC shows the inline function code instead)
  *
- * @note This only works in an Optimized build; in -O0 builds, it "compiles out".
+ * @note This only works in an Optimized build; in -O0 builds, and under AddressSanitizer
+ * or HWAddressSanitizer, it "compiles out".
  *
  * @note Future work: The description isn't logged yet - never will be, just note
  * to the programmer to refer to when they look up the file and line number of the compiler
@@ -45,20 +47,35 @@
 #define BOOST_SAFE_NUMBERS_CA_MSG(...) BOOST_SAFE_NUMBERS_CA_MSG_(__VA_ARGS__, "")
 #define BOOST_SAFE_NUMBERS_CA_MSG_(expression, message, ...) message
 
+// Every macro below is inactive where the mechanism can not work.
+// Under AddressSanitizer or HWAddressSanitizer, GCC 15 and 16 keep in memory a value they would
+// otherwise fold, so a check in code that never runs stops the build.
+// Device code can not call an undefined function, and GCC can not declare one in a named module.
+#if defined(__SANITIZE_ADDRESS__) || defined(__SANITIZE_HWADDRESS__) || defined(__CUDA_ARCH__) || defined(__SYCL_DEVICE_ONLY__)
+#define BOOST_SAFE_NUMBERS_CA_INACTIVE
+#elif defined(BOOST_SAFE_NUMBERS_BUILD_MODULE) && defined(__GNUC__) && !defined(__clang__)
+#define BOOST_SAFE_NUMBERS_CA_INACTIVE
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer) || __has_feature(hwaddress_sanitizer)
+#define BOOST_SAFE_NUMBERS_CA_INACTIVE
+#endif
+#endif
+
 #ifdef __GNUC__
 
 // The compile-time-error mechanism relies on the GCC/Clang function 'error' attribute.
 // GCC has always supported it; Clang only supports it from version 14. If the feature is
 // requested on a compiler that lacks it (for example Clang 13), fail with a clear message
 // instead of the confusing -Wunknown-attributes diagnostic that -Werror turns into an error.
+// The request is an error there under AddressSanitizer too.
 #if defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !(defined(__has_attribute) && __has_attribute(error))
 #error "BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT requires the 'error' function attribute, available on GCC and on Clang 14 or later."
 #endif
 
-#if defined(__OPTIMIZE__) && defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT)
+#if defined(__OPTIMIZE__) && defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_INACTIVE)
 #define BOOST_SAFE_NUMBERS_GCC_COMPILE_ASSERT
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_ACTIVE
-#endif // defined(__OPTIMIZE__) && defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT)
+#endif
 #endif // __GNUC__
 
 #ifdef BOOST_SAFE_NUMBERS_GCC_COMPILE_ASSERT
@@ -73,6 +90,8 @@
 // made unique per expansion with __COUNTER__ so that two assertions with different
 // messages in one translation unit do not redeclare the same symbol with conflicting
 // attributes (clang -Wignored-attributes).
+// __nothrow__: Clang cannot report the attribute on the invoke that a try block or a live destructor
+// would need, and the call then survives to the link, which a shared library accepts.
 #define BOOST_SAFE_NUMBERS_CA_CAT2(a, b) a##b
 #define BOOST_SAFE_NUMBERS_CA_CAT(a, b) BOOST_SAFE_NUMBERS_CA_CAT2(a, b)
 
@@ -84,7 +103,7 @@
  */
 #define BOOST_SAFE_NUMBERS_CA_ASSERT_IMPL(expression, message, fn) \
     do { \
-        void fn() __attribute__ ((error(message))); \
+        void fn() __attribute__ ((error(message), __nothrow__)); \
         if (!(expression)) { \
             fn(); \
         } \
@@ -101,11 +120,10 @@
 //   CONST_P(condition, message, a)          guard on operand a
 //   CONST_P(condition, message, a, b, ...)  guard on every listed operand (ANDed)
 //
-// GCC before 13 does not fold __builtin_constant_p when it is applied to a value derived from
-// an overflow builtin, or even to a comparison in a deep constexpr call chain, so a guard on
-// the condition is missed and the assertion never fires. Naming the raw operands (plain
-// integers, which fold on every supported GCC) makes the check fire on GCC 11 and 12 as well;
-// the condition is still evaluated by dead-code removal exactly as before.
+// GCC 13 and earlier do not always fold __builtin_constant_p of a value derived from an overflow
+// builtin, or of a comparison in a deep constexpr call chain, so the operator checks name the raw
+// operands. They name the stored condition too (compile_assert_operands.hpp): a condition that the
+// compiler does not fold then reports nothing instead of a false violation.
 
 // __builtin_constant_p of every listed operand, ANDed together. The levels chain through
 // distinct names so each re-expands cleanly; up to eight operands are supported.
@@ -129,7 +147,7 @@
     do { \
         if (guard) { \
             if (!(condition)) { \
-                void fn() __attribute__ ((error(message))); \
+                void fn() __attribute__ ((error(message), __nothrow__)); \
                 fn(); \
             } \
         } \
@@ -146,9 +164,10 @@
 #endif
 
 
+// PTR and SCALAR: the comma after each stop call keeps the type of the expression that of its operand
 #ifdef BOOST_SAFE_NUMBERS_GCC_COMPILE_ASSERT
 namespace boost::safe_numbers::detail {
-void * stop_compile2() __attribute__ ((error("'compile_assert pointer error detected'")));
+void * stop_compile2() __attribute__ ((error("'compile_assert pointer error detected'"), __nothrow__));
 } // namespace boost::safe_numbers::detail
 /**
  * @def compile_assert_never_null
@@ -156,10 +175,29 @@ void * stop_compile2() __attribute__ ((error("'compile_assert pointer error dete
  * @param ptr The pointer to be checked for NULL.
  * @return The pointer ptr if not NULL.
  */
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(ptr) ((ptr) ? (ptr) : boost::safe_numbers::detail::stop_compile2())
+// Both forms evaluate ptr once: the second (ptr) of the GNU "a ?: b" never runs in a program that
+// builds. GCC 11 and 12 destroy a class temporary twice there, so they call a lambda instead.
+#if defined(__clang__) || __GNUC__ >= 13
+#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(ptr) \
+    (__extension__ ((ptr) ?: (boost::safe_numbers::detail::stop_compile2(), (ptr))))
+#else
+#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(ptr) \
+    ([]<typename CaType>(CaType&& ca_ptr) __attribute__((always_inline)) -> CaType \
+    { \
+        _Pragma("GCC diagnostic push") \
+        _Pragma("GCC diagnostic ignored \"-Waddress\"") \
+        _Pragma("GCC diagnostic ignored \"-Wnonnull-compare\"") \
+        if (!ca_ptr) \
+        { \
+            boost::safe_numbers::detail::stop_compile2(); \
+        } \
+        _Pragma("GCC diagnostic pop") \
+        return static_cast<CaType&&>(ca_ptr); \
+    }(ptr))
+#endif
 
 #else
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(ptr) ptr
+#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_NEVER_NULL(ptr) (ptr)
 #endif
 
 
@@ -172,16 +210,16 @@ void * stop_compile2() __attribute__ ((error("'compile_assert pointer error dete
  * @param ptr The pointer.
  * @return The pointer.
  */
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_PTR(condition, ptr) ((condition) ? (ptr) : boost::safe_numbers::detail::stop_compile2())
+#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_PTR(condition, ptr) ((condition) ? (ptr) : (boost::safe_numbers::detail::stop_compile2(), (ptr)))
 
 #else
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_PTR(condition, ptr) ptr
+#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_PTR(condition, ptr) (ptr)
 #endif
 
 
 #ifdef BOOST_SAFE_NUMBERS_GCC_COMPILE_ASSERT
 namespace boost::safe_numbers::detail {
-int stop_compile3() __attribute__ ((error("'compile_assert_scalar error detected'")));
+int stop_compile3() __attribute__ ((error("'compile_assert_scalar error detected'"), __nothrow__));
 } // namespace boost::safe_numbers::detail
 /**
  * @def compile_assert_scalar
@@ -190,10 +228,10 @@ int stop_compile3() __attribute__ ((error("'compile_assert_scalar error detected
  * @param scalar The value.
  * @return The scalar value.
  */
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_SCALAR(condition, scalar) ((condition) ? (scalar) : boost::safe_numbers::detail::stop_compile3())
+#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_SCALAR(condition, scalar) ((condition) ? (scalar) : (boost::safe_numbers::detail::stop_compile3(), (scalar)))
 
 #else
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_SCALAR(condition, scalar) scalar
+#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_SCALAR(condition, scalar) (scalar)
 #endif
 
 // make lack of COMPILE_FILE a hard error
@@ -211,7 +249,7 @@ int stop_compile3() __attribute__ ((error("'compile_assert_scalar error detected
 
 
 #if defined(_MSC_VER)
-#if defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT)
+#if defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_INACTIVE)
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_ACTIVE
 #define BOOST_SAFE_NUMBERS_MSVC_COMPILE_ASSERT
 /* Requires makefile to pass the filename as a macro: cl /DCOMPILE_FILE=__FILE_msvc18_cpp_
@@ -232,12 +270,7 @@ do { \
       BOOST_SAFE_NUMBERS_MERGE3(_compile_assert, BOOST_SAFE_NUMBERS_COMPILE_FILE, __LINE__)(); \
     } \
 } while (0)
-#else
-
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT(...)
-#define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_ACTIVE
-
-#endif // defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT)
+#endif // defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_INACTIVE)
 #endif // defined(_MSC_VER)
 
 // PTR / NEVER_NULL / SCALAR are already defined for every non-GCC-active configuration
@@ -245,7 +278,7 @@ do { \
 // them for MSVC caused a C4005 macro-redefinition error under /WX (the PTR fallback differed).
 
 // Generic compiler support, via a missing symbol
-#if defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT)
+#if defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_INACTIVE)
 #if !defined(BOOST_SAFE_NUMBERS_COMPILE_ASSERT)
 #define BOOST_SAFE_NUMBERS_COMPILE_ASSERT_ACTIVE
 
@@ -257,7 +290,7 @@ do { \
         } \
     } while (0)
 #endif // !defined(compile_assert)
-#endif // defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT)
+#endif // defined(BOOST_SAFE_NUMBERS_ENABLE_COMPILE_ASSERT) && !defined(BOOST_SAFE_NUMBERS_CA_INACTIVE)
 
 
 #ifndef BOOST_SAFE_NUMBERS_COMPILE_ASSERT
